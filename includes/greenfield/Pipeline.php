@@ -10,8 +10,27 @@ interface DeduplicatorInterface {
 }
 
 /**
+ * Interfaces for Feature Parity (AI, Analytics, Media, Roles)
+ */
+interface AIGeneratorInterface {
+    public function enhancePayload(array $payload): array;
+}
+
+interface AnalyticsHookInterface {
+    public function recordSuccess(string $postId, string $platform): void;
+    public function recordFailure(string $postId, string $platform, string $error): void;
+}
+
+interface MediaHandlerInterface {
+    public function processMedia(array $payload): array;
+}
+
+interface TeamRoleCheckInterface {
+    public function isApproved(string $postId): bool;
+}
+
+/**
  * File-based Deduplicator for offline testing and scaffolding.
- * In a real WP environment, this would be a DatabaseDeduplicator.
  */
 class FileDeduplicator implements DeduplicatorInterface {
     private $stateFile;
@@ -88,18 +107,51 @@ class MockAdapter implements PlatformAdapterInterface {
 }
 
 /**
+ * Mock implementation of parity features for testing
+ */
+class MockParityFeatures implements AIGeneratorInterface, AnalyticsHookInterface, MediaHandlerInterface, TeamRoleCheckInterface {
+    public $analyticsLog = [];
+
+    public function enhancePayload(array $payload): array {
+        $payload['ai_enhanced'] = true;
+        return $payload;
+    }
+    public function recordSuccess(string $postId, string $platform): void {
+        $this->analyticsLog[] = "Success: {$postId} on {$platform}";
+    }
+    public function recordFailure(string $postId, string $platform, string $error): void {
+        $this->analyticsLog[] = "Fail: {$postId} on {$platform} - {$error}";
+    }
+    public function processMedia(array $payload): array {
+        $payload['media_processed'] = true;
+        return $payload;
+    }
+    public function isApproved(string $postId): bool {
+        return $postId !== 'blocked_id'; // Mock logic
+    }
+}
+
+/**
  * Core Pipeline for handling the queue
  */
 class Pipeline {
     private $adapters;
     private $deduplicator;
+    private $features;
     private $dryRun;
     private $maxRetries;
     public $logs = [];
 
-    public function __construct(array $adapters, DeduplicatorInterface $deduplicator, bool $dryRun = false, int $maxRetries = 3) {
+    public function __construct(
+        array $adapters, 
+        DeduplicatorInterface $deduplicator, 
+        $features = null, 
+        bool $dryRun = false, 
+        int $maxRetries = 3
+    ) {
         $this->adapters = $adapters;
         $this->deduplicator = $deduplicator;
+        $this->features = $features;
         $this->dryRun = $dryRun;
         $this->maxRetries = $maxRetries;
     }
@@ -116,34 +168,54 @@ class Pipeline {
                 continue;
             }
 
+            // 1. Team Approval Check
+            if ($this->features instanceof TeamRoleCheckInterface && !$this->features->isApproved($postId)) {
+                $this->log("Item {$postId} is not approved by team. Skipping.");
+                continue;
+            }
+
+            // 2. AI Enhancement
+            if ($this->features instanceof AIGeneratorInterface) {
+                $item = $this->features->enhancePayload($item);
+            }
+
+            // 3. Media Processing
+            if ($this->features instanceof MediaHandlerInterface) {
+                $item = $this->features->processMedia($item);
+            }
+
             foreach ($this->adapters as $adapter) {
                 $platform = $adapter->getName();
 
+                // 4. Deduplication Check
                 if ($this->deduplicator->isPublished($postId, $platform)) {
                     $this->log("Skipping {$postId} for {$platform} (already published).");
                     continue;
                 }
 
+                // 5. Dry Run
                 if ($this->dryRun) {
                     $this->log("[DRY-RUN] Would post {$postId} to {$platform}.");
                     continue;
                 }
 
+                // 6. Execution with Retry
                 $success = false;
                 for ($attempt = 1; $attempt <= $this->maxRetries; $attempt++) {
                     try {
                         $success = $adapter->post($item);
                         if ($success) {
                             $this->deduplicator->markPublished($postId, $platform);
+                            if ($this->features instanceof AnalyticsHookInterface) {
+                                $this->features->recordSuccess($postId, $platform);
+                            }
                             $this->log("Success: {$postId} on {$platform}.");
                             break;
                         }
                     } catch (\Exception $e) {
                         $this->log("Attempt {$attempt} failed for {$platform}: " . $e->getMessage());
-                        if ($attempt < $this->maxRetries) {
-                            // In real environment: sleep(pow(2, $attempt));
-                        } else {
-                            $this->log("Failed to post {$postId} to {$platform} after {$this->maxRetries} attempts.");
+                        if ($attempt == $this->maxRetries && $this->features instanceof AnalyticsHookInterface) {
+                            $this->features->recordFailure($postId, $platform, $e->getMessage());
                         }
                     }
                 }
