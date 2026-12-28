@@ -7,7 +7,11 @@
  */
 
 namespace SMO_Social\Utilities;
+
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 // Check if we're being loaded in a WordPress context without the main plugin
 if (!defined('ABSPATH')) {
     // exit;

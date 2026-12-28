@@ -11,7 +11,11 @@
  */
 
 namespace SMO_Social\AI;
+
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 require_once __DIR__ . '/../Core/CacheObjectPool.php';
 require_once __DIR__ . '/../Core/CacheConnectionCleanup.php';
 

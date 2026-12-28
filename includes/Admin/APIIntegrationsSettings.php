@@ -36,15 +36,15 @@ class APIIntegrationsSettings {
      */
     public function register_settings() {
         // Google Drive Settings
-        register_setting('smo_social_api_settings', 'smo_google_drive_client_id');
-        register_setting('smo_social_api_settings', 'smo_google_drive_client_secret');
+        register_setting('smo_social_api_settings', 'smo_google_drive_client_id', array('sanitize_callback' => 'sanitize_text_field'));
+        register_setting('smo_social_api_settings', 'smo_google_drive_client_secret', array('sanitize_callback' => 'sanitize_text_field'));
         
         // Dropbox Settings
-        register_setting('smo_social_api_settings', 'smo_dropbox_client_id');
-        register_setting('smo_social_api_settings', 'smo_dropbox_client_secret');
+        register_setting('smo_social_api_settings', 'smo_dropbox_client_id', array('sanitize_callback' => 'sanitize_text_field'));
+        register_setting('smo_social_api_settings', 'smo_dropbox_client_secret', array('sanitize_callback' => 'sanitize_text_field'));
         
         // Canva Settings
-        register_setting('smo_social_api_settings', 'smo_canva_api_key');
+        register_setting('smo_social_api_settings', 'smo_canva_api_key', array('sanitize_callback' => 'sanitize_text_field'));
     }
     
     /**

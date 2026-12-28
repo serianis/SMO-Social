@@ -1,4 +1,7 @@
 <?php
+if (!defined('ABSPATH')) {
+    exit;
+}
 /**
  * Consolidated WordPress Database Stubs for Intelephense
  * 

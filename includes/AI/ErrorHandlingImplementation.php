@@ -117,16 +117,8 @@ class ErrorHandlingImplementation {
      * Log fatal error to persistent store
      */
     private static function log_fatal_error_to_persistent_store($error) {
-        // This is a basic implementation - could be enhanced with database logging
-        $log_file = dirname(__FILE__) . '/../../logs/fatal_errors.log';
-        $log_message = '[' . date('Y-m-d H:i:s') . '] Fatal Error: ' . $error['message'] . ' in ' . $error['file'] . ':' . $error['line'] . "\n";
-
-        try {
-            file_put_contents($log_file, $log_message, FILE_APPEND);
-        } catch (\Exception $e) {
-            // If we can't log to file, at least try error_log
-            error_log('SMO Social: Could not log fatal error to file: ' . $e->getMessage());
-        }
+        $log_message = 'SMO Social Fatal Error: ' . ($error['message'] ?? '') . ' in ' . ($error['file'] ?? '') . ':' . ($error['line'] ?? '');
+        error_log($log_message);
     }
 
     /**
