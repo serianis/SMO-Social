@@ -1,17 +1,26 @@
 {
     "name": "serianis/smo-social",
-    "description": "SMO Social is a comprehensive WordPress plugin for managing social media content across multiple platforms.",
+    "description": "SMO-Social Greenfield Architecture",
     "license": "GPL-3.0-or-later",
-    "autoload": {
-        "classmap": [
-            "includes/greenfield/",
-            "includes/Contracts/"
-        ]
+    "type": "wordpress-plugin",
+    "require": {
+        "php": ">=8.2"
     },
     "require-dev": {
-        "php-stubs/wordpress-stubs": "^6.4 || ^6.8",
-        "wp-coding-standards/wpcs": "^3.1",
-        "phpstan/phpstan": "^1.11 || ^2.3",
-        "phpunit/phpunit": "^11.5 || ^12.0 || ^13.5"
+        "phpunit/phpunit": "^11.5 || ^12.0 || ^13.5",
+        "phpstan/phpstan": "^2.3",
+        "php-stubs/wordpress-stubs": "^7.2",
+        "wp-coding-standards/wpcs": "^3.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "SMOSocial\\Greenfield\\": "includes/greenfield/",
+            "SMOSocial\\Contracts\\": "includes/Contracts/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SMOSocial\\Tests\\": "tests/"
+        }
     }
 }
