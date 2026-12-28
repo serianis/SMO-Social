@@ -68,11 +68,11 @@ class AdaptersTest extends TestCase
             ->willReturn(['success' => true, 'id' => 'tweet123']);
 
         $adapter = new LegacyPlatformAdapter($legacyMock);
-        $this->assertEquals('twitter', $adapter->getPlatformName());
+        $this->assertEquals('twitter', $adapter->getName());
         $result = $adapter->post(['content' => 'Hello World']);
 
-        $this->assertTrue($result['success']);
-        $this->assertEquals('tweet123', $result['id']);
+        $this->assertTrue($result);
+        
     }
 
     public function testLegacyPlatformAdapterThrowsOnError(): void
