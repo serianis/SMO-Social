@@ -1,0 +1,51 @@
+name: PHP CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - feat/greenfield-architecture
+
+permissions:
+  contents: read
+
+concurrency:
+  group: php-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php-tests:
+    name: PHP ${{ matrix.php-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.2', '8.3', '8.4', '8.5', '8.6']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: mbstring, curl, json, intl
+          tools: composer
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer update --no-interaction --prefer-dist --no-progress
+
+      - name: Lint all PHP files
+        run: |
+          find . -path ./vendor -prune -o -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Run offline greenfield test
+        run: php tests/greenfield_offline_test.php
+
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit --configuration phpunit.xml.dist
