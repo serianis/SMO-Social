@@ -13,10 +13,10 @@
         "wp-coding-standards/wpcs": "^3.4"
     },
     "autoload": {
-        "psr-4": {
-            "SMOSocial\\Greenfield\\": "includes/greenfield/",
-            "SMOSocial\\Contracts\\": "includes/Contracts/"
-        }
+        "classmap": [
+            "includes/greenfield/",
+            "includes/Contracts/"
+        ]
     },
     "autoload-dev": {
         "psr-4": {
