@@ -4,7 +4,7 @@ Tags: social media, marketing, automation, analytics, scheduling, ai, multi-plat
 Requires at least: 5.0
 Tested up to: 6.4
 Stable tag: 2.0.0
-Requires PHP: 7.4
+Requires PHP: 8.2
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
