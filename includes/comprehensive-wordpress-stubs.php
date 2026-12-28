@@ -736,7 +736,7 @@ namespace {
             }
         }
     }
-} // <--- Added closing brace for global namespace here
+} // Close global namespace
 
 /**
  * Stub class for SMO_Social\Admin\Views\MediaLibrary
@@ -758,8 +758,10 @@ namespace SMO_Social\Admin\Views {
     }
 }
 
-// Include comprehensive WordPress functions
-require_once __DIR__ . '/wordpress-functions.php';
+namespace {
+    // Include comprehensive WordPress functions
+    require_once __DIR__ . '/wordpress-functions.php';
 
-// Include testing framework stubs
-require_once __DIR__ . '/wordpress-test-stubs.php';
+    // Include testing framework stubs
+    require_once __DIR__ . '/wordpress-test-stubs.php';
+}
