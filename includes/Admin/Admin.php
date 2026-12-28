@@ -2005,7 +2005,7 @@ class Admin
             $user_id
         ));
 
-        return $count ?: $this->generate_random_number(0, 15); // Mock data
+        return (int) $count;
     }
 
     private function get_user_last_active($user_id)
@@ -2785,12 +2785,12 @@ class Admin
             ARRAY_A
         );
 
-        // If no analytics data exists, return mock data
+        // No analytics yet: zeros (demo numbers only when explicitly enabled)
         if (!$analytics || is_null($analytics['total_reach'])) {
             $data = array(
-                'total_reach' => mt_rand(5000, 15000),
-                'total_engagement' => mt_rand(200, 800),
-                'avg_engagement_rate' => round(mt_rand(20, 80) / 10, 1) // 2.0-8.0%
+                'total_reach' => \SMO_Social\Core\DemoData::rand(5000, 15000),
+                'total_engagement' => \SMO_Social\Core\DemoData::rand(200, 800),
+                'avg_engagement_rate' => \SMO_Social\Core\DemoData::enabled() ? round(random_int(20, 80) / 10, 1) : 0
             );
         } else {
             $data = array(

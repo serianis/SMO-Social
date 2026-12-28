@@ -49,7 +49,7 @@ if (defined('WP_DEBUG') && WP_DEBUG) {
 if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script')) {
     wp_enqueue_media();
     wp_enqueue_script('jquery');
-    wp_enqueue_script('jquery-validate', 'https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js', ['jquery'], '1.19.5', true);
+    wp_enqueue_script('jquery-validate', SMO_SOCIAL_PLUGIN_URL . 'assets/vendor/jquery-validation/jquery.validate.min.js', ['jquery'], '1.19.5', true);
     // Define plugin URL constant if not available
     if (!defined('SMO_SOCIAL_PLUGIN_URL')) {
         define('SMO_SOCIAL_PLUGIN_URL', plugin_dir_url(__FILE__) . '../../..//');

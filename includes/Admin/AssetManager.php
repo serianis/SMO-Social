@@ -120,7 +120,7 @@ class AssetManager
         if (strpos($hook, 'smo-social-analytics') !== false || 
             strpos($hook, 'smo-social-content-import') !== false || 
             $hook === 'toplevel_page_smo-social') {
-            wp_enqueue_script('chart-js', 'https://cdn.jsdelivr.net/npm/chart.js', array(), '4.4.1', true);
+            wp_enqueue_script('chart-js', $this->plugin_url . 'assets/vendor/chartjs/chart.umd.js', array(), '4.4.1', true);
         }
 
         $admin_js_url = $this->plugin_url . 'assets/js/admin.js';
