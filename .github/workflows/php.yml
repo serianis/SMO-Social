@@ -328,13 +328,14 @@ jobs:
           define('WP_ADMIN', true);
           require '/tmp/wp/wp-load.php';
 
+          class SmoCiAjaxExit extends Error {}
           wp_set_current_user(1);
           add_filter('wp_die_ajax_handler', function () {
               return function ($message = '') {
                   if (is_scalar($message) && $message !== '' && $message !== '0') {
                       echo $message;
                   }
-                  throw new RuntimeException('WP_AJAX_EXIT');
+                  throw new SmoCiAjaxExit();
               };
           });
 
@@ -351,10 +352,8 @@ jobs:
           ob_start();
           try {
               do_action('wp_ajax_smo_save_settings');
-          } catch (RuntimeException $e) {
-              if ($e->getMessage() !== 'WP_AJAX_EXIT') {
-                  throw $e;
-              }
+          } catch (SmoCiAjaxExit $e) {
+              // Expected wp_die termination signal
           }
           $raw = ob_get_clean();
           $json = json_decode($raw, true);
