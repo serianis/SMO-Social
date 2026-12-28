@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Version-2.0.0-blue?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/PHP-7.4+-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP">
   <img src="https://img.shields.io/badge/WordPress-5.0+-21759B?style=for-the-badge&logo=wordpress&logoColor=white" alt="WordPress">
-  <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-green?style=for-the-badge" alt="License">
+  <img src="https://img.shields.io/badge/License-Proprietary--Personal--Use--Only-green?style=for-the-badge" alt="License">
 </p>
 
 
@@ -435,7 +435,7 @@ Open an issue with:
 
 ## 📄 License
 
-This project is licensed under the **GNU General Public License v3.0** (GPL-3.0-or-later).
+This project is licensed under the **GNU General Public License v3.0** (Proprietary - Personal Use Only, No Commercial Use, Permission of Owner Required).
 
 ```
 SMO Social - Social Media Optimization Plugin
