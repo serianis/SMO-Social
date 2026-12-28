@@ -5,7 +5,8 @@
  * Description: A comprehensive social media optimization plugin supporting 30+ platforms with AI-powered features, scheduling, analytics, and more. Free and open source under GPLv3 or later, all features included.
  * Version: 2.0.0
  * Author: Stelios Theodoridis
- * License: GPLv3 or later
+ * Author URI: https://texnologia.net/
+ * License: GPL-3.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: smo-social
  * Requires at least: 5.0

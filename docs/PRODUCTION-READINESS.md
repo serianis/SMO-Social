@@ -23,7 +23,7 @@
 
 ## Τι απομένει πριν από τελικό production release / WordPress.org submission
 
-1. **WordPress.org `Contributors` username** στο `readme.txt` (πρέπει να αντικατασταθεί με το ακριβές WP.org username του owner πριν από το επίσημο submit).
+1. **Metadata Owner/WP.org (Ολοκληρώθηκε)**: `Contributors: texnologia`, `Author: Stelios Theodoridis`, `Author URI: https://texnologia.net/`.
 2. **Live Sandbox OAuth / Platform & AI QA**: δοκιμή με πραγματικά sandbox/developer accounts ανά πλατφόρμα (Facebook, X, LinkedIn, Instagram, Mastodon, Bluesky κ.ά.) και AI providers.
 3. **WPCS / DirectDB Escaping & Caching**: σταδιακή εξάλειψη των προειδοποιήσεων `PluginCheck.Security.DirectDB.UnescapedDBParameter` στα legacy `includes/` αρχεία και επέκταση του PHPStan πέρα από το `includes/greenfield/`.
 4. **Greenfield Feature Flag Parity**: ολοκλήρωση parity matrix ώστε το `smo_social_greenfield_enabled` να ενεργοποιηθεί by default.

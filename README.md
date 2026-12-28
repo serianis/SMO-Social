@@ -18,7 +18,7 @@
   ·
   <a href="https://github.com/serianis/SMO-Social/issues">Request Feature</a>
   ·
-  <a href="https://texnologia.net">Website</a>
+  <a href="https://texnologia.net/">Texnologia</a>
 </p>
 
 ---
@@ -469,11 +469,11 @@ Stelios Theodoridis
 </td>
 <td align="center">
 <strong>🌐 Website</strong><br>
-<a href="https://texnologia.net">texnologia.net</a>
+<a href="https://texnologia.net/">Texnologia (texnologia.net)</a>
 </td>
 <td align="center">
 <strong>📧 Email</strong><br>
-<a href="mailto:info@texnologia.net)">info@texnologia.net</a>
+<a href="mailto:info@texnologia.net">info@texnologia.net</a>
 </td>
 </tr>
 <tr>
@@ -499,6 +499,6 @@ Stelios Theodoridis
 </p>
 
 <p align="center">
-  Made with ❤️ by <a href="https://texnologia.net">Stelios Theodoridis</a>
+  Made with ❤️ by <a href="https://texnologia.net/">Stelios Theodoridis (Texnologia)</a> · WordPress.org: <code>@texnologia</code>
 </p>
 

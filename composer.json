@@ -2,6 +2,13 @@
     "name": "serianis/smo-social",
     "description": "SMO-Social Greenfield Architecture",
     "license": "GPL-3.0-or-later",
+    "homepage": "https://texnologia.net/",
+    "authors": [
+        {
+            "name": "Stelios Theodoridis",
+            "homepage": "https://texnologia.net/"
+        }
+    ],
     "type": "wordpress-plugin",
     "require": {
         "php": ">=8.2"
