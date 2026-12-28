@@ -1,7 +1,4 @@
 <?php
-if (!defined('ABSPATH')) {
-    exit;
-}
 /**
  * Global declarations for Intelephense compatibility
  * 
