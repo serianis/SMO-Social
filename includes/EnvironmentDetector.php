@@ -209,9 +209,9 @@ class EnvironmentDetector {
         );
         
         // Check PHP version
-        if (version_compare(PHP_VERSION, '7.4', '<')) {
+        if (version_compare(PHP_VERSION, '8.2', '<')) {
             $results['errors'][] = sprintf(
-                'SMO Social requires PHP 7.4 or higher. Current version: %s',
+                'SMO Social requires PHP 8.2 or higher. Current version: %s',
                 PHP_VERSION
             );
             $results['valid'] = false;
@@ -333,8 +333,8 @@ class EnvironmentDetector {
             error_log($log_entry);
         }
         
-        // Also output to stdout in debug mode
-        if (defined('WP_DEBUG') && WP_DEBUG || !self::isWordPress()) {
+        // Output to stdout only in standalone CLI mode, never in WordPress HTTP/AJAX/activation requests
+        if (!self::isWordPress() && PHP_SAPI === 'cli') {
             echo $log_entry . PHP_EOL;
         }
     }

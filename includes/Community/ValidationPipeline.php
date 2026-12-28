@@ -403,9 +403,11 @@ class ValidationPipeline {
             $endpoint_url = $data['api_interaction']['post_endpoint']['url'];
             
             // Test endpoint with a simple OPTIONS or HEAD request
-            $response = wp_remote_request($endpoint_url, array(
+            $safe_req = function_exists('wp_safe_remote_request') ? 'wp_safe_remote_request' : 'wp_remote_request';
+            $response = $safe_req($endpoint_url, array(
                 'method' => 'OPTIONS',
                 'timeout' => $this->test_timeout,
+                'reject_unsafe_urls' => true,
                 'headers' => array(
                     'User-Agent' => 'SMO-Social-Validator/1.0'
                 )

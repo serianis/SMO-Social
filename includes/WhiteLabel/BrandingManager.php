@@ -82,6 +82,9 @@ class BrandingManager {
      * Ensure branding tables exist
      */
     public function ensure_branding_tables() {
+        if (\function_exists('get_option') && \get_option('smo_social_branding_tables_ready') === '1') {
+            return;
+        }
         $charset_collate = $this->wpdb->get_charset_collate();
 
         // Branding settings table
@@ -101,6 +104,9 @@ class BrandingManager {
 
         // Initialize default settings if not exist
         $this->initialize_default_settings();
+        if (\function_exists('update_option')) {
+            \update_option('smo_social_branding_tables_ready', '1', true);
+        }
     }
 
     /**

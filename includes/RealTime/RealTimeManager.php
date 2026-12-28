@@ -98,9 +98,8 @@ class RealTimeManager {
         add_action('wp_enqueue_scripts', [$this, 'enqueue_scripts']);
         add_action('admin_enqueue_scripts', [$this, 'enqueue_scripts']);
 
-        // Add AJAX handlers for backwards compatibility
+        // Add AJAX handlers for backwards compatibility (authenticated users only)
         add_action('wp_ajax_smo_get_websocket_config', [$this, 'ajax_get_config']);
-        add_action('wp_ajax_nopriv_smo_get_websocket_config', [$this, 'ajax_get_config']);
 
         // Add settings
         add_action('admin_init', [$this, 'register_settings']);
@@ -134,9 +133,13 @@ class RealTimeManager {
     /**
      * Enqueue scripts
      */
-    public function enqueue_scripts() {
+    public function enqueue_scripts($hook = '') {
         // Frontend polling is opt-in: zero extra requests/queries on public pages by default.
         if (!is_admin() && !apply_filters('smo_social_enable_frontend_realtime', false)) {
+            return;
+        }
+        // In wp-admin, load only on SMO Social screens so unrelated admin pages stay untouched.
+        if (is_admin() && strpos((string) $hook, 'smo-') === false) {
             return;
         }
         

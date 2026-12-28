@@ -251,8 +251,8 @@ class ContentImportManager {
             return 0;
         }
         
-        // Simple RSS parsing (in production, use proper RSS parser like SimplePie)
-        $rss_content = wp_remote_get($config['url']);
+        $safe_get = function_exists('wp_safe_remote_get') ? 'wp_safe_remote_get' : 'wp_remote_get';
+        $rss_content = $safe_get($config['url'], array('timeout' => 15, 'reject_unsafe_urls' => true));
         
         if (is_wp_error($rss_content)) {
             error_log('SMO Social: RSS feed error - ' . $rss_content->get_error_message());
@@ -296,8 +296,9 @@ class ContentImportManager {
         }
         
         $imported_count = 0;
+        $safe_get = function_exists('wp_safe_remote_get') ? 'wp_safe_remote_get' : 'wp_remote_get';
         foreach ($config['urls'] as $url) {
-            $response = wp_remote_get($url);
+            $response = $safe_get($url, array('timeout' => 15, 'reject_unsafe_urls' => true));
             
             if (!is_wp_error($response)) {
                 $body = wp_remote_retrieve_body($response);
@@ -488,8 +489,9 @@ class ContentImportManager {
             $this->save_imported_content($this->get_current_source_id(), $title, $content, $url);
         };
 
+        $safe_get = function_exists('wp_safe_remote_get') ? 'wp_safe_remote_get' : 'wp_remote_get';
         foreach ($config['urls'] as $url) {
-            $response = wp_remote_get($url);
+            $response = $safe_get($url, array('timeout' => 15, 'reject_unsafe_urls' => true));
 
             if (!is_wp_error($response)) {
                 $body = wp_remote_retrieve_body($response);

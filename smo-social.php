@@ -158,6 +158,50 @@ function smo_social_init() {
         return;
     }
     
+    // Fast-path for public frontend visitor requests: zero DB queries & lazy REST-only boot.
+    $is_wp_backend = !smo_social_is_wordpress()
+        || (function_exists('is_admin') && is_admin())
+        || (function_exists('wp_doing_ajax') && wp_doing_ajax())
+        || (function_exists('wp_doing_cron') && wp_doing_cron())
+        || (defined('WP_CLI') && WP_CLI)
+        || (isset($GLOBALS['pagenow']) && $GLOBALS['pagenow'] === 'wp-login.php');
+
+    if (!$is_wp_backend) {
+        // Register REST endpoints lazily only if a REST API request actually executes
+        add_action('rest_api_init', function () {
+            if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php')) {
+                require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php';
+                if (class_exists('SMO_Social\\Integrations\\IntegrationActivator')) {
+                    \SMO_Social\Integrations\IntegrationActivator::init();
+                }
+            }
+            if (class_exists('SMO_Social\\API\\API')) {
+                new \SMO_Social\API\API();
+            }
+            if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php')) {
+                require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php';
+                if (class_exists('SMO_Social\\RealTime\\RealTimeManager')) {
+                    $rt = new \SMO_Social\RealTime\RealTimeManager();
+                    $rt->initialize();
+                    $rt->register_compatibility_routes();
+                    $GLOBALS['smo_real_time_manager'] = $rt;
+                }
+            }
+        }, 5);
+
+        // Opt-in frontend realtime scripts (no-op unless smo_social_enable_frontend_realtime filter is true)
+        add_action('wp_enqueue_scripts', function () {
+            if (!apply_filters('smo_social_enable_frontend_realtime', false)) {
+                return;
+            }
+            if (class_exists('SMO_Social\\Core\\Plugin')) {
+                $plugin = new \SMO_Social\Core\Plugin();
+                $plugin->enqueue_frontend_scripts();
+            }
+        });
+        return;
+    }
+
     // Initialize enhanced security components
     $security_files = array(
         SMO_SOCIAL_PLUGIN_DIR . 'includes/Security/CSRFManager.php',

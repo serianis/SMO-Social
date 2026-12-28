@@ -74,6 +74,9 @@ class UserManager {
      * Ensure collaboration tables exist
      */
     public function ensure_collaboration_tables() {
+        if (function_exists('get_option') && get_option('smo_social_collab_tables_ready') === '1') {
+            return;
+        }
         $charset_collate = $this->wpdb->get_charset_collate();
 
         // Collaboration users table
@@ -115,6 +118,9 @@ class UserManager {
 
         // Add current admin user as SMO admin if not exists
         $this->ensure_admin_user_exists();
+        if (function_exists('update_option')) {
+            update_option('smo_social_collab_tables_ready', '1', true);
+        }
     }
 
     /**

@@ -72,6 +72,9 @@ class ContentApproval {
      * Ensure approval table exists
      */
     public function ensure_approval_table() {
+        if (function_exists('get_option') && get_option('smo_social_approval_table_ready') === '1') {
+            return;
+        }
         $charset_collate = $this->wpdb->get_charset_collate();
 
         $table_sql = "CREATE TABLE IF NOT EXISTS {$this->table_name} (
@@ -104,6 +107,9 @@ class ContentApproval {
 
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
         dbDelta($table_sql);
+        if (function_exists('update_option')) {
+            update_option('smo_social_approval_table_ready', '1', true);
+        }
     }
 
     /**
