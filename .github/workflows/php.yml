@@ -2,22 +2,20 @@ name: PHP CI
 
 on:
   pull_request:
-  push:
-    branches:
-      - main
-      - feat/greenfield-architecture
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: php-ci-${{ github.ref }}
+  group: php-ci-pr-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   php-tests:
     name: PHP ${{ matrix.php-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -25,7 +23,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -33,19 +30,14 @@ jobs:
           extensions: mbstring, curl, json, intl
           tools: composer
           coverage: none
-
       - name: Validate composer.json
         run: composer validate --strict
-
       - name: Install dependencies
         run: composer update --no-interaction --prefer-dist --no-progress
-
       - name: Lint all PHP files
         run: |
           find . -path ./vendor -prune -o -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-
       - name: Run offline greenfield test
         run: php tests/greenfield_offline_test.php
-
       - name: Run PHPUnit
         run: vendor/bin/phpunit --configuration phpunit.xml.dist
