@@ -42,6 +42,6 @@ jobs:
           done < <(find . -path ./vendor -prune -o -type f -name '*.php' -print0)
           exit $status
       - name: Run offline greenfield test
-        run: php tests/greenfield_offline_test.php
+              run: php tests/test-greenfield-pipeline.php
       - name: Run PHPUnit
         run: vendor/bin/phpunit --configuration phpunit.xml.dist
