@@ -75,7 +75,7 @@ jobs:
       - name: Run PHPUnit
         run: vendor/bin/phpunit --configuration phpunit.xml.dist
       - name: Run PHPStan
-        run: vendor/bin/phpstan analyse --no-progress includes/greenfield tests
+        run: vendor/bin/phpstan analyse --no-progress
 
   package:
     name: Distribution zip
