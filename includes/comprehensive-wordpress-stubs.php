@@ -14,16 +14,6 @@
  * - External libraries (Redis, Socket, etc.)
  */
 
-// Avoid redeclaration
-if (defined('SMO_SOCIAL_COMPREHENSIVE_STUBS_LOADED')) {
-    return;
-}
-define('SMO_SOCIAL_COMPREHENSIVE_STUBS_LOADED', true);
-
-// Prevent loading in WordPress environment to avoid conflicts
-if (defined('ABSPATH') && file_exists(ABSPATH . 'wp-config.php')) {
-    return;
-}
 
 namespace {
     /**
