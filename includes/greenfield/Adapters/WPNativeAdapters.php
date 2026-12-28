@@ -62,7 +62,7 @@ class WPCampaignBuilderAdapter implements CampaignBuilderInterface {
     }
 
     public function generateHashtags(string $content, int $maxHashtags = 3): array {
-        $tags = function_exists('get_option') ? get_option('smo_default_hashtags', []) : [];
+        $settings = function_exists('get_option') ? get_option('smo_social_settings', []) : []; $tags = is_array($settings) ? ($settings['default_hashtags'] ?? $settings['hashtags'] ?? get_option('smo_default_hashtags', [])) : []; if (is_string($tags)) { $tags = preg_split('/[\s,]+/', trim($tags), -1, PREG_SPLIT_NO_EMPTY); }
         return is_array($tags) ? array_slice($tags, 0, $maxHashtags) : [];
     }
 }
@@ -70,14 +70,14 @@ class WPCampaignBuilderAdapter implements CampaignBuilderInterface {
 class WPTokenMonitoringAdapter implements TokenMonitoringInterface {
     public function isTokenHealthy(string $platform, string $accountId): bool {
         if (!function_exists('get_option')) return true;
-        $expiry = get_option("smo_token_expiry_{$platform}_{$accountId}");
+        $settings = get_option('smo_social_settings', []); $expiry = (is_array($settings) ? ($settings["token_expiry_{$platform}_{$accountId}"] ?? null) : null) ?? get_option("smo_token_expiry_{$platform}_{$accountId}");
         if (!$expiry) return true;
         return time() < (int)$expiry;
     }
 
     public function getTokenExpiry(string $platform, string $accountId): ?DateTimeImmutable {
         if (!function_exists('get_option')) return null;
-        $expiry = get_option("smo_token_expiry_{$platform}_{$accountId}");
+        $settings = get_option('smo_social_settings', []); $expiry = (is_array($settings) ? ($settings["token_expiry_{$platform}_{$accountId}"] ?? null) : null) ?? get_option("smo_token_expiry_{$platform}_{$accountId}");
         return $expiry ? (new DateTimeImmutable())->setTimestamp((int)$expiry) : null;
     }
 }
