@@ -374,3 +374,20 @@ function smo_social_uninstall() {
         error_log("SMO Social Plugin uninstalled in standalone mode");
     }
 }
+
+
+// --- SMO-Social Greenfield Architecture Wiring (feature flag OFF by default) ---
+if (smo_social_is_wordpress()) {
+    add_action('plugins_loaded', function () {
+        if (!get_option('smo_enable_greenfield', false)) {
+            return;
+        }
+        $smo_autoload = SMO_SOCIAL_PLUGIN_DIR . 'vendor/autoload.php';
+        if (file_exists($smo_autoload)) {
+            require_once $smo_autoload;
+        }
+        if (class_exists('SMOSocial\\Greenfield\\GreenfieldBootstrap')) {
+            \SMOSocial\Greenfield\GreenfieldBootstrap::init();
+        }
+    }, 20);
+}
