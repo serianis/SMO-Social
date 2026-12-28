@@ -92,10 +92,17 @@ class WPFailureAlertAdapter implements FailureAlertInterface {
     }
 
     public function triggerWebhook(string $webhookUrl, array $payload): bool {
-        if (!function_exists('wp_remote_post')) return false;
-        $response = wp_remote_post($webhookUrl, [
+        $scheme = parse_url($webhookUrl, PHP_URL_SCHEME);
+        if (!filter_var($webhookUrl, FILTER_VALIDATE_URL) || !in_array($scheme, ['https', 'http'], true)) {
+            return false;
+        }
+        $poster = function_exists('wp_safe_remote_post') ? 'wp_safe_remote_post' : (function_exists('wp_remote_post') ? 'wp_remote_post' : null);
+        if ($poster === null) return false;
+        $response = $poster($webhookUrl, [
             'body' => wp_json_encode($payload),
-            'headers' => ['Content-Type' => 'application/json']
+            'headers' => ['Content-Type' => 'application/json'],
+            'reject_unsafe_urls' => true,
+            'timeout' => 10,
         ]);
         return !is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200;
     }

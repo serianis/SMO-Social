@@ -180,14 +180,8 @@ class MigrationManager {
      * Stop WebSocket server if running
      */
     private function stop_websocket_server() {
-        // Try to stop via process management (if supported)
-        if (function_exists('shell_exec')) {
-            // Kill PHP processes running legacy WebSocket servers
-            shell_exec('pkill -f "websocket-server.php" 2>/dev/null');
-            shell_exec('pkill -f "xampp-websocket-server.php" 2>/dev/null'); // Legacy support
-            shell_exec('taskkill /F /IM php.exe 2>/dev/null'); // Windows - be careful with this
-        }
-
+        // Legacy WebSocket lifecycle is controlled via WordPress options/transients; do not invoke shell_exec.
+        delete_transient('smo_websocket_server_running');
         return true;
     }
 

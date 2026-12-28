@@ -1182,16 +1182,30 @@
          */
         performSettingsSave: function() {
             return new Promise((resolve, reject) => {
-                // Collect all form data
+                // Collect SMO settings fields only (respecting checkbox/radio checked states)
                 const formData = new FormData();
+                const $scope = $('.smo-tabs-content').length ? $('.smo-tabs-content') : $('#wpbody-content');
 
-                // Add all visible form inputs
-                $('input[name], select[name], textarea[name]').each(function() {
+                $scope.find('input[name], select[name], textarea[name]').each(function() {
                     const $input = $(this);
                     const name = $input.attr('name');
+                    if (!name || $input.is(':disabled') || name.indexOf('smo_') !== 0) {
+                        return;
+                    }
+                    if ($input.is(':checkbox')) {
+                        formData.append(name, $input.is(':checked') ? ($input.val() || '1') : '0');
+                        return;
+                    }
+                    if ($input.is(':radio')) {
+                        if ($input.is(':checked')) {
+                            formData.append(name, $input.val());
+                        }
+                        return;
+                    }
                     const value = $input.val();
-
-                    if (name && !$input.is(':disabled')) {
+                    if (Array.isArray(value)) {
+                        value.forEach((v) => formData.append(name, v));
+                    } else if (value !== null && value !== undefined) {
                         formData.append(name, value);
                     }
                 });
@@ -1207,7 +1221,12 @@
                     processData: false,
                     contentType: false,
                     success: function(response) {
-                        resolve(response);
+                        if (response && response.success) {
+                            resolve(response);
+                        } else {
+                            const msg = (response && response.data) ? (typeof response.data === 'string' ? response.data : (response.data.message || 'Unknown error')) : 'Invalid server response';
+                            reject('Save failed: ' + msg);
+                        }
                     },
                     error: function(xhr, status, error) {
                         reject('Save failed: ' + error);

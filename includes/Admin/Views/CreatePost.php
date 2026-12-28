@@ -1495,4 +1495,4 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     \SMO_Social\Admin\Views\Common\AppLayout::render_end();
 }
-?>
+

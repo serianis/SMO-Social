@@ -256,8 +256,8 @@ class CSRFManager
      */
     public static function init(): void
     {
-        // Clean up expired tokens periodically
-        if (rand(1, 100) <= 10) { // 10% chance to clean up
+        // Only clean up session tokens if a PHP session is already active (never force session_start on WP boot)
+        if (session_status() === PHP_SESSION_ACTIVE && random_int(1, 100) <= 10) {
             self::cleanupExpiredTokens();
         }
         
