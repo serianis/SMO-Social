@@ -22,7 +22,7 @@ jobs:
         php-version: ['8.2', '8.3', '8.4', '8.5', '8.6']
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -57,9 +57,25 @@ jobs:
           m = re.search(r"SMO_SOCIAL_VERSION[^0-9]*([0-9]+\.[0-9]+\.[0-9]+)", main)
           if m and m.group(1) != version:
               errors.append(f'SMO_SOCIAL_VERSION {m.group(1)} != Version {version}')
+          if composer.get('license') != 'GPL-3.0-or-later':
+              errors.append(f'Expected GPL-3.0-or-later in composer.json, got {composer.get("license")}')
           if errors:
               sys.exit('\n'.join(errors))
-          print(f'Release metadata OK: version={version} php>={php_main}')
+          print(f'Release metadata OK: version={version} php>={php_main} license={composer.get("license")}')
+          PY
+      - name: Validate JSON platform drivers
+        run: |
+          python3 - <<'PY'
+          import glob, json, sys
+          files = sorted(glob.glob('drivers/*.json'))
+          if not files:
+              sys.exit('No drivers/*.json files found')
+          for path in files:
+              with open(path, encoding='utf-8') as fh:
+                  data = json.load(fh)
+              if not isinstance(data, dict) or not data:
+                  sys.exit(f'Invalid driver JSON structure in {path}')
+          print(f'Validated {len(files)} platform driver JSON files')
           PY
       - name: Install dependencies
         run: composer update --no-interaction --prefer-dist --no-progress
@@ -84,7 +100,7 @@ jobs:
     needs: php-tests
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -122,7 +138,15 @@ jobs:
                           continue
                       z.write(rel, 'smo-social/' + rel)
                       names.append('smo-social/' + rel)
-          required = ['smo-social/smo-social.php', 'smo-social/readme.txt', 'smo-social/LICENSE', 'smo-social/vendor/autoload.php']
+          required = [
+              'smo-social/smo-social.php',
+              'smo-social/uninstall.php',
+              'smo-social/readme.txt',
+              'smo-social/LICENSE',
+              'smo-social/vendor/autoload.php',
+              'smo-social/assets/vendor/chartjs/chart.umd.js',
+              'smo-social/assets/vendor/jquery-validation/jquery.validate.min.js',
+          ]
           missing = [r for r in required if r not in names]
           if not any(n.startswith('smo-social/performance-optimizations/') for n in names):
               missing.append('smo-social/performance-optimizations/*')
@@ -140,3 +164,251 @@ jobs:
           name: smo-social-dist
           path: smo-social.zip
           if-no-files-found: error
+
+  wordpress-integration:
+    name: WordPress E2E (PHP ${{ matrix.php-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.2', '8.5']
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+    steps:
+      - name: Setup PHP and WP-CLI
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: mysqli, pdo_mysql, mbstring, curl, json, intl, zip, gd, xml
+          tools: wp-cli
+          coverage: none
+      - name: Download distribution zip artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: smo-social-dist
+          path: /tmp/dist
+      - name: Install real WordPress with WP_DEBUG and SAVEQUERIES
+        run: |
+          mkdir -p /tmp/wp
+          wp core download --path=/tmp/wp --allow-root
+          wp config create \
+            --path=/tmp/wp \
+            --dbname=wordpress \
+            --dbuser=root \
+            --dbpass=root \
+            --dbhost=127.0.0.1:3306 \
+            --allow-root \
+            --extra-php="define('WP_DEBUG', true); define('WP_DEBUG_LOG', true); define('WP_DEBUG_DISPLAY', false); define('SAVEQUERIES', true);"
+          wp core install \
+            --path=/tmp/wp \
+            --url="http://localhost" \
+            --title="SMO Social CI" \
+            --admin_user=admin \
+            --admin_password=adminpass \
+            --admin_email=admin@example.com \
+            --skip-email \
+            --allow-root
+          wp core version --path=/tmp/wp --allow-root
+          wp plugin install /tmp/dist/smo-social.zip --path=/tmp/wp --allow-root
+      - name: Verify clean activation (0 unexpected output) and schema/ALTER migration
+        run: |
+          php <<'PHP'
+          <?php
+          $_SERVER['HTTP_HOST'] = 'localhost';
+          $_SERVER['REQUEST_URI'] = '/wp-admin/plugins.php';
+          define('WP_ADMIN', true);
+          require '/tmp/wp/wp-load.php';
+          require_once ABSPATH . 'wp-admin/includes/plugin.php';
+
+          ob_start();
+          $result = activate_plugin('smo-social/smo-social.php');
+          $unexpected = ob_get_clean();
+
+          if (is_wp_error($result)) {
+              fwrite(STDERR, "Activation returned WP_Error: " . $result->get_error_message() . "\n");
+              exit(1);
+          }
+          if (!is_plugin_active('smo-social/smo-social.php')) {
+              fwrite(STDERR, "Plugin is not marked active after activate_plugin()\n");
+              exit(1);
+          }
+          if ($unexpected !== '') {
+              fwrite(STDERR, "Activation emitted " . strlen($unexpected) . " unexpected bytes:\n" . substr($unexpected, 0, 500) . "\n");
+              exit(1);
+          }
+
+          global $wpdb;
+          $expected = [
+              'smo_posts' => ['post_type', 'user_id', 'status'],
+              'smo_post_templates' => ['user_id', 'is_global', 'usage_count', 'status'],
+              'smo_url_shorteners' => ['user_id'],
+              'smo_collaboration_users' => ['status'],
+              'smo_ai_providers' => ['id', 'provider'],
+          ];
+          foreach ($expected as $suffix => $cols) {
+              $table = $wpdb->prefix . $suffix;
+              if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
+                  fwrite(STDERR, "Missing table: {$table}\n");
+                  exit(1);
+              }
+              $actualCols = $wpdb->get_col("SHOW COLUMNS FROM `{$table}`", 0);
+              foreach ($cols as $col) {
+                  if (!in_array($col, $actualCols, true)) {
+                      fwrite(STDERR, "Missing column {$table}.{$col}\n");
+                      exit(1);
+                  }
+              }
+          }
+
+          // Simulate pre-migration table missing post_type and verify migrate_schema() restores it idempotently
+          $postsTable = $wpdb->prefix . 'smo_posts';
+          $wpdb->query("ALTER TABLE `{$postsTable}` DROP COLUMN `post_type`");
+          $added = \SMO_Social\Core\Activator::migrate_schema();
+          if (!in_array("{$postsTable}.post_type", $added, true)) {
+              fwrite(STDERR, "migrate_schema() did not restore {$postsTable}.post_type\n");
+              exit(1);
+          }
+          $addedAgain = \SMO_Social\Core\Activator::migrate_schema();
+          if ($addedAgain !== []) {
+              fwrite(STDERR, "Second migrate_schema() call was not idempotent: " . json_encode($addedAgain) . "\n");
+              exit(1);
+          }
+          echo "Activation (0 unexpected bytes) + tables + idempotent ALTER migration OK\n";
+          PHP
+      - name: Verify zero frontend SMO queries and zero unsolicited frontend scripts
+        run: |
+          php <<'PHP'
+          <?php
+          $_SERVER['HTTP_HOST'] = 'localhost';
+          $_SERVER['REQUEST_URI'] = '/';
+          require '/tmp/wp/wp-load.php';
+
+          global $wpdb;
+          $wpdb->queries = [];
+          do_action('wp');
+          do_action('wp_enqueue_scripts');
+
+          $smoQueries = [];
+          foreach ($wpdb->queries as $q) {
+              if (stripos($q[0], 'smo_') !== false) {
+                  $smoQueries[] = $q[0];
+              }
+          }
+          if (!empty($smoQueries)) {
+              fwrite(STDERR, "Expected 0 SMO queries on public frontend, got " . count($smoQueries) . ":\n" . implode("\n", $smoQueries) . "\n");
+              exit(1);
+          }
+          if (wp_script_is('smo-realtime', 'enqueued') || wp_script_is('smo-polling-client', 'enqueued')) {
+              fwrite(STDERR, "Realtime scripts should not enqueue on public frontend by default\n");
+              exit(1);
+          }
+          echo "Frontend check OK: 0 SMO DB queries, 0 unsolicited scripts\n";
+          PHP
+      - name: Verify AJAX Settings Save valid JSON and option allowlist security
+        run: |
+          php <<'PHP'
+          <?php
+          $_SERVER['HTTP_HOST'] = 'localhost';
+          $_SERVER['REQUEST_URI'] = '/wp-admin/admin-ajax.php';
+          $_SERVER['REQUEST_METHOD'] = 'POST';
+          define('DOING_AJAX', true);
+          define('WP_ADMIN', true);
+          require '/tmp/wp/wp-load.php';
+
+          class SmoCiAjaxExit extends Error {}
+          wp_set_current_user(1);
+          add_filter('wp_die_ajax_handler', function () {
+              return function ($message = '') {
+                  if (is_scalar($message) && $message !== '' && $message !== '0') {
+                      echo $message;
+                  }
+                  throw new SmoCiAjaxExit();
+              };
+          });
+
+          $origTitle = get_option('blogname');
+          $_POST = [
+              'action' => 'smo_save_settings',
+              'nonce' => wp_create_nonce('smo_content_import_enhanced'),
+              'smo_social_timezone' => 'Europe/Athens',
+              'smo_social_enabled' => '1',
+              'blogname' => 'HACKED_SITE_TITLE',
+          ];
+          $_REQUEST = $_POST;
+
+          ob_start();
+          try {
+              do_action('wp_ajax_smo_save_settings');
+          } catch (SmoCiAjaxExit $e) {
+              // Expected wp_die termination signal
+          }
+          $raw = ob_get_clean();
+          $json = json_decode($raw, true);
+
+          if (!is_array($json) || empty($json['success'])) {
+              fwrite(STDERR, "Invalid AJAX JSON response from smo_save_settings:\n{$raw}\n");
+              exit(1);
+          }
+          if (get_option('smo_social_timezone') !== 'Europe/Athens' || (int) get_option('smo_social_enabled') !== 1) {
+              fwrite(STDERR, "Settings were not persisted properly\n");
+              exit(1);
+          }
+          if (get_option('blogname') !== $origTitle) {
+              fwrite(STDERR, "SECURITY FAILURE: non-SMO option 'blogname' was overwritten!\n");
+              exit(1);
+          }
+          echo "AJAX Settings Save OK: clean JSON + persisted options + arbitrary option write blocked\n";
+          PHP
+      - name: Run WordPress Plugin Check (security audit report)
+        run: |
+          wp plugin install plugin-check --activate --path=/tmp/wp --allow-root
+          wp plugin check smo-social --categories=security --format=table --path=/tmp/wp --allow-root || true
+      - name: Verify clean deactivation and uninstall.php cleanup
+        run: |
+          php <<'PHP'
+          <?php
+          $_SERVER['HTTP_HOST'] = 'localhost';
+          $_SERVER['REQUEST_URI'] = '/wp-admin/plugins.php';
+          define('WP_ADMIN', true);
+          require '/tmp/wp/wp-load.php';
+          require_once ABSPATH . 'wp-admin/includes/plugin.php';
+          require_once ABSPATH . 'wp-admin/includes/file.php';
+
+          deactivate_plugins('smo-social/smo-social.php');
+          if (is_plugin_active('smo-social/smo-social.php')) {
+              fwrite(STDERR, "Plugin still active after deactivate_plugins()\n");
+              exit(1);
+          }
+
+          $uninstalled = uninstall_plugin('smo-social/smo-social.php');
+          if (is_wp_error($uninstalled)) {
+              fwrite(STDERR, "uninstall_plugin returned WP_Error: " . $uninstalled->get_error_message() . "\n");
+              exit(1);
+          }
+
+          global $wpdb;
+          $leftTables = $wpdb->get_col($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($wpdb->prefix . 'smo_') . '%'));
+          if (!empty($leftTables)) {
+              fwrite(STDERR, "Tables left behind after uninstall: " . implode(', ', $leftTables) . "\n");
+              exit(1);
+          }
+          $leftOpts = $wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'smo\_social\_%' OR option_name LIKE 'smo\_%'");
+          if (!empty($leftOpts)) {
+              fwrite(STDERR, "Options left behind after uninstall: " . implode(', ', $leftOpts) . "\n");
+              exit(1);
+          }
+          echo "Deactivation + uninstall.php cleanup OK: 0 remaining smo_* tables or options\n";
+          PHP
