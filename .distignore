@@ -53,6 +53,3 @@
 /performance-optimizations/memory-test.php
 /performance-optimizations/simple-memory-test.php
 /includes/SMO_Smoke_Tests.php
-/includes/wordpress-functions.php
-/includes/global-declarations.php
-/includes/type-stubs.php
