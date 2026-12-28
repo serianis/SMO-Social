@@ -9,7 +9,7 @@
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: smo-social
  * Requires at least: 5.0
- * Tested up to: 6.4
+ * Tested up to: 7.2
  * Requires PHP: 8.2
  */
 

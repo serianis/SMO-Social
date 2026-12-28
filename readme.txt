@@ -2,7 +2,7 @@
 Contributors: Stelios Theodoridis
 Tags: social media, marketing, automation, analytics, scheduling, ai, multi-platform
 Requires at least: 5.0
-Tested up to: 6.4
+Tested up to: 7.2
 Stable tag: 2.0.0
 Requires PHP: 8.2
 License: GPLv3 or later
