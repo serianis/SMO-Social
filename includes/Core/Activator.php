@@ -15,7 +15,7 @@ class Activator {
         self::create_tables();
         
         // Set default options
-        self::set_default_options();
+        self::create_missing_tables(); self::set_default_options(); update_option('smo_social_db_version', '1.1.0');
         
         // Create upload directories
         self::create_directories();
@@ -33,7 +33,7 @@ class Activator {
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
         $sql = "CREATE TABLE $table_name (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            title varchar(255) NOT NULL,
+            title varchar(255) NOT NULL, post_type varchar(50) DEFAULT 'post',
             content longtext NOT NULL,
             media_urls text,
             platforms text NOT NULL,
@@ -235,7 +235,7 @@ class Activator {
         \dbDelta($sql);
     }
 
-    private static function set_default_options() {
+    public static function create_missing_tables() { global $wpdb; $c = $wpdb->get_charset_collate(); require_once(ABSPATH . 'wp-admin/includes/upgrade.php'); $t = ['smo_ai_providers' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, name varchar(100) NOT NULL, provider varchar(100) DEFAULT '', api_key text, model varchar(191) DEFAULT '', config longtext, is_active tinyint(1) DEFAULT 1, created_at datetime DEFAULT CURRENT_TIMESTAMP, updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY name (name)", 'smo_posts' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, title varchar(255) DEFAULT '', content longtext, platform varchar(100) DEFAULT '', status varchar(50) DEFAULT 'draft', created_by bigint(20) unsigned DEFAULT NULL, created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY status (status)", 'smo_analytics' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, platform varchar(100) DEFAULT '', metric varchar(100) DEFAULT '', value bigint(20) DEFAULT 0, recorded_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY platform (platform)", 'smo_social_accounts' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, platform varchar(100) DEFAULT '', account_id varchar(191) DEFAULT '', username varchar(191) DEFAULT '', access_token text, refresh_token text, expires_at datetime DEFAULT NULL, created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY platform (platform)", 'smo_team_members' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, user_id bigint(20) unsigned DEFAULT NULL, role varchar(50) DEFAULT 'member', created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY user_id (user_id)", 'smo_post_templates' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, name varchar(191) DEFAULT '', content longtext, platform varchar(100) DEFAULT '', created_by bigint(20) unsigned DEFAULT NULL, created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id)", 'smo_url_shorteners' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, name varchar(100) DEFAULT '', api_key text, is_active tinyint(1) DEFAULT 1, created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id)", 'smo_collaboration_users' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, user_id bigint(20) unsigned DEFAULT NULL, role varchar(50) DEFAULT 'member', created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY user_id (user_id)", 'smo_internal_notes' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, post_id bigint(20) unsigned DEFAULT NULL, user_id bigint(20) unsigned DEFAULT NULL, note longtext, created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY post_id (post_id)"]; foreach ($t as $name => $cols) { dbDelta("CREATE TABLE {$wpdb->prefix}{$name} ({$cols}) {$c};"); } } private static function set_default_options() {
         // Ensure WordPress functions are available
         if (!function_exists('add_option')) {
             require_once(ABSPATH . 'wp-admin/includes/plugin.php');
