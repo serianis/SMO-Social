@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Version-2.0.0-blue?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/PHP-7.4+-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP">
   <img src="https://img.shields.io/badge/WordPress-5.0+-21759B?style=for-the-badge&logo=wordpress&logoColor=white" alt="WordPress">
-  <img src="https://img.shields.io/badge/License-Proprietary--Personal--Use--Only-green?style=for-the-badge" alt="License">
+  <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=for-the-badge" alt="License">
 </p>
 
 
@@ -435,11 +435,11 @@ Open an issue with:
 
 ## 📄 License
 
-This project is licensed under the **GNU General Public License v3.0** (Proprietary - Personal Use Only, No Commercial Use, Permission of Owner Required).
+This project is free software, licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`). It is free to use, modify and redistribute, including commercially, under the terms of the GPL. All features are included with no paid tiers, license keys or usage limits.
 
 ```
 SMO Social - Social Media Optimization Plugin
-Copyright (C) 2024 Stelios Theodoridis
+Copyright (C) 2024-2026 Stelios Theodoridis
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
