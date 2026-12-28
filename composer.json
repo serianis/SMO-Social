@@ -15,7 +15,11 @@
     "autoload": {
         "classmap": [
             "includes/greenfield/",
-            "includes/Contracts/"
+            "includes/Contracts/",
+            "includes/AI/ContentGenerator.php",
+            "includes/Analytics/Collector.php",
+            "includes/Platforms/Platform.php",
+            "includes/Team/RoleManager.php"
         ]
     },
     "autoload-dev": {
