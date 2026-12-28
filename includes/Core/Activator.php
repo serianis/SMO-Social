@@ -217,24 +217,6 @@ class Activator {
             UNIQUE KEY setting_key (setting_key)
         ) $charset_collate;";
         \dbDelta($sql);
-
-        // License table
-        $license_table = $wpdb->prefix . 'smo_licenses';
-        $sql = "CREATE TABLE $license_table (
-            id bigint(20) NOT NULL AUTO_INCREMENT,
-            license_key varchar(255) NOT NULL,
-            license_type varchar(50) NOT NULL,
-            status varchar(20) NOT NULL DEFAULT 'active',
-            domain varchar(255) NOT NULL,
-            expires_at datetime DEFAULT NULL,
-            activated_at datetime DEFAULT CURRENT_TIMESTAMP,
-            last_checked datetime DEFAULT CURRENT_TIMESTAMP,
-            metadata longtext DEFAULT '',
-            PRIMARY KEY (id),
-            UNIQUE KEY license_key (license_key),
-            KEY domain_status (domain, status)
-        ) $charset_collate;";
-        \dbDelta($sql);
     }
 
     /**

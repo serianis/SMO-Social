@@ -19,7 +19,6 @@
         initColorPickers();
         initFormHandlers();
         initLogoUpload();
-        initLicenseActivation();
         initPreviewFunctionality();
         initValidation();
     }
@@ -162,28 +161,6 @@
     }
 
     /**
-     * Initialize license activation
-     */
-    function initLicenseActivation() {
-        $('#activate_license').on('click', function() {
-            var licenseKey = $('#license_key').val().trim();
-            
-            if (!licenseKey) {
-                showNotice('Please enter a license key', 'error');
-                return;
-            }
-
-            activateLicense(licenseKey);
-        });
-
-        $('#license_key').on('keypress', function(e) {
-            if (e.which === 13) { // Enter key
-                $('#activate_license').trigger('click');
-            }
-        });
-    }
-
-    /**
      * Initialize preview functionality
      */
     function initPreviewFunctionality() {
@@ -270,43 +247,6 @@
                 $form.removeClass('loading');
                 $submitBtn.val(originalText).prop('disabled', false);
                 showNotice('Network error: ' + error, 'error');
-            }
-        });
-    }
-
-    /**
-     * Activate license
-     */
-    function activateLicense(licenseKey) {
-        var $button = $('#activate_license');
-        var originalText = $button.text();
-        
-        $button.text('Activating...').prop('disabled', true);
-
-        $.ajax({
-            url: smoBranding.ajaxurl,
-            type: 'POST',
-            data: {
-                action: 'smo_activate_license',
-                nonce: smoBranding.nonce,
-                license_key: licenseKey
-            },
-            success: function(response) {
-                $button.text(originalText).prop('disabled', false);
-                
-                if (response.success) {
-                    showNotice(response.data.message, 'success');
-                    // Refresh page to show updated license info
-                    setTimeout(function() {
-                        location.reload();
-                    }, 1500);
-                } else {
-                    showNotice('License activation failed: ' + response.data, 'error');
-                }
-            },
-            error: function(xhr, status, error) {
-                $button.text(originalText).prop('disabled', false);
-                showNotice('Network error during license activation', 'error');
             }
         });
     }
@@ -424,8 +364,7 @@
      */
     window.SMOBrandingAdmin = {
         showNotice: showNotice,
-        saveBrandingSettings: saveBrandingSettings,
-        activateLicense: activateLicense
+        saveBrandingSettings: saveBrandingSettings
     };
 
 })(jQuery);
