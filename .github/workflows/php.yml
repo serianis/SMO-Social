@@ -375,7 +375,7 @@ jobs:
       - name: Run WordPress Plugin Check (security audit report)
         run: |
           wp plugin install plugin-check --activate --path=/tmp/wp --allow-root
-          wp plugin check smo-social --categories=security --format=table --path=/tmp/wp --allow-root || true
+          wp plugin check smo-social --categories=plugin_repo --format=table --path=/tmp/wp --allow-root || true
       - name: Verify clean deactivation and uninstall.php cleanup
         run: |
           php <<'PHP'

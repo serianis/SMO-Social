@@ -49,3 +49,5 @@
 /set_huggingface_key.php
 /clear-cache-instructions.txt
 /SMO_BRANDING_403_T
+/includes/comprehensive-wordpress-stubs.php
+/includes/wordpress-test-stubs.php
