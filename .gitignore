@@ -39,6 +39,7 @@ node_modules/
 
 # Composer vendor (exclude for now, add if needed)
 vendor/
+!assets/vendor/
 
 # Cache directories
 cache/

@@ -534,7 +534,7 @@ class MemoryMonitoring {
         </div>
 
 
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="<?php echo esc_url(SMO_SOCIAL_PLUGIN_URL . 'assets/vendor/chartjs/chart.umd.js'); ?>"></script>
         <script>
         jQuery(document).ready(function($) {
             let memoryChart;

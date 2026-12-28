@@ -135,11 +135,13 @@ class RealTimeManager {
      * Enqueue scripts
      */
     public function enqueue_scripts() {
-        error_log('SMO RealTime: enqueue_scripts called');
+        // Frontend polling is opt-in: zero extra requests/queries on public pages by default.
+        if (!is_admin() && !apply_filters('smo_social_enable_frontend_realtime', false)) {
+            return;
+        }
         
         // Enqueue the new polling client
-        $script_url = plugin_dir_url(__DIR__) . '../../assets/js/smo-polling-client.js';
-        error_log('SMO RealTime: Script URL: ' . $script_url);
+        $script_url = SMO_SOCIAL_PLUGIN_URL . 'assets/js/smo-polling-client.js';
         
         wp_enqueue_script(
             'smo-polling-client',
@@ -158,14 +160,12 @@ class RealTimeManager {
             'restUrl' => rest_url('smo-social/v1/realtime/')
         ];
         
-        error_log('SMO RealTime: Config being passed: ' . print_r($config, true));
         
         wp_localize_script('smo-polling-client', 'smoRealTimeConfig', $config);
 
         // Dequeue old WebSocket scripts if they exist
         wp_dequeue_script('smo-realtime');
         
-        error_log('SMO RealTime: Scripts enqueued successfully');
     }
 
     /**

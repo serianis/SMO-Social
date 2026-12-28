@@ -896,7 +896,7 @@ class AudienceDemographicsModal {
         </script>
         
         <!-- Include Chart.js for interactive charts -->
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script src="<?php echo esc_url(SMO_SOCIAL_PLUGIN_URL . 'assets/vendor/chartjs/chart.umd.js'); ?>"></script>
         <?php
         return ob_get_clean();
     }
