@@ -379,7 +379,7 @@ function smo_social_uninstall() {
 // --- SMO-Social Greenfield Architecture Wiring (feature flag OFF by default) ---
 if (smo_social_is_wordpress()) {
     add_action('plugins_loaded', function () {
-        if (!get_option('smo_enable_greenfield', false)) {
+        if (!filter_var(get_option('smo_enable_greenfield', false), FILTER_VALIDATE_BOOLEAN)) {
             return;
         }
         $smo_autoload = SMO_SOCIAL_PLUGIN_DIR . 'vendor/autoload.php';
