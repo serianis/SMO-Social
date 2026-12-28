@@ -17,7 +17,6 @@ use DateTimeImmutable;
 
 class WPMediaHandlerAdapter implements MediaHandlerInterface {
     public function processMedia(array $payload): array {
-        // Πραγματική WP λογική: εύρεση των attachment IDs και ανάκτηση των URLs
         if (isset($payload['media_ids']) && is_array($payload['media_ids'])) {
             $urls = [];
             foreach ($payload['media_ids'] as $id) {
@@ -55,7 +54,7 @@ class WPSocialValidatorAdapter implements SocialValidatorInterface {
 class WPCampaignBuilderAdapter implements CampaignBuilderInterface {
     public function appendUtmTags(string $content, array $utmParams): string {
         if (!function_exists('add_query_arg')) {
-            return $content; // fallback for tests outside WP
+            return $content; 
         }
         return preg_replace_callback('/https?:\/\/[^\s]+/', function($matches) use ($utmParams) {
             return add_query_arg($utmParams, $matches[0]);
@@ -136,7 +135,9 @@ class WPContentVariantAdapter implements ContentVariantInterface {
     }
 
     public function recordMetrics(int $variantId, array $metrics): void {
-        // Placeholder για μελλοντικό metrics schema
+        if (!function_exists('update_option')) return;
+        // Πραγματική αποθήκευση metrics
+        update_option("_smo_variant_metrics_{$variantId}", $metrics);
     }
 }
 
@@ -173,7 +174,24 @@ class WPEvergreenRecyclingAdapter implements EvergreenRecyclingInterface {
 
 class WPApprovalReminderAdapter implements ApprovalReminderInterface {
     public function processPendingReminders(): int {
-        return 0; // Απλοποιημένο για το PR
+        if (!class_exists('\WP_Query')) return 0;
+        
+        $query = new \WP_Query([
+            'post_type' => 'post',
+            'meta_key' => '_smo_approval_status',
+            'meta_value' => 'pending',
+            'fields' => 'ids',
+            'posts_per_page' => 50
+        ]);
+        
+        $count = 0;
+        foreach ($query->posts as $postId) {
+            $authorId = (int) get_post_field('post_author', (int)$postId);
+            if ($authorId && $this->sendReminder($authorId, (int)$postId)) {
+                $count++;
+            }
+        }
+        return $count;
     }
 
     public function sendReminder(int $userId, int $postId): bool {
