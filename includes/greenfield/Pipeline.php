@@ -1,5 +1,10 @@
 <?php
+declare(strict_types=1);
+
 namespace SMOSocial\Greenfield;
+
+use Exception;
+use Throwable;
 
 /**
  * Interface for deduplication (Idempotency)
@@ -33,8 +38,8 @@ interface TeamRoleCheckInterface {
  * File-based Deduplicator for offline testing and scaffolding.
  */
 class FileDeduplicator implements DeduplicatorInterface {
-    private $stateFile;
-    private $state;
+    private string $stateFile;
+    private array $state;
 
     public function __construct(string $stateFile = 'state.json') {
         $this->stateFile = $stateFile;
@@ -44,7 +49,12 @@ class FileDeduplicator implements DeduplicatorInterface {
     private function loadState(): array {
         if (file_exists($this->stateFile)) {
             $content = file_get_contents($this->stateFile);
-            return json_decode($content, true) ?: [];
+            if ($content !== false) {
+                $decoded = json_decode($content, true);
+                if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                    return $decoded;
+                }
+            }
         }
         return [];
     }
@@ -52,23 +62,28 @@ class FileDeduplicator implements DeduplicatorInterface {
     private function saveState(): void {
         $dir = dirname($this->stateFile);
         if ($dir && !is_dir($dir)) {
-            mkdir($dir, 0777, true);
+            if (!mkdir($dir, 0777, true) && !is_dir($dir)) {
+                throw new \RuntimeException(sprintf('Directory "%s" was not created', $dir));
+            }
         }
-        file_put_contents($this->stateFile, json_encode($this->state, JSON_PRETTY_PRINT));
+        $result = file_put_contents($this->stateFile, json_encode($this->state, JSON_PRETTY_PRINT));
+        if ($result === false) {
+            throw new \RuntimeException("Failed to write state to file: {$this->stateFile}");
+        }
     }
 
     public function isPublished(string $postId, string $platform): bool {
-        return isset($this->state[$postId]) && in_array($platform, $this->state[$postId]);
+        return isset($this->state[$postId]) && in_array($platform, $this->state[$postId], true);
     }
 
     public function markPublished(string $postId, string $platform): void {
         if (!isset($this->state[$postId])) {
             $this->state[$postId] = [];
         }
-        if (!in_array($platform, $this->state[$postId])) {
+        if (!in_array($platform, $this->state[$postId], true)) {
             $this->state[$postId][] = $platform;
+            $this->saveState();
         }
-        $this->saveState();
     }
 }
 
@@ -84,9 +99,9 @@ interface PlatformAdapterInterface {
  * Mock Adapter for offline tests
  */
 class MockAdapter implements PlatformAdapterInterface {
-    private $name;
-    private $shouldFail;
-    public $callCount = 0;
+    private string $name;
+    private bool $shouldFail;
+    public int $callCount = 0;
 
     public function __construct(string $name, bool $shouldFail = false) {
         $this->name = $name;
@@ -100,7 +115,7 @@ class MockAdapter implements PlatformAdapterInterface {
     public function post(array $payload): bool {
         $this->callCount++;
         if ($this->shouldFail) {
-            throw new \Exception("5xx Server Error from {$this->name} API");
+            throw new \RuntimeException("5xx Server Error from {$this->name} API");
         }
         return true;
     }
@@ -110,7 +125,7 @@ class MockAdapter implements PlatformAdapterInterface {
  * Mock implementation of parity features for testing
  */
 class MockParityFeatures implements AIGeneratorInterface, AnalyticsHookInterface, MediaHandlerInterface, TeamRoleCheckInterface {
-    public $analyticsLog = [];
+    public array $analyticsLog = [];
 
     public function enhancePayload(array $payload): array {
         $payload['ai_enhanced'] = true;
@@ -135,25 +150,42 @@ class MockParityFeatures implements AIGeneratorInterface, AnalyticsHookInterface
  * Core Pipeline for handling the queue
  */
 class Pipeline {
-    private $adapters;
-    private $deduplicator;
-    private $features;
-    private $dryRun;
-    private $maxRetries;
-    public $logs = [];
+    /** @var PlatformAdapterInterface[] */
+    private array $adapters;
+    private DeduplicatorInterface $deduplicator;
+    private ?TeamRoleCheckInterface $roleChecker;
+    private ?AIGeneratorInterface $aiGenerator;
+    private ?MediaHandlerInterface $mediaHandler;
+    private ?AnalyticsHookInterface $analytics;
+    private bool $dryRun;
+    private int $maxRetries;
+    public array $logs = [];
 
     public function __construct(
         array $adapters, 
         DeduplicatorInterface $deduplicator, 
-        $features = null, 
+        ?TeamRoleCheckInterface $roleChecker = null,
+        ?AIGeneratorInterface $aiGenerator = null,
+        ?MediaHandlerInterface $mediaHandler = null,
+        ?AnalyticsHookInterface $analytics = null,
         bool $dryRun = false, 
         int $maxRetries = 3
     ) {
-        $this->adapters = $adapters;
+        $this->adapters = [];
+        foreach ($adapters as $adapter) {
+            if ($adapter instanceof PlatformAdapterInterface) {
+                $this->adapters[] = $adapter;
+            } else {
+                throw new \InvalidArgumentException("All adapters must implement PlatformAdapterInterface");
+            }
+        }
         $this->deduplicator = $deduplicator;
-        $this->features = $features;
+        $this->roleChecker = $roleChecker;
+        $this->aiGenerator = $aiGenerator;
+        $this->mediaHandler = $mediaHandler;
+        $this->analytics = $analytics;
         $this->dryRun = $dryRun;
-        $this->maxRetries = $maxRetries;
+        $this->maxRetries = max(1, $maxRetries);
     }
 
     private function log(string $message): void {
@@ -162,26 +194,26 @@ class Pipeline {
 
     public function processQueue(array $queue): void {
         foreach ($queue as $item) {
-            $postId = $item['id'] ?? null;
-            if (!$postId) {
+            $postId = (string)($item['id'] ?? '');
+            if ($postId === '') {
                 $this->log("Skipping item without ID.");
                 continue;
             }
 
             // 1. Team Approval Check
-            if ($this->features instanceof TeamRoleCheckInterface && !$this->features->isApproved($postId)) {
+            if ($this->roleChecker !== null && !$this->roleChecker->isApproved($postId)) {
                 $this->log("Item {$postId} is not approved by team. Skipping.");
                 continue;
             }
 
             // 2. AI Enhancement
-            if ($this->features instanceof AIGeneratorInterface) {
-                $item = $this->features->enhancePayload($item);
+            if ($this->aiGenerator !== null) {
+                $item = $this->aiGenerator->enhancePayload($item);
             }
 
             // 3. Media Processing
-            if ($this->features instanceof MediaHandlerInterface) {
-                $item = $this->features->processMedia($item);
+            if ($this->mediaHandler !== null) {
+                $item = $this->mediaHandler->processMedia($item);
             }
 
             foreach ($this->adapters as $adapter) {
@@ -206,16 +238,16 @@ class Pipeline {
                         $success = $adapter->post($item);
                         if ($success) {
                             $this->deduplicator->markPublished($postId, $platform);
-                            if ($this->features instanceof AnalyticsHookInterface) {
-                                $this->features->recordSuccess($postId, $platform);
+                            if ($this->analytics !== null) {
+                                $this->analytics->recordSuccess($postId, $platform);
                             }
                             $this->log("Success: {$postId} on {$platform}.");
                             break;
                         }
-                    } catch (\Exception $e) {
+                    } catch (Throwable $e) {
                         $this->log("Attempt {$attempt} failed for {$platform}: " . $e->getMessage());
-                        if ($attempt == $this->maxRetries && $this->features instanceof AnalyticsHookInterface) {
-                            $this->features->recordFailure($postId, $platform, $e->getMessage());
+                        if ($attempt === $this->maxRetries && $this->analytics !== null) {
+                            $this->analytics->recordFailure($postId, $platform, $e->getMessage());
                         }
                     }
                 }
