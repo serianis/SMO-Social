@@ -736,23 +736,23 @@ namespace {
             }
         }
     }
+} // <--- Added closing brace for global namespace here
 
-    /**
-     * Stub class for SMO_Social\Admin\Views\MediaLibrary
-     * This provides type hints for Intelephense when the actual view file is included
-     */
-    namespace SMO_Social\Admin\Views {
-        if (!class_exists('SMO_Social\Admin\Views\MediaLibrary')) {
-            class MediaLibrary {
-                /**
-                 * Render the media library interface
-                 *
-                 * @return void
-                 */
-                public function render() {
-                    // Stub implementation for Intelephense
-                    echo '<div class="wrap"><h1>Media Library</h1><p>Media library interface would be rendered here.</p></div>';
-                }
+/**
+ * Stub class for SMO_Social\Admin\Views\MediaLibrary
+ * This provides type hints for Intelephense when the actual view file is included
+ */
+namespace SMO_Social\Admin\Views {
+    if (!class_exists('SMO_Social\Admin\Views\MediaLibrary')) {
+        class MediaLibrary {
+            /**
+             * Render the media library interface
+             *
+             * @return void
+             */
+            public function render() {
+                // Stub implementation for Intelephense
+                echo '<div class="wrap"><h1>Media Library</h1><p>Media library interface would be rendered here.</p></div>';
             }
         }
     }
