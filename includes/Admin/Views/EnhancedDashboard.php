@@ -51,8 +51,8 @@ class EnhancedDashboard
      */
     public static function get_recent_video_views()
     {
-        // Mock data - in real implementation, this would come from analytics
-        return rand(50, 200);
+        // No real video analytics source yet: 0 unless demo mode is enabled.
+        return \SMO_Social\Core\DemoData::rand(50, 200);
     }
 
     /**
@@ -76,7 +76,10 @@ class EnhancedDashboard
      */
     public static function get_popular_templates()
     {
-        // Mock data - in real implementation, this would come from database
+        // Placeholder templates only in demo mode.
+        if (!\SMO_Social\Core\DemoData::enabled()) {
+            return array();
+        }
         return array(
             array(
                 'id' => 1,
@@ -107,8 +110,12 @@ class EnhancedDashboard
      */
     public static function get_templates_count()
     {
-        // Mock data - in real implementation, this would count from database
-        return 15;
+        global $wpdb;
+        $table = $wpdb->prefix . 'smo_post_templates';
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
+            return 0;
+        }
+        return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}");
     }
 
     /**

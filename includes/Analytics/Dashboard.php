@@ -78,7 +78,7 @@ class Dashboard {
             return;
         }
 
-        wp_enqueue_script('chart-js', 'https://cdn.jsdelivr.net/npm/chart.js', array(), '3.9.1', true);
+        wp_enqueue_script('chart-js', SMO_SOCIAL_PLUGIN_URL . 'assets/vendor/chartjs/chart.umd.js', array(), '4.4.1', true);
         wp_enqueue_script('smo-analytics-dashboard', SMO_SOCIAL_PLUGIN_URL . 'assets/js/analytics-dashboard.js', array('jquery', 'chart-js'), SMO_SOCIAL_VERSION, true);
         wp_enqueue_style('smo-analytics-dashboard', SMO_SOCIAL_PLUGIN_URL . 'assets/css/analytics-dashboard.css', array(), SMO_SOCIAL_VERSION);
 

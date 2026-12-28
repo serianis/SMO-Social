@@ -33,11 +33,12 @@ class DashboardAjax extends BaseAjaxHandler {
         }
 
         // Gather statistics from various sources
+        $demo = \SMO_Social\Core\DemoData::enabled();
         $stats = [
-            'total_reach' => '12.5K', // Mock for now
-            'engagement' => '5.2%',   // Mock
+            'total_reach' => $demo ? '12.5K' : '0',
+            'engagement' => $demo ? '5.2%' : '0%',
             'scheduled' => 0,
-            'response_time' => '1.2h' // Mock
+            'response_time' => $demo ? '1.2h' : '-'
         ];
         
         // Get real scheduled count if possible
@@ -63,19 +64,20 @@ class DashboardAjax extends BaseAjaxHandler {
             return;
         }
 
-        // Mock data for chart
+        // Real per-day series is not wired yet: zeros unless demo mode is explicitly enabled.
+        $demo = \SMO_Social\Core\DemoData::enabled();
         $data = [
             'labels' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
             'datasets' => [
                 [
                     'label' => __('Views', 'smo-social'),
-                    'data' => [120, 190, 300, 500, 200, 300, 450],
+                    'data' => $demo ? [120, 190, 300, 500, 200, 300, 450] : array_fill(0, 7, 0),
                     'borderColor' => '#3b82f6',
                     'tension' => 0.4
                 ],
                 [
                     'label' => __('Engagement', 'smo-social'),
-                    'data' => [20, 30, 50, 80, 40, 60, 90],
+                    'data' => $demo ? [20, 30, 50, 80, 40, 60, 90] : array_fill(0, 7, 0),
                     'borderColor' => '#10b981',
                     'tension' => 0.4
                 ]
