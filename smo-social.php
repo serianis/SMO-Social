@@ -2,11 +2,11 @@
 /**
  * Plugin Name: SMO Social
  * Plugin URI: https://github.com/serianis/SMO-Social
- * Description: A comprehensive social media optimization plugin supporting 30+ platforms with AI-powered features, scheduling, analytics, and more. Completely free and modular.
+ * Description: A comprehensive social media optimization plugin supporting 30+ platforms with AI-powered features, scheduling, analytics, and more. Proprietary, personal use only.
  * Version: 2.0.0
  * Author: Stelios Theodoridis
- * License: GPL-3.0-or-later
- * License URI: https://www.gnu.org/licenses/gpl-3.0.html
+ * License: Proprietary - Personal Use Only, No Commercial Use, Permission of Owner Required
+ * License URI: https://github.com/serianis/SMO-Social/blob/feat/greenfield-architecture/LICENSE
  * Text Domain: smo-social
  * Requires at least: 5.0
  * Tested up to: 6.4
