@@ -103,7 +103,8 @@ class EngagementMetricsWidget extends BaseWidget {
         $timeframe = isset($settings['timeframe']) ? $settings['timeframe'] : '30d';
         $cache_key = 'smo_engagement_metrics_' . $timeframe . '_' . get_current_user_id();
 
-        return $this->get_cached_data($cache_key, 600, function() use ($timeframe) {
+        $r = function ($min, $max) { return \SMO_Social\Core\DemoData::rand($min, $max); };
+        return $this->get_cached_data($cache_key, 600, function() use ($timeframe, $r) {
             global $wpdb;
 
             $analytics_table = $wpdb->prefix . 'smo_analytics';
@@ -113,10 +114,10 @@ class EngagementMetricsWidget extends BaseWidget {
             $start_date = date('Y-m-d', strtotime("-{$days} days"));
 
             // Mock engagement data (in production, this would come from analytics table)
-            $total_likes = rand(1000, 5000);
-            $total_shares = rand(500, 2000);
-            $total_comments = rand(200, 1000);
-            $engagement_rate = rand(30, 80) / 10;
+            $total_likes = $r(1000, 5000);
+            $total_shares = $r(500, 2000);
+            $total_comments = $r(200, 1000);
+            $engagement_rate = $r(30, 80) / 10;
 
             // Generate trend data
             $dates = array();
@@ -127,9 +128,9 @@ class EngagementMetricsWidget extends BaseWidget {
             for ($i = $days; $i >= 0; $i--) {
                 $date = date('Y-m-d', strtotime("-{$i} days"));
                 $dates[] = date('M j', strtotime($date));
-                $likes_data[] = rand(10, 100);
-                $shares_data[] = rand(5, 50);
-                $comments_data[] = rand(2, 20);
+                $likes_data[] = $r(10, 100);
+                $shares_data[] = $r(5, 50);
+                $comments_data[] = $r(2, 20);
             }
 
             return array(
@@ -138,25 +139,25 @@ class EngagementMetricsWidget extends BaseWidget {
                         'icon' => '👍',
                         'value' => $total_likes,
                         'label' => __('Total Likes', 'smo-social'),
-                        'change' => rand(-10, 15)
+                        'change' => $r(-10, 15)
                     ),
                     array(
                         'icon' => '🔄',
                         'value' => $total_shares,
                         'label' => __('Total Shares', 'smo-social'),
-                        'change' => rand(-5, 10)
+                        'change' => $r(-5, 10)
                     ),
                     array(
                         'icon' => '💬',
                         'value' => $total_comments,
                         'label' => __('Total Comments', 'smo-social'),
-                        'change' => rand(-8, 12)
+                        'change' => $r(-8, 12)
                     ),
                     array(
                         'icon' => '📈',
                         'value' => $engagement_rate,
                         'label' => __('Engagement Rate', 'smo-social'),
-                        'change' => rand(-3, 8)
+                        'change' => $r(-3, 8)
                     )
                 ),
                 'chart' => array(

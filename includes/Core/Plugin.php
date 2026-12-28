@@ -104,6 +104,10 @@ class Plugin {
     }
 
     public function enqueue_frontend_scripts() {
+        // Opt-in only: avoids a script + token query on every public page.
+        if (!apply_filters('smo_social_enable_frontend_realtime', false)) {
+            return;
+        }
         // Enqueue real-time features on frontend if user is logged in
         if (is_user_logged_in()) {
             wp_enqueue_script('smo-realtime', SMO_SOCIAL_PLUGIN_URL . 'assets/js/smo-realtime.js', array('jquery'), SMO_SOCIAL_VERSION, true);

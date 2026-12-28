@@ -69,8 +69,8 @@ class ContentImportWidget extends BaseWidget {
 
         return $this->get_cached_data($cache_key, 300, function() {
             return array(
-                'imported_today' => rand(0, 10),
-                'total_imported' => rand(50, 200)
+                'imported_today' => \SMO_Social\Core\DemoData::rand(0, 10),
+                'total_imported' => \SMO_Social\Core\DemoData::rand(50, 200)
             );
         });
     }
