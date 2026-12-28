@@ -32,6 +32,8 @@
 /*debug*.php
 /*setup*.php
 /*test*.php
+/test-*
+/test_*
 /*fix*.php
 /check-*.php
 /check_*.php
