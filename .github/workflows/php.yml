@@ -36,7 +36,11 @@ jobs:
         run: composer update --no-interaction --prefer-dist --no-progress
       - name: Lint all PHP files
         run: |
-          find . -path ./vendor -prune -o -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+          status=0
+          while IFS= read -r -d '' file; do
+            php -l "$file" || status=1
+          done < <(find . -path ./vendor -prune -o -type f -name '*.php' -print0)
+          exit $status
       - name: Run offline greenfield test
         run: php tests/greenfield_offline_test.php
       - name: Run PHPUnit
