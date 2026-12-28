@@ -5,8 +5,8 @@ Requires at least: 5.0
 Tested up to: 6.4
 Stable tag: 2.0.0
 Requires PHP: 8.2
-License: GPL-3.0-or-later
-License URI: https://www.gnu.org/licenses/gpl-3.0.html
+License: Proprietary - Personal Use Only, No Commercial Use, Permission of Owner Required
+License URI: https://github.com/serianis/SMO-Social/blob/feat/greenfield-architecture/LICENSE
 
 A comprehensive social media optimization plugin supporting 30+ platforms with AI-powered features, scheduling, analytics, and more.
 
