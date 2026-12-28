@@ -225,7 +225,7 @@ jobs:
           wp plugin install /tmp/dist/smo-social.zip --path=/tmp/wp --allow-root
       - name: Verify clean activation (0 unexpected output) and schema/ALTER migration
         run: |
-          php - <<'PHP'
+          php <<'PHP'
           <?php
           $_SERVER['HTTP_HOST'] = 'localhost';
           $_SERVER['REQUEST_URI'] = '/wp-admin/plugins.php';
@@ -290,7 +290,7 @@ jobs:
           PHP
       - name: Verify zero frontend SMO queries and zero unsolicited frontend scripts
         run: |
-          php - <<'PHP'
+          php <<'PHP'
           <?php
           $_SERVER['HTTP_HOST'] = 'localhost';
           $_SERVER['REQUEST_URI'] = '/';
@@ -319,7 +319,7 @@ jobs:
           PHP
       - name: Verify AJAX Settings Save valid JSON and option allowlist security
         run: |
-          php - <<'PHP'
+          php <<'PHP'
           <?php
           $_SERVER['HTTP_HOST'] = 'localhost';
           $_SERVER['REQUEST_URI'] = '/wp-admin/admin-ajax.php';
@@ -379,7 +379,7 @@ jobs:
           wp plugin check smo-social --categories=security --format=table --path=/tmp/wp --allow-root || true
       - name: Verify clean deactivation and uninstall.php cleanup
         run: |
-          php - <<'PHP'
+          php <<'PHP'
           <?php
           $_SERVER['HTTP_HOST'] = 'localhost';
           $_SERVER['REQUEST_URI'] = '/wp-admin/plugins.php';
