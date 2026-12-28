@@ -15,8 +15,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!function_exists('add_action')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!class_exists('wpdb')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 require_once __DIR__ . '/CacheObjectPool.php';
 require_once __DIR__ . '/ResourceCleanupManager.php';
 

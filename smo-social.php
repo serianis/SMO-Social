@@ -10,12 +10,11 @@
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: smo-social
  * Requires at least: 5.0
- * Tested up to: 7.2
  * Requires PHP: 8.2
  */
 
 // Prevent direct access
-if (!defined('ABSPATH') && !defined('SMO_SOCIAL_STANDALONE')) {
+if (!defined('ABSPATH')) {
     exit;
 }
 
@@ -411,36 +410,7 @@ function smo_social_deactivate() {
     }
 }
 
-// Uninstall hook
-if (smo_social_is_wordpress()) {
-    register_uninstall_hook(__FILE__, 'smo_social_uninstall');
-}
-function smo_social_uninstall() {
-    // Complete uninstall process
-    // Note: Database cleanup would typically be handled by the uninstall procedure
-    // This is called when the plugin is completely removed from WordPress
-    
-    // Cleanup Real-Time system data on uninstall
-    if (smo_social_is_wordpress()) {
-        if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php')) {
-            try {
-                require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php';
-                if (class_exists('SMO_Social\\RealTime\\RealTimeManager')) {
-                    $real_time_manager = new \SMO_Social\RealTime\RealTimeManager();
-                    // Force cleanup all data
-                    $real_time_manager->cleanup_on_deactivation();
-                }
-            } catch (Exception $e) {
-                error_log("SMO Social: Error cleaning up Real-Time system on uninstall: " . $e->getMessage());
-            }
-        }
-    }
-    
-    // Log uninstall in standalone mode
-    if (!smo_social_is_wordpress()) {
-        error_log("SMO Social Plugin uninstalled in standalone mode");
-    }
-}
+// Uninstall is handled by uninstall.php
 
 
 // --- SMO-Social Greenfield Architecture Wiring (feature flag OFF by default) ---

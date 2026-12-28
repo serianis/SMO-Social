@@ -896,7 +896,7 @@ class AudienceDemographicsModal {
         </script>
         
         <!-- Include Chart.js for interactive charts -->
-        <script src="<?php echo esc_url(SMO_SOCIAL_PLUGIN_URL . 'assets/vendor/chartjs/chart.umd.js'); ?>"></script>
+        <?php wp_enqueue_script('chart-js', SMO_SOCIAL_PLUGIN_URL . 'assets/vendor/chartjs/chart.umd.js', array(), '4.4.1', true); ?>
         <?php
         return ob_get_clean();
     }

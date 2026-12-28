@@ -12,7 +12,6 @@
 /tools
 /prototype
 /vendor/bin
-/composer.json
 /composer.lock
 /phpunit.xml.dist
 /phpstan.neon
@@ -49,3 +48,10 @@
 /set_huggingface_key.php
 /clear-cache-instructions.txt
 /SMO_BRANDING_403_T
+/includes/comprehensive-wordpress-stubs.php
+/includes/wordpress-test-stubs.php
+/performance-optimizations/memory-test.php
+/performance-optimizations/simple-memory-test.php
+/includes/SMO_Smoke_Tests.php
+/includes/type-stubs.php
+/includes/global-declarations.php

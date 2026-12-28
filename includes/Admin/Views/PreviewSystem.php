@@ -96,7 +96,7 @@ class PreviewSystem {
         return array(
             'type' => 'timeline',
             'header' => array(
-                'avatar' => 'https://via.placeholder.com/48x48',
+                'avatar' => 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e7eb%22/%3E%3C/svg%3E',
                 'username' => '@yourusername',
                 'display_name' => 'Your Display Name',
                 'verified' => true,
@@ -129,7 +129,7 @@ class PreviewSystem {
         return array(
             'type' => 'feed_post',
             'header' => array(
-                'avatar' => 'https://via.placeholder.com/40x40',
+                'avatar' => 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e7eb%22/%3E%3C/svg%3E',
                 'username' => 'Your Page',
                 'timestamp' => 'Just now',
                 'privacy' => 'Public'
@@ -157,12 +157,12 @@ class PreviewSystem {
      * Instagram preview
      */
     private function generate_instagram_preview($content, $media) {
-        $primary_image = !empty($media) ? $media[0]['url'] : 'https://via.placeholder.com/400x400';
+        $primary_image = !empty($media) ? $media[0]['url'] : 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e7eb%22/%3E%3C/svg%3E';
         
         return array(
             'type' => 'instagram_post',
             'header' => array(
-                'avatar' => 'https://via.placeholder.com/32x32',
+                'avatar' => 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e7eb%22/%3E%3C/svg%3E',
                 'username' => 'yourusername',
                 'verified' => false,
                 'timestamp' => 'Just now'
@@ -194,7 +194,7 @@ class PreviewSystem {
         return array(
             'type' => 'linkedin_post',
             'header' => array(
-                'avatar' => 'https://via.placeholder.com/48x48',
+                'avatar' => 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e7eb%22/%3E%3C/svg%3E',
                 'username' => 'Your Name',
                 'title' => 'Your Professional Title',
                 'timestamp' => 'Just now',
@@ -226,7 +226,7 @@ class PreviewSystem {
         return array(
             'type' => 'mastodon_toot',
             'header' => array(
-                'avatar' => 'https://via.placeholder.com/48x48',
+                'avatar' => 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e7eb%22/%3E%3C/svg%3E',
                 'username' => '@yourusername',
                 'display_name' => 'Your Display Name',
                 'instance' => '@social.example',
@@ -265,7 +265,7 @@ class PreviewSystem {
                 'verified' => false
             ),
             'content' => array(
-                'video_placeholder' => !empty($media) ? $media[0]['url'] : 'https://via.placeholder.com/300x400',
+                'video_placeholder' => !empty($media) ? $media[0]['url'] : 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e7eb%22/%3E%3C/svg%3E',
                 'caption' => $content,
                 'hashtags' => $this->extract_hashtags($content),
                 'sounds' => array('Original Sound')
@@ -721,7 +721,7 @@ class PreviewSystem {
             'url' => $url,
             'title' => 'Link Preview Title',
             'description' => 'Link preview description would be extracted from the webpage.',
-            'image' => 'https://via.placeholder.com/400x200',
+            'image' => 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22200%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e7eb%22/%3E%3C/svg%3E',
             'domain' => parse_url($url, PHP_URL_HOST)
         );
         
@@ -1156,7 +1156,7 @@ class PreviewSystem {
                         url: url,
                         title: 'Preview Title',
                         description: 'Preview description would be extracted from the webpage.',
-                        image: 'https://via.placeholder.com/400x200',
+                        image: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22200%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e7eb%22/%3E%3C/svg%3E',
                         domain: new URL(url).hostname
                     };
                 },
