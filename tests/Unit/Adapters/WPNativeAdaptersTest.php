@@ -15,8 +15,6 @@ namespace SMOSocial\Greenfield\Adapters\TestStubs {
 
 namespace {
     $testWpState = [];
-    function function_exists($func) { return true; }
-    function class_exists($class) { return true; }
     function wp_get_attachment_url($id) { return $id === 999 ? false : "https://example.com/media/{$id}.jpg"; }
     function get_option($option, $default = false) { global $testWpState; return $testWpState['options'][$option] ?? $default; }
     function update_option($option, $value) { global $testWpState; $testWpState['options'][$option] = $value; return true; }
