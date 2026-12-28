@@ -135,7 +135,7 @@ namespace SMOSocial\Tests\Unit\Adapters {
         }
 
         public function testLegacyRoleCheck() {
-            $legacyMock = $this->createMock(RoleManager::class);
+            $legacyMock = $this->createStub(RoleManager::class);
             $legacyMock->method('user_has_permission')->willReturnMap([
                 [10, 'manage_content', true],
                 [99, 'manage_content', false]
@@ -143,7 +143,4 @@ namespace SMOSocial\Tests\Unit\Adapters {
             $adapter = new LegacyRoleCheckAdapter($legacyMock);
             
             $this->assertTrue($adapter->isApproved('1'));
-            $this->assertFalse($adapter->isApproved('2'));
-        }
-    }
-}
+            $this->assertFalse($adapter->isApproved('2')); } public function testGreenfieldOffByDefaultAndForStringFalse() { global $testWpState; $this->assertFalse(\SMOSocial\Greenfield\GreenfieldBootstrap::isEnabled()); foreach (['false', 'off', '0', 'no', ''] as $value) { $testWpState['options']['smo_enable_greenfield'] = $value; $this->assertFalse(\SMOSocial\Greenfield\GreenfieldBootstrap::isEnabled(), $value); } $testWpState['options']['smo_enable_greenfield'] = 'true'; $this->assertTrue(\SMOSocial\Greenfield\GreenfieldBootstrap::isEnabled()); } public function testOptimalSchedulingLegacyOptionRollover() { global $testWpState; $testWpState['options']['smo_social_settings'] = ['optimal_hours' => ['linkedin' => 9]]; $adapter = new WPOptimalSchedulingAdapter(); $best = $adapter->getBestTimeToPost('linkedin', new \DateTimeImmutable('2026-12-28 10:00:00'), new \DateTimeImmutable('2026-12-29 20:00:00')); $this->assertEquals('2026-12-29 09:00:00', $best->format('Y-m-d H:i:s')); } public function testHashtagsLegacySettingsString() { global $testWpState; $testWpState['options']['smo_social_settings'] = ['hashtags' => '#legacy, #parity']; $adapter = new WPHashtagAdapter(); $tags = $adapter->generateHashtags('hello'); $this->assertContains('#legacy', $tags); $this->assertContains('#parity', $tags); } } }
