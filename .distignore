@@ -1,5 +1,7 @@
 # SMO-Social distribution exclusions (wp dist-archive / Plugin Check packaging)
-# Runtime code only: smo-social.php, includes/, assets/, drivers/, templates/, api/, LICENSE, readme.txt
+# Runtime: smo-social.php, includes/, assets/, drivers/, templates/, api/,
+# performance-optimizations/ (required by smo-social.php), vendor/autoload.php
+# + vendor/composer/ (generated in CI package job; greenfield classmap), LICENSE, readme.txt
 /.github
 /.gitignore
 /.gitattributes
@@ -9,7 +11,7 @@
 /tests
 /tools
 /prototype
-/performance-optimizations
+/vendor/bin
 /composer.json
 /composer.lock
 /phpunit.xml.dist
