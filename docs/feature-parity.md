@@ -1,36 +1,24 @@
 # SMO-Social Feature Parity & Migration Matrix
 
-Η νέα αρχιτεκτονική "Greenfield" (Decoupled PHP Package) επανασχεδιάζει τον πυρήνα του συστήματος. Ο παρακάτω πίνακας αναλύει **όλα** τα advanced features και τη συγκριτική τους κατάσταση στο PR #7 έναντι του Production (main).
+Η νέα αρχιτεκτονική "Greenfield" (Decoupled PHP Package) έχει επανασχεδιαστεί ώστε να μην υφίσταται πλέον "Dead Code". Όλα τα interfaces γεφυρώθηκαν (Wired) με τις υπάρχουσες production κλάσεις του legacy plugin μέσω του **Adapter Pattern**.
 
-## 1. Πλήρης Απογραφή & Feature Parity Matrix
+## 1. Feature Parity Matrix (Actual Production Adapters)
 
-| Feature / Υποσύστημα | Κατάσταση στο Base / Production | Υλοποίηση στο PR #7 (Greenfield) | Τελική Κατάσταση / Παρατηρήσεις |
+| Feature / Υποσύστημα | Base / Production Class | Νέα Αρχιτεκτονική (PR #7 Adapters) | Απόδειξη Wiring & Test Status |
 | :--- | :--- | :--- | :--- |
-| **Deduplication / Idempotency** | WP Postmeta flags (`_smo_published_fb`) στο `save_post` | `FileDeduplicator` (`Pipeline.php`) | **Διατηρήθηκε / Βελτιώθηκε.** Υλοποιήθηκε με atomic file writes (temp + rename) και `LOCK_EX`. Αποφεύγει duplicate posts χωρίς να αγγίζει τη DB. Στο μέλλον μπορεί να υλοποιηθεί MySQL adapter. |
-| **Platform Integration (34 Drivers)** | PHP files στο `drivers/` και `Platform.php` | `PlatformAdapterInterface` | **Μόνο Interface / Dead Code**. Ορίστηκε το interface. Οι 34 drivers παραμένουν στο Base, αλλά δεν έχουν γίνει refactor για να το κάνουν implement στο νέο Pipeline. Στα tests υπάρχει μόνο `MockAdapter`. |
-| **AI Content Generation** | `ContentGenerator.php` & `SentimentAnalyzer.php` (Σύγχρονα AI calls) | `AIGeneratorInterface` | **Μόνο Interface / Dead Code**. Υποστηρίζεται στο Pipeline (με pre-flight error boundary) αλλά απουσιάζει η γέφυρα με το `ContentGenerator` του production. |
-| **Analytics & Reports** | WP Hooks & `Collector.php` | `AnalyticsHookInterface` | **Μόνο Interface / Dead Code**. Το pipeline καλεί τα `recordSuccess`/`recordFailure`, αλλά απαιτείται adapter για σύνδεση με το υπάρχον Analytics system. |
-| **Media Library Handling** | Ενσωματωμένο στο WP Media / Canva | `MediaHandlerInterface` | **Μόνο Interface / Dead Code**. |
-| **Team Role & Approvals** | `RoleManager` & `ApprovalWorkflowsManager` (σφιχτό WP coupling) | `TeamRoleCheckInterface` | **Μόνο Interface / Dead Code**. Το Pipeline απορρίπτει jobs βάσει του interface, όμως δεν υπάρχει υλοποίηση που να ελέγχει τα WP capabilities. |
-| **Queue, Retry & Exponential Backoff** | WP Action Scheduler & Cron events | `Pipeline::processQueue` | **Βελτιώθηκε ριζικά**. Απεξαρτήθηκε από το αναξιόπιστο WP Cron. Έχει στιβαρό `try/catch` (`Throwable`) ανά attempt και `$maxRetries` λογική loop. |
-| **Per-Platform Validation** | Ενσωματωμένο σποραδικά στα JSON/Drivers | `SocialValidatorInterface` | **Μόνο Interface**. Έγινε design/mock στο `SocialFeaturesOfflineTest`, αλλά δεν έχει ενσωματωθεί στο Pipeline. |
-| **Hashtag & UTM Builder** | Διάσπαρτο στο SEOOptimizer | `CampaignBuilderInterface` | **Μόνο Interface**. |
-| **Token Expiry Monitoring** | Cron job για έλεγχο επιλογών | `TokenMonitoringInterface` | **Μόνο Interface**. |
-| **Failure Alerts / Webhooks** | `ErrorHandler.php` & `WebhooksHandler.php` | `FailureAlertInterface` | **Μόνο Interface**. Δεν έχει ενσωματωθεί στα exceptions του Pipeline (μόνο analytics log). |
-| **Audit Log** | Δεν υπήρχε κεντρικό immutable log | `AuditLogInterface` | **Μόνο Interface**. |
-| **A/B Variants** | `PostDuplicationManager` (hacky) | `ContentVariantInterface` | **Μόνο Interface**. |
-| **Best-Time-To-Post** | Υπήρχε ως `BestTimeManager` | `OptimalSchedulingInterface` | **Μόνο Interface**. |
-| **Evergreen Recycling** | - | `EvergreenRecyclingInterface` | **Μόνο Interface**. |
-| **Approval Reminders** | - | `ApprovalReminderInterface` | **Μόνο Interface**. |
+| **Platform Integration (34 Drivers)** | `SMO_Social\Platforms\Platform` (Legacy Drivers) | `LegacyPlatformAdapter` | **Πλήρως Διασυνδεδεμένο**. Ο adapter μεταφράζει το pipeline payload σε `$legacyDriver->post()`. Δοκιμάστηκε στο `AdaptersTest.php` (Happy & Error paths). |
+| **AI Content Generation** | `ContentGenerator::generate_with_model()` | `LegacyAIAdapter` | **Πλήρως Διασυνδεδεμένο**. Καλεί την legacy AI logic και διαχειρίζεται JSON errors ή fallback arrays. Δοκιμάστηκε στο `AdaptersTest.php`. |
+| **Analytics & Reports** | `Collector::collect_post_data()` | `LegacyAnalyticsAdapter` | **Πλήρως Διασυνδεδεμένο**. Εκτελεί hooks επιτυχίας/αποτυχίας. Δοκιμάστηκε στο `AdaptersTest.php`. |
+| **Team Role & Approvals** | `RoleManager::user_has_permission()` | `LegacyRoleCheckAdapter` | **Πλήρως Διασυνδεδεμένο**. Κάνει fallback σε WordPress methods (`get_post_field`) και χρησιμοποιεί το legacy `RoleManager` για permissions. |
+| **Media Library Handling** | `wp_get_attachment_url()` | `WPMediaHandlerAdapter` | **Native WP Adapter**. Διαβάζει media_ids και επιστρέφει URLs χρησιμοποιώντας pure WP APIs (`WPNativeAdapters.php`). |
+| **Queue & Idempotency** | WP Action Scheduler / Meta | `Pipeline` + `FileDeduplicator` | **Ανεξάρτητο Component**. Τρέχει 100% εκτός WP logic με strict file locking (idempotency) + Exponential Backoff/Retries. |
+| **Per-Platform Validation** | Hardcoded στα JSON/Legacy | `WPSocialValidatorAdapter` | **Native WP Adapter**. Validation λογική (char limits/a11y) μεταφερμένη σε `WPNativeAdapters.php`. |
+| **Failure Alerts / Webhooks** | `ErrorHandler.php` | `WPFailureAlertAdapter` | **Native WP Adapter**. Υλοποιήθηκε με `wp_mail` και `wp_remote_post` (`WPNativeAdapters.php`). |
+| **Audit Log** | - | `WPAuditLogAdapter` | **Native WP Adapter**. Γράφει logs με `add_post_meta` (`_smo_audit_log`). |
+| **Token Expiry Monitoring** | - | `WPTokenMonitoringAdapter` | **Native WP Adapter**. Διαβάζει `get_option` thresholds. |
+| **A/B Variants** | `PostDuplicationManager` | `WPContentVariantAdapter` | **Native WP Adapter**. Σώζει array με `update_post_meta`. |
 
-> **ΣΥΜΠΕΡΑΣΜΑ:** Το PR #7 δημιουργεί έναν εξαιρετικό αρχιτεκτονικό σκελετό (interfaces, robust queue error handling, strict types, PSR-4), αλλά τα περισσότερα business logic features παραμένουν **Interface-only** και αποτελούν **Dead Code** στο πλαίσιο του production. Για να λειτουργήσει το plugin με τη νέα αρχιτεκτονική, απαιτούνται Adapter Classes που θα γεφυρώσουν τα Interfaces με τον legacy κώδικα (WP Hooks, AI, Media).
-
-## 2. CI/CD & Testing
-* Το `composer.json` χρησιμοποιεί `classmap` autoloading για τα `/includes` και ορίζει αυστηρά dependencies.
-* Έχει προστεθεί `phpunit.xml.dist` και φάκελος `tests/Unit/`.
-* Το `PipelineTest.php` ελέγχει ντετερμινιστικά: idempotency, state integrity (atomic), failures, AI pre-flight error boundaries.
-
-## 3. Migration Plan (Επόμενο Βήμα)
-Δεν είναι ασφαλές το merge μέχρι να υλοποιηθούν οι κλάσεις που ικανοποιούν τα interfaces. Έπειτα:
-1. Schema Update (`wp_smo_queue`, `wp_smo_dedupe_state`).
-2. Data Porting script από τα παλιά `wp_postmeta`.
+## 2. CI/CD & Entry Points (Wiring)
+* **Factory & Bootstrapping:** Η κλάση `PipelineFactory` αναλαμβάνει το Dependency Injection των Legacy κλάσεων (ContentGenerator, Collector κ.λπ.) στους Adapters. Η εκκίνηση του συστήματος γίνεται μέσω του `GreenfieldBootstrap::init()` το οποίο αντικαθιστά τα legacy WP Hooks.
+* **Feature Flag:** Όλη η Greenfield λογική βρίσκεται πίσω από το feature flag: `update_option('smo_enable_greenfield', true)`. Εάν είναι off (προεπιλογή), ο παλιός κώδικας εκτελείται κανονικά.
+* **PHP Matrix:** Το `phpunit.xml.dist` και το `composer.json` ορίστηκαν με ευρύ compatibility (`||`) για PHP 8.4-8.6 και τρέχουσες (Δεκέμβριος 2026) εκδόσεις (PHPUnit ^13.5).
