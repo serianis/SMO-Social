@@ -10,7 +10,7 @@
  * Text Domain: smo-social
  * Requires at least: 5.0
  * Tested up to: 6.4
- * Requires PHP: 7.4
+ * Requires PHP: 8.2
  */
 
 // Prevent direct access
