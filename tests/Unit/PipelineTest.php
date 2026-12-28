@@ -76,7 +76,7 @@ class PipelineTest extends TestCase {
         $dedupe = new FileDeduplicator($this->tempFile);
         
         $roleCheck = $this->createMock(TeamRoleCheckInterface::class);
-        $roleCheck->method('isApproved')->with('999')->willReturn(false);
+        $roleCheck->expects($this->once())->method('isApproved')->with('999')->willReturn(false);
 
         $adapter = $this->createMock(PlatformAdapterInterface::class);
         $adapter->expects($this->never())->method('post');
