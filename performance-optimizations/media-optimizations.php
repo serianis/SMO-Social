@@ -1,4 +1,5 @@
 <?php
+namespace SMO_Social\Performance\Media;
 /**
  * Media Processing and Image Handling Optimizations for SMO Social Plugin
  *
@@ -22,7 +23,7 @@ if (!defined('ABSPATH') && !defined('SMO_SOCIAL_STANDALONE')) {
     wp_die(__('Access denied', 'smo-social'));
 }
 
-namespace SMO_Social\Performance\Media;
+
 
 /**
  * Media Processing Optimizations Class
