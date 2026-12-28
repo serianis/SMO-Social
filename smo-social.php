@@ -279,6 +279,19 @@ if (smo_social_is_wordpress()) {
     register_activation_hook(__FILE__, 'smo_social_activate');
 }
 function smo_social_activate() {
+    // Capture any stray output so activation never emits "unexpected output"; log it for diagnosis.
+    ob_start();
+    try {
+        smo_social_activate_inner();
+    } finally {
+        $smo_stray_output = ob_get_clean();
+        if ($smo_stray_output !== '' && $smo_stray_output !== false) {
+            error_log('SMO Social: suppressed ' . strlen($smo_stray_output) . ' chars of output during activation: ' . substr(wp_strip_all_tags($smo_stray_output), 0, 500));
+        }
+    }
+}
+
+function smo_social_activate_inner() {
     // Initialize Integration System
     if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php')) {
         require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php';
@@ -314,6 +327,15 @@ function smo_social_activate() {
     if (!smo_social_is_wordpress()) {
         error_log("SMO Social Plugin activated in standalone mode");
     }
+}
+
+// Run idempotent schema migration for existing installs after plugin updates.
+if (smo_social_is_wordpress() && function_exists('add_action')) {
+    add_action('admin_init', function () {
+        if (class_exists('SMO_Social\\Core\\Activator')) {
+            \SMO_Social\Core\Activator::maybe_upgrade();
+        }
+    });
 }
 
 // Deactivation hook
