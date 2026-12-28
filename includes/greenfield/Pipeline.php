@@ -6,17 +6,11 @@ namespace SMOSocial\Greenfield;
 use Exception;
 use Throwable;
 
-/**
- * Interface for deduplication (Idempotency)
- */
 interface DeduplicatorInterface {
     public function isPublished(string $postId, string $platform): bool;
     public function markPublished(string $postId, string $platform): void;
 }
 
-/**
- * Interfaces for Feature Parity (AI, Analytics, Media, Roles)
- */
 interface AIGeneratorInterface {
     public function enhancePayload(array $payload): array;
 }
@@ -34,9 +28,6 @@ interface TeamRoleCheckInterface {
     public function isApproved(string $postId): bool;
 }
 
-/**
- * File-based Deduplicator for offline testing and scaffolding.
- */
 class FileDeduplicator implements DeduplicatorInterface {
     private string $stateFile;
     private array $state;
@@ -47,28 +38,38 @@ class FileDeduplicator implements DeduplicatorInterface {
     }
 
     private function loadState(): array {
-        if (file_exists($this->stateFile)) {
-            $content = file_get_contents($this->stateFile);
-            if ($content !== false) {
-                $decoded = json_decode($content, true);
-                if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-                    return $decoded;
-                }
-            }
+        if (!file_exists($this->stateFile)) {
+            return [];
         }
-        return [];
+        $content = file_get_contents($this->stateFile);
+        if ($content === false) {
+            return [];
+        }
+        $decoded = json_decode($content, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+            return []; // Επαναφορά σε κενό state αντί για corrupt
+        }
+        return $decoded;
     }
 
     private function saveState(): void {
         $dir = dirname($this->stateFile);
-        if ($dir && !is_dir($dir)) {
-            if (!mkdir($dir, 0777, true) && !is_dir($dir)) {
+        if (!is_dir($dir)) {
+            // Χρήση 0755 αντί για 0777 για λόγους ασφαλείας
+            if (!mkdir($dir, 0755, true) && !is_dir($dir)) {
                 throw new \RuntimeException(sprintf('Directory "%s" was not created', $dir));
             }
         }
-        $result = file_put_contents($this->stateFile, json_encode($this->state, JSON_PRETTY_PRINT));
+        
+        // Atomic write: write to temp file with flock, then rename
+        $tmpFile = $this->stateFile . '.' . uniqid('tmp', true);
+        $result = file_put_contents($tmpFile, json_encode($this->state, JSON_PRETTY_PRINT), LOCK_EX);
         if ($result === false) {
-            throw new \RuntimeException("Failed to write state to file: {$this->stateFile}");
+            throw new \RuntimeException("Failed to write temporary state file");
+        }
+        if (!rename($tmpFile, $this->stateFile)) {
+            unlink($tmpFile);
+            throw new \RuntimeException("Failed to atomically rename temporary state file to {$this->stateFile}");
         }
     }
 
@@ -87,17 +88,11 @@ class FileDeduplicator implements DeduplicatorInterface {
     }
 }
 
-/**
- * Interface for Platform Adapters
- */
 interface PlatformAdapterInterface {
     public function getName(): string;
     public function post(array $payload): bool;
 }
 
-/**
- * Mock Adapter for offline tests
- */
 class MockAdapter implements PlatformAdapterInterface {
     private string $name;
     private bool $shouldFail;
@@ -121,9 +116,6 @@ class MockAdapter implements PlatformAdapterInterface {
     }
 }
 
-/**
- * Mock implementation of parity features for testing
- */
 class MockParityFeatures implements AIGeneratorInterface, AnalyticsHookInterface, MediaHandlerInterface, TeamRoleCheckInterface {
     public array $analyticsLog = [];
 
@@ -142,13 +134,10 @@ class MockParityFeatures implements AIGeneratorInterface, AnalyticsHookInterface
         return $payload;
     }
     public function isApproved(string $postId): bool {
-        return $postId !== 'blocked_id'; // Mock logic
+        return $postId !== 'blocked_id';
     }
 }
 
-/**
- * Core Pipeline for handling the queue
- */
 class Pipeline {
     /** @var PlatformAdapterInterface[] */
     private array $adapters;
@@ -200,38 +189,38 @@ class Pipeline {
                 continue;
             }
 
-            // 1. Team Approval Check
-            if ($this->roleChecker !== null && !$this->roleChecker->isApproved($postId)) {
-                $this->log("Item {$postId} is not approved by team. Skipping.");
+            try {
+                if ($this->roleChecker !== null && !$this->roleChecker->isApproved($postId)) {
+                    $this->log("Item {$postId} is not approved by team. Skipping.");
+                    continue;
+                }
+
+                if ($this->aiGenerator !== null) {
+                    $item = $this->aiGenerator->enhancePayload($item);
+                }
+
+                if ($this->mediaHandler !== null) {
+                    $item = $this->mediaHandler->processMedia($item);
+                }
+            } catch (Throwable $e) {
+                // Εάν σπάσει το AI/Media προ-στάδιο, διακόπτουμε πριν προσπαθήσει να δημοσιεύσει
+                $this->log("Pre-processing failed for {$postId}: " . $e->getMessage());
                 continue;
-            }
-
-            // 2. AI Enhancement
-            if ($this->aiGenerator !== null) {
-                $item = $this->aiGenerator->enhancePayload($item);
-            }
-
-            // 3. Media Processing
-            if ($this->mediaHandler !== null) {
-                $item = $this->mediaHandler->processMedia($item);
             }
 
             foreach ($this->adapters as $adapter) {
                 $platform = $adapter->getName();
 
-                // 4. Deduplication Check
                 if ($this->deduplicator->isPublished($postId, $platform)) {
                     $this->log("Skipping {$postId} for {$platform} (already published).");
                     continue;
                 }
 
-                // 5. Dry Run
                 if ($this->dryRun) {
                     $this->log("[DRY-RUN] Would post {$postId} to {$platform}.");
                     continue;
                 }
 
-                // 6. Execution with Retry
                 $success = false;
                 for ($attempt = 1; $attempt <= $this->maxRetries; $attempt++) {
                     try {
@@ -239,7 +228,11 @@ class Pipeline {
                         if ($success) {
                             $this->deduplicator->markPublished($postId, $platform);
                             if ($this->analytics !== null) {
-                                $this->analytics->recordSuccess($postId, $platform);
+                                try {
+                                    $this->analytics->recordSuccess($postId, $platform);
+                                } catch (Throwable $e) {
+                                    $this->log("Analytics hook failed after success for {$platform}: " . $e->getMessage());
+                                }
                             }
                             $this->log("Success: {$postId} on {$platform}.");
                             break;
@@ -247,7 +240,11 @@ class Pipeline {
                     } catch (Throwable $e) {
                         $this->log("Attempt {$attempt} failed for {$platform}: " . $e->getMessage());
                         if ($attempt === $this->maxRetries && $this->analytics !== null) {
-                            $this->analytics->recordFailure($postId, $platform, $e->getMessage());
+                            try {
+                                $this->analytics->recordFailure($postId, $platform, $e->getMessage());
+                            } catch (Throwable $e2) {
+                                $this->log("Analytics failure hook failed for {$platform}: " . $e2->getMessage());
+                            }
                         }
                     }
                 }
