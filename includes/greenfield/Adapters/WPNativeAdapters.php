@@ -144,12 +144,8 @@ class WPContentVariantAdapter implements ContentVariantInterface {
 class WPOptimalSchedulingAdapter implements OptimalSchedulingInterface {
     public function getBestTimeToPost(string $platform, DateTimeImmutable $windowStart, DateTimeImmutable $windowEnd): DateTimeImmutable {
         if (!function_exists('get_option')) return $windowStart;
-        $optimalHour = (int)get_option("smo_optimal_hour_{$platform}", 14);
-        $best = $windowStart->setTime($optimalHour, 0);
-        if ($best < $windowStart || $best > $windowEnd) {
-            return $windowStart;
-        }
-        return $best;
+        $settings = get_option('smo_social_settings', []); $legacyHour = is_array($settings) ? ($settings["optimal_hour_{$platform}"] ?? ($settings['optimal_hours'][$platform] ?? null)) : null; $optimalHour = max(0, min(23, (int)($legacyHour ?? get_option("smo_optimal_hour_{$platform}", 14))));
+        for ($day = $windowStart; $day <= $windowEnd; $day = $day->modify('+1 day')) { $best = $day->setTime($optimalHour, 0); if ($best >= $windowStart && $best <= $windowEnd) { return $best; } } return $windowStart;
     }
 }
 
