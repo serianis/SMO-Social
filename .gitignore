@@ -52,3 +52,7 @@ test-*.php
 # Configuration files that might contain sensitive data
 *.config.php
 composer.lock
+
+# Local config and packaged archives
+.smo-social-config.php
+*.zip
