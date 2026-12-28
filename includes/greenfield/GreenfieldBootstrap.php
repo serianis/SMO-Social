@@ -5,20 +5,30 @@ namespace SMOSocial\Greenfield;
 
 /**
  * GreenfieldBootstrap
- * 
+ *
  * Entry point integration with existing WordPress plugin.
  * Bound by a feature flag 'smo_enable_greenfield' (default: false).
  */
 class GreenfieldBootstrap {
-    public static function init(): void {
+    /**
+     * The greenfield pipeline is OFF unless the option holds an
+     * explicitly truthy value. String values such as 'false', '0',
+     * 'off' and 'no' (as stored by some settings screens / WP-CLI)
+     * must not enable it, so do not rely on a plain (bool) cast.
+     */
+    public static function isEnabled(): bool {
         if (!function_exists('get_option')) {
-            return;
+            return false;
         }
+        $value = get_option('smo_enable_greenfield', false);
+        if (is_bool($value)) {
+            return $value;
+        }
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN);
+    }
 
-        // Feature Flag: Off by default.
-        // Admins can enable via: update_option('smo_enable_greenfield', true);
-        $isGreenfieldEnabled = get_option('smo_enable_greenfield', false);
-        if (!$isGreenfieldEnabled) {
+    public static function init(): void {
+        if (!self::isEnabled()) {
             return;
         }
 
@@ -33,7 +43,7 @@ class GreenfieldBootstrap {
      */
     public static function handlePublishingViaGreenfield(int $postId, array $drivers): void {
         $pipeline = PipelineFactory::createPipeline($drivers);
-        
+
         // Translate WP Post into a Greenfield Queue Item
         $queueItem = [
             'id' => (string)$postId,
