@@ -3,56 +3,58 @@ namespace SMO_Social\Core;
 
 class Plugin {
     public function init() {
-        // Initialize admin interface with error handling
-        if (class_exists('\SMO_Social\Admin\Admin')) {
+        $is_admin_or_ajax = !function_exists('is_admin')
+            || is_admin()
+            || (function_exists('wp_doing_ajax') && wp_doing_ajax());
+
+        // Initialize admin interface only in admin / AJAX contexts
+        if ($is_admin_or_ajax && class_exists('\SMO_Social\Admin\Admin')) {
             try {
                 new \SMO_Social\Admin\Admin();
             } catch (\Exception $e) {
                 error_log('SMO Social: Error initializing Admin class: ' . $e->getMessage());
-                // Continue initialization even if Admin fails
             }
-        } else {
-            error_log('SMO Social: Admin class not found');
         }
 
-        // Initialize API handlers
-        new \SMO_Social\API\API();
+        // Initialize API handlers lazily on rest_api_init (or immediately outside WP)
+        if (function_exists('add_action')) {
+            add_action('rest_api_init', function () {
+                new \SMO_Social\API\API();
+            }, 5);
+        } else {
+            new \SMO_Social\API\API();
+        }
 
-        // Initialize platforms
-        new \SMO_Social\Platforms\Manager();
+        // Platforms\Manager and AI\Manager::getInstance() are already lazy-loaded on demand;
+        // do not instantiate them eagerly on every request.
 
-        // Initialize AI features
-        \SMO_Social\AI\Manager::getInstance();
-
-        // Initialize scheduling
+        // Initialize scheduling (cron hooks)
         new \SMO_Social\Scheduling\Scheduler();
 
-        // Initialize analytics
-        new \SMO_Social\Analytics\Dashboard();
+        if ($is_admin_or_ajax) {
+            // Initialize analytics, community, media, and branding in admin/AJAX only
+            new \SMO_Social\Analytics\Dashboard();
+            new \SMO_Social\Community\TemplateManager();
+            new \SMO_Social\Community\ReputationManager();
+            new \SMO_Social\Community\ValidationPipeline();
+            new \SMO_Social\Admin\CommunityMarketplace();
 
-        // Initialize community features
-        new \SMO_Social\Community\TemplateManager();
-        new \SMO_Social\Community\ReputationManager();
-        new \SMO_Social\Community\ValidationPipeline();
-        new \SMO_Social\Admin\CommunityMarketplace();
-
-        // Initialize media library manager
-        if (class_exists('\SMO_Social\Content\MediaLibraryManager')) {
-            new \SMO_Social\Content\MediaLibraryManager();
+            if (class_exists('\SMO_Social\Content\MediaLibraryManager')) {
+                new \SMO_Social\Content\MediaLibraryManager();
+            }
         }
 
-        // Initialize branding manager
-        if (class_exists('\SMO_Social\WhiteLabel\BrandingManager')) {
+        // BrandingManager also supports wp-login.php custom login branding
+        if (($is_admin_or_ajax || (isset($GLOBALS['pagenow']) && $GLOBALS['pagenow'] === 'wp-login.php'))
+            && class_exists('\SMO_Social\WhiteLabel\BrandingManager')) {
             try {
                 new \SMO_Social\WhiteLabel\BrandingManager();
             } catch (\Exception $e) {
                 error_log('SMO Social: Error initializing BrandingManager: ' . $e->getMessage());
             }
-        } else {
-            error_log('SMO Social: BrandingManager class not found');
         }
 
-        // Initialize real-time features
+        // Initialize lightweight real-time AJAX compatibility hooks
         $this->init_realtime_features();
 
         // Add hooks
@@ -61,25 +63,10 @@ class Plugin {
     }
 
     /**
-     * Initialize real-time features
+     * Initialize real-time features (lazy: do not pre-allocate legacy WebSocket connection pools on page load)
      */
     private function init_realtime_features() {
-        // Initialize WebSocket server manager
-        if (class_exists('\SMO_Social\WebSocket\WebSocketServerManager')) {
-            new \SMO_Social\WebSocket\WebSocketServerManager();
-        }
-
-        // Initialize comment manager for real-time comments (placeholder for future implementation)
-        // if (class_exists('\SMO_Social\Social\CommentManager')) {
-        //     new \SMO_Social\Social\CommentManager();
-        // }
-
-        // Initialize real-time collaboration
-        if (class_exists('\SMO_Social\Collaboration\RealTimeCollaboration')) {
-            new \SMO_Social\Collaboration\RealTimeCollaboration();
-        }
-
-        // Add AJAX handlers for WebSocket
+        // Add AJAX handlers for backwards-compatible WebSocket endpoints
         add_action('wp_ajax_smo_get_websocket_config', array($this, 'ajax_get_websocket_config'));
         add_action('wp_ajax_smo_get_websocket_token', array($this, 'ajax_get_websocket_token'));
     }
@@ -104,6 +91,10 @@ class Plugin {
     }
 
     public function enqueue_frontend_scripts() {
+        // Opt-in only: avoids a script + token query on every public page.
+        if (!apply_filters('smo_social_enable_frontend_realtime', false)) {
+            return;
+        }
         // Enqueue real-time features on frontend if user is logged in
         if (is_user_logged_in()) {
             wp_enqueue_script('smo-realtime', SMO_SOCIAL_PLUGIN_URL . 'assets/js/smo-realtime.js', array('jquery'), SMO_SOCIAL_VERSION, true);
@@ -174,12 +165,6 @@ class Plugin {
                 $nonce_valid = true;
                 error_log('SMO WebSocket: General nonce validation successful');
             }
-        }
-        
-        // Strategy 4: Allow in debug mode or if no nonce provided (for fallback)
-        if (!$nonce_valid && defined('WP_DEBUG') && WP_DEBUG) {
-            error_log('SMO WebSocket: Debug mode - allowing request without valid nonce');
-            $nonce_valid = true;
         }
         
         if (!$nonce_valid) {

@@ -75,23 +75,26 @@ class ContentAnalyticsWidget extends BaseWidget {
         $cache_key = 'smo_content_analytics_' . get_current_user_id();
 
         return $this->get_cached_data($cache_key, 600, function() {
-            // Mock content analytics data
+            // No analytics source wired yet: empty unless demo mode is enabled.
+            if (!\SMO_Social\Core\DemoData::enabled()) {
+                return array('top_content' => array());
+            }
             return array(
                 'top_content' => array(
                     array(
                         'title' => 'Summer Campaign Post',
-                        'engagement' => rand(500, 2000),
-                        'reach' => rand(5000, 15000)
+                        'engagement' => \SMO_Social\Core\DemoData::rand(500, 2000),
+                        'reach' => \SMO_Social\Core\DemoData::rand(5000, 15000)
                     ),
                     array(
                         'title' => 'Product Launch Video',
-                        'engagement' => rand(300, 1500),
-                        'reach' => rand(3000, 12000)
+                        'engagement' => \SMO_Social\Core\DemoData::rand(300, 1500),
+                        'reach' => \SMO_Social\Core\DemoData::rand(3000, 12000)
                     ),
                     array(
                         'title' => 'Customer Success Story',
-                        'engagement' => rand(200, 1000),
-                        'reach' => rand(2000, 8000)
+                        'engagement' => \SMO_Social\Core\DemoData::rand(200, 1000),
+                        'reach' => \SMO_Social\Core\DemoData::rand(2000, 8000)
                     )
                 )
             );

@@ -14,16 +14,6 @@
  * - External libraries (Redis, Socket, etc.)
  */
 
-// Avoid redeclaration
-if (defined('SMO_SOCIAL_COMPREHENSIVE_STUBS_LOADED')) {
-    return;
-}
-define('SMO_SOCIAL_COMPREHENSIVE_STUBS_LOADED', true);
-
-// Prevent loading in WordPress environment to avoid conflicts
-if (defined('ABSPATH') && file_exists(ABSPATH . 'wp-config.php')) {
-    return;
-}
 
 namespace {
     /**
@@ -746,30 +736,32 @@ namespace {
             }
         }
     }
+} // Close global namespace
 
-    /**
-     * Stub class for SMO_Social\Admin\Views\MediaLibrary
-     * This provides type hints for Intelephense when the actual view file is included
-     */
-    namespace SMO_Social\Admin\Views {
-        if (!class_exists('SMO_Social\Admin\Views\MediaLibrary')) {
-            class MediaLibrary {
-                /**
-                 * Render the media library interface
-                 *
-                 * @return void
-                 */
-                public function render() {
-                    // Stub implementation for Intelephense
-                    echo '<div class="wrap"><h1>Media Library</h1><p>Media library interface would be rendered here.</p></div>';
-                }
+/**
+ * Stub class for SMO_Social\Admin\Views\MediaLibrary
+ * This provides type hints for Intelephense when the actual view file is included
+ */
+namespace SMO_Social\Admin\Views {
+    if (!class_exists('SMO_Social\Admin\Views\MediaLibrary')) {
+        class MediaLibrary {
+            /**
+             * Render the media library interface
+             *
+             * @return void
+             */
+            public function render() {
+                // Stub implementation for Intelephense
+                echo '<div class="wrap"><h1>Media Library</h1><p>Media library interface would be rendered here.</p></div>';
             }
         }
     }
 }
 
-// Include comprehensive WordPress functions
-require_once __DIR__ . '/wordpress-functions.php';
+namespace {
+    // Include comprehensive WordPress functions
+    require_once __DIR__ . '/wordpress-functions.php';
 
-// Include testing framework stubs
-require_once __DIR__ . '/wordpress-test-stubs.php';
+    // Include testing framework stubs
+    require_once __DIR__ . '/wordpress-test-stubs.php';
+}

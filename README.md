@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Version-2.0.0-blue?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/PHP-7.4+-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP">
   <img src="https://img.shields.io/badge/WordPress-5.0+-21759B?style=for-the-badge&logo=wordpress&logoColor=white" alt="WordPress">
-  <img src="https://img.shields.io/badge/License-GPLv3-green?style=for-the-badge" alt="License">
+  <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-green?style=for-the-badge" alt="License">
 </p>
 
 
@@ -18,7 +18,7 @@
   ·
   <a href="https://github.com/serianis/SMO-Social/issues">Request Feature</a>
   ·
-  <a href="https://texnologia.net">Website</a>
+  <a href="https://texnologia.net/">Texnologia</a>
 </p>
 
 ---
@@ -435,7 +435,7 @@ Open an issue with:
 
 ## 📄 License
 
-This project is licensed under the **GNU General Public License v3.0** (GPLv3).
+This project is free and open-source software, licensed under **GPL-3.0-or-later** (GNU General Public License v3.0 or later). All plugin features are included free for WordPress.org; optional cloud services may be offered separately in the future, without locking plugin features.
 
 ```
 SMO Social - Social Media Optimization Plugin
@@ -469,11 +469,11 @@ Stelios Theodoridis
 </td>
 <td align="center">
 <strong>🌐 Website</strong><br>
-<a href="https://texnologia.net">texnologia.net</a>
+<a href="https://texnologia.net/">Texnologia (texnologia.net)</a>
 </td>
 <td align="center">
 <strong>📧 Email</strong><br>
-<a href="mailto:info@texnologia.net)">info@texnologia.net</a>
+<a href="mailto:info@texnologia.net">info@texnologia.net</a>
 </td>
 </tr>
 <tr>
@@ -499,6 +499,6 @@ Stelios Theodoridis
 </p>
 
 <p align="center">
-  Made with ❤️ by <a href="https://texnologia.net">Stelios Theodoridis</a>
+  Made with ❤️ by <a href="https://texnologia.net/">Stelios Theodoridis (Texnologia)</a> · WordPress.org: <code>@texnologia</code>
 </p>
 

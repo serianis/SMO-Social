@@ -8,6 +8,10 @@
  */
 namespace SMO_Social\Security;
 
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 /**
  * @global array $GLOBALS['_SERVER']
  * @global array $GLOBALS['_SESSION']

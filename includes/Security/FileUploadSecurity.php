@@ -152,7 +152,7 @@ class FileUploadSecurity {
             mkdir($this->upload_directory, 0755, true);
         }
         
-        if (move_uploaded_file($file['tmp_name'], $destination_path)) {
+        if (!function_exists('wp_handle_upload')) { require_once ABSPATH . 'wp-admin/includes/file.php'; } $uploaded = wp_handle_upload($file, array('test_form' => false)); if (!empty($uploaded['file']) && empty($uploaded['error'])) { $destination_path = $uploaded['file'];
             // Set secure file permissions
             chmod($destination_path, 0644);
             

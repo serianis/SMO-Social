@@ -39,6 +39,7 @@ node_modules/
 
 # Composer vendor (exclude for now, add if needed)
 vendor/
+!assets/vendor/
 
 # Cache directories
 cache/
@@ -51,3 +52,7 @@ test-*.php
 # Configuration files that might contain sensitive data
 *.config.php
 composer.lock
+
+# Local config and packaged archives
+.smo-social-config.php
+*.zip

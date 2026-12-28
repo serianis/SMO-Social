@@ -12,7 +12,7 @@
 
 namespace SMO_Social\Core;
 
-if (!defined('ABSPATH') && !defined('SMO_SOCIAL_STANDALONE')) {
+if (!defined('ABSPATH')) {
     exit;
 }
 

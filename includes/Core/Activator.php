@@ -15,7 +15,9 @@ class Activator {
         self::create_tables();
         
         // Set default options
+        self::create_missing_tables();
         self::set_default_options();
+        update_option('smo_social_db_version', self::DB_VERSION);
         
         // Create upload directories
         self::create_directories();
@@ -33,7 +35,7 @@ class Activator {
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
         $sql = "CREATE TABLE $table_name (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            title varchar(255) NOT NULL,
+            title varchar(255) NOT NULL, post_type varchar(50) DEFAULT 'post',
             content longtext NOT NULL,
             media_urls text,
             platforms text NOT NULL,
@@ -215,24 +217,128 @@ class Activator {
             UNIQUE KEY setting_key (setting_key)
         ) $charset_collate;";
         \dbDelta($sql);
+    }
 
-        // License table
-        $license_table = $wpdb->prefix . 'smo_licenses';
-        $sql = "CREATE TABLE $license_table (
-            id bigint(20) NOT NULL AUTO_INCREMENT,
-            license_key varchar(255) NOT NULL,
-            license_type varchar(50) NOT NULL,
-            status varchar(20) NOT NULL DEFAULT 'active',
-            domain varchar(255) NOT NULL,
-            expires_at datetime DEFAULT NULL,
-            activated_at datetime DEFAULT CURRENT_TIMESTAMP,
-            last_checked datetime DEFAULT CURRENT_TIMESTAMP,
-            metadata longtext DEFAULT '',
-            PRIMARY KEY (id),
-            UNIQUE KEY license_key (license_key),
-            KEY domain_status (domain, status)
-        ) $charset_collate;";
-        \dbDelta($sql);
+    /**
+     * Schema version written after a successful create/migrate run.
+     */
+    const DB_VERSION = '1.2.0';
+
+    /**
+     * Tables created only when absent. Definitions are compact; they are split
+     * into one-field-per-line before dbDelta (which requires that format).
+     */
+    private static function missing_table_definitions() {
+        return array(
+            'smo_ai_providers' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, name varchar(100) NOT NULL, provider varchar(100) DEFAULT '', api_key text, model varchar(191) DEFAULT '', config longtext, is_active tinyint(1) DEFAULT 1, created_at datetime DEFAULT CURRENT_TIMESTAMP, updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY name (name)",
+            'smo_posts' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, title varchar(255) DEFAULT '', content longtext, platform varchar(100) DEFAULT '', post_type varchar(50) DEFAULT 'post', status varchar(50) DEFAULT 'draft', user_id bigint(20) unsigned DEFAULT NULL, created_by bigint(20) unsigned DEFAULT NULL, created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY status (status)",
+            'smo_analytics' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, platform varchar(100) DEFAULT '', metric varchar(100) DEFAULT '', value bigint(20) DEFAULT 0, recorded_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY platform (platform)",
+            'smo_social_accounts' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, platform varchar(100) DEFAULT '', account_id varchar(191) DEFAULT '', username varchar(191) DEFAULT '', access_token text, refresh_token text, expires_at datetime DEFAULT NULL, created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY platform (platform)",
+            'smo_team_members' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, user_id bigint(20) unsigned DEFAULT NULL, role varchar(50) DEFAULT 'member', created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY user_id (user_id)",
+            'smo_post_templates' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, name varchar(191) DEFAULT '', content longtext, platform varchar(100) DEFAULT '', category varchar(100) DEFAULT '', user_id bigint(20) unsigned DEFAULT NULL, is_global tinyint(1) DEFAULT 0, usage_count bigint(20) DEFAULT 0, status varchar(50) DEFAULT 'active', created_by bigint(20) unsigned DEFAULT NULL, created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id)",
+            'smo_url_shorteners' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, name varchar(100) DEFAULT '', user_id bigint(20) unsigned DEFAULT NULL, api_key text, clicks bigint(20) DEFAULT 0, is_active tinyint(1) DEFAULT 1, created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id)",
+            'smo_collaboration_users' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, user_id bigint(20) unsigned DEFAULT NULL, role varchar(50) DEFAULT 'member', status varchar(50) DEFAULT 'active', created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY user_id (user_id)",
+            'smo_internal_notes' => "id bigint(20) unsigned NOT NULL AUTO_INCREMENT, post_id bigint(20) unsigned DEFAULT NULL, user_id bigint(20) unsigned DEFAULT NULL, note longtext, created_at datetime DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (id), KEY post_id (post_id)",
+        );
+    }
+
+    /**
+     * Columns that older installs may lack: table => column => definition.
+     */
+    private static function expected_columns() {
+        return array(
+            'smo_posts' => array(
+                'post_type' => "varchar(50) DEFAULT 'post'",
+                'user_id'   => 'bigint(20) unsigned DEFAULT NULL',
+                'status'    => "varchar(50) DEFAULT 'draft'",
+            ),
+            'smo_post_templates' => array(
+                'user_id'     => 'bigint(20) unsigned DEFAULT NULL',
+                'is_global'   => 'tinyint(1) DEFAULT 0',
+                'usage_count' => 'bigint(20) DEFAULT 0',
+                'status'      => "varchar(50) DEFAULT 'active'",
+            ),
+            'smo_url_shorteners' => array(
+                'user_id' => 'bigint(20) unsigned DEFAULT NULL',
+            ),
+            'smo_collaboration_users' => array(
+                'status' => "varchar(50) DEFAULT 'active'",
+            ),
+        );
+    }
+
+    private static function table_exists($table) {
+        global $wpdb;
+        return $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) === $table;
+    }
+
+    /**
+     * Create tables that do not exist yet, then add any missing columns.
+     */
+    public static function create_missing_tables() {
+        global $wpdb;
+        $charset_collate = $wpdb->get_charset_collate();
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+        foreach (self::missing_table_definitions() as $name => $definition) {
+            $table = $wpdb->prefix . $name;
+            if (self::table_exists($table)) {
+                continue; // never re-diff tables owned by DatabaseSchema; migrate_schema() handles columns
+            }
+            // Split on commas that are not inside parentheses -> one field per line (dbDelta format).
+            $parts = preg_split('/,\s*(?![^()]*\))/', $definition);
+            $parts = array_map(function ($p) {
+                return str_replace('PRIMARY KEY (', 'PRIMARY KEY  (', trim($p));
+            }, $parts);
+            \dbDelta("CREATE TABLE {$table} (\n" . implode(",\n", $parts) . "\n) {$charset_collate};");
+        }
+
+        self::migrate_schema();
+    }
+
+    /**
+     * Idempotent ALTER migration: adds only columns that are missing.
+     * Safe to run repeatedly; returns the list of added "table.column" names.
+     */
+    public static function migrate_schema() {
+        global $wpdb;
+        $added = array();
+
+        foreach (self::expected_columns() as $name => $columns) {
+            $table = $wpdb->prefix . $name;
+            if (!self::table_exists($table)) {
+                continue;
+            }
+            foreach ($columns as $column => $definition) {
+                $exists = $wpdb->get_var($wpdb->prepare(
+                    'SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND COLUMN_NAME = %s',
+                    $table,
+                    $column
+                ));
+                if ($exists) {
+                    continue;
+                }
+                // Identifiers come from the hard-coded maps above, never from user input.
+                $result = $wpdb->query("ALTER TABLE `{$table}` ADD COLUMN `{$column}` {$definition}");
+                if ($result === false) {
+                    error_log("SMO Social: failed to add column {$table}.{$column}: " . $wpdb->last_error);
+                } else {
+                    $added[] = "{$table}.{$column}";
+                }
+            }
+        }
+
+        update_option('smo_social_db_version', self::DB_VERSION);
+        return $added;
+    }
+
+    /**
+     * Run the migration on existing installs after a plugin update (no re-activation needed).
+     */
+    public static function maybe_upgrade() {
+        if (version_compare((string) get_option('smo_social_db_version', '0'), self::DB_VERSION, '<')) {
+            self::migrate_schema();
+        }
     }
 
     private static function set_default_options() {

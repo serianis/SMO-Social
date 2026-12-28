@@ -286,6 +286,7 @@ class Admin
         if ($this->settings_manager) {
             \add_action('admin_init', array($this->settings_manager, 'init_settings'));
         }
+        \add_action('wp_ajax_smo_save_settings', array($this, 'ajax_save_settings'));
 
         // Missing AJAX handlers for Users page
         \add_action('wp_ajax_smo_get_activity_feed', array($this, 'ajax_get_activity_feed'));
@@ -1713,18 +1714,18 @@ class Admin
 
         $success_rate = $total_posts > 0 ? ($successful_posts / $total_posts) * 100 : 0;
 
-        // Engagement and reach data (mock data for now - would come from analytics)
-        $engagement_rate = 5.2; // Mock
-        $engagement_change = 2.1; // Mock
-        $success_change = 1.5; // Mock
+        // Engagement and reach data (real zeros unless DemoData is explicitly enabled)
+        $demo = \SMO_Social\Core\DemoData::enabled();
+        $engagement_rate = $demo ? 5.2 : 0;
+        $engagement_change = $demo ? 2.1 : 0;
+        $success_change = $demo ? 1.5 : 0;
         $enabled_platforms = get_option('smo_social_enabled_platforms', array());
         if (!is_countable($enabled_platforms)) {
             $enabled_platforms = array();
         }
         $active_platforms = count($enabled_platforms);
 
-        // Top performing posts (mock data)
-        $top_posts = array(
+        $top_posts = $demo ? array(
             array(
                 'content' => 'Check out our new product launch!',
                 'platform' => 'Twitter',
@@ -1739,10 +1740,9 @@ class Admin
                 'engagement' => 890,
                 'reach' => 3200
             )
-        );
+        ) : array();
 
-        // Platform statistics (mock data)
-        $platform_stats = array(
+        $platform_stats = $demo ? array(
             'Twitter' => array(
                 'posts' => 45,
                 'success_rate' => 92.5,
@@ -1761,7 +1761,7 @@ class Admin
                 'avg_engagement' => 123,
                 'avg_reach' => 800
             )
-        );
+        ) : array();
 
         // Chart data
         $posts_chart_data = array(
@@ -2005,25 +2005,36 @@ class Admin
             $user_id
         ));
 
-        return $count ?: $this->generate_random_number(0, 15); // Mock data
+        return (int) $count;
     }
 
     private function get_user_last_active($user_id)
     {
-        // Mock data - in real implementation, this would track user activity
-        $days_ago = $this->generate_random_number(0, 30);
+        $last_login = function_exists('get_user_meta') ? get_user_meta((int) $user_id, 'smo_last_active', true) : '';
+        if (!empty($last_login) && is_numeric($last_login)) {
+            return sprintf(__('%s ago', 'smo-social'), human_time_diff((int) $last_login, time()));
+        }
+        if (!\SMO_Social\Core\DemoData::enabled()) {
+            return __('N/A', 'smo-social');
+        }
+        $days_ago = \SMO_Social\Core\DemoData::rand(0, 30);
         if ($days_ago === 0) {
             return __('Today', 'smo-social');
         } elseif ($days_ago === 1) {
             return __('Yesterday', 'smo-social');
-        } else {
-            return sprintf(__('%d days ago', 'smo-social'), $days_ago);
         }
+        return sprintf(__('%d days ago', 'smo-social'), $days_ago);
     }
 
     private function get_notifications()
     {
-        // Mock notifications data
+        $stored = function_exists('get_option') ? get_option('smo_social_notifications', array()) : array();
+        if (is_array($stored) && !empty($stored)) {
+            return $stored;
+        }
+        if (!\SMO_Social\Core\DemoData::enabled()) {
+            return array();
+        }
         return array(
             array(
                 'id' => 1,
@@ -2032,22 +2043,6 @@ class Admin
                 'icon' => 'twitter',
                 'time' => __('2 hours ago', 'smo-social'),
                 'read' => false
-            ),
-            array(
-                'id' => 2,
-                'title' => __('Platform Connection Failed', 'smo-social'),
-                'message' => __('Failed to connect to Facebook. Please check your credentials.', 'smo-social'),
-                'icon' => 'warning',
-                'time' => __('1 day ago', 'smo-social'),
-                'read' => false
-            ),
-            array(
-                'id' => 3,
-                'title' => __('Weekly Report Available', 'smo-social'),
-                'message' => __('Your weekly social media performance report is ready.', 'smo-social'),
-                'icon' => 'chart-bar',
-                'time' => __('3 days ago', 'smo-social'),
-                'read' => true
             )
         );
     }
@@ -2055,45 +2050,39 @@ class Admin
     // API management helper methods
     public function get_api_keys()
     {
-        // Mock API keys data
+        $stored = function_exists('get_option') ? get_option('smo_social_api_keys', array()) : array();
+        if (is_array($stored) && !empty($stored)) {
+            return $stored;
+        }
+        if (!\SMO_Social\Core\DemoData::enabled()) {
+            return array();
+        }
         return array(
             array(
                 'id' => 1,
-                'name' => 'Main API Key',
-                'key' => 'sk_live_1234567890abcdef',
-                'permissions' => array('read', 'write', 'delete'),
-                'created' => '2024-01-15',
-                'last_used' => '2024-01-20'
-            ),
-            array(
-                'id' => 2,
-                'name' => 'Analytics API Key',
-                'key' => 'sk_analytics_abcdef123456',
+                'name' => 'Demo API Key',
+                'key' => 'smo_demo_placeholder_key',
                 'permissions' => array('read'),
-                'created' => '2024-01-10',
-                'last_used' => '2024-01-19'
+                'created' => '2026-01-01',
+                'last_used' => '-'
             )
         );
     }
 
     public function get_api_usage()
     {
-        // Mock API usage data
+        $stored = function_exists('get_option') ? get_option('smo_social_api_usage', array()) : array();
+        if (is_array($stored) && !empty($stored)) {
+            return $stored;
+        }
+        if (!\SMO_Social\Core\DemoData::enabled()) {
+            return array();
+        }
         return array(
             '/wp-json/smo-social/v1/posts' => array(
                 'requests' => 1250,
                 'success_rate' => 98.5,
                 'avg_response_time' => 245.3
-            ),
-            '/wp-json/smo-social/v1/analytics' => array(
-                'requests' => 890,
-                'success_rate' => 99.2,
-                'avg_response_time' => 156.7
-            ),
-            '/wp-json/smo-social/v1/platforms' => array(
-                'requests' => 456,
-                'success_rate' => 97.8,
-                'avg_response_time' => 89.2
             )
         );
     }
@@ -2101,13 +2090,14 @@ class Admin
     // Maintenance helper methods
     public function get_system_info()
     {
+        $demo = \SMO_Social\Core\DemoData::enabled();
         return array(
             'php_version' => phpversion(),
             'wp_version' => get_bloginfo('version'),
-            'db_size' => '45.2 MB', // Mock
-            'cache_size' => '12.8 MB', // Mock
-            'log_files' => 15, // Mock
-            'uptime' => '7 days, 4 hours' // Mock
+            'db_size' => $demo ? '45.2 MB' : '-',
+            'cache_size' => $demo ? '12.8 MB' : '-',
+            'log_files' => $demo ? 15 : 0,
+            'uptime' => $demo ? '7 days, 4 hours' : '-'
         );
     }
 
@@ -2785,12 +2775,12 @@ class Admin
             ARRAY_A
         );
 
-        // If no analytics data exists, return mock data
+        // No analytics yet: zeros (demo numbers only when explicitly enabled)
         if (!$analytics || is_null($analytics['total_reach'])) {
             $data = array(
-                'total_reach' => mt_rand(5000, 15000),
-                'total_engagement' => mt_rand(200, 800),
-                'avg_engagement_rate' => round(mt_rand(20, 80) / 10, 1) // 2.0-8.0%
+                'total_reach' => \SMO_Social\Core\DemoData::rand(5000, 15000),
+                'total_engagement' => \SMO_Social\Core\DemoData::rand(200, 800),
+                'avg_engagement_rate' => \SMO_Social\Core\DemoData::enabled() ? round(random_int(20, 80) / 10, 1) : 0
             );
         } else {
             $data = array(
@@ -3795,12 +3785,13 @@ class Admin
                     )
                 );
             } else {
-                // Generate mock forecast data
+                // Zero forecast unless demo mode is explicitly enabled
+                $demo = \SMO_Social\Core\DemoData::enabled();
                 $labels = array();
                 $forecast_values = array();
                 for ($i = 0; $i < $period; $i++) {
                     $labels[] = date('M j', strtotime("+$i days"));
-                    $forecast_values[] = mt_rand(50, 150);
+                    $forecast_values[] = \SMO_Social\Core\DemoData::rand(50, 150);
                 }
 
                 $data = array(
@@ -3810,10 +3801,10 @@ class Admin
                         'forecast' => $forecast_values
                     ),
                     'metrics' => array(
-                        'expected_growth' => 15.5,
-                        'confidence_lower' => 12.3,
-                        'confidence_upper' => 18.7,
-                        'model_accuracy' => 0.85
+                        'expected_growth' => $demo ? 15.5 : 0,
+                        'confidence_lower' => $demo ? 12.3 : 0,
+                        'confidence_upper' => $demo ? 18.7 : 0,
+                        'model_accuracy' => $demo ? 0.85 : 0
                     )
                 );
             }
@@ -3864,11 +3855,9 @@ class Admin
                 get_current_user_id()
             ), ARRAY_A);
 
-            // Get content mix balance (mock data)
-            $content_mix = 'Good balance';
-
-            // Get ROI score (mock calculation)
-            $roi_score = mt_rand(65, 95);
+            // Get content mix balance and ROI score (zero unless demo mode is enabled)
+            $content_mix = \SMO_Social\Core\DemoData::enabled() ? 'Good balance' : '-';
+            $roi_score = \SMO_Social\Core\DemoData::rand(65, 95);
 
             $data = array(
                 'best_day' => $best_day_result ? $best_day_result['day_name'] : 'Monday',
@@ -4202,14 +4191,25 @@ class Admin
     {
         check_ajax_referer('smo_social_nonce', 'nonce');
 
-        $url = isset($_POST['url']) ? esc_url_raw($_POST['url']) : '';
-
-        if (empty($url)) {
-            wp_send_json_error(__('Invalid URL', 'smo-social'));
+        if (!current_user_can('edit_posts')) {
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'), 403);
         }
 
-        // Fetch URL metadata
-        $response = wp_remote_get($url, array('timeout' => 10));
+        $raw_url = isset($_POST['url']) ? wp_unslash($_POST['url']) : '';
+        $url = esc_url_raw($raw_url, array('http', 'https'));
+
+        if (empty($url) || (function_exists('wp_http_validate_url') && !wp_http_validate_url($url))) {
+            wp_send_json_error(__('Invalid or restricted URL', 'smo-social'), 400);
+        }
+
+        // Fetch URL metadata via SSRF-safe HTTP client
+        $safe_get = function_exists('wp_safe_remote_get') ? 'wp_safe_remote_get' : 'wp_remote_get';
+        $response = $safe_get($url, array(
+            'timeout' => 10,
+            'redirection' => 3,
+            'reject_unsafe_urls' => true,
+            'limit_response_size' => 524288,
+        ));
 
         if (is_wp_error($response)) {
             wp_send_json_error($response->get_error_message());
@@ -4226,22 +4226,22 @@ class Admin
         );
 
         // Extract og:title
-        if (preg_match('/<meta property="og:title" content="([^"]+)"/', $html, $matches)) {
-            $data['title'] = $matches[1];
-        } elseif (preg_match('/<title>([^<]+)<\/title>/', $html, $matches)) {
-            $data['title'] = $matches[1];
+        if (preg_match('/<meta property="og:title" content="([^"]+)"/i', $html, $matches)) {
+            $data['title'] = sanitize_text_field(html_entity_decode(wp_strip_all_tags($matches[1]), ENT_QUOTES, 'UTF-8'));
+        } elseif (preg_match('/<title>([^<]+)<\/title>/i', $html, $matches)) {
+            $data['title'] = sanitize_text_field(html_entity_decode(wp_strip_all_tags($matches[1]), ENT_QUOTES, 'UTF-8'));
         }
 
         // Extract og:description
-        if (preg_match('/<meta property="og:description" content="([^"]+)"/', $html, $matches)) {
-            $data['description'] = $matches[1];
-        } elseif (preg_match('/<meta name="description" content="([^"]+)"/', $html, $matches)) {
-            $data['description'] = $matches[1];
+        if (preg_match('/<meta property="og:description" content="([^"]+)"/i', $html, $matches)) {
+            $data['description'] = sanitize_text_field(html_entity_decode(wp_strip_all_tags($matches[1]), ENT_QUOTES, 'UTF-8'));
+        } elseif (preg_match('/<meta name="description" content="([^"]+)"/i', $html, $matches)) {
+            $data['description'] = sanitize_text_field(html_entity_decode(wp_strip_all_tags($matches[1]), ENT_QUOTES, 'UTF-8'));
         }
 
         // Extract og:image
-        if (preg_match('/<meta property="og:image" content="([^"]+)"/', $html, $matches)) {
-            $data['image'] = $matches[1];
+        if (preg_match('/<meta property="og:image" content="([^"]+)"/i', $html, $matches)) {
+            $data['image'] = esc_url_raw(html_entity_decode($matches[1], ENT_QUOTES, 'UTF-8'), array('http', 'https'));
         }
 
         wp_send_json_success($data);
@@ -5488,33 +5488,40 @@ class Admin
      * AJAX handler for saving settings with validation
      */
     public function ajax_save_settings() {
-        check_ajax_referer('smo_social_nonce', 'nonce');
+        $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        $valid_nonce = wp_verify_nonce($nonce, 'smo_social_nonce')
+            || wp_verify_nonce($nonce, 'smo_content_import_enhanced');
+
+        if (!$valid_nonce) {
+            wp_send_json_error(__('Security check failed. Please refresh the page and try again.', 'smo-social'), 403);
+        }
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'), 403);
         }
 
         try {
             $saved_options = array();
             $errors = array();
 
-            // Process all posted data
-            foreach ($_POST as $key => $value) {
-                // Skip WordPress AJAX fields
-                if (in_array($key, array('action', 'nonce'))) {
+            // Process only SMO-prefixed option keys (strict allowlist against arbitrary WP option overwrite)
+            foreach ($_POST as $raw_key => $raw_value) {
+                $key = sanitize_key($raw_key);
+                if ($key === '' || in_array($key, array('action', 'nonce', 'option_page', '_wpnonce', '_wp_http_referer'), true)) {
+                    continue;
+                }
+                if (strpos($key, 'smo_') !== 0) {
                     continue;
                 }
 
-                // Sanitize based on field type
+                $value = wp_unslash($raw_value);
                 $sanitized_value = $this->sanitize_setting_value($key, $value);
 
-                // Save the option
                 if (update_option($key, $sanitized_value)) {
                     $saved_options[] = $key;
                 } else {
-                    // Check if option was actually updated (might be same value)
                     $current_value = get_option($key);
-                    if ($current_value !== $sanitized_value) {
+                    if ($current_value != $sanitized_value) {
                         $errors[] = sprintf(__('Failed to save %s', 'smo-social'), $key);
                     }
                 }
@@ -5549,9 +5556,19 @@ class Admin
      * Sanitize setting value based on field name
      */
     private function sanitize_setting_value($key, $value) {
+        if (is_array($value)) {
+            $clean = array();
+            foreach ($value as $sub_k => $sub_v) {
+                $clean[sanitize_key((string) $sub_k)] = $this->sanitize_setting_value((string) $sub_k, $sub_v);
+            }
+            return $clean;
+        }
+
+        $value = (string) $value;
+
         // Handle API keys (password fields)
-        if (strpos($key, '_api_key') !== false || strpos($key, '_key') !== false) {
-            return sanitize_text_field($value);
+        if (strpos($key, '_api_key') !== false || strpos($key, '_key') !== false || strpos($key, '_secret') !== false) {
+            return trim(sanitize_text_field($value));
         }
 
         // Handle URLs
@@ -5572,13 +5589,13 @@ class Admin
             return absint($value);
         }
 
-        // Handle boolean values
+        // Handle boolean/toggle values (store 1 or 0 consistently with get_option/checked())
         if (strpos($key, '_enabled') !== false ||
             strpos($key, '_active') !== false ||
             strpos($key, '_show_') !== false ||
             strpos($key, '_auto_') !== false ||
             strpos($key, '_require_') !== false) {
-            return (bool) $value;
+            return ($value === '1' || $value === 'true' || $value === 'on') ? 1 : 0;
         }
 
         // Default sanitization

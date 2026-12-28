@@ -1,14 +1,14 @@
 === SMO Social ===
-Contributors: Stelios Theodoridis
-Tags: social media, marketing, automation, analytics, scheduling, ai, multi-platform
+Contributors: texnologia
+Tags: social media, scheduling, automation, analytics, ai
 Requires at least: 5.0
-Tested up to: 6.4
+Tested up to: 7.2
 Stable tag: 2.0.0
-Requires PHP: 7.4
-License: MIT
-License URI: https://opensource.org/licenses/MIT
+Requires PHP: 8.2
+License: GPL-3.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-A comprehensive social media optimization plugin supporting 30+ platforms with AI-powered features, scheduling, analytics, and more.
+Social media scheduling, AI content optimization, analytics, and team workflows across 30+ platforms. Free and open source under GPL-3.0-or-later.
 
 == Description ==
 
@@ -161,7 +161,7 @@ Initial release of SMO Social plugin. Install now to start managing your social 
 
 == Support ==
 
-For support, feature requests, or bug reports, please visit our website or contact us through the WordPress plugin repository.
+Developed by Stelios Theodoridis ([Texnologia](https://texnologia.net/)). For support, feature requests, or bug reports, visit https://texnologia.net/ or https://github.com/serianis/SMO-Social.
 
 == Privacy Policy ==
 

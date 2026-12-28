@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
  * SMO_BrandingManager - White-label Capabilities System
  * 
  * Handles complete customization of SMO Social branding,
- * logos, colors, and licensing for white-label deployment.
+ * logos and colors for white-label deployment.
  * 
  * FIXED VERSION - Converts main menu to submenu to fix menu structure
  */
@@ -17,7 +17,6 @@ class BrandingManager {
 
     private $wpdb;
     private $settings_table;
-    private $license_table;
     private $cache_duration = 3600; // 1 hour
 
     // Default branding settings
@@ -41,9 +40,6 @@ class BrandingManager {
         'welcome_message' => 'Welcome to your social media management dashboard',
         'footer_text' => 'Powered by SMO Social',
         'custom_css_classes' => array(),
-        'license_key' => '',
-        'license_type' => 'free',
-        'license_status' => 'valid',
         'white_label_mode' => false
     );
 
@@ -54,7 +50,6 @@ class BrandingManager {
         global $wpdb;
         $this->wpdb = $wpdb;
         $this->settings_table = $wpdb->prefix . 'smo_branding_settings';
-        $this->license_table = $wpdb->prefix . 'smo_licenses';
         $this->init_hooks();
     }
 
@@ -78,8 +73,6 @@ class BrandingManager {
         \add_action('wp_ajax_smo_save_branding', array($this, 'ajax_save_branding'));
         \add_action('wp_ajax_smo_upload_logo', array($this, 'ajax_upload_logo'));
         \add_action('wp_ajax_smo_preview_color_scheme', array($this, 'ajax_preview_color_scheme'));
-        \add_action('wp_ajax_smo_activate_license', array($this, 'ajax_activate_license'));
-        \add_action('wp_ajax_smo_check_license', array($this, 'ajax_check_license'));
 
         // Plugin initialization
         \add_action('init', array($this, 'ensure_branding_tables'));
@@ -89,6 +82,9 @@ class BrandingManager {
      * Ensure branding tables exist
      */
     public function ensure_branding_tables() {
+        if (\function_exists('get_option') && \get_option('smo_social_branding_tables_ready') === '1') {
+            return;
+        }
         $charset_collate = $this->wpdb->get_charset_collate();
 
         // Branding settings table
@@ -103,28 +99,14 @@ class BrandingManager {
             UNIQUE KEY setting_key (setting_key)
         ) $charset_collate;";
 
-        // License table
-        $license_table_sql = "CREATE TABLE IF NOT EXISTS {$this->license_table} (
-            id bigint(20) NOT NULL AUTO_INCREMENT,
-            license_key varchar(255) NOT NULL,
-            license_type varchar(50) NOT NULL,
-            status varchar(20) NOT NULL DEFAULT 'active',
-            domain varchar(255) NOT NULL,
-            expires_at datetime DEFAULT NULL,
-            activated_at datetime DEFAULT CURRENT_TIMESTAMP,
-            last_checked datetime DEFAULT CURRENT_TIMESTAMP,
-            metadata longtext DEFAULT '',
-            PRIMARY KEY (id),
-            UNIQUE KEY license_key (license_key),
-            KEY domain_status (domain, status)
-        ) $charset_collate;";
-
         require_once(\ABSPATH . 'wp-admin/includes/upgrade.php');
         \dbDelta($settings_table_sql);
-        \dbDelta($license_table_sql);
 
         // Initialize default settings if not exist
         $this->initialize_default_settings();
+        if (\function_exists('update_option')) {
+            \update_option('smo_social_branding_tables_ready', '1', true);
+        }
     }
 
     /**
@@ -302,7 +284,6 @@ class BrandingManager {
         }
 
         $settings = $this->get_all_settings();
-        $license_info = $this->get_license_info();
         
         ?>
         <div class="wrap smo-branding-settings">
@@ -318,7 +299,6 @@ class BrandingManager {
                     <a href="#branding" class="nav-tab"><?php _e('Branding', 'smo-social'); ?></a>
                     <a href="#colors" class="nav-tab"><?php _e('Colors & Styles', 'smo-social'); ?></a>
                     <a href="#menu" class="nav-tab"><?php _e('Menu & Interface', 'smo-social'); ?></a>
-                    <a href="#license" class="nav-tab"><?php _e('License & Support', 'smo-social'); ?></a>
                     <a href="#advanced" class="nav-tab"><?php _e('Advanced', 'smo-social'); ?></a>
                 </nav>
 
@@ -441,33 +421,6 @@ class BrandingManager {
                     </table>
                 </div>
 
-                <!-- License Settings -->
-                <div id="license" class="tab-content">
-                    <h2><?php _e('License & Support', 'smo-social'); ?></h2>
-                    <div class="license-status">
-                        <h3><?php _e('License Information', 'smo-social'); ?></h3>
-                        <div class="license-info">
-                            <p><strong><?php _e('License Type:', 'smo-social'); ?></strong> <?php echo \esc_html(ucfirst($license_info['type'] ?? 'Free')); ?></p>
-                            <p><strong><?php _e('Status:', 'smo-social'); ?></strong> 
-                                <span class="license-status-badge status-<?php echo \esc_attr($license_info['status'] ?? 'free'); ?>">
-                                    <?php echo \esc_html(ucfirst($license_info['status'] ?? 'Free')); ?>
-                                </span>
-                            </p>
-                        </div>
-                    </div>
-
-                    <table class="form-table">
-                        <tr>
-                            <th><label for="license_key"><?php _e('License Key', 'smo-social'); ?></label></th>
-                            <td>
-                                <input type="text" id="license_key" name="license_key" value="<?php echo \esc_attr($settings['license_key']); ?>" class="regular-text">
-                                <button type="button" id="activate_license" class="button"><?php _e('Activate License', 'smo-social'); ?></button>
-                                <p class="description"><?php _e('Enter your license key for white-label features', 'smo-social'); ?></p>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-
                 <!-- Advanced Settings -->
                 <div id="advanced" class="tab-content">
                     <h2><?php _e('Advanced Customization', 'smo-social'); ?></h2>
@@ -509,26 +462,6 @@ class BrandingManager {
         }
         .smo-branding-settings .tab-content.active {
             display: block;
-        }
-        .license-status {
-            background: #f9f9f9;
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-        .license-status-badge {
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-        .status-free {
-            background: #e0e0e0;
-            color: #666;
-        }
-        .status-active {
-            background: #d4edda;
-            color: #155724;
         }
         </style>
 
@@ -792,100 +725,4 @@ class BrandingManager {
         \wp_die();
     }
 
-    /**
-     * AJAX: Activate license
-     */
-    public function ajax_activate_license() {
-        \check_ajax_referer('smo_branding_nonce', 'nonce');
-
-        if (!\current_user_can('manage_options')) {
-            \wp_send_json_error('Insufficient permissions');
-        }
-
-        $license_key = \sanitize_text_field($_POST['license_key'] ?? '');
-        
-        if (empty($license_key)) {
-            \wp_send_json_error('License key is required');
-        }
-
-        // Simulate license activation (in real implementation, would validate with license server)
-        $activation_result = $this->activate_license_key($license_key);
-        
-        if ($activation_result['success']) {
-            $this->set_setting('license_key', $license_key);
-            $this->set_setting('license_type', $activation_result['type']);
-            $this->set_setting('license_status', 'active');
-            
-            \wp_send_json_success($activation_result);
-        } else {
-            \wp_send_json_error($activation_result['message']);
-        }
-    }
-
-    /**
-     * AJAX: Check license
-     */
-    public function ajax_check_license() {
-        \check_ajax_referer('smo_branding_nonce', 'nonce');
-
-        if (!\current_user_can('manage_options')) {
-            \wp_send_json_error('Insufficient permissions');
-        }
-
-        $license_key = $this->get_setting('license_key');
-        
-        if (empty($license_key)) {
-            \wp_send_json_error('No license key found');
-        }
-
-        $check_result = $this->check_license_status($license_key);
-        \wp_send_json_success($check_result);
-    }
-
-    /**
-     * Helper methods
-     */
-    
-    private function activate_license_key($license_key) {
-        // This would integrate with a real license server
-        // For now, simulate different license types
-        
-        if (strpos($license_key, 'WL-') === 0) {
-            return array(
-                'success' => true,
-                'type' => 'white_label',
-                'message' => 'White-label license activated'
-            );
-        } elseif (strpos($license_key, 'PRO-') === 0) {
-            return array(
-                'success' => true,
-                'type' => 'professional',
-                'message' => 'Professional license activated'
-            );
-        } else {
-            return array(
-                'success' => false,
-                'message' => 'Invalid license key'
-            );
-        }
-    }
-
-    private function check_license_status($license_key) {
-        // Simulate license status check
-        return array(
-            'status' => 'active',
-            'type' => $this->get_setting('license_type', 'free'),
-            'expires_at' => null,
-            'domain' => $_SERVER['HTTP_HOST']
-        );
-    }
-
-    private function get_license_info() {
-        return array(
-            'key' => $this->get_setting('license_key'),
-            'type' => $this->get_setting('license_type', 'free'),
-            'status' => $this->get_setting('license_status', 'free'),
-            'expires_at' => $this->get_setting('license_expires')
-        );
-    }
 }

@@ -320,7 +320,7 @@ class EnhancedCacheManager
      */
     private function unserializeData(string $data): mixed
     {
-        return unserialize($data);
+        return unserialize($data, ['allowed_classes' => false]);
     }
     
     /**

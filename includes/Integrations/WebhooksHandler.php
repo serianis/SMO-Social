@@ -59,11 +59,13 @@ class WebhooksHandler {
             ]
         ]);
         
-        // Test webhook endpoint
+        // Test webhook endpoint (restricted to administrators)
         register_rest_route('smo-social/v1', '/webhooks/test', [
             'methods' => 'POST',
             'callback' => [self::class, 'handle_test_webhook'],
-            'permission_callback' => '__return_true'
+            'permission_callback' => function () {
+                return function_exists('current_user_can') && current_user_can('manage_options');
+            }
         ]);
     }
     

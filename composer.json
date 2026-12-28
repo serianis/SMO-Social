@@ -1,8 +1,42 @@
 {
+    "name": "serianis/smo-social",
+    "description": "SMO-Social Greenfield Architecture",
+    "license": "GPL-3.0-or-later",
+    "homepage": "https://texnologia.net/",
+    "authors": [
+        {
+            "name": "Stelios Theodoridis",
+            "homepage": "https://texnologia.net/"
+        }
+    ],
+    "type": "wordpress-plugin",
+    "require": {
+        "php": ">=8.2"
+    },
     "require-dev": {
-        "php-stubs/wordpress-stubs": "^6.8",
-        "wp-coding-standards/wpcs": "^3.1",
-        "phpstan/phpstan": "^1.11",
-        "phpstan/phpstan-phpunit": "^1.3"
+        "phpunit/phpunit": "^11.5 || ^12.0 || ^13.5",
+        "phpstan/phpstan": "^2.3",
+        "php-stubs/wordpress-stubs": "^7.2",
+        "wp-coding-standards/wpcs": "^3.4"
+    },
+    "autoload": {
+        "classmap": [
+            "includes/greenfield/",
+            "includes/Contracts/",
+            "includes/AI/ContentGenerator.php",
+            "includes/Analytics/Collector.php",
+            "includes/Platforms/Platform.php",
+            "includes/Team/RoleManager.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SMOSocial\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
     }
 }

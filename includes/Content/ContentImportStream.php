@@ -194,7 +194,8 @@ class ContentImportStream {
         }
 
         $imported_count = 0;
-        $rss_content = wp_remote_get($config['url']);
+        $safe_get = function_exists('wp_safe_remote_get') ? 'wp_safe_remote_get' : 'wp_remote_get';
+        $rss_content = $safe_get($config['url'], array('timeout' => 15, 'reject_unsafe_urls' => true));
 
         if (is_wp_error($rss_content)) {
             $this->logger->log('RSS feed error - ' . $rss_content->get_error_message());

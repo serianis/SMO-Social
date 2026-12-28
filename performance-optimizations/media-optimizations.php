@@ -1,4 +1,9 @@
 <?php
+namespace SMO_Social\Performance\Media;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 /**
  * Media Processing and Image Handling Optimizations for SMO Social Plugin
  *
@@ -18,11 +23,11 @@ require_once __DIR__ . '/../../includes/global-declarations.php';
 require_once __DIR__ . '/../../includes/type-stubs.php';
 
 // Ensure direct file access is blocked
-if (!defined('ABSPATH') && !defined('SMO_SOCIAL_STANDALONE')) {
+if (!defined('ABSPATH')) {
     wp_die(__('Access denied', 'smo-social'));
 }
 
-namespace SMO_Social\Performance\Media;
+
 
 /**
  * Media Processing Optimizations Class

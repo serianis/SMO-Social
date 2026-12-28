@@ -15,7 +15,7 @@ $analytics_dashboard = new \SMO_Social\Analytics\Dashboard();
 $analytics_dashboard->ensure_analytics_tables();
 
 // Enqueue Chart.js
-wp_enqueue_script('chart-js', 'https://cdn.jsdelivr.net/npm/chart.js', array(), '3.9.1', true);
+wp_enqueue_script('chart-js', SMO_SOCIAL_PLUGIN_URL . 'assets/vendor/chartjs/chart.umd.js', array(), '4.4.1', true);
 
 // Enqueue enhanced CSS
 wp_enqueue_style(

@@ -11,7 +11,11 @@
  */
 
 namespace SMO_Social\AI;
+
 
+if (!defined('ABSPATH')) {
+    exit;
+}
 require_once __DIR__ . '/../Core/CacheObjectPool.php';
 require_once __DIR__ . '/../Core/CacheConnectionCleanup.php';
 
@@ -656,7 +660,7 @@ class BoundedCacheManager {
             return false;
         }
 
-        $cache_data = unserialize($content);
+        $cache_data = unserialize($content, ['allowed_classes' => false]);
 
         if ($cache_data === false || !isset($cache_data['data'], $cache_data['expires'])) {
             // Invalid cache file, delete it

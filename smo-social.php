@@ -2,19 +2,19 @@
 /**
  * Plugin Name: SMO Social
  * Plugin URI: https://github.com/serianis/SMO-Social
- * Description: A comprehensive social media optimization plugin supporting 30+ platforms with AI-powered features, scheduling, analytics, and more. Completely free and modular.
+ * Description: A comprehensive social media optimization plugin supporting 30+ platforms with AI-powered features, scheduling, analytics, and more. Free and open source under GPLv3 or later, all features included.
  * Version: 2.0.0
  * Author: Stelios Theodoridis
- * License: MIT
- * License URI: https://opensource.org/licenses/MIT
+ * Author URI: https://texnologia.net/
+ * License: GPL-3.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: smo-social
  * Requires at least: 5.0
- * Tested up to: 6.4
- * Requires PHP: 7.4
+ * Requires PHP: 8.2
  */
 
 // Prevent direct access
-if (!defined('ABSPATH') && !defined('SMO_SOCIAL_STANDALONE')) {
+if (!defined('ABSPATH')) {
     exit;
 }
 
@@ -158,6 +158,50 @@ function smo_social_init() {
         return;
     }
     
+    // Fast-path for public frontend visitor requests: zero DB queries & lazy REST-only boot.
+    $is_wp_backend = !smo_social_is_wordpress()
+        || (function_exists('is_admin') && is_admin())
+        || (function_exists('wp_doing_ajax') && wp_doing_ajax())
+        || (function_exists('wp_doing_cron') && wp_doing_cron())
+        || (defined('WP_CLI') && WP_CLI)
+        || (isset($GLOBALS['pagenow']) && $GLOBALS['pagenow'] === 'wp-login.php');
+
+    if (!$is_wp_backend) {
+        // Register REST endpoints lazily only if a REST API request actually executes
+        add_action('rest_api_init', function () {
+            if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php')) {
+                require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php';
+                if (class_exists('SMO_Social\\Integrations\\IntegrationActivator')) {
+                    \SMO_Social\Integrations\IntegrationActivator::init();
+                }
+            }
+            if (class_exists('SMO_Social\\API\\API')) {
+                new \SMO_Social\API\API();
+            }
+            if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php')) {
+                require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php';
+                if (class_exists('SMO_Social\\RealTime\\RealTimeManager')) {
+                    $rt = new \SMO_Social\RealTime\RealTimeManager();
+                    $rt->initialize();
+                    $rt->register_compatibility_routes();
+                    $GLOBALS['smo_real_time_manager'] = $rt;
+                }
+            }
+        }, 5);
+
+        // Opt-in frontend realtime scripts (no-op unless smo_social_enable_frontend_realtime filter is true)
+        add_action('wp_enqueue_scripts', function () {
+            if (!apply_filters('smo_social_enable_frontend_realtime', false)) {
+                return;
+            }
+            if (class_exists('SMO_Social\\Core\\Plugin')) {
+                $plugin = new \SMO_Social\Core\Plugin();
+                $plugin->enqueue_frontend_scripts();
+            }
+        });
+        return;
+    }
+
     // Initialize enhanced security components
     $security_files = array(
         SMO_SOCIAL_PLUGIN_DIR . 'includes/Security/CSRFManager.php',
@@ -279,6 +323,19 @@ if (smo_social_is_wordpress()) {
     register_activation_hook(__FILE__, 'smo_social_activate');
 }
 function smo_social_activate() {
+    // Capture any stray output so activation never emits "unexpected output"; log it for diagnosis.
+    ob_start();
+    try {
+        smo_social_activate_inner();
+    } finally {
+        $smo_stray_output = ob_get_clean();
+        if ($smo_stray_output !== '' && $smo_stray_output !== false) {
+            error_log('SMO Social: suppressed ' . strlen($smo_stray_output) . ' chars of output during activation: ' . substr(wp_strip_all_tags($smo_stray_output), 0, 500));
+        }
+    }
+}
+
+function smo_social_activate_inner() {
     // Initialize Integration System
     if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php')) {
         require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php';
@@ -316,6 +373,15 @@ function smo_social_activate() {
     }
 }
 
+// Run idempotent schema migration for existing installs after plugin updates.
+if (smo_social_is_wordpress() && function_exists('add_action')) {
+    add_action('admin_init', function () {
+        if (class_exists('SMO_Social\\Core\\Activator')) {
+            \SMO_Social\Core\Activator::maybe_upgrade();
+        }
+    });
+}
+
 // Deactivation hook
 if (smo_social_is_wordpress()) {
     register_deactivation_hook(__FILE__, 'smo_social_deactivate');
@@ -344,33 +410,21 @@ function smo_social_deactivate() {
     }
 }
 
-// Uninstall hook
+// Uninstall is handled by uninstall.php
+
+
+// --- SMO-Social Greenfield Architecture Wiring (feature flag OFF by default) ---
 if (smo_social_is_wordpress()) {
-    register_uninstall_hook(__FILE__, 'smo_social_uninstall');
-}
-function smo_social_uninstall() {
-    // Complete uninstall process
-    // Note: Database cleanup would typically be handled by the uninstall procedure
-    // This is called when the plugin is completely removed from WordPress
-    
-    // Cleanup Real-Time system data on uninstall
-    if (smo_social_is_wordpress()) {
-        if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php')) {
-            try {
-                require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php';
-                if (class_exists('SMO_Social\\RealTime\\RealTimeManager')) {
-                    $real_time_manager = new \SMO_Social\RealTime\RealTimeManager();
-                    // Force cleanup all data
-                    $real_time_manager->cleanup_on_deactivation();
-                }
-            } catch (Exception $e) {
-                error_log("SMO Social: Error cleaning up Real-Time system on uninstall: " . $e->getMessage());
-            }
+    add_action('plugins_loaded', function () {
+        if (!filter_var(get_option('smo_enable_greenfield', false), FILTER_VALIDATE_BOOLEAN)) {
+            return;
         }
-    }
-    
-    // Log uninstall in standalone mode
-    if (!smo_social_is_wordpress()) {
-        error_log("SMO Social Plugin uninstalled in standalone mode");
-    }
+        $smo_autoload = SMO_SOCIAL_PLUGIN_DIR . 'vendor/autoload.php';
+        if (file_exists($smo_autoload)) {
+            require_once $smo_autoload;
+        }
+        if (class_exists('SMOSocial\\Greenfield\\GreenfieldBootstrap')) {
+            \SMOSocial\Greenfield\GreenfieldBootstrap::init();
+        }
+    }, 20);
 }
