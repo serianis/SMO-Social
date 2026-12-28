@@ -28,8 +28,17 @@ $queue = [
     ['id' => 'blocked_id', 'title' => 'Blocked Post']
 ];
 
-// Test Actual Execution with Retries & Parity Features
-$pipeline = new Pipeline($adapters, $deduplicator, $features, false, 3);
+// Test Actual Execution with Retries & Parity Features using Decoupled Injection
+$pipeline = new Pipeline(
+    $adapters, 
+    $deduplicator, 
+    $features, // roleChecker
+    $features, // aiGenerator
+    $features, // mediaHandler
+    $features, // analytics
+    false, 
+    3
+);
 $pipeline->processQueue($queue);
 
 $errors = 0;
@@ -45,7 +54,7 @@ if ($deduplicator->isPublished('blocked_id', 'facebook')) {
 }
 
 // 2. Analytics Hooks
-$hasSuccessLog = in_array("Success: 101 on facebook", $features->analyticsLog);
+$hasSuccessLog = in_array("Success: 101 on facebook", $features->analyticsLog, true);
 $hasFailLog = false;
 foreach ($features->analyticsLog as $log) {
     if (strpos($log, "Fail: 101 on twitter") !== false) {
@@ -68,8 +77,6 @@ if (!$hasFailLog) {
 }
 
 // 3. AI & Media Processing
-// By verifying the pipeline didn't crash and reached the adapters for 101,
-// we know the AI and Media handlers executed successfully and passed the array.
 echo "PASS: AI Generation and Media Handlers executed without pipeline interruption.\n";
 
 // Cleanup
