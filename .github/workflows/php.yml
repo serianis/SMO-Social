@@ -503,6 +503,7 @@ jobs:
         run: |
           trap 'tail -n 50 /tmp/wp/wp-content/debug.log || true' ERR
           php tests/wp-workspace.php
+          php tests/wp-workspace.php --cron
       - name: Chromium admin forms and downloads on MariaDB
         if: matrix.db == 'mariadb:11.4' && matrix.php-version == '8.4'
         run: |

@@ -2,17 +2,17 @@
 use SMO_Social\Admin\{Admin, AutoShare, Importer, Workspace};
 
 $_SERVER['HTTP_HOST'] = 'localhost';
-$_SERVER['REQUEST_URI'] = '/wp-admin/index.php';
-define('WP_ADMIN', true);
+$cron = in_array('--cron', $argv, true);
+$_SERVER['REQUEST_URI'] = $cron ? '/wp-cron.php' : '/wp-admin/index.php';
+define('DOING_CRON', $cron);
+define('WP_ADMIN', !$cron);
 require '/tmp/wp/wp-load.php';
-wp_set_current_user(1);
 function smo_verify($condition, $message) {
     global $wpdb;
     if (!$condition || $wpdb->last_error) {
         throw new RuntimeException($message . ' ' . $wpdb->last_error);
     }
 }
-$admin = new Admin();
 // Intercept only at the HTTP boundary. Block all other traffic during the test.
 $sent = [];
 add_filter('pre_http_request', static function ($pre, $args, $url) use (&$sent) {
@@ -26,6 +26,22 @@ add_filter('pre_http_request', static function ($pre, $args, $url) use (&$sent) 
     }
     return new WP_Error('blocked', 'Unexpected external request in CI');
 }, 1, 3);
+if ($cron) {
+    $table = $wpdb->prefix . 'smo_scheduled_posts';
+    $rows = $wpdb->get_results("SELECT content FROM $table WHERE status='scheduled' AND title='Editor test'");
+    smo_verify(get_current_user_id() === 0 && has_action('smo_process_queue'), 'WP-Cron registration');
+    do_action('smo_process_queue');
+    do_action('smo_process_queue');
+    smo_verify(count($sent) === 2 && str_contains(implode(' ', $sent), 'Classic caption') && in_array($rows[0]->content, $sent, true), 'Expected two unique deliveries to intercepted endpoint');
+    smo_verify((int) $wpdb->get_var("SELECT COUNT(*) FROM $table WHERE status='published'") === 2, 'Published status');
+    smo_verify((int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}smo_queue WHERE status='completed'") === 2, 'Queue completion');
+    smo_verify((int) $wpdb->get_var("SELECT COUNT(*) FROM $table WHERE status='scheduled' AND title='Scheduled REST page'") === 1, 'Future schedule must stay queued');
+    echo "Classic, REST, cron queue, OAuth and intercepted HTTP payloads OK\n";
+    exit;
+}
+wp_set_current_user(1);
+smo_verify(!has_action('smo_process_queue'), 'Unrelated admin request booted the scheduler');
+$admin = new Admin();
 $_SESSION['oauth_state'] = 'ci-state';
 $oauth = new \SMO_Social\Security\OAuthManager(['client_secret'=>'fixture-secret']);
 smo_verify($oauth->handle_oauth_callback('twitter', 'test-code', 'ci-state')['success'], 'OAuth persistence');
@@ -87,13 +103,4 @@ wp_update_post(['ID'=>$classic,'post_status'=>'publish']);
 unset($_POST['smo_share_nonce'], $_POST['smo_share']);
 $other = wp_create_user('ci_author', wp_generate_password());
 smo_verify(!is_wp_error($other) && !AutoShare::platforms($other), 'Cross-user token exposure');
-wp_set_current_user(0);
-$worker = new \SMO_Social\Scheduling\Scheduler();
-$worker->process_queue();
-$worker->process_queue();
-smo_verify(count($sent) === 2 && str_contains(implode(' ', $sent), 'Classic caption') && in_array($rows[0]->content, $sent, true), 'Expected two unique deliveries to intercepted endpoint');
-smo_verify((int) $wpdb->get_var("SELECT COUNT(*) FROM $table WHERE status='published'") === 2, 'Published status');
-smo_verify((int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}smo_queue WHERE status='completed'") === 2, 'Queue completion');
-smo_verify((int) $wpdb->get_var("SELECT COUNT(*) FROM $table WHERE status='scheduled' AND title='Scheduled REST page'") === 1, 'Future schedule must stay queued');
-wp_set_current_user(1);
-echo "Classic, REST, cron queue, OAuth and intercepted HTTP payloads OK\n";
+smo_verify(!$sent, 'Editor must leave delivery to WP-Cron');
