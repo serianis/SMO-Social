@@ -227,6 +227,7 @@ jobs:
           wp plugin install /tmp/dist/smo-social.zip --path=/tmp/wp --allow-root
       - name: Verify clean activation (0 unexpected output) and schema/ALTER migration
         run: |
+          trap 'tail -n 50 /tmp/wp/wp-content/debug.log || true' ERR
           php <<'PHP'
           <?php
           $_SERVER['HTTP_HOST'] = 'localhost';
@@ -240,20 +241,23 @@ jobs:
           $unexpected = ob_get_clean();
 
           if (is_wp_error($result)) {
-              fwrite(STDERR, "Activation returned WP_Error: " . $result->get_error_message() . "\n");
+              file_put_contents('php://stderr', "Activation returned WP_Error: " . $result->get_error_message() . "\n");
               exit(1);
           }
           if (!is_plugin_active('smo-social/smo-social.php')) {
-              fwrite(STDERR, "Plugin is not marked active after activate_plugin()\n");
+              file_put_contents('php://stderr', "Plugin is not marked active after activate_plugin()\n");
               exit(1);
           }
           if ($unexpected !== '') {
-              fwrite(STDERR, "Activation emitted " . strlen($unexpected) . " unexpected bytes:\n" . substr($unexpected, 0, 500) . "\n");
+              file_put_contents('php://stderr', "Activation emitted " . strlen($unexpected) . " unexpected bytes:\n" . substr($unexpected, 0, 500) . "\n");
               exit(1);
           }
 
           global $wpdb;
           $expected = [
+              'smo_scheduled_posts' => ['import_hash','scheduled_time'],
+              'smo_queue' => ['updated_at'],
+              'smo_platform_tokens' => ['status'],
               'smo_posts' => ['post_type', 'user_id', 'status'],
               'smo_post_templates' => ['user_id', 'is_global', 'usage_count', 'status'],
               'smo_url_shorteners' => ['user_id'],
@@ -263,13 +267,13 @@ jobs:
           foreach ($expected as $suffix => $cols) {
               $table = $wpdb->prefix . $suffix;
               if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
-                  fwrite(STDERR, "Missing table: {$table}\n");
+                  file_put_contents('php://stderr', "Missing table: {$table}\n");
                   exit(1);
               }
               $actualCols = $wpdb->get_col("SHOW COLUMNS FROM `{$table}`", 0);
               foreach ($cols as $col) {
                   if (!in_array($col, $actualCols, true)) {
-                      fwrite(STDERR, "Missing column {$table}.{$col}\n");
+                      file_put_contents('php://stderr', "Missing column {$table}.{$col}\n");
                       exit(1);
                   }
               }
@@ -280,18 +284,19 @@ jobs:
           $wpdb->query("ALTER TABLE `{$postsTable}` DROP COLUMN `post_type`");
           $added = \SMO_Social\Core\Activator::migrate_schema();
           if (!in_array("{$postsTable}.post_type", $added, true)) {
-              fwrite(STDERR, "migrate_schema() did not restore {$postsTable}.post_type\n");
+              file_put_contents('php://stderr', "migrate_schema() did not restore {$postsTable}.post_type\n");
               exit(1);
           }
           $addedAgain = \SMO_Social\Core\Activator::migrate_schema();
           if ($addedAgain !== []) {
-              fwrite(STDERR, "Second migrate_schema() call was not idempotent: " . json_encode($addedAgain) . "\n");
+              file_put_contents('php://stderr', "Second migrate_schema() call was not idempotent: " . json_encode($addedAgain) . "\n");
               exit(1);
           }
           echo "Activation (0 unexpected bytes) + tables + idempotent ALTER migration OK\n";
           PHP
       - name: Verify zero frontend SMO queries and zero unsolicited frontend scripts
         run: |
+          trap 'tail -n 50 /tmp/wp/wp-content/debug.log || true' ERR
           php <<'PHP'
           <?php
           $_SERVER['HTTP_HOST'] = 'localhost';
@@ -310,17 +315,18 @@ jobs:
               }
           }
           if (!empty($smoQueries)) {
-              fwrite(STDERR, "Expected 0 SMO queries on public frontend, got " . count($smoQueries) . ":\n" . implode("\n", $smoQueries) . "\n");
+              file_put_contents('php://stderr', "Expected 0 SMO queries on public frontend, got " . count($smoQueries) . ":\n" . implode("\n", $smoQueries) . "\n");
               exit(1);
           }
           if (wp_script_is('smo-realtime', 'enqueued') || wp_script_is('smo-polling-client', 'enqueued')) {
-              fwrite(STDERR, "Realtime scripts should not enqueue on public frontend by default\n");
+              file_put_contents('php://stderr', "Realtime scripts should not enqueue on public frontend by default\n");
               exit(1);
           }
           echo "Frontend check OK: 0 SMO DB queries, 0 unsolicited scripts\n";
           PHP
       - name: Verify AJAX Settings Save valid JSON and option allowlist security
         run: |
+          trap 'tail -n 50 /tmp/wp/wp-content/debug.log || true' ERR
           php <<'PHP'
           <?php
           $_SERVER['HTTP_HOST'] = 'localhost';
@@ -361,21 +367,22 @@ jobs:
           $json = json_decode($raw, true);
 
           if (!is_array($json) || empty($json['success'])) {
-              fwrite(STDERR, "Invalid AJAX JSON response from smo_save_settings:\n{$raw}\n");
+              file_put_contents('php://stderr', "Invalid AJAX JSON response from smo_save_settings:\n{$raw}\n");
               exit(1);
           }
           if (get_option('smo_social_timezone') !== 'Europe/Athens' || (int) get_option('smo_social_enabled') !== 1) {
-              fwrite(STDERR, "Settings were not persisted properly\n");
+              file_put_contents('php://stderr', "Settings were not persisted properly\n");
               exit(1);
           }
           if (get_option('blogname') !== $origTitle) {
-              fwrite(STDERR, "SECURITY FAILURE: non-SMO option 'blogname' was overwritten!\n");
+              file_put_contents('php://stderr', "SECURITY FAILURE: non-SMO option 'blogname' was overwritten!\n");
               exit(1);
           }
           echo "AJAX Settings Save OK: clean JSON + persisted options + arbitrary option write blocked\n";
           PHP
       - name: Verify Draft Save AJAX, All Posts wpdb::prepare, CreatePost scripts & MySQL 8 Analytics under WP_DEBUG_DISPLAY
         run: |
+          trap 'tail -n 50 /tmp/wp/wp-content/debug.log || true' ERR
           php <<'PHP'
           <?php
           $_SERVER['HTTP_HOST'] = 'localhost';
@@ -383,6 +390,7 @@ jobs:
           $_SERVER['REQUEST_METHOD'] = 'POST';
           define('DOING_AJAX', true);
           define('WP_ADMIN', true);
+          $_REQUEST['action'] = 'smo_save_post';
           require '/tmp/wp/wp-load.php';
 
           class SmoCiAjaxDone extends Error {}
@@ -418,7 +426,7 @@ jobs:
           // 1. Create Post asset enqueue (must register jquery-validate cleanly with 0 WP_Scripts::add notices)
           do_action('admin_enqueue_scripts', 'smo-social_page_smo-social-create');
           if (!wp_script_is('jquery-validate', 'registered')) {
-              fwrite(STDERR, "Expected jquery-validate to be registered on Create Post screen\n");
+              file_put_contents('php://stderr', "Expected jquery-validate to be registered on Create Post screen\n");
               exit(1);
           }
 
@@ -444,11 +452,11 @@ jobs:
           $raw = ob_get_clean();
           $json = json_decode($raw, true);
           if (!is_array($json) || empty($json['success']) || empty($json['data']['post_id'])) {
-              fwrite(STDERR, "Draft save AJAX failed:\n{$raw}\nLast DB error: {$wpdb->last_error}\n");
+              file_put_contents('php://stderr', "Draft save AJAX failed:\n{$raw}\nLast DB error: {$wpdb->last_error}\n");
               exit(1);
           }
           if ($wpdb->last_error !== '') {
-              fwrite(STDERR, "MySQL error during draft save: {$wpdb->last_error}\n");
+              file_put_contents('php://stderr', "MySQL error during draft save: {$wpdb->last_error}\n");
               exit(1);
           }
 
@@ -457,7 +465,7 @@ jobs:
           $count = $postsView->get_posts_count();
           $rows = $postsView->get_posts();
           if ((int) $count !== 1 || count($rows) !== 1) {
-              fwrite(STDERR, "Expected 1 persisted draft in All Posts, got count={$count}, rows=" . count($rows) . "\n");
+              file_put_contents('php://stderr', "Expected 1 persisted draft in All Posts, got count={$count}, rows=" . count($rows) . "\n");
               exit(1);
           }
 
@@ -467,11 +475,11 @@ jobs:
           $analytics->analytics_dashboard_page();
           $analyticsHtml = ob_get_clean();
           if ($wpdb->last_error !== '') {
-              fwrite(STDERR, "MySQL 8 error during Analytics Dashboard load: {$wpdb->last_error}\n");
+              file_put_contents('php://stderr', "MySQL 8 error during Analytics Dashboard load: {$wpdb->last_error}\n");
               exit(1);
           }
           if (stripos($analyticsHtml, 'WordPress database error') !== false) {
-              fwrite(STDERR, "WordPress database error rendered in Analytics HTML\n");
+              file_put_contents('php://stderr', "WordPress database error rendered in Analytics HTML\n");
               exit(1);
           }
 
@@ -479,19 +487,23 @@ jobs:
           \SMO_Social\Database\IntegrationSchema::add_indexes();
           \SMO_Social\Database\IntegrationSchema::add_indexes();
           if ($wpdb->last_error !== '') {
-              fwrite(STDERR, "MySQL 8 error during IntegrationSchema::add_indexes(): {$wpdb->last_error}\n");
+              file_put_contents('php://stderr', "MySQL 8 error during IntegrationSchema::add_indexes(): {$wpdb->last_error}\n");
               exit(1);
           }
 
           if (!empty($notices)) {
-              fwrite(STDERR, "PHP notices/warnings triggered under WP_DEBUG_DISPLAY:\n" . implode("\n", $notices) . "\n");
+              file_put_contents('php://stderr', "PHP notices/warnings triggered under WP_DEBUG_DISPLAY:\n" . implode("\n", $notices) . "\n");
               exit(1);
           }
           echo "WP_DEBUG_DISPLAY E2E OK: CreatePost scripts + Draft Save + All Posts + MySQL 8 Analytics indexes all clean\n";
           PHP
       - name: WordPress editor, content workspace and dashboard query benchmark
-        run: php tests/wp-workspace.php
+        if: success() || failure()
+        run: |
+          trap 'tail -n 50 /tmp/wp/wp-content/debug.log || true' ERR
+          php tests/wp-workspace.php
       - name: Run WordPress Plugin Check (security audit report)
+        if: success() || failure()
         run: |
           wp plugin install plugin-check --activate --path=/tmp/wp --allow-root
           wp plugin check smo-social --categories=plugin_repo --format=json --path=/tmp/wp --allow-root > plugin-check.json || test -s plugin-check.json
@@ -502,6 +514,7 @@ jobs:
           path: plugin-check.json
       - name: Verify clean deactivation and uninstall.php cleanup
         run: |
+          trap 'tail -n 50 /tmp/wp/wp-content/debug.log || true' ERR
           php <<'PHP'
           <?php
           $_SERVER['HTTP_HOST'] = 'localhost';
@@ -513,25 +526,25 @@ jobs:
 
           deactivate_plugins('smo-social/smo-social.php');
           if (is_plugin_active('smo-social/smo-social.php')) {
-              fwrite(STDERR, "Plugin still active after deactivate_plugins()\n");
+              file_put_contents('php://stderr', "Plugin still active after deactivate_plugins()\n");
               exit(1);
           }
 
           $uninstalled = uninstall_plugin('smo-social/smo-social.php');
           if (is_wp_error($uninstalled)) {
-              fwrite(STDERR, "uninstall_plugin returned WP_Error: " . $uninstalled->get_error_message() . "\n");
+              file_put_contents('php://stderr', "uninstall_plugin returned WP_Error: " . $uninstalled->get_error_message() . "\n");
               exit(1);
           }
 
           global $wpdb;
           $leftTables = $wpdb->get_col($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($wpdb->prefix . 'smo_') . '%'));
           if (!empty($leftTables)) {
-              fwrite(STDERR, "Tables left behind after uninstall: " . implode(', ', $leftTables) . "\n");
+              file_put_contents('php://stderr', "Tables left behind after uninstall: " . implode(', ', $leftTables) . "\n");
               exit(1);
           }
           $leftOpts = $wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'smo\_social\_%' OR option_name LIKE 'smo\_%'");
           if (!empty($leftOpts)) {
-              fwrite(STDERR, "Options left behind after uninstall: " . implode(', ', $leftOpts) . "\n");
+              file_put_contents('php://stderr', "Options left behind after uninstall: " . implode(', ', $leftOpts) . "\n");
               exit(1);
           }
           echo "Deactivation + uninstall.php cleanup OK: 0 remaining smo_* tables or options\n";

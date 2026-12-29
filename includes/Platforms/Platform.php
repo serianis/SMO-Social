@@ -263,7 +263,7 @@ class Platform {
         
         $table_name = $wpdb->prefix . 'smo_platform_tokens';
         $result = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE platform_slug = %s LIMIT 1",
+            "SELECT * FROM $table_name WHERE platform_slug = %s AND status = 'active' ORDER BY updated_at DESC LIMIT 1",
             $this->get_slug()
         ));
 

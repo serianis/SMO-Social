@@ -205,7 +205,7 @@ class Scheduler {
         } else {
             // Retry with exponential backoff
             $retry_delay = pow(2, $attempts) * 300; // 5 minutes * 2^attempts
-            $retry_time = date('Y-m-d H:i:s', time() + $retry_delay);
+            $retry_time = wp_date('Y-m-d H:i:s', time() + $retry_delay);
             
             $this->queue_manager->update_status($queue_item->id, 'retry', $error_message, $retry_time);
             $this->queue_manager->increment_attempts($queue_item->id);

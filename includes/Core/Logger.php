@@ -23,7 +23,7 @@ class Logger {
      * @param array $context Optional context data to log as JSON
      */
     public static function debug($message, $context = []) {
-        if (!defined('WP_DEBUG') || !WP_DEBUG) {
+        if (!defined('SMO_SOCIAL_DEBUG') || !SMO_SOCIAL_DEBUG || !defined('WP_DEBUG') || !WP_DEBUG) {
             return;
         }
         
@@ -69,7 +69,7 @@ class Logger {
      * @param array $context Optional context data
      */
     public static function info($message, $context = []) {
-        if (!defined('WP_DEBUG') || !WP_DEBUG) {
+        if (!defined('SMO_SOCIAL_DEBUG') || !SMO_SOCIAL_DEBUG || !defined('WP_DEBUG') || !WP_DEBUG) {
             return;
         }
         

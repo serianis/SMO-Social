@@ -15,12 +15,6 @@
  * - AI Chat Interface
  */
 
-// Debug logging - only output to server logs, not browser
-if (defined('WP_DEBUG') && WP_DEBUG) {
-    
-    // Start of file diagnostic
-}
-
 if (!defined('ABSPATH')) {
     exit;
 }
@@ -28,10 +22,6 @@ if (!defined('ABSPATH')) {
 // Include WordPress function stubs only in standalone mode outside WordPress
 if (!defined('WPINC') && file_exists(__DIR__ . '/../../wordpress-functions.php')) {
     require_once __DIR__ . '/../../wordpress-functions.php';
-}
-
-// Check if we're in a WordPress environment and safely enqueue scripts
-if (defined('WP_DEBUG') && WP_DEBUG) {
 }
 
 if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script')) {
@@ -106,21 +96,16 @@ $scheduled_today_count = 0;
 if (isset($GLOBALS['wpdb'])) {
     global $wpdb;
     $sched_table = $wpdb->prefix . 'smo_scheduled_posts';
-    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $sched_table)) === $sched_table) {
-        if ($editing_post_id > 0) {
-            $editing_post = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$sched_table} WHERE id = %d", $editing_post_id), ARRAY_A);
-        }
-        $today_date = current_time('Y-m-d');
-        $posts_today_count = (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$sched_table} WHERE DATE(created_at) = %s",
-            $today_date
-        ));
-        $scheduled_today_count = (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$sched_table} WHERE status = %s AND DATE(scheduled_time) = %s",
-            'scheduled',
-            $today_date
-        ));
+    if ($editing_post_id > 0) {
+        $editing_post = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$sched_table} WHERE id = %d", $editing_post_id), ARRAY_A);
     }
+    $today_date = current_time('Y-m-d');
+    $counts = $wpdb->get_row($wpdb->prepare(
+        "SELECT SUM(DATE(created_at) = %s) AS created, SUM(status = 'scheduled' AND DATE(scheduled_time) = %s) AS scheduled FROM {$sched_table}",
+        $today_date, $today_date
+    ));
+    $posts_today_count = (int) ($counts->created ?? 0);
+    $scheduled_today_count = (int) ($counts->scheduled ?? 0);
 }
 
 $prefill_title = $editing_post['title'] ?? '';

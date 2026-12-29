@@ -64,7 +64,6 @@ class RealTimeManager {
         }
 
         if (!$this->config['enabled']) {
-            error_log('SMO RealTime: System disabled in configuration');
             return;
         }
 
@@ -79,7 +78,6 @@ class RealTimeManager {
 
             $this->initialized = true;
             
-            error_log('SMO RealTime: System initialized successfully with method: ' . $this->config['method']);
 
         } catch (\Exception $e) {
             error_log('SMO RealTime: Initialization failed: ' . $e->getMessage());

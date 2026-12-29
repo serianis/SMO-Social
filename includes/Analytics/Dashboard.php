@@ -218,11 +218,7 @@ class Dashboard {
                 <div id="realtime-activity" class="smo-realtime-activity">
                     <?php
                     global $wpdb;
-                    $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
-                    $connected_count = 0;
-                    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $tokens_table)) === $tokens_table) {
-                        $connected_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$tokens_table}`");
-                    }
+                    $connected_count = count(\SMO_Social\Admin\AutoShare::platforms());
                     ?>
                     <div class="smo-status-indicator">
                         <span class="smo-status-dot" style="background: <?php echo $connected_count > 0 ? 'var(--smo-success, #10b981)' : '#94a3b8'; ?>;"></span>

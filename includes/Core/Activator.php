@@ -240,7 +240,7 @@ class Activator {
     /**
      * Schema version written after a successful create/migrate run.
      */
-    const DB_VERSION = '1.4.0';
+    const DB_VERSION = '1.4.1';
 
     /**
      * Tables created only when absent. Definitions are compact; they are split
@@ -280,6 +280,7 @@ class Activator {
                 'updated_at'     => 'datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
             ),
             'smo_scheduled_posts' => array(
+                'import_hash' => 'char(64) DEFAULT NULL UNIQUE',
                 'post_type' => "varchar(50) DEFAULT 'post'",
             ),
             'smo_post_templates' => array(
