@@ -64,20 +64,27 @@ class PostAjax extends BaseAjaxHandler {
         }
 
         $post_id = isset($_POST['post_id']) ? absint($_POST['post_id']) : 0;
-        $save_mode = isset($_POST['save_mode']) ? sanitize_key(wp_unslash($_POST['save_mode'])) : 'schedule';
-        $title = isset($_POST['title']) ? sanitize_text_field(wp_unslash($_POST['title'])) : '';
-        $content = isset($_POST['content']) ? sanitize_textarea_field(wp_unslash($_POST['content'])) : '';
+        $raw_mode = $_POST['save_mode'] ?? ($_POST['status'] ?? 'schedule');
+        $save_mode = sanitize_key(wp_unslash($raw_mode));
+        $raw_title = $_POST['title'] ?? ($_POST['post_title'] ?? '');
+        $title = sanitize_text_field(wp_unslash($raw_title));
+        $raw_content = $_POST['content'] ?? ($_POST['post_content'] ?? '');
+        $content = sanitize_textarea_field(wp_unslash($raw_content));
         $post_type = isset($_POST['post_type']) ? sanitize_key(wp_unslash($_POST['post_type'])) : 'text';
-        $hashtags = isset($_POST['hashtags']) ? sanitize_text_field(wp_unslash($_POST['hashtags'])) : '';
-        $mentions = isset($_POST['mentions']) ? sanitize_text_field(wp_unslash($_POST['mentions'])) : '';
+        $raw_hashtags = $_POST['hashtags'] ?? ($_POST['post_hashtags'] ?? '');
+        $hashtags = sanitize_text_field(wp_unslash($raw_hashtags));
+        $raw_mentions = $_POST['mentions'] ?? ($_POST['post_mentions'] ?? '');
+        $mentions = sanitize_text_field(wp_unslash($raw_mentions));
         $schedule_type = isset($_POST['schedule_type']) ? sanitize_key(wp_unslash($_POST['schedule_type'])) : 'now';
         $raw_scheduled_time = isset($_POST['scheduled_time']) ? sanitize_text_field(wp_unslash($_POST['scheduled_time'])) : '';
-        $priority = isset($_POST['priority']) ? sanitize_key(wp_unslash($_POST['priority'])) : 'normal';
+        $raw_priority = $_POST['priority'] ?? ($_POST['post_priority'] ?? 'normal');
+        $priority = sanitize_key(wp_unslash($raw_priority));
         if (!in_array($priority, ['low', 'normal', 'high', 'urgent'], true)) {
             $priority = 'normal';
         }
 
-        $raw_platforms = isset($_POST['platforms']) && is_array($_POST['platforms']) ? wp_unslash($_POST['platforms']) : [];
+        $raw_platforms_input = $_POST['platforms'] ?? ($_POST['post_platforms'] ?? []);
+        $raw_platforms = is_array($raw_platforms_input) ? wp_unslash($raw_platforms_input) : [];
         $platforms = array_values(array_filter(array_map('sanitize_key', $raw_platforms)));
 
         if (trim($content) === '' && trim($title) === '') {

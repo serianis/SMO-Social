@@ -424,10 +424,10 @@ jobs:
           $_POST = [
               'action' => 'smo_save_post',
               'nonce' => wp_create_nonce('smo_social_nonce'),
-              'status' => 'draft',
-              'post_title' => 'CI MySQL8 Draft',
-              'post_content' => 'Verifying draft persistence under MySQL 8.0 and PHP ' . PHP_VERSION,
-              'post_platforms' => ['twitter', 'linkedin'],
+              'save_mode' => 'draft',
+              'title' => 'CI MySQL8 Draft',
+              'content' => 'Verifying draft persistence under MySQL 8.0 and PHP ' . PHP_VERSION,
+              'platforms' => ['twitter', 'linkedin'],
               'schedule_type' => 'now',
               'scheduled_time' => '',
           ];
