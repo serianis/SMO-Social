@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Admin\Controllers;
+namespace SMOSocial\Admin\Controllers;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -35,12 +35,12 @@ class AjaxController {
      */
     private function register_handlers() {
         $handlers = [
-            \SMO_Social\Admin\Ajax\DashboardAjax::class,
-            \SMO_Social\Admin\Ajax\PlatformAjax::class,
-            \SMO_Social\Admin\Ajax\AiProviderAjax::class,
-            \SMO_Social\Admin\Ajax\ContentOrganizerAjax::class,
-            \SMO_Social\Admin\Ajax\WorkflowAjax::class,
-            \SMO_Social\Admin\Ajax\PostAjax::class,
+            \SMOSocial\Admin\Ajax\DashboardAjax::class,
+            \SMOSocial\Admin\Ajax\PlatformAjax::class,
+            \SMOSocial\Admin\Ajax\AiProviderAjax::class,
+            \SMOSocial\Admin\Ajax\ContentOrganizerAjax::class,
+            \SMOSocial\Admin\Ajax\WorkflowAjax::class,
+            \SMOSocial\Admin\Ajax\PostAjax::class,
         ];
 
         foreach ($handlers as $handler_class) {

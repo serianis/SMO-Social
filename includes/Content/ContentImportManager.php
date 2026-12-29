@@ -4,14 +4,14 @@
  * Handles importing content from various sources (Google Drive, Dropbox, Canva, RSS feeds, etc.)
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 require_once __DIR__ . '/GoogleDriveIntegration.php';
 require_once __DIR__ . '/DropboxIntegration.php';
 require_once __DIR__ . '/CanvaIntegration.php';
@@ -105,8 +105,8 @@ class ContentImportManager {
      */
     private function init_automation_manager() {
         // Load automation manager when needed
-        if (class_exists('\\SMO_Social\\Automation\\ImportAutomationManager')) {
-            $this->automation_manager = new \SMO_Social\Automation\ImportAutomationManager();
+        if (class_exists('\\SMOSocial\\Automation\\ImportAutomationManager')) {
+            $this->automation_manager = new \SMOSocial\Automation\ImportAutomationManager();
         }
     }
     
@@ -116,7 +116,7 @@ class ContentImportManager {
     public function add_content_source($name, $type, $config) {
         global $wpdb;
         
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['content_sources'],
             array(
                 'name' => $name,
@@ -130,11 +130,11 @@ class ContentImportManager {
         
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
-            error_log('SMO Social: Failed to add content source - ' . $wpdb->last_error);
-            throw new \Exception('Failed to add content source: ' . $wpdb->last_error);
+            \SMOSocial\Core\Logger::error('SMO Social: Failed to add content source - ' . $wpdb->last_error);
+            throw new \Exception('Failed to add content source: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
-        error_log('SMO Social: Content source added successfully with ID ' . $wpdb->insert_id);
+        \SMOSocial\Core\Logger::error('SMO Social: Content source added successfully with ID ' . $wpdb->insert_id);
         
         return $wpdb->insert_id;
     }
@@ -145,8 +145,8 @@ class ContentImportManager {
     public function get_content_sources() {
         global $wpdb;
         
-        $sources = $wpdb->get_results(
-            "SELECT * FROM {$this->table_names['content_sources']} ORDER BY created_at DESC",
+        $sources = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC", [$this->table_names['content_sources']]),
             ARRAY_A
         );
         
@@ -168,8 +168,8 @@ class ContentImportManager {
         $this->current_source_id = $source_id;
 
         // Get source details
-        $source = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['content_sources']} WHERE id = %d",
+        $source = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['content_sources']],
             $source_id
         ), ARRAY_A);
 
@@ -203,7 +203,7 @@ class ContentImportManager {
                     break;
             }
         } catch (\Exception $e) {
-            error_log('SMO Content Import: Streaming failed, falling back to original method - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Content Import: Streaming failed, falling back to original method - ' . $e->getMessage());
 
             // Fallback to original methods
             switch ($source['type']) {
@@ -229,7 +229,7 @@ class ContentImportManager {
         }
 
         // Update last sync time
-        $wpdb->update(
+        \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_names['content_sources'],
             array('last_sync' => current_time('mysql')),
             array('id' => $source_id),
@@ -255,7 +255,7 @@ class ContentImportManager {
         $rss_content = $safe_get($config['url'], array('timeout' => 15, 'reject_unsafe_urls' => true));
         
         if (is_wp_error($rss_content)) {
-            error_log('SMO Social: RSS feed error - ' . $rss_content->get_error_message());
+            \SMOSocial\Core\Logger::error('SMO Social: RSS feed error - ' . $rss_content->get_error_message());
             return 0;
         }
         
@@ -309,7 +309,7 @@ class ContentImportManager {
                 
                 // Simple content extraction (first paragraph or meta description)
                 preg_match('/<meta[^>]*name=["\']description["\'][^>]*content=["\'](.*?)["\']/s', $body, $desc_match);
-                $content = !empty($desc_match[1]) ? trim($desc_match[1]) : wp_trim_words(strip_tags($body), 50);
+                $content = !empty($desc_match[1]) ? trim($desc_match[1]) : wp_trim_words(wp_strip_all_tags($body), 50);
                 
                 if (!empty($title) || !empty($content)) {
                     $this->save_imported_content($this->get_current_source_id(), $title, $content, $url);
@@ -338,7 +338,7 @@ class ContentImportManager {
             $google_drive = new GoogleDriveIntegration();
             
             if (!$google_drive->is_connected()) {
-                error_log('SMO Social: Google Drive not connected');
+                \SMOSocial\Core\Logger::error('SMO Social: Google Drive not connected');
                 return 0;
             }
             
@@ -366,7 +366,7 @@ class ContentImportManager {
             
             return $imported_count;
         } catch (\Exception $e) {
-            error_log('SMO Social: Google Drive sync error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Google Drive sync error - ' . $e->getMessage());
             return 0;
         }
     }
@@ -379,7 +379,7 @@ class ContentImportManager {
             $dropbox = new DropboxIntegration();
             
             if (!$dropbox->is_connected()) {
-                error_log('SMO Social: Dropbox not connected');
+                \SMOSocial\Core\Logger::error('SMO Social: Dropbox not connected');
                 return 0;
             }
             
@@ -407,7 +407,7 @@ class ContentImportManager {
             
             return $imported_count;
         } catch (\Exception $e) {
-            error_log('SMO Social: Dropbox sync error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Dropbox sync error - ' . $e->getMessage());
             return 0;
         }
     }
@@ -420,7 +420,7 @@ class ContentImportManager {
             $canva = new CanvaIntegration();
             
             if (!$canva->is_connected()) {
-                error_log('SMO Social: Canva not connected');
+                \SMOSocial\Core\Logger::error('SMO Social: Canva not connected');
                 return 0;
             }
             
@@ -449,7 +449,7 @@ class ContentImportManager {
                             $imported_count++;
                         }
                     } catch (\Exception $e) {
-                        error_log('SMO Social: Failed to process Canva design ' . $design['id'] . ': ' . $e->getMessage());
+                        \SMOSocial\Core\Logger::error('SMO Social: Failed to process Canva design ' . $design['id'] . ': ' . $e->getMessage());
                         continue;
                     }
                 }
@@ -457,7 +457,7 @@ class ContentImportManager {
             
             return $imported_count;
         } catch (\Exception $e) {
-            error_log('SMO Social: Canva sync error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Canva sync error - ' . $e->getMessage());
             return 0;
         }
     }
@@ -502,7 +502,7 @@ class ContentImportManager {
 
                 // Simple content extraction (first paragraph or meta description)
                 preg_match('/<meta[^>]*name=["\']description["\'][^>]*content=["\'](.*?)["\']/s', $body, $desc_match);
-                $content = !empty($desc_match[1]) ? trim($desc_match[1]) : wp_trim_words(strip_tags($body), 50);
+                $content = !empty($desc_match[1]) ? trim($desc_match[1]) : wp_trim_words(wp_strip_all_tags($body), 50);
 
                 if (!empty($title) || !empty($content)) {
                     $content_processor($title, $content, $url);
@@ -567,7 +567,7 @@ class ContentImportManager {
     private function save_imported_content($source_id, $title, $content, $url = '') {
         global $wpdb;
         
-        $wpdb->insert(
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['imported_content'],
             array(
                 'user_id' => get_current_user_id(),
@@ -598,11 +598,11 @@ class ContentImportManager {
         global $wpdb;
         
         // Get imported content details
-        $content = $wpdb->get_row($wpdb->prepare(
+        $content = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT ic.*, cs.type as source_type 
-             FROM {$this->table_names['imported_content']} ic
-             LEFT JOIN {$this->table_names['content_sources']} cs ON ic.source_id = cs.id
-             WHERE ic.id = %d",
+             FROM {{id}} ic
+             LEFT JOIN {{id}} cs ON ic.source_id = cs.id
+             WHERE ic.id = %d", [$this->table_names['imported_content'], $this->table_names['content_sources']],
             $imported_content_id
         ), ARRAY_A);
         
@@ -627,10 +627,10 @@ class ContentImportManager {
         $user_id = get_current_user_id();
         
         // Get all active automation rules for the user
-        $rules = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['automation_rules']} 
+        $rules = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
              WHERE user_id = %d AND is_active = 1
-             ORDER BY priority ASC",
+             ORDER BY priority ASC", [$this->table_names['automation_rules']],
             $user_id
         ), ARRAY_A);
         
@@ -663,7 +663,7 @@ class ContentImportManager {
             $scheduling_config = json_decode($rule['scheduling_config'] ?? '{}', true);
             
             // Update rule execution count
-            $wpdb->update(
+            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['automation_rules'],
                 array(
                     'execution_count' => $rule['execution_count'] + 1,
@@ -689,7 +689,7 @@ class ContentImportManager {
             $error_message = $e->getMessage();
             
             // Update rule failure count
-            $wpdb->update(
+            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['automation_rules'],
                 array('failure_count' => $rule['failure_count'] + 1),
                 array('id' => $rule['id']),
@@ -720,9 +720,9 @@ class ContentImportManager {
         
         foreach ($platform_targets as $platform) {
             // Check if auto-share config exists
-            $config = $wpdb->get_row($wpdb->prepare(
-                "SELECT * FROM {$this->table_names['auto_share_config']} 
-                 WHERE rule_id = %d AND platform = %s",
+            $config = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+                "SELECT * FROM {{id}} 
+                 WHERE rule_id = %d AND platform = %s", [$this->table_names['auto_share_config']],
                 $rule['id'],
                 $platform
             ), ARRAY_A);
@@ -732,7 +732,7 @@ class ContentImportManager {
             }
             
             // Create auto-share job
-            $wpdb->insert(
+            \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $this->table_names['auto_share_config'],
                 array(
                     'user_id' => $rule['user_id'],
@@ -775,7 +775,7 @@ class ContentImportManager {
     private function log_automation_execution($rule_id, $imported_content_id, $action_type, $status, $execution_time_ms, $error_message = '') {
         global $wpdb;
         
-        $wpdb->insert(
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['automation_logs'],
             array(
                 'user_id' => get_current_user_id(),
@@ -797,12 +797,12 @@ class ContentImportManager {
     public function get_imported_content($limit = 50, $offset = 0) {
         global $wpdb;
         
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT ic.*, cs.name as source_name 
-             FROM {$this->table_names['imported_content']} ic
-             LEFT JOIN {$this->table_names['content_sources']} cs ON ic.source_id = cs.id
+             FROM {{id}} ic
+             LEFT JOIN {{id}} cs ON ic.source_id = cs.id
              ORDER BY ic.imported_at DESC
-             LIMIT %d OFFSET %d",
+             LIMIT %d OFFSET %d", [$this->table_names['imported_content'], $this->table_names['content_sources']],
             $limit, $offset
         ), ARRAY_A);
     }
@@ -813,8 +813,8 @@ class ContentImportManager {
     public function content_to_idea($imported_content_id, $user_id) {
         global $wpdb;
         
-        $content = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['imported_content']} WHERE id = %d",
+        $content = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['imported_content']],
             $imported_content_id
         ), ARRAY_A);
         
@@ -822,7 +822,7 @@ class ContentImportManager {
             throw new \Exception('Imported content not found');
         }
         
-        $idea_id = $wpdb->insert(
+        $idea_id = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['content_ideas'],
             array(
                 'user_id' => $user_id,
@@ -836,7 +836,7 @@ class ContentImportManager {
         );
         
         // Mark content as processed
-        $wpdb->update(
+        \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_names['imported_content'],
             array('status' => 'processed'),
             array('id' => $imported_content_id),
@@ -862,15 +862,15 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $name = sanitize_text_field($_POST['name'] ?? '');
-        $type = sanitize_text_field($_POST['type'] ?? '');
-        $config = $_POST['config'] ?? array();
+        $name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
+        $type = sanitize_text_field(wp_unslash($_POST['type'] ?? ''));
+        $config = map_deep((array) wp_unslash($_POST['config'] ?? array()), 'sanitize_text_field');
         
         if (empty($name) || empty($type)) {
-            wp_send_json_error(__('Name and type are required'));
+            wp_send_json_error(__('Name and type are required', 'smo-social'));
         }
         
         try {
@@ -888,7 +888,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $source_id = intval($_POST['source_id'] ?? 0);
@@ -897,7 +897,8 @@ class ContentImportManager {
             $imported_count = $this->sync_content_source($source_id);
             wp_send_json_success(array(
                 'imported_count' => $imported_count,
-                'message' => sprintf(__('Imported %d items', 'smo-social'), $imported_count)
+                'message' => sprintf(/* translators: %d: Imported item count. */
+                    __('Imported %d items', 'smo-social'), $imported_count)
             ));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -911,7 +912,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $imported_content_id = intval($_POST['imported_content_id'] ?? 0);
@@ -931,7 +932,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $sources = $this->get_content_sources();
@@ -945,22 +946,22 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $source_id = intval($_POST['source_id'] ?? 0);
 
         global $wpdb;
-        $result = $wpdb->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['content_sources'],
             array('id' => $source_id),
             array('%d')
         );
         
         if ($result) {
-            wp_send_json_success(__('Content source deleted'));
+            wp_send_json_success(__('Content source deleted', 'smo-social'));
         } else {
-            wp_send_json_error(__('Failed to delete content source'));
+            wp_send_json_error(__('Failed to delete content source', 'smo-social'));
         }
     }
     
@@ -971,13 +972,13 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $url = esc_url_raw($_POST['url'] ?? '');
+        $url = esc_url_raw(wp_unslash($_POST['url'] ?? ''));
         
         if (empty($url)) {
-            wp_send_json_error(__('Valid URL is required'));
+            wp_send_json_error(__('Valid URL is required', 'smo-social'));
         }
         
         $config = array('url' => $url);
@@ -985,7 +986,8 @@ class ContentImportManager {
         
         wp_send_json_success(array(
             'imported_count' => $imported_count,
-            'message' => sprintf(__('Imported %d items from RSS feed', 'smo-social'), $imported_count)
+            'message' => sprintf(/* translators: %d: Imported feed item count. */
+                __('Imported %d items from RSS feed', 'smo-social'), $imported_count)
         ));
     }
     
@@ -996,16 +998,16 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $name = sanitize_text_field($_POST['name'] ?? '');
-        $type = sanitize_text_field($_POST['type'] ?? '');
+        $name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
+        $type = sanitize_text_field(wp_unslash($_POST['type'] ?? ''));
         $source_ids = array_map('intval', $_POST['source_ids'] ?? array());
-        $auto_share = (bool) ($_POST['auto_share'] ?? false);
-        $auto_process = (bool) ($_POST['auto_process'] ?? false);
-        $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
-        $scheduling_config = $_POST['scheduling_config'] ?? array();
+        $auto_share = (bool) (sanitize_text_field(wp_unslash($_POST['auto_share'] ?? false)));
+        $auto_process = (bool) (sanitize_text_field(wp_unslash($_POST['auto_process'] ?? false)));
+        $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
+        $scheduling_config = map_deep((array) wp_unslash($_POST['scheduling_config'] ?? array()), 'sanitize_text_field');
         
         $result = $this->create_automation_rule($name, $type, $source_ids, $auto_share, $auto_process, $platforms, $scheduling_config);
         
@@ -1023,7 +1025,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $rules = $this->get_automation_rules();
@@ -1037,11 +1039,11 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $rule_id = intval($_POST['rule_id'] ?? 0);
-        $updates = $_POST['updates'] ?? array();
+        $updates = map_deep((array) wp_unslash($_POST['updates'] ?? array()), 'sanitize_text_field');
         
         $result = $this->update_automation_rule($rule_id, $updates);
         
@@ -1059,7 +1061,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $rule_id = intval($_POST['rule_id'] ?? 0);
@@ -1080,7 +1082,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $rule_id = intval($_POST['rule_id'] ?? 0);
@@ -1101,10 +1103,10 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $platform = sanitize_text_field($_POST['platform'] ?? '');
+        $platform = sanitize_text_field(wp_unslash($_POST['platform'] ?? ''));
         $config = $this->get_auto_share_config($platform);
         wp_send_json_success($config);
     }
@@ -1116,11 +1118,11 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $platform = sanitize_text_field($_POST['platform'] ?? '');
-        $config = $_POST['config'] ?? array();
+        $platform = sanitize_text_field(wp_unslash($_POST['platform'] ?? ''));
+        $config = map_deep((array) wp_unslash($_POST['config'] ?? array()), 'sanitize_text_field');
         
         $result = $this->update_auto_share_config($platform, $config);
         
@@ -1138,13 +1140,13 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $name = sanitize_text_field($_POST['name'] ?? '');
-        $type = sanitize_text_field($_POST['type'] ?? '');
-        $description = sanitize_textarea_field($_POST['description'] ?? '');
-        $rules = $_POST['rules'] ?? array();
+        $name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
+        $type = sanitize_text_field(wp_unslash($_POST['type'] ?? ''));
+        $description = sanitize_textarea_field(wp_unslash($_POST['description'] ?? ''));
+        $rules = map_deep((array) wp_unslash($_POST['rules'] ?? array()), 'sanitize_text_field');
         
         $result = $this->create_transformation_template($name, $type, $description, $rules);
         
@@ -1162,7 +1164,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $templates = $this->get_transformation_templates();
@@ -1176,7 +1178,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $content_id = intval($_POST['content_id'] ?? 0);
@@ -1204,7 +1206,7 @@ class ContentImportManager {
             );
         }
         
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['automation_rules'],
             array(
                 'user_id' => get_current_user_id(),
@@ -1243,10 +1245,10 @@ class ContentImportManager {
         
         $user_id = get_current_user_id();
         
-        return $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['automation_rules']} 
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
              WHERE user_id = %d 
-             ORDER BY created_at DESC",
+             ORDER BY created_at DESC", [$this->table_names['automation_rules']],
             $user_id
         ), ARRAY_A);
     }
@@ -1286,7 +1288,7 @@ class ContentImportManager {
             return false;
         }
         
-        return $wpdb->update(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_names['automation_rules'],
             $allowed_updates,
             array('id' => $rule_id, 'user_id' => get_current_user_id()),
@@ -1301,7 +1303,7 @@ class ContentImportManager {
     public function delete_automation_rule($rule_id) {
         global $wpdb;
         
-        return $wpdb->delete(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['automation_rules'],
             array('id' => $rule_id, 'user_id' => get_current_user_id()),
             array('%d', '%d')
@@ -1315,9 +1317,9 @@ class ContentImportManager {
         global $wpdb;
         
         // Get the rule
-        $rule = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['automation_rules']} 
-             WHERE id = %d AND user_id = %d",
+        $rule = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
+             WHERE id = %d AND user_id = %d", [$this->table_names['automation_rules']],
             $rule_id,
             get_current_user_id()
         ), ARRAY_A);
@@ -1332,10 +1334,10 @@ class ContentImportManager {
         // Get pending imported content for this rule's sources
         $rule_sources = json_decode($rule['source_ids'] ?? '[]', true);
         
-        $content_items = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['imported_content']} 
+        $content_items = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
              WHERE source_id IN (%s) AND status = 'pending'
-             LIMIT 10",
+             LIMIT 10", [$this->table_names['imported_content']],
             implode(',', array_map('intval', $rule_sources))
         ), ARRAY_A);
         
@@ -1349,7 +1351,8 @@ class ContentImportManager {
         return array(
             'success' => true,
             'processed_count' => $processed_count,
-            'message' => sprintf(__('Processed %d items', 'smo-social'), $processed_count)
+            'message' => sprintf(/* translators: %d: Processed item count. */
+                __('Processed %d items', 'smo-social'), $processed_count)
         );
     }
     
@@ -1361,9 +1364,9 @@ class ContentImportManager {
         
         $user_id = get_current_user_id();
         
-        return $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['auto_share_config']} 
-             WHERE user_id = %d AND platform = %s",
+        return \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
+             WHERE user_id = %d AND platform = %s", [$this->table_names['auto_share_config']],
             $user_id,
             $platform
         ), ARRAY_A);
@@ -1378,12 +1381,12 @@ class ContentImportManager {
         $user_id = get_current_user_id();
         
         // Check if config exists
-        $existing = $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM {$this->table_names['auto_share_config']} 
-             WHERE user_id = %d AND platform = %s",
+        $existing = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT id FROM {{id}} 
+             WHERE user_id = %d AND platform = %s", [$this->table_names['auto_share_config']],
             $user_id,
             $platform
-        ));
+        );
         
         $data = array(
             'user_id' => $user_id,
@@ -1398,7 +1401,7 @@ class ContentImportManager {
         );
         
         if ($existing) {
-            return $wpdb->update(
+            return \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['auto_share_config'],
                 $data,
                 array('id' => $existing),
@@ -1407,7 +1410,7 @@ class ContentImportManager {
             ) !== false;
         } else {
             $data['created_at'] = current_time('mysql');
-            return $wpdb->insert(
+            return \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $this->table_names['auto_share_config'],
                 $data,
                 array('%d', '%s', '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s')
@@ -1428,7 +1431,7 @@ class ContentImportManager {
             );
         }
         
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['transformation_templates'],
             array(
                 'user_id' => get_current_user_id(),
@@ -1464,10 +1467,10 @@ class ContentImportManager {
         
         $user_id = get_current_user_id();
         
-        return $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['transformation_templates']} 
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
              WHERE user_id = %d AND is_active = 1
-             ORDER BY usage_count DESC, created_at DESC",
+             ORDER BY usage_count DESC, created_at DESC", [$this->table_names['transformation_templates']],
             $user_id
         ), ARRAY_A);
     }
@@ -1479,8 +1482,8 @@ class ContentImportManager {
         global $wpdb;
         
         // Get content
-        $content = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['imported_content']} WHERE id = %d",
+        $content = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['imported_content']],
             $content_id
         ), ARRAY_A);
         
@@ -1492,9 +1495,9 @@ class ContentImportManager {
         }
         
         // Get template
-        $template = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['transformation_templates']} 
-             WHERE id = %d AND user_id = %d",
+        $template = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
+             WHERE id = %d AND user_id = %d", [$this->table_names['transformation_templates']],
             $template_id,
             get_current_user_id()
         ), ARRAY_A);
@@ -1511,7 +1514,7 @@ class ContentImportManager {
         $transformed_content = $this->apply_transformation_rules($content, $rules);
         
         // Update content
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_names['imported_content'],
             array(
                 'content' => $transformed_content['content'],
@@ -1528,7 +1531,7 @@ class ContentImportManager {
         );
         
         // Update template usage count
-        $wpdb->update(
+        \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_names['transformation_templates'],
             array('usage_count' => $template['usage_count'] + 1),
             array('id' => $template_id),
@@ -1586,7 +1589,7 @@ class ContentImportManager {
                 case 'hashtag_processing':
                     if (isset($rule_config['auto_hashtags'])) {
                         // Auto-generate hashtags (simplified implementation)
-                        $words = explode(' ', strtolower(strip_tags($result['content'])));
+                        $words = explode(' ', strtolower(wp_strip_all_tags($result['content'])));
                         $hashtags = array();
                         
                         foreach ($words as $word) {

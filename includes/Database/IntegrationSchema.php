@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Database;
+namespace SMOSocial\Database;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -132,7 +132,7 @@ class IntegrationSchema {
         ];
         
         foreach ($tables as $table) {
-            $wpdb->query("DROP TABLE IF EXISTS $table");
+            \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("DROP TABLE IF EXISTS {{id}}", [$table]);
         }
         
         delete_option('smo_integrations_db_version');
@@ -169,11 +169,11 @@ class IntegrationSchema {
 
         foreach ($indexes as $table_suffix => $table_indexes) {
             $full_table = $wpdb->prefix . $table_suffix;
-            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $full_table)) !== $full_table) {
+            if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $full_table) !== $full_table) {
                 continue;
             }
             $existing = [];
-            $rows = $wpdb->get_results("SHOW INDEX FROM `{$full_table}`", ARRAY_A);
+            $rows = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SHOW INDEX FROM {{id}}", [$full_table]), ARRAY_A);
             if (is_array($rows)) {
                 foreach ($rows as $r) {
                     if (!empty($r['Key_name'])) {
@@ -186,7 +186,7 @@ class IntegrationSchema {
                 if (isset($existing[$full_index_name])) {
                     continue;
                 }
-                $wpdb->query("CREATE INDEX `{$full_index_name}` ON `{$full_table}` {$columns}");
+                \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("CREATE INDEX {{id}} ON {{id}} {$columns}", [$full_index_name, $full_table]);
             }
         }
     }

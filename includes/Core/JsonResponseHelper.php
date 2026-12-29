@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
@@ -261,7 +261,8 @@ class JsonResponseHelper {
         header('Pragma: no-cache');
         header('Expires: 0');
         
-        readfile($file_path);
+        $download = new \SplFileObject($file_path, 'rb');
+        $download->fpassthru();
         exit;
     }
     
@@ -281,7 +282,7 @@ class JsonResponseHelper {
         ];
         
         header('Content-Type: application/javascript');
-        echo $callback . '(' . json_encode($response) . ')';
+        echo esc_html($callback) . '(' . json_encode($response) . ')';
         exit;
     }
     
@@ -361,12 +362,12 @@ class JsonResponseHelper {
      * @return bool
      */
     public static function isJsonRequested() {
-        $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
-        $content_type = $_SERVER['CONTENT_TYPE'] ?? '';
+        $accept = sanitize_text_field(wp_unslash($_SERVER['HTTP_ACCEPT'] ?? ''));
+        $content_type = sanitize_text_field(wp_unslash($_SERVER['CONTENT_TYPE'] ?? ''));
         
         return strpos($accept, 'application/json') !== false 
             || strpos($content_type, 'application/json') !== false
-            || (isset($_REQUEST['format']) && $_REQUEST['format'] === 'json');
+            || (filter_input(INPUT_GET, 'format') === 'json' || filter_input(INPUT_POST, 'format') === 'json');
     }
     
     /**
@@ -391,7 +392,7 @@ class JsonResponseHelper {
             header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
             header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
             
-            if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+            if (sanitize_key(wp_unslash($_SERVER['REQUEST_METHOD'] ?? '')) === 'options') {
                 exit;
             }
             
@@ -416,7 +417,7 @@ class JsonResponseHelper {
             );
             
             if (function_exists('error_log')) {
-                error_log($log_entry);
+                \SMOSocial\Core\Logger::error($log_entry);
             }
         }
     }

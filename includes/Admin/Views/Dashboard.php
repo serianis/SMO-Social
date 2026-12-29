@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -21,7 +21,7 @@ class Dashboard {
     
     public function __construct($plugin = null) {
         $this->plugin = $plugin;
-        $this->database = new \SMO_Social\Core\DatabaseManager();
+        $this->database = new \SMOSocial\Core\DatabaseManager();
     }
     
     public function render() {
@@ -29,11 +29,11 @@ class Dashboard {
         ob_start();
         
         // Use Common Layout
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_start('dashboard', __('Dashboard', 'smo-social'));
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_start('dashboard', __('Dashboard', 'smo-social'));
             
             // Render standardized gradient header using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_header([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_header([
                 'icon' => '🎯',
                 'title' => __('Dashboard Overview', 'smo-social'),
                 'subtitle' => __('Monitor your social media performance and activity', 'smo-social'),
@@ -54,7 +54,7 @@ class Dashboard {
             ]);
             
             // Render standardized stats dashboard using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_stats_dashboard([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_stats_dashboard([
                 [
                     'icon' => 'calendar-alt',
                     'value' => $data['total_posts_scheduled'] ?? 0,
@@ -82,7 +82,7 @@ class Dashboard {
             ]);
             
             // Render standardized quick actions using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_quick_actions([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_quick_actions([
                 [
                     'icon' => 'edit',
                     'label' => __('Create Post', 'smo-social'),
@@ -114,10 +114,10 @@ class Dashboard {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-list-view"></span>
-                        <?php _e('Recent Activity', 'smo-social'); ?>
+                        <?php esc_html_e('Recent Activity', 'smo-social'); ?>
                     </h2>
                     <div class="smo-card-actions">
-                        <span class="smo-card-count"><?php echo count($data['recent_activity']); ?> <?php _e('items', 'smo-social'); ?></span>
+                        <span class="smo-card-count"><?php echo count($data['recent_activity']); ?> <?php esc_html_e('items', 'smo-social'); ?></span>
                     </div>
                 </div>
                 <div class="smo-card-body">
@@ -134,7 +134,7 @@ class Dashboard {
                             <?php endforeach; ?>
                         </ul>
                     <?php else: ?>
-                        <p class="smo-empty-state"><?php _e('No recent activity', 'smo-social'); ?></p>
+                        <p class="smo-empty-state"><?php esc_html_e('No recent activity', 'smo-social'); ?></p>
                     <?php endif; ?>
                 </div>
             </div>
@@ -144,21 +144,21 @@ class Dashboard {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-performance"></span>
-                        <?php _e('Performance Metrics', 'smo-social'); ?>
+                        <?php esc_html_e('Performance Metrics', 'smo-social'); ?>
                     </h2>
                 </div>
                 <div class="smo-card-body">
                     <div class="smo-metrics-grid">
                         <div class="smo-metric-item">
-                            <span class="smo-metric-label"><?php _e('Engagement Rate', 'smo-social'); ?></span>
+                            <span class="smo-metric-label"><?php esc_html_e('Engagement Rate', 'smo-social'); ?></span>
                             <span class="smo-metric-value"><?php echo number_format($data['performance_metrics']['average_engagement_rate'] ?? 0, 2); ?>%</span>
                         </div>
                         <div class="smo-metric-item">
-                            <span class="smo-metric-label"><?php _e('Total Reach', 'smo-social'); ?></span>
+                            <span class="smo-metric-label"><?php esc_html_e('Total Reach', 'smo-social'); ?></span>
                             <span class="smo-metric-value"><?php echo number_format($data['performance_metrics']['total_reach'] ?? 0); ?></span>
                         </div>
                         <div class="smo-metric-item">
-                            <span class="smo-metric-label"><?php _e('Best Platform', 'smo-social'); ?></span>
+                            <span class="smo-metric-label"><?php esc_html_e('Best Platform', 'smo-social'); ?></span>
                             <span class="smo-metric-value"><?php echo esc_html(ucfirst($data['performance_metrics']['best_performing_platform'] ?? 'N/A')); ?></span>
                         </div>
                     </div>
@@ -168,8 +168,8 @@ class Dashboard {
 
 
         <?php
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_end();
         }
         
         return ob_get_clean();
@@ -188,20 +188,20 @@ class Dashboard {
         
         // Get total scheduled posts
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
-        $data['total_posts_scheduled'] = $wpdb->get_var("SELECT COUNT(*) FROM $table_name WHERE status = 'scheduled'");
+        $data['total_posts_scheduled'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'scheduled'", [$table_name]);
         
         // Get connected platforms
         $platforms_table = $wpdb->prefix . 'smo_platform_tokens';
-        $data['total_platforms_connected'] = $wpdb->get_var("SELECT COUNT(DISTINCT platform_slug) FROM $platforms_table");
+        $data['total_platforms_connected'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(DISTINCT platform_slug) FROM {{id}}", [$platforms_table]);
         
         // Get pending approvals
         $approvals_table = $wpdb->prefix . 'smo_approval_queue';
-        $data['pending_approvals'] = $wpdb->get_var("SELECT COUNT(*) FROM $approvals_table WHERE status = 'pending'");
+        $data['pending_approvals'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'pending'", [$approvals_table]);
         
         // Get recent activity
         $activity_table = $wpdb->prefix . 'smo_activity_logs';
-        $recent_activity = $wpdb->get_results(
-            "SELECT * FROM $activity_table ORDER BY created_at DESC LIMIT 10",
+        $recent_activity = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC LIMIT 10", [$activity_table]),
             ARRAY_A
         );
         $data['recent_activity'] = $recent_activity ?: array();
@@ -224,15 +224,15 @@ class Dashboard {
         
         // Calculate total posts published
         $analytics_table = $wpdb->prefix . 'smo_post_analytics';
-        $metrics['total_posts_published'] = $wpdb->get_var("SELECT COUNT(*) FROM $analytics_table");
+        $metrics['total_posts_published'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$analytics_table]);
         
         // Calculate average engagement rate
-        $avg_engagement = $wpdb->get_var("SELECT AVG(engagement_rate) FROM $analytics_table");
+        $avg_engagement = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT AVG(engagement_rate) FROM {{id}}", [$analytics_table]);
         $metrics['average_engagement_rate'] = $avg_engagement ?: 0;
         
         // Find best performing platform
-        $best_platform = $wpdb->get_row(
-            "SELECT platform_slug, SUM(reach) as total_reach FROM $analytics_table GROUP BY platform_slug ORDER BY total_reach DESC LIMIT 1",
+        $best_platform = \SMOSocial\Core\QueryStore::on($wpdb)->row(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT platform_slug, SUM(reach) as total_reach FROM {{id}} GROUP BY platform_slug ORDER BY total_reach DESC LIMIT 1", [$analytics_table]),
             ARRAY_A
         );
         $metrics['best_performing_platform'] = $best_platform ? $best_platform['platform_slug'] : '';
@@ -251,18 +251,18 @@ class Dashboard {
         
         // Get last 30 days of data
         $analytics_table = $wpdb->prefix . 'smo_post_analytics';
-        $thirty_days_ago = date('Y-m-d H:i:s', strtotime('-30 days'));
+        $thirty_days_ago = gmdate('Y-m-d H:i:s', strtotime('-30 days'));
         
-        $daily_stats = $wpdb->get_results(
-            $wpdb->prepare(
+        $daily_stats = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind(
                 "SELECT DATE(created_at) as date, 
                         COUNT(*) as posts_count,
                         AVG(engagement_rate) as avg_engagement,
                         SUM(reach) as total_reach
-                 FROM $analytics_table 
+                 FROM {{id}} 
                  WHERE created_at >= %s 
                  GROUP BY DATE(created_at) 
-                 ORDER BY date",
+                 ORDER BY date", [$analytics_table],
                 $thirty_days_ago
             ),
             ARRAY_A

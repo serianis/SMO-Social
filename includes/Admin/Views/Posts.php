@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 class Posts
 {
@@ -8,18 +8,20 @@ class Posts
 
     public function __construct($database = null, $platforms = array())
     {
-        $this->database = $database ?: new \SMO_Social\Core\DatabaseManager();
+        $this->database = $database ?: new \SMOSocial\Core\DatabaseManager();
         $this->platforms = $platforms;
     }
 
     private function resolve_posts_table()
     {
         global $wpdb;
-        $scheduled_table = $wpdb->prefix . 'smo_scheduled_posts';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $scheduled_table)) === $scheduled_table) {
-            return $scheduled_table;
-        }
-        return $wpdb->prefix . 'smo_posts';
+        return $wpdb->prefix . 'smo_scheduled_posts';
+    }
+
+    private function columns($table) {
+        global $wpdb;
+        static $cache = [];
+        return $cache[$table] ??= \SMOSocial\Core\QueryStore::on($wpdb)->column(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SHOW COLUMNS FROM {{id}}", [$table]), 0);
     }
 
     public function get_posts($filters = array(), $limit = 50, $offset = 0)
@@ -27,11 +29,7 @@ class Posts
         global $wpdb;
 
         $table_name = $this->resolve_posts_table();
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table_name)) !== $table_name) {
-            return array();
-        }
-
-        $columns = $wpdb->get_col("SHOW COLUMNS FROM `{$table_name}`", 0);
+        $columns = $this->columns($table_name);
         $platform_col = in_array('platforms', $columns, true)
             ? 'platforms'
             : (in_array('platform_slug', $columns, true) ? 'platform_slug' : 'platform');
@@ -75,12 +73,12 @@ class Posts
 
         $where_sql = !empty($where_clauses) ? 'WHERE ' . implode(' AND ', $where_clauses) : '';
 
-        $query = $wpdb->prepare(
-            "SELECT * FROM `{$table_name}` {$where_sql} ORDER BY created_at DESC LIMIT %d OFFSET %d",
+        $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} {$where_sql} ORDER BY created_at DESC LIMIT %d OFFSET %d", [$table_name],
             array_merge($params, array((int) $limit, (int) $offset))
         );
 
-        $posts = $wpdb->get_results($query, ARRAY_A) ?: array();
+        $posts = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A) ?: array();
 
         // Normalize platform_slug across schemas
         foreach ($posts as &$post) {
@@ -105,8 +103,8 @@ class Posts
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_posts';
-        $post = $wpdb->get_row(
-            $wpdb->prepare("SELECT * FROM $table_name WHERE id = %d", $post_id),
+        $post = \SMOSocial\Core\QueryStore::on($wpdb)->row(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE id = %d", [$table_name], $post_id),
             ARRAY_A
         );
 
@@ -137,7 +135,7 @@ class Posts
             'updated_at' => current_time('mysql')
         );
 
-        $result = $wpdb->insert($table_name, $post_data);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, $post_data);
 
         if ($result) {
             $post_id = $wpdb->insert_id;
@@ -180,7 +178,7 @@ class Posts
             return $value !== null;
         });
 
-        $result = $wpdb->update($table_name, $update_data, array('id' => $post_id));
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update($table_name, $update_data, array('id' => $post_id));
 
         if ($result !== false) {
             // Log the update
@@ -207,11 +205,11 @@ class Posts
         $comments_table = $wpdb->prefix . 'smo_post_comments';
 
         // Delete related data first
-        $wpdb->delete($analytics_table, array('post_id' => $post_id));
-        $wpdb->delete($comments_table, array('post_id' => $post_id));
+        \SMOSocial\Core\QueryStore::on($wpdb)->delete($analytics_table, array('post_id' => $post_id));
+        \SMOSocial\Core\QueryStore::on($wpdb)->delete($comments_table, array('post_id' => $post_id));
 
         // Delete the post
-        $result = $wpdb->delete($table_name, array('id' => $post_id));
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete($table_name, array('id' => $post_id));
 
         if ($result !== false) {
             // Log the deletion
@@ -344,8 +342,8 @@ class Posts
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_post_analytics';
-        $analytics = $wpdb->get_row(
-            $wpdb->prepare("SELECT * FROM $table_name WHERE post_id = %d", $post_id),
+        $analytics = \SMOSocial\Core\QueryStore::on($wpdb)->row(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE post_id = %d", [$table_name], $post_id),
             ARRAY_A
         );
 
@@ -357,8 +355,8 @@ class Posts
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_post_comments';
-        $comments = $wpdb->get_results(
-            $wpdb->prepare("SELECT * FROM $table_name WHERE post_id = %d ORDER BY created_at DESC", $post_id),
+        $comments = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE post_id = %d ORDER BY created_at DESC", [$table_name], $post_id),
             ARRAY_A
         );
 
@@ -390,7 +388,7 @@ class Posts
         global $wpdb;
 
         $log_table = $wpdb->prefix . 'smo_post_activity_log';
-        $wpdb->insert($log_table, array(
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert($log_table, array(
             'post_id' => $post_id,
             'action' => $action,
             'data' => json_encode($data),
@@ -403,11 +401,7 @@ class Posts
         global $wpdb;
 
         $table_name = $this->resolve_posts_table();
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table_name)) !== $table_name) {
-            return 0;
-        }
-
-        $columns = $wpdb->get_col("SHOW COLUMNS FROM `{$table_name}`", 0);
+        $columns = $this->columns($table_name);
         $platform_col = in_array('platforms', $columns, true)
             ? 'platforms'
             : (in_array('platform_slug', $columns, true) ? 'platform_slug' : 'platform');
@@ -428,12 +422,12 @@ class Posts
 
         if (empty($where_clauses)) {
             // Never call $wpdb->prepare() with 0 placeholders — avoids WordPress PHP Notice
-            return (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$table_name}`");
+            return (int) \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$table_name]);
         }
 
         $where_sql = 'WHERE ' . implode(' AND ', $where_clauses);
-        $query = $wpdb->prepare("SELECT COUNT(*) FROM `{$table_name}` {$where_sql}", $params);
-        return (int) $wpdb->get_var($query);
+        $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT COUNT(*) FROM {{id}} {$where_sql}", [$table_name], $params);
+        return (int) \SMOSocial\Core\QueryStore::on($wpdb)->scalar($query);
     }
 
     /**
@@ -441,7 +435,7 @@ class Posts
      */
     public function render()
     {
-        $sanitizer = '\SMO_Social\Admin\Helpers\ViewDataSanitizer';
+        $sanitizer = '\SMOSocial\Admin\Helpers\ViewDataSanitizer';
         
         // Get post statistics
         $total_posts = $this->get_posts_count();
@@ -458,11 +452,11 @@ class Posts
         }, $recent_posts ?: array());
         
         // Use Common Layout
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_start('posts', __('All Posts', 'smo-social'));
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_start('posts', __('All Posts', 'smo-social'));
             
             // Render standardized gradient header using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_header([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_header([
                 'icon' => '📝',
                 'title' => __('Posts Management', 'smo-social'),
                 'subtitle' => __('Manage and monitor all your social media posts', 'smo-social'),
@@ -483,7 +477,7 @@ class Posts
             ]);
             
             // Render standardized stats dashboard using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_stats_dashboard([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_stats_dashboard([
                 [
                     'icon' => 'admin-post',
                     'value' => $total_posts,
@@ -511,7 +505,7 @@ class Posts
             ]);
             
             // Render standardized quick actions using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_quick_actions([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_quick_actions([
                 [
                     'icon' => 'admin-post',
                     'label' => __('All Posts', 'smo-social'),
@@ -542,7 +536,7 @@ class Posts
             <div class="smo-card-header">
                 <h2 class="smo-card-title">
                     <span class="dashicons dashicons-list-view"></span>
-                    <?php _e('All Posts', 'smo-social'); ?>
+                    <?php esc_html_e('All Posts', 'smo-social'); ?>
                 </h2>
                 <div class="smo-card-actions">
                     <div class="posts-filters-enhanced">
@@ -632,7 +626,7 @@ class Posts
                                         </td>
                                         <td>
                                             <span class="smo-status-badge <?php echo esc_attr($status_class); ?>">
-                                                <?php echo $status_icon; ?> <?php echo esc_html(ucfirst($status)); ?>
+                                                <?php echo wp_kses_post($status_icon); ?> <?php echo esc_html(ucfirst($status)); ?>
                                             </span>
                                         </td>
                                         <td><?php echo $scheduled_time ? esc_html($sanitizer::format_timestamp($scheduled_time, 'Y-m-d H:i')) : '-'; ?></td>
@@ -650,10 +644,10 @@ class Posts
                             <?php else: ?>
                                 <tr>
                                     <td colspan="7" class="smo-empty-state">
-                                        <p><?php _e('No posts found. Create your first post to get started!', 'smo-social'); ?></p>
-                                        <a href="<?php echo admin_url('admin.php?page=smo-social-create'); ?>" class="smo-btn smo-btn-primary">
+                                        <p><?php esc_html_e('No posts found. Create your first post to get started!', 'smo-social'); ?></p>
+                                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-create')); ?>" class="smo-btn smo-btn-primary">
                                             <span class="dashicons dashicons-plus"></span>
-                                            <?php _e('Create Post', 'smo-social'); ?>
+                                            <?php esc_html_e('Create Post', 'smo-social'); ?>
                                         </a>
                                     </td>
                                 </tr>
@@ -784,10 +778,10 @@ class Posts
         
         <?php
         $content = ob_get_clean();
-        echo $content;
+        echo esc_html($content);
 
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_end();
         }
     }
 }

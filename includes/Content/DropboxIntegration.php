@@ -4,13 +4,13 @@
  * Provides OAuth2 authentication and file access capabilities
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../../includes/wordpress-functions.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../../includes/wordpress-functions.php'; }
 
 /**
  * Dropbox Integration Manager
@@ -52,6 +52,7 @@ class DropboxIntegration {
         $params = array(
             'client_id' => $this->client_id,
             'redirect_uri' => $this->redirect_uri,
+            'state' => wp_create_nonce('smosocial_dropbox_connect'),
             'response_type' => 'code',
             'token_access_type' => 'offline'
         );
@@ -67,11 +68,15 @@ class DropboxIntegration {
             return;
         }
         
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('Insufficient permissions.', 'smo-social'), '', ['response' => 403]);
+        }
+        check_admin_referer('smosocial_dropbox_connect', 'state');
         if (!isset($_GET['code'])) {
-            wp_die(__('Authorization code not received', 'smo-social'));
+            wp_die(esc_html__('Authorization code not received', 'smo-social'));
         }
         
-        $code = sanitize_text_field($_GET['code']);
+        $code = sanitize_text_field(wp_unslash($_GET['code']));
         
         try {
             $tokens = $this->exchange_code_for_tokens($code);
@@ -80,12 +85,12 @@ class DropboxIntegration {
             update_option('smo_dropbox_access_token', $tokens['access_token']);
             
             // Redirect back to settings
-            wp_redirect(admin_url('admin.php?page=smo-social&dropbox=connected'));
+            wp_safe_redirect(admin_url('admin.php?page=smo-social&dropbox=connected'));
             exit;
             
         } catch (\Exception $e) {
-            error_log('SMO Social Dropbox OAuth Error: ' . $e->getMessage());
-            wp_die(__('Dropbox authentication failed', 'smo-social'));
+            \SMOSocial\Core\Logger::error('SMO Social Dropbox OAuth Error: ' . $e->getMessage());
+            wp_die(esc_html__('Dropbox authentication failed', 'smo-social'));
         }
     }
     
@@ -107,7 +112,7 @@ class DropboxIntegration {
         ));
         
         if (is_wp_error($response)) {
-            throw new \Exception('Token exchange failed: ' . $response->get_error_message());
+            throw new \Exception('Token exchange failed: ' . esc_html($response->get_error_message()));
         }
         
         $body = wp_remote_retrieve_body($response);
@@ -149,7 +154,7 @@ class DropboxIntegration {
         $response = wp_remote_post('https://api.dropboxapi.com/2/' . $endpoint, $args);
         
         if (is_wp_error($response)) {
-            throw new \Exception('API request failed: ' . $response->get_error_message());
+            throw new \Exception('API request failed: ' . esc_html($response->get_error_message()));
         }
         
         $response_code = wp_remote_retrieve_response_code($response);
@@ -158,7 +163,7 @@ class DropboxIntegration {
         if ($response_code >= 400) {
             $error_data = json_decode($response_body, true);
             $error_message = isset($error_data['error']['error_description']) ? $error_data['error']['error_description'] : 'Unknown API error';
-            throw new \Exception('Dropbox API error: ' . $error_message);
+            throw new \Exception('Dropbox API error: ' . esc_html($error_message));
         }
         
         if ($response_code === 204) {
@@ -183,7 +188,7 @@ class DropboxIntegration {
         try {
             return $this->make_api_request('files/list_folder', 'POST', $body);
         } catch (\Exception $e) {
-            error_log('SMO Social Dropbox list files error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Dropbox list files error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -202,13 +207,13 @@ class DropboxIntegration {
         ));
         
         if (is_wp_error($response)) {
-            throw new \Exception('File download failed: ' . $response->get_error_message());
+            throw new \Exception('File download failed: ' . esc_html($response->get_error_message()));
         }
         
         $response_code = wp_remote_retrieve_response_code($response);
         
         if ($response_code >= 400) {
-            throw new \Exception('Dropbox download error: HTTP ' . $response_code);
+            throw new \Exception('Dropbox download error: HTTP ' . esc_html($response_code));
         }
         
         $content = wp_remote_retrieve_body($response);
@@ -242,7 +247,7 @@ class DropboxIntegration {
         try {
             return $this->make_api_request('files/search_v2', 'POST', $body);
         } catch (\Exception $e) {
-            error_log('SMO Social Dropbox search error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Dropbox search error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -254,7 +259,7 @@ class DropboxIntegration {
         try {
             return $this->make_api_request('users/get_current_account', 'POST', array());
         } catch (\Exception $e) {
-            error_log('SMO Social Dropbox account info error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Dropbox account info error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -281,11 +286,11 @@ class DropboxIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (empty($this->client_id) || empty($this->client_secret)) {
-            wp_send_json_error(__('Dropbox API credentials not configured'));
+            wp_send_json_error(__('Dropbox API credentials not configured', 'smo-social'));
         }
         
         $auth_url = $this->get_auth_url();
@@ -299,15 +304,15 @@ class DropboxIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (!$this->is_connected()) {
-            wp_send_json_error(__('Not connected to Dropbox'));
+            wp_send_json_error(__('Not connected to Dropbox', 'smo-social'));
         }
         
-        $path = isset($_POST['path']) ? sanitize_text_field($_POST['path']) : '';
-        $search = isset($_POST['search']) ? sanitize_text_field($_POST['search']) : null;
+        $path = isset($_POST['path']) ? sanitize_text_field(wp_unslash($_POST['path'])) : '';
+        $search = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : null;
         
         try {
             if ($search) {
@@ -329,17 +334,17 @@ class DropboxIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (!$this->is_connected()) {
-            wp_send_json_error(__('Not connected to Dropbox'));
+            wp_send_json_error(__('Not connected to Dropbox', 'smo-social'));
         }
         
-        $path = isset($_POST['path']) ? sanitize_text_field($_POST['path']) : '';
+        $path = isset($_POST['path']) ? sanitize_text_field(wp_unslash($_POST['path'])) : '';
         
         if (empty($path)) {
-            wp_send_json_error(__('File path not provided'));
+            wp_send_json_error(__('File path not provided', 'smo-social'));
         }
         
         try {
@@ -361,17 +366,17 @@ class DropboxIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (!$this->is_connected()) {
-            wp_send_json_error(__('Not connected to Dropbox'));
+            wp_send_json_error(__('Not connected to Dropbox', 'smo-social'));
         }
         
-        $path = isset($_POST['path']) ? sanitize_text_field($_POST['path']) : '';
+        $path = isset($_POST['path']) ? sanitize_text_field(wp_unslash($_POST['path'])) : '';
         
         if (empty($path)) {
-            wp_send_json_error(__('Folder path not provided'));
+            wp_send_json_error(__('Folder path not provided', 'smo-social'));
         }
         
         try {

@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -23,12 +23,12 @@ class MemoryMonitoring {
 
     public function __construct($plugin = null) {
         $this->plugin = $plugin;
-        $this->memory_monitor = \SMO_Social\Core\MemoryMonitor::get_instance();
-        $this->config = \SMO_Social\Core\MemoryMonitorConfig::get_instance();
+        $this->memory_monitor = \SMOSocial\Core\MemoryMonitor::get_instance();
+        $this->config = \SMOSocial\Core\MemoryMonitorConfig::get_instance();
 
         // Initialize alert system if available
-        if (class_exists('\SMO_Social\Core\MemoryAlertSystem')) {
-            $this->alert_system = \SMO_Social\Core\MemoryAlertSystem::get_instance();
+        if (class_exists('\SMOSocial\Core\MemoryAlertSystem')) {
+            $this->alert_system = \SMOSocial\Core\MemoryAlertSystem::get_instance();
         }
     }
 
@@ -37,11 +37,11 @@ class MemoryMonitoring {
         ob_start();
 
         // Use Common Layout
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_start('memory-monitoring', __('Memory Monitoring', 'smo-social'));
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_start('memory-monitoring', __('Memory Monitoring', 'smo-social'));
 
             // Render standardized gradient header
-            \SMO_Social\Admin\Views\Common\AppLayout::render_header([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_header([
                 'icon' => '💾',
                 'title' => __('Memory Monitoring Dashboard', 'smo-social'),
                 'subtitle' => __('Monitor system memory usage, performance, and alerts in real-time', 'smo-social'),
@@ -62,7 +62,7 @@ class MemoryMonitoring {
             ]);
 
             // Render standardized stats dashboard
-            \SMO_Social\Admin\Views\Common\AppLayout::render_stats_dashboard([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_stats_dashboard([
                 [
                     'icon' => 'memory',
                     'value' => $data['current_stats']['total_usage_formatted'] ?? 'N/A',
@@ -98,13 +98,13 @@ class MemoryMonitoring {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-dashboard"></span>
-                        <?php _e('Current Memory Status', 'smo-social'); ?>
+                        <?php esc_html_e('Current Memory Status', 'smo-social'); ?>
                     </h2>
                     <div class="smo-card-actions">
                         <span class="smo-status-indicator status-<?php echo esc_attr($data['current_stats']['status'] ?? 'normal'); ?>">
-                            <?php echo $this->get_status_icon($data['current_stats']['status'] ?? 'normal'); ?>
+                            <?php echo wp_kses_post($this->get_status_icon($data['current_stats']['status'] ?? 'normal')); ?>
                         </span>
-                        <span class="smo-last-update"><?php _e('Updated:', 'smo-social'); ?> <span id="last-update-time"><?php echo date('H:i:s'); ?></span></span>
+                        <span class="smo-last-update"><?php esc_html_e('Updated:', 'smo-social'); ?> <span id="last-update-time"><?php echo esc_html(gmdate('H:i:s')); ?></span></span>
                     </div>
                 </div>
                 <div class="smo-card-body">
@@ -114,31 +114,31 @@ class MemoryMonitoring {
                                 <svg class="smo-memory-gauge-svg" viewBox="0 0 120 120">
                                     <circle cx="60" cy="60" r="50" fill="none" stroke="#e1e5e9" stroke-width="8"/>
                                     <circle cx="60" cy="60" r="50" fill="none" stroke="#007cba" stroke-width="8"
-                                            stroke-dasharray="<?php echo 2 * M_PI * 50; ?>"
-                                            stroke-dashoffset="<?php echo 2 * M_PI * 50 * (1 - ($data['current_stats']['usage_percentage'] ?? 0) / 100); ?>"
+                                            stroke-dasharray="<?php echo esc_attr(2 * M_PI * 50); ?>"
+                                            stroke-dashoffset="<?php echo esc_attr(2 * M_PI * 50 * (1 - ($data['current_stats']['usage_percentage'] ?? 0) / 100)); ?>"
                                             transform="rotate(-90 60 60)"/>
                                 </svg>
                                 <div class="smo-gauge-text">
                                     <div class="smo-gauge-value"><?php echo number_format($data['current_stats']['usage_percentage'] ?? 0, 1); ?>%</div>
-                                    <div class="smo-gauge-label"><?php _e('Used', 'smo-social'); ?></div>
+                                    <div class="smo-gauge-label"><?php esc_html_e('Used', 'smo-social'); ?></div>
                                 </div>
                             </div>
                         </div>
                         <div class="smo-memory-details">
                             <div class="smo-memory-metric">
-                                <span class="smo-metric-label"><?php _e('Current Usage:', 'smo-social'); ?></span>
+                                <span class="smo-metric-label"><?php esc_html_e('Current Usage:', 'smo-social'); ?></span>
                                 <span class="smo-metric-value"><?php echo esc_html($data['current_stats']['total_usage_formatted'] ?? 'N/A'); ?></span>
                             </div>
                             <div class="smo-memory-metric">
-                                <span class="smo-metric-label"><?php _e('Peak Usage:', 'smo-social'); ?></span>
+                                <span class="smo-metric-label"><?php esc_html_e('Peak Usage:', 'smo-social'); ?></span>
                                 <span class="smo-metric-value"><?php echo esc_html($data['current_stats']['system']['peak_usage_formatted'] ?? 'N/A'); ?></span>
                             </div>
                             <div class="smo-memory-metric">
-                                <span class="smo-metric-label"><?php _e('Memory Limit:', 'smo-social'); ?></span>
+                                <span class="smo-metric-label"><?php esc_html_e('Memory Limit:', 'smo-social'); ?></span>
                                 <span class="smo-metric-value"><?php echo esc_html($data['current_stats']['system']['memory_limit_formatted'] ?? 'N/A'); ?></span>
                             </div>
                             <div class="smo-memory-metric">
-                                <span class="smo-metric-label"><?php _e('Efficiency Score:', 'smo-social'); ?></span>
+                                <span class="smo-metric-label"><?php esc_html_e('Efficiency Score:', 'smo-social'); ?></span>
                                 <span class="smo-metric-value"><?php echo number_format($data['current_stats']['efficiency_score'] ?? 0, 1); ?>%</span>
                             </div>
                         </div>
@@ -146,13 +146,13 @@ class MemoryMonitoring {
 
                     <!-- Memory Usage by Component -->
                     <div class="smo-component-breakdown">
-                        <h4><?php _e('Memory Usage by Component', 'smo-social'); ?></h4>
+                        <h4><?php esc_html_e('Memory Usage by Component', 'smo-social'); ?></h4>
                         <div class="smo-component-list">
                             <?php foreach ($data['component_usage'] as $component => $usage): ?>
                                 <div class="smo-component-item">
                                     <div class="smo-component-name"><?php echo esc_html($usage['name']); ?></div>
                                     <div class="smo-component-bar">
-                                        <div class="smo-component-fill" data-width="<?php echo min(100, $usage['percentage']); ?>%"></div>
+                                        <div class="smo-component-fill" data-width="<?php echo esc_attr(min(100, $usage['percentage'])); ?>%"></div>
                                     </div>
                                     <div class="smo-component-value"><?php echo esc_html($usage['usage_formatted']); ?> (<?php echo number_format($usage['percentage'], 1); ?>%)</div>
                                 </div>
@@ -167,10 +167,10 @@ class MemoryMonitoring {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-warning"></span>
-                        <?php _e('Active Alerts', 'smo-social'); ?>
+                        <?php esc_html_e('Active Alerts', 'smo-social'); ?>
                     </h2>
                     <div class="smo-card-actions">
-                        <span class="smo-card-count"><?php echo count($data['active_alerts'] ?? []); ?> <?php _e('alerts', 'smo-social'); ?></span>
+                        <span class="smo-card-count"><?php echo count($data['active_alerts'] ?? []); ?> <?php esc_html_e('alerts', 'smo-social'); ?></span>
                     </div>
                 </div>
                 <div class="smo-card-body">
@@ -179,7 +179,7 @@ class MemoryMonitoring {
                             <?php foreach ($data['active_alerts'] as $alert): ?>
                                 <div class="smo-alert-item alert-<?php echo esc_attr($alert['severity'] ?? 'warning'); ?>">
                                     <div class="smo-alert-icon">
-                                        <?php echo $this->get_alert_icon($alert['severity'] ?? 'warning'); ?>
+                                        <?php echo esc_html($this->get_alert_icon($alert['severity'] ?? 'warning')); ?>
                                     </div>
                                     <div class="smo-alert-content">
                                         <h4><?php echo esc_html($alert['title'] ?? 'Alert'); ?></h4>
@@ -188,7 +188,7 @@ class MemoryMonitoring {
                                     </div>
                                     <div class="smo-alert-actions">
                                         <button class="button button-small smo-dismiss-alert" data-alert-id="<?php echo esc_attr($alert['id'] ?? ''); ?>">
-                                            <?php _e('Dismiss', 'smo-social'); ?>
+                                            <?php esc_html_e('Dismiss', 'smo-social'); ?>
                                         </button>
                                     </div>
                                 </div>
@@ -197,7 +197,7 @@ class MemoryMonitoring {
                     <?php else: ?>
                         <div class="smo-empty-state">
                             <span class="dashicons dashicons-yes-alt"></span>
-                            <p><?php _e('No active alerts. Memory usage is within normal parameters.', 'smo-social'); ?></p>
+                            <p><?php esc_html_e('No active alerts. Memory usage is within normal parameters.', 'smo-social'); ?></p>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -208,48 +208,48 @@ class MemoryMonitoring {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-admin-settings"></span>
-                        <?php _e('Configuration', 'smo-social'); ?>
+                        <?php esc_html_e('Configuration', 'smo-social'); ?>
                     </h2>
                     <div class="smo-card-actions">
                         <button class="button button-small" id="smo-configure-memory">
-                            <?php _e('Configure', 'smo-social'); ?>
+                            <?php esc_html_e('Configure', 'smo-social'); ?>
                         </button>
                     </div>
                 </div>
                 <div class="smo-card-body">
                     <div class="smo-config-overview">
                         <div class="smo-config-item">
-                            <span class="smo-config-label"><?php _e('Monitoring:', 'smo-social'); ?></span>
-                            <span class="smo-config-value"><?php echo $data['config']['monitoring_enabled'] ? __('Enabled', 'smo-social') : __('Disabled', 'smo-social'); ?></span>
+                            <span class="smo-config-label"><?php esc_html_e('Monitoring:', 'smo-social'); ?></span>
+                            <span class="smo-config-value"><?php echo $data['config']['monitoring_enabled'] ? esc_html__('Enabled', 'smo-social') : esc_html__('Disabled', 'smo-social'); ?></span>
                         </div>
                         <div class="smo-config-item">
-                            <span class="smo-config-label"><?php _e('Real-time:', 'smo-social'); ?></span>
-                            <span class="smo-config-value"><?php echo $data['config']['enable_real_time_monitoring'] ? __('Enabled', 'smo-social') : __('Disabled', 'smo-social'); ?></span>
+                            <span class="smo-config-label"><?php esc_html_e('Real-time:', 'smo-social'); ?></span>
+                            <span class="smo-config-value"><?php echo $data['config']['enable_real_time_monitoring'] ? esc_html__('Enabled', 'smo-social') : esc_html__('Disabled', 'smo-social'); ?></span>
                         </div>
                         <div class="smo-config-item">
-                            <span class="smo-config-label"><?php _e('Interval:', 'smo-social'); ?></span>
-                            <span class="smo-config-value"><?php echo $data['config']['monitoring_interval']; ?> <?php _e('seconds', 'smo-social'); ?></span>
+                            <span class="smo-config-label"><?php esc_html_e('Interval:', 'smo-social'); ?></span>
+                            <span class="smo-config-value"><?php echo esc_html($data['config']['monitoring_interval']); ?> <?php esc_html_e('seconds', 'smo-social'); ?></span>
                         </div>
                         <div class="smo-config-item">
-                            <span class="smo-config-label"><?php _e('Warning Threshold:', 'smo-social'); ?></span>
-                            <span class="smo-config-value"><?php echo $data['config']['warning_threshold']; ?>%</span>
+                            <span class="smo-config-label"><?php esc_html_e('Warning Threshold:', 'smo-social'); ?></span>
+                            <span class="smo-config-value"><?php echo esc_html($data['config']['warning_threshold']); ?>%</span>
                         </div>
                         <div class="smo-config-item">
-                            <span class="smo-config-label"><?php _e('Critical Threshold:', 'smo-social'); ?></span>
-                            <span class="smo-config-value"><?php echo $data['config']['critical_threshold']; ?>%</span>
+                            <span class="smo-config-label"><?php esc_html_e('Critical Threshold:', 'smo-social'); ?></span>
+                            <span class="smo-config-value"><?php echo esc_html($data['config']['critical_threshold']); ?>%</span>
                         </div>
                     </div>
 
                     <!-- Quick Actions -->
                     <div class="smo-config-actions">
                         <button class="button" id="smo-apply-preset-development">
-                            <?php _e('Development Preset', 'smo-social'); ?>
+                            <?php esc_html_e('Development Preset', 'smo-social'); ?>
                         </button>
                         <button class="button" id="smo-apply-preset-production">
-                            <?php _e('Production Preset', 'smo-social'); ?>
+                            <?php esc_html_e('Production Preset', 'smo-social'); ?>
                         </button>
                         <button class="button button-secondary" id="smo-reset-config">
-                            <?php _e('Reset to Defaults', 'smo-social'); ?>
+                            <?php esc_html_e('Reset to Defaults', 'smo-social'); ?>
                         </button>
                     </div>
                 </div>
@@ -260,14 +260,14 @@ class MemoryMonitoring {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-chart-line"></span>
-                        <?php _e('Historical Trends', 'smo-social'); ?>
+                        <?php esc_html_e('Historical Trends', 'smo-social'); ?>
                     </h2>
                     <div class="smo-card-actions">
                         <select id="smo-chart-period">
-                            <option value="1"><?php _e('Last Hour', 'smo-social'); ?></option>
-                            <option value="6"><?php _e('Last 6 Hours', 'smo-social'); ?></option>
-                            <option value="24" selected><?php _e('Last 24 Hours', 'smo-social'); ?></option>
-                            <option value="168"><?php _e('Last 7 Days', 'smo-social'); ?></option>
+                            <option value="1"><?php esc_html_e('Last Hour', 'smo-social'); ?></option>
+                            <option value="6"><?php esc_html_e('Last 6 Hours', 'smo-social'); ?></option>
+                            <option value="24" selected><?php esc_html_e('Last 24 Hours', 'smo-social'); ?></option>
+                            <option value="168"><?php esc_html_e('Last 7 Days', 'smo-social'); ?></option>
                         </select>
                     </div>
                 </div>
@@ -278,11 +278,11 @@ class MemoryMonitoring {
                     <div class="smo-chart-legend">
                         <div class="smo-legend-item">
                             <span class="smo-legend-color smo-bg-blue"></span>
-                            <span><?php _e('Memory Usage %', 'smo-social'); ?></span>
+                            <span><?php esc_html_e('Memory Usage %', 'smo-social'); ?></span>
                         </div>
                         <div class="smo-legend-item">
                             <span class="smo-legend-color smo-bg-green"></span>
-                            <span><?php _e('Efficiency Score', 'smo-social'); ?></span>
+                            <span><?php esc_html_e('Efficiency Score', 'smo-social'); ?></span>
                         </div>
                     </div>
                 </div>
@@ -293,10 +293,10 @@ class MemoryMonitoring {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-warning"></span>
-                        <?php _e('Memory Leak Detection', 'smo-social'); ?>
+                        <?php esc_html_e('Memory Leak Detection', 'smo-social'); ?>
                     </h2>
                     <div class="smo-card-actions">
-                        <span class="smo-card-count"><?php echo count($data['memory_leaks'] ?? []); ?> <?php _e('leaks detected', 'smo-social'); ?></span>
+                        <span class="smo-card-count"><?php echo count($data['memory_leaks'] ?? []); ?> <?php esc_html_e('leaks detected', 'smo-social'); ?></span>
                     </div>
                 </div>
                 <div class="smo-card-body">
@@ -309,11 +309,11 @@ class MemoryMonitoring {
                                         <span class="smo-leak-severity"><?php echo esc_html($leak['severity_level'] ?? 'low'); ?></span>
                                     </div>
                                     <div class="smo-leak-details">
-                                        <p><strong><?php _e('Growth Rate:', 'smo-social'); ?></strong> <?php echo number_format($leak['memory_growth_rate'] ?? 0, 4); ?>% per interval</p>
-                                        <p><strong><?php _e('Duration:', 'smo-social'); ?></strong> <?php echo intval(($leak['leak_duration_hours'] ?? 0) / 24); ?> days</p>
-                                        <p><strong><?php _e('Confidence:', 'smo-social'); ?></strong> <?php echo number_format(($leak['confidence_score'] ?? 0) * 100, 1); ?>%</p>
+                                        <p><strong><?php esc_html_e('Growth Rate:', 'smo-social'); ?></strong> <?php echo number_format($leak['memory_growth_rate'] ?? 0, 4); ?>% per interval</p>
+                                        <p><strong><?php esc_html_e('Duration:', 'smo-social'); ?></strong> <?php echo intval(($leak['leak_duration_hours'] ?? 0) / 24); ?> days</p>
+                                        <p><strong><?php esc_html_e('Confidence:', 'smo-social'); ?></strong> <?php echo number_format(($leak['confidence_score'] ?? 0) * 100, 1); ?>%</p>
                                         <?php if (!empty($leak['affected_components'])): ?>
-                                            <p><strong><?php _e('Affected Components:', 'smo-social'); ?></strong> <?php echo esc_html(implode(', ', $leak['affected_components'])); ?></p>
+                                            <p><strong><?php esc_html_e('Affected Components:', 'smo-social'); ?></strong> <?php echo esc_html(implode(', ', $leak['affected_components'])); ?></p>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -322,7 +322,7 @@ class MemoryMonitoring {
                     <?php else: ?>
                         <div class="smo-empty-state">
                             <span class="dashicons dashicons-yes-alt"></span>
-                            <p><?php _e('No memory leaks detected. System memory usage appears stable.', 'smo-social'); ?></p>
+                            <p><?php esc_html_e('No memory leaks detected. System memory usage appears stable.', 'smo-social'); ?></p>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -333,12 +333,12 @@ class MemoryMonitoring {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-chart-bar"></span>
-                        <?php _e('Usage Patterns', 'smo-social'); ?>
+                        <?php esc_html_e('Usage Patterns', 'smo-social'); ?>
                     </h2>
                     <div class="smo-card-actions">
                         <select id="smo-pattern-type">
-                            <option value="hourly"><?php _e('Hourly', 'smo-social'); ?></option>
-                            <option value="daily"><?php _e('Daily', 'smo-social'); ?></option>
+                            <option value="hourly"><?php esc_html_e('Hourly', 'smo-social'); ?></option>
+                            <option value="daily"><?php esc_html_e('Daily', 'smo-social'); ?></option>
                         </select>
                     </div>
                 </div>
@@ -349,19 +349,19 @@ class MemoryMonitoring {
                                 <h4><?php echo esc_html($pattern['pattern_name'] ?? 'Unknown Pattern'); ?></h4>
                                 <div class="smo-pattern-metrics">
                                     <div class="smo-pattern-metric">
-                                        <span class="smo-metric-label"><?php _e('Avg Usage:', 'smo-social'); ?></span>
+                                        <span class="smo-metric-label"><?php esc_html_e('Avg Usage:', 'smo-social'); ?></span>
                                         <span class="smo-metric-value"><?php echo number_format($pattern['pattern_data']['total_usage'] / $pattern['pattern_data']['count'], 1); ?>%</span>
                                     </div>
                                     <div class="smo-pattern-metric">
-                                        <span class="smo-metric-label"><?php _e('Peak Usage:', 'smo-social'); ?></span>
+                                        <span class="smo-metric-label"><?php esc_html_e('Peak Usage:', 'smo-social'); ?></span>
                                         <span class="smo-metric-value"><?php echo number_format($pattern['pattern_data']['peak_usage'], 1); ?>%</span>
                                     </div>
                                     <div class="smo-pattern-metric">
-                                        <span class="smo-metric-label"><?php _e('Confidence:', 'smo-social'); ?></span>
+                                        <span class="smo-metric-label"><?php esc_html_e('Confidence:', 'smo-social'); ?></span>
                                         <span class="smo-metric-value"><?php echo number_format($pattern['confidence_score'] * 100, 1); ?>%</span>
                                     </div>
                                     <div class="smo-pattern-metric">
-                                        <span class="smo-metric-label"><?php _e('Predictive Power:', 'smo-social'); ?></span>
+                                        <span class="smo-metric-label"><?php esc_html_e('Predictive Power:', 'smo-social'); ?></span>
                                         <span class="smo-metric-value"><?php echo number_format($pattern['predictive_power'] * 100, 1); ?>%</span>
                                     </div>
                                 </div>
@@ -376,11 +376,11 @@ class MemoryMonitoring {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-chart-area"></span>
-                        <?php _e('Predictive Analytics', 'smo-social'); ?>
+                        <?php esc_html_e('Predictive Analytics', 'smo-social'); ?>
                     </h2>
                     <div class="smo-card-actions">
                         <button class="button button-small" id="smo-generate-forecast">
-                            <?php _e('Generate Forecast', 'smo-social'); ?>
+                            <?php esc_html_e('Generate Forecast', 'smo-social'); ?>
                         </button>
                     </div>
                 </div>
@@ -389,13 +389,13 @@ class MemoryMonitoring {
                         <?php if (!empty($data['forecast'])): ?>
                             <div class="smo-forecast-summary">
                                 <div class="smo-forecast-metric">
-                                    <span class="smo-metric-label"><?php _e('Risk Assessment:', 'smo-social'); ?></span>
+                                    <span class="smo-metric-label"><?php esc_html_e('Risk Assessment:', 'smo-social'); ?></span>
                                     <span class="smo-metric-value risk-<?php echo esc_attr($data['forecast']['risk_assessment']); ?>">
                                         <?php echo esc_html(ucfirst($data['forecast']['risk_assessment'])); ?>
                                     </span>
                                 </div>
                                 <div class="smo-forecast-metric">
-                                    <span class="smo-metric-label"><?php _e('Peak Predicted Usage:', 'smo-social'); ?></span>
+                                    <span class="smo-metric-label"><?php esc_html_e('Peak Predicted Usage:', 'smo-social'); ?></span>
                                     <span class="smo-metric-value">
                                         <?php
                                         $max_predicted = 0;
@@ -413,7 +413,7 @@ class MemoryMonitoring {
                         <?php else: ?>
                             <div class="smo-empty-state">
                                 <span class="dashicons dashicons-chart-area"></span>
-                                <p><?php _e('Click "Generate Forecast" to analyze future memory usage patterns.', 'smo-social'); ?></p>
+                                <p><?php esc_html_e('Click "Generate Forecast" to analyze future memory usage patterns.', 'smo-social'); ?></p>
                             </div>
                         <?php endif; ?>
                     </div>
@@ -425,11 +425,11 @@ class MemoryMonitoring {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-lightbulb"></span>
-                        <?php _e('Optimization Recommendations', 'smo-social'); ?>
+                        <?php esc_html_e('Optimization Recommendations', 'smo-social'); ?>
                     </h2>
                     <div class="smo-card-actions">
                         <button class="button button-small" id="smo-generate-recommendations">
-                            <?php _e('Refresh Recommendations', 'smo-social'); ?>
+                            <?php esc_html_e('Refresh Recommendations', 'smo-social'); ?>
                         </button>
                     </div>
                 </div>
@@ -445,14 +445,14 @@ class MemoryMonitoring {
                                     <p><?php echo esc_html($rec['description'] ?? ''); ?></p>
                                     <div class="smo-recommendation-meta">
                                         <span class="smo-meta-item">
-                                            <strong><?php _e('Complexity:', 'smo-social'); ?></strong> <?php echo esc_html($rec['implementation_complexity'] ?? 'medium'); ?>
+                                            <strong><?php esc_html_e('Complexity:', 'smo-social'); ?></strong> <?php echo esc_html($rec['implementation_complexity'] ?? 'medium'); ?>
                                         </span>
                                         <span class="smo-meta-item">
-                                            <strong><?php _e('Risk:', 'smo-social'); ?></strong> <?php echo esc_html($rec['risk_level'] ?? 'medium'); ?>
+                                            <strong><?php esc_html_e('Risk:', 'smo-social'); ?></strong> <?php echo esc_html($rec['risk_level'] ?? 'medium'); ?>
                                         </span>
                                         <?php if (isset($rec['expected_benefit_percentage']) && $rec['expected_benefit_percentage'] > 0): ?>
                                             <span class="smo-meta-item">
-                                                <strong><?php _e('Expected Benefit:', 'smo-social'); ?></strong> <?php echo number_format($rec['expected_benefit_percentage'], 1); ?>%
+                                                <strong><?php esc_html_e('Expected Benefit:', 'smo-social'); ?></strong> <?php echo number_format($rec['expected_benefit_percentage'], 1); ?>%
                                             </span>
                                         <?php endif; ?>
                                     </div>
@@ -462,7 +462,7 @@ class MemoryMonitoring {
                     <?php else: ?>
                         <div class="smo-empty-state">
                             <span class="dashicons dashicons-lightbulb"></span>
-                            <p><?php _e('No optimization recommendations available. Memory usage appears optimal.', 'smo-social'); ?></p>
+                            <p><?php esc_html_e('No optimization recommendations available. Memory usage appears optimal.', 'smo-social'); ?></p>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -473,7 +473,7 @@ class MemoryMonitoring {
         <div id="smo-memory-config-modal" class="smo-modal">
             <div class="smo-modal-content">
                 <div class="smo-modal-header">
-                    <h3><?php _e('Memory Monitoring Configuration', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Memory Monitoring Configuration', 'smo-social'); ?></h3>
                     <span class="smo-modal-close">&times;</span>
                 </div>
                 <div class="smo-modal-body">
@@ -525,8 +525,8 @@ class MemoryMonitoring {
                         <?php endforeach; ?>
 
                         <div class="smo-modal-actions">
-                            <button type="submit" class="button button-primary"><?php _e('Save Configuration', 'smo-social'); ?></button>
-                            <button type="button" class="button button-secondary" id="smo-cancel-config"><?php _e('Cancel', 'smo-social'); ?></button>
+                            <button type="submit" class="button button-primary"><?php esc_html_e('Save Configuration', 'smo-social'); ?></button>
+                            <button type="button" class="button button-secondary" id="smo-cancel-config"><?php esc_html_e('Cancel', 'smo-social'); ?></button>
                         </div>
                     </form>
                 </div>
@@ -600,7 +600,7 @@ class MemoryMonitoring {
                     type: 'POST',
                     data: {
                         action: 'smo_get_memory_stats',
-                        nonce: '<?php echo wp_create_nonce("smo_memory_nonce"); ?>'
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_memory_nonce")); ?>'
                     },
                     success: function(response) {
                         if (response.success) {
@@ -668,7 +668,7 @@ class MemoryMonitoring {
                     data: {
                         action: 'smo_get_memory_history',
                         hours: hours,
-                        nonce: '<?php echo wp_create_nonce("smo_memory_nonce"); ?>'
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_memory_nonce")); ?>'
                     },
                     success: function(response) {
                         if (response.success && memoryChart) {
@@ -704,7 +704,7 @@ class MemoryMonitoring {
                     type: 'POST',
                     data: {
                         action: 'smo_force_memory_monitoring',
-                        nonce: '<?php echo wp_create_nonce("smo_memory_nonce"); ?>'
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_memory_nonce")); ?>'
                     },
                     success: function(response) {
                         if (response.success) {
@@ -734,7 +734,7 @@ class MemoryMonitoring {
 
                 const formData = new FormData(this);
                 formData.append('action', 'smo_update_memory_config');
-                formData.append('nonce', '<?php echo wp_create_nonce("smo_memory_config_nonce"); ?>');
+                formData.append('nonce', '<?php echo esc_js(wp_create_nonce("smo_memory_config_nonce")); ?>');
 
                 $.ajax({
                     url: ajaxurl,
@@ -762,13 +762,13 @@ class MemoryMonitoring {
             });
 
             $('#smo-reset-config').on('click', function() {
-                if (confirm('<?php _e("Are you sure you want to reset configuration to defaults?", "smo-social"); ?>')) {
+                if (confirm('<?php echo esc_js(__("Are you sure you want to reset configuration to defaults?", "smo-social")); ?>')) {
                     $.ajax({
                         url: ajaxurl,
                         type: 'POST',
                         data: {
                             action: 'smo_reset_memory_config',
-                            nonce: '<?php echo wp_create_nonce("smo_memory_config_nonce"); ?>'
+                            nonce: '<?php echo esc_js(wp_create_nonce("smo_memory_config_nonce")); ?>'
                         },
                         success: function(response) {
                             if (response.success) {
@@ -801,7 +801,7 @@ class MemoryMonitoring {
                     data: {
                         action: 'smo_apply_memory_preset',
                         preset: preset,
-                        nonce: '<?php echo wp_create_nonce("smo_memory_config_nonce"); ?>'
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_memory_config_nonce")); ?>'
                     },
                     success: function(response) {
                         if (response.success) {
@@ -831,8 +831,8 @@ class MemoryMonitoring {
         </script>
 
         <?php
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_end();
         }
 
         return ob_get_clean();
@@ -884,8 +884,8 @@ class MemoryMonitoring {
 
         } catch (\Exception $e) {
             // Log error and return empty data
-            if (class_exists('\SMO_Social\Core\Logger')) {
-                \SMO_Social\Core\Logger::error('Failed to get memory monitoring dashboard data: ' . $e->getMessage());
+            if (class_exists('\SMOSocial\Core\Logger')) {
+                \SMOSocial\Core\Logger::error('Failed to get memory monitoring dashboard data: ' . $e->getMessage());
             }
         }
 
@@ -958,7 +958,7 @@ class MemoryMonitoring {
         ];
 
         foreach ($history as $entry) {
-            $chart_data['labels'][] = date('H:i', strtotime($entry['timestamp']));
+            $chart_data['labels'][] = gmdate('H:i', strtotime($entry['timestamp']));
             $chart_data['datasets'][0]['data'][] = $entry['usage_percentage'];
             $chart_data['datasets'][1]['data'][] = $entry['efficiency_score'];
         }

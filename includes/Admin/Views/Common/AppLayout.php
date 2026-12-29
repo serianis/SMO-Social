@@ -14,7 +14,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Views\Common;
+namespace SMOSocial\Admin\Views\Common;
 
 class AppLayout
 {
@@ -86,7 +86,7 @@ class AppLayout
                     <?php endif; ?>
                     
                     <?php if ($options['show_create_button']): ?>
-                    <a href="<?php echo admin_url('admin.php?page=smo-social-create'); ?>" class="smo-btn smo-btn-primary">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-create')); ?>" class="smo-btn smo-btn-primary">
                         <span class="dashicons dashicons-plus"></span>
                         <?php \esc_html_e('New Post', 'smo-social'); ?>
                     </a>
@@ -262,7 +262,7 @@ class AppLayout
         <div class="smo-import-header">
             <div class="smo-header-content">
                 <h1 class="smo-page-title">
-                    <span class="smo-icon"><?php echo $config['icon']; ?></span>
+                    <span class="smo-icon"><?php echo esc_html($config['icon']); ?></span>
                     <?php echo esc_html($config['title']); ?>
                 </h1>
                 <?php if (!empty($config['subtitle'])): ?>

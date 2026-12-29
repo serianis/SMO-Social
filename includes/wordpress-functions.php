@@ -235,7 +235,7 @@ if (!function_exists('settings_fields')) {
 if (!function_exists('submit_button')) {
     function submit_button($text = null, $type = 'primary', $name = 'submit', $wrap = true, $other_attributes = null) {
         if (!$text) {
-            $text = __('Save Changes');
+            $text = __('Save Changes', 'smo-social');
         }
         $button = '<input type="submit" name="' . esc_attr($name) . '" id="' . esc_attr($name) . '" class="button button-' . esc_attr($type) . '" value="' . esc_attr($text) . '" />';
         if ($wrap) {
@@ -1181,7 +1181,7 @@ if (!function_exists('get_avatar_url')) {
 if (!function_exists('wp_trim_words')) {
     function wp_trim_words($text, $num_words = 55, $more = null) {
         if (null === $more) {
-            $more = __('&hellip;');
+            $more = __('&hellip;', 'smo-social');
         }
         return wp_trim_sentences($text, $num_words, $more);
     }
@@ -1404,7 +1404,7 @@ if (!function_exists('do_settings_sections')) {
 if (!function_exists('wp_trim_sentences')) {
     function wp_trim_sentences($text, $num_words = 55, $more = null) {
         if (null === $more) {
-            $more = __('&hellip;');
+            $more = __('&hellip;', 'smo-social');
         }
 
         $words = explode(' ', $text, $num_words + 1);
@@ -1516,7 +1516,7 @@ if (!function_exists('settings_fields')) {
 if (!function_exists('submit_button')) {
     function submit_button($text = null, $type = 'primary', $name = 'submit', $wrap = true, $other_attributes = null) {
         if (!$text) {
-            $text = __('Save Changes');
+            $text = __('Save Changes', 'smo-social');
         }
         $button = '<input type="submit" name="' . esc_attr($name) . '" id="' . esc_attr($name) . '" class="button button-' . esc_attr($type) . '" value="' . esc_attr($text) . '" />';
         if ($wrap) {

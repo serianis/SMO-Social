@@ -6,7 +6,7 @@
  * for chat message tables and AI provider tables
  */
 
-namespace SMO_Social\Performance;
+namespace SMOSocial\Performance;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -71,7 +71,7 @@ class DatabaseSchemaOptimizer {
         global $wpdb;
 
         // Check if indexes already exist
-        $existing_indexes = $wpdb->get_results("SHOW INDEX FROM `$table_name`");
+        $existing_indexes = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound("SHOW INDEX FROM {{id}}", [$table_name]);
 
         $indexes_to_add = [
             'idx_session_created' => "ADD INDEX `idx_session_created` (`session_id`, `created_at`)",
@@ -90,8 +90,8 @@ class DatabaseSchemaOptimizer {
             }
 
             if (!$index_exists) {
-                $wpdb->query("ALTER TABLE `$table_name` $index_sql");
-                error_log("SMO_PERF: Added index $index_name to $table_name");
+                \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} $index_sql", [$table_name]);
+                \SMOSocial\Core\Logger::error("SMO_PERF: Added index $index_name to $table_name");
             }
         }
     }
@@ -103,7 +103,7 @@ class DatabaseSchemaOptimizer {
         global $wpdb;
 
         // Check if indexes already exist
-        $existing_indexes = $wpdb->get_results("SHOW INDEX FROM `$table_name`");
+        $existing_indexes = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound("SHOW INDEX FROM {{id}}", [$table_name]);
 
         $indexes_to_add = [
             'idx_provider_type' => "ADD INDEX `idx_provider_type` (`provider_type`)",
@@ -122,8 +122,8 @@ class DatabaseSchemaOptimizer {
             }
 
             if (!$index_exists) {
-                $wpdb->query("ALTER TABLE `$table_name` $index_sql");
-                error_log("SMO_PERF: Added index $index_name to $table_name");
+                \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} $index_sql", [$table_name]);
+                \SMOSocial\Core\Logger::error("SMO_PERF: Added index $index_name to $table_name");
             }
         }
     }
@@ -135,7 +135,7 @@ class DatabaseSchemaOptimizer {
         global $wpdb;
 
         // Check if indexes already exist
-        $existing_indexes = $wpdb->get_results("SHOW INDEX FROM `$table_name`");
+        $existing_indexes = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound("SHOW INDEX FROM {{id}}", [$table_name]);
 
         $indexes_to_add = [
             'idx_provider_model' => "ADD INDEX `idx_provider_model` (`provider_id`, `model_name`)",
@@ -152,8 +152,8 @@ class DatabaseSchemaOptimizer {
             }
 
             if (!$index_exists) {
-                $wpdb->query("ALTER TABLE `$table_name` $index_sql");
-                error_log("SMO_PERF: Added index $index_name to $table_name");
+                \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} $index_sql", [$table_name]);
+                \SMOSocial\Core\Logger::error("SMO_PERF: Added index $index_name to $table_name");
             }
         }
     }
@@ -165,7 +165,7 @@ class DatabaseSchemaOptimizer {
         global $wpdb;
 
         // Check if indexes already exist
-        $existing_indexes = $wpdb->get_results("SHOW INDEX FROM `$table_name`");
+        $existing_indexes = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound("SHOW INDEX FROM {{id}}", [$table_name]);
 
         $indexes_to_add = [
             'idx_user_status' => "ADD INDEX `idx_user_status` (`user_id`, `status`)",
@@ -183,8 +183,8 @@ class DatabaseSchemaOptimizer {
             }
 
             if (!$index_exists) {
-                $wpdb->query("ALTER TABLE `$table_name` $index_sql");
-                error_log("SMO_PERF: Added index $index_name to $table_name");
+                \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} $index_sql", [$table_name]);
+                \SMOSocial\Core\Logger::error("SMO_PERF: Added index $index_name to $table_name");
             }
         }
     }
@@ -196,7 +196,7 @@ class DatabaseSchemaOptimizer {
         global $wpdb;
 
         // Check if indexes already exist
-        $existing_indexes = $wpdb->get_results("SHOW INDEX FROM `$table_name`");
+        $existing_indexes = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound("SHOW INDEX FROM {{id}}", [$table_name]);
 
         $indexes_to_add = [
             'idx_rate_limit_composite' => "ADD INDEX `idx_rate_limit_composite` (`user_id`, `provider_id`, `rate_limit_key`, `window_start`)"
@@ -212,8 +212,8 @@ class DatabaseSchemaOptimizer {
             }
 
             if (!$index_exists) {
-                $wpdb->query("ALTER TABLE `$table_name` $index_sql");
-                error_log("SMO_PERF: Added index $index_name to $table_name");
+                \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} $index_sql", [$table_name]);
+                \SMOSocial\Core\Logger::error("SMO_PERF: Added index $index_name to $table_name");
             }
         }
     }
@@ -225,7 +225,7 @@ class DatabaseSchemaOptimizer {
         global $wpdb;
 
         // Check if indexes already exist
-        $existing_indexes = $wpdb->get_results("SHOW INDEX FROM `$table_name`");
+        $existing_indexes = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound("SHOW INDEX FROM {{id}}", [$table_name]);
 
         $indexes_to_add = [
             'idx_moderation_workflow' => "ADD INDEX `idx_moderation_workflow` (`status`, `reviewed_by`, `reviewed_at`)",
@@ -242,8 +242,8 @@ class DatabaseSchemaOptimizer {
             }
 
             if (!$index_exists) {
-                $wpdb->query("ALTER TABLE `$table_name` $index_sql");
-                error_log("SMO_PERF: Added index $index_name to $table_name");
+                \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} $index_sql", [$table_name]);
+                \SMOSocial\Core\Logger::error("SMO_PERF: Added index $index_name to $table_name");
             }
         }
     }
@@ -258,7 +258,7 @@ class DatabaseSchemaOptimizer {
         $results = [];
 
         foreach ($tables as $name => $table) {
-            $indexes = $wpdb->get_results("SHOW INDEX FROM `$table`");
+            $indexes = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound("SHOW INDEX FROM {{id}}", [$table]);
             $results[$name] = [
                 'table' => $table,
                 'index_count' => count($indexes),

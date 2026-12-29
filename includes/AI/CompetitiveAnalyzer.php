@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * Competitive Intelligence Analyzer
@@ -45,7 +45,7 @@ class CompetitiveAnalyzer {
             $this->cache_manager->set($cache_key, $result, 3600); // 1 hour cache
             return $result;
         } catch (\Exception $e) {
-            error_log("CompetitiveAnalyzer market overview error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("CompetitiveAnalyzer market overview error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'analysis' => 'Market analysis failed'];
         }
     }
@@ -80,7 +80,7 @@ class CompetitiveAnalyzer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            error_log("CompetitiveAnalyzer competitor analysis error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("CompetitiveAnalyzer competitor analysis error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'analysis' => 'Competitor analysis failed'];
         }
     }
@@ -112,7 +112,7 @@ class CompetitiveAnalyzer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            error_log("CompetitiveAnalyzer content gaps error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("CompetitiveAnalyzer content gaps error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'gaps' => []];
         }
     }
@@ -144,7 +144,7 @@ class CompetitiveAnalyzer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            error_log("CompetitiveAnalyzer opportunities error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("CompetitiveAnalyzer opportunities error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'opportunities' => []];
         }
     }
@@ -177,7 +177,7 @@ class CompetitiveAnalyzer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            error_log("CompetitiveAnalyzer benchmark error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("CompetitiveAnalyzer benchmark error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'benchmarks' => []];
         }
     }
@@ -210,7 +210,7 @@ class CompetitiveAnalyzer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            error_log("CompetitiveAnalyzer trends error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("CompetitiveAnalyzer trends error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'trends' => []];
         }
     }

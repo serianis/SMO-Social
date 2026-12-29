@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
-use SMO_Social\Chat\DatabaseSchema;
-use SMO_Social\Core\SafeArray;
+use SMOSocial\Chat\DatabaseSchema;
+use SMOSocial\Core\SafeArray;
 
 /**
  * Database Provider Loader
@@ -19,30 +19,30 @@ class DatabaseProviderLoader {
     public static function get_provider_from_database($provider_id) {
         global $wpdb;
 
-        error_log("SMO_AI_DB: Attempting to load provider {$provider_id} from database");
+        \SMOSocial\Core\Logger::error("SMO_AI_DB: Attempting to load provider {$provider_id} from database");
 
         // Check if WordPress database is available
         if (!function_exists('get_option') || !isset($wpdb)) {
-            error_log("SMO_AI_DB_ERROR: WordPress database not available for provider {$provider_id}");
+            \SMOSocial\Core\Logger::error("SMO_AI_DB_ERROR: WordPress database not available for provider {$provider_id}");
             return null;
         }
 
         $providers_table = $wpdb->prefix . 'smo_ai_providers';
-        error_log("SMO_AI_DB: Querying table {$providers_table} for provider {$provider_id}");
+        \SMOSocial\Core\Logger::error("SMO_AI_DB: Querying table {$providers_table} for provider {$provider_id}");
 
-        $provider = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $providers_table WHERE name = %s OR id = %d LIMIT 1",
+        $provider = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE name = %s OR id = %d LIMIT 1", [$providers_table],
             $provider_id, $provider_id
         ), ARRAY_A);
 
         if (!$provider) {
-            error_log("SMO_AI_DB: Provider {$provider_id} not found in database");
+            \SMOSocial\Core\Logger::error("SMO_AI_DB: Provider {$provider_id} not found in database");
             return null;
         }
 
-        error_log("SMO_AI_DB: Provider {$provider_id} found in database, transforming...");
+        \SMOSocial\Core\Logger::error("SMO_AI_DB: Provider {$provider_id} found in database, transforming...");
         $transformed = self::transform_database_provider($provider);
-        error_log("SMO_AI_DB: Transformed provider config: " . print_r($transformed, true));
+        
 
         return $transformed;
     }
@@ -56,7 +56,7 @@ class DatabaseProviderLoader {
         global $wpdb;
 
         $providers_table = $wpdb->prefix . 'smo_ai_providers';
-        $providers = $wpdb->get_results("SELECT * FROM $providers_table", ARRAY_A);
+        $providers = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}}", [$providers_table]), ARRAY_A);
 
         $result = [];
         foreach ($providers as $provider) {
@@ -74,7 +74,7 @@ class DatabaseProviderLoader {
      */
     private static function transform_database_provider($db_provider) {
         if (!is_array($db_provider)) {
-            error_log("SMO_AI_DB_ERROR: Invalid provider data - not an array");
+            \SMOSocial\Core\Logger::error("SMO_AI_DB_ERROR: Invalid provider data - not an array");
             return array();
         }
         
@@ -82,7 +82,7 @@ class DatabaseProviderLoader {
         $provider_name = SafeArray::get_string($db_provider, 'name', 'unknown');
         
         if ($provider_name === 'unknown') {
-            error_log("SMO_AI_DB_ERROR: Provider name missing in database record");
+            \SMOSocial\Core\Logger::error("SMO_AI_DB_ERROR: Provider name missing in database record");
         }
         
         // Parse JSON fields with safe decoding
@@ -113,7 +113,7 @@ class DatabaseProviderLoader {
         );
 
         // Get static provider config to maintain consistent option names
-        $static_providers = \SMO_Social\AI\ProvidersConfig::get_all_providers();
+        $static_providers = \SMOSocial\AI\ProvidersConfig::get_all_providers();
         $static_provider = SafeArray::get_array($static_providers, $provider_name, array());
 
         // Determine consistent option names
@@ -180,24 +180,24 @@ class DatabaseProviderLoader {
      * @return string|null API key or null if not found
      */
     public static function get_api_key_consistently($provider_id) {
-        error_log("SMO_AI_DB: Getting API key consistently for provider {$provider_id}");
+        \SMOSocial\Core\Logger::error("SMO_AI_DB: Getting API key consistently for provider {$provider_id}");
 
         // Get provider configuration
         $provider = self::get_provider_from_database($provider_id);
         if (!$provider) {
-            error_log("SMO_AI_DB: Provider {$provider_id} not found in database");
+            \SMOSocial\Core\Logger::error("SMO_AI_DB: Provider {$provider_id} not found in database");
             return null;
         }
 
         // Try to get static provider to determine correct option name
-        $static_providers = \SMO_Social\AI\ProvidersConfig::get_all_providers();
+        $static_providers = \SMOSocial\AI\ProvidersConfig::get_all_providers();
         $static_provider = SafeArray::get_array($static_providers, $provider_id, array());
 
         $key_option = '';
         if (!empty($static_provider)) {
             $key_option = SafeArray::get_string($static_provider, 'key_option');
             if (!empty($key_option)) {
-                error_log("SMO_AI_DB: Using static provider key_option: {$key_option}");
+                \SMOSocial\Core\Logger::error("SMO_AI_DB: Using static provider key_option: {$key_option}");
             }
         }
         
@@ -208,12 +208,12 @@ class DatabaseProviderLoader {
                 'key_option',
                 'smo_social_' . $provider_id . '_api_key'
             );
-            error_log("SMO_AI_DB: Using database provider key_option: {$key_option}");
+            \SMOSocial\Core\Logger::error("SMO_AI_DB: Using database provider key_option: {$key_option}");
         }
 
         // Get the API key
         $api_key = get_option($key_option);
-        error_log("SMO_AI_DB: Retrieved API key for {$key_option}: " . (!empty($api_key) ? 'present' : 'empty'));
+        \SMOSocial\Core\Logger::error("SMO_AI_DB: Retrieved API key for {$key_option}: " . (!empty($api_key) ? 'present' : 'empty'));
 
         return $api_key;
     }
@@ -225,15 +225,15 @@ class DatabaseProviderLoader {
      * @return bool True if configured
      */
     public static function is_provider_configured($provider_id) {
-        error_log("SMO_AI_DB: Checking if provider {$provider_id} is configured");
+        \SMOSocial\Core\Logger::error("SMO_AI_DB: Checking if provider {$provider_id} is configured");
         $provider = self::get_provider_from_database($provider_id);
         if (!$provider) {
-            error_log("SMO_AI_DB: Provider {$provider_id} not found in database");
+            \SMOSocial\Core\Logger::error("SMO_AI_DB: Provider {$provider_id} not found in database");
             return false;
         }
 
-        error_log("SMO_AI_DB: Provider {$provider_id} found, checking configuration");
-        error_log("SMO_AI_DB: Provider config: " . print_r($provider, true));
+        \SMOSocial\Core\Logger::error("SMO_AI_DB: Provider {$provider_id} found, checking configuration");
+        
 
         // Check if provider requires a key and has one configured
         $requires_key = SafeArray::get_bool($provider, 'requires_key', false);
@@ -241,7 +241,7 @@ class DatabaseProviderLoader {
             // Use consistent API key retrieval
             $key = self::get_api_key_consistently($provider_id);
             if (empty($key)) {
-                error_log("SMO_AI_DB_ERROR: Provider {$provider_id} requires key but none configured");
+                \SMOSocial\Core\Logger::error("SMO_AI_DB_ERROR: Provider {$provider_id} requires key but none configured");
                 return false;
             }
         }
@@ -249,17 +249,17 @@ class DatabaseProviderLoader {
         // Check if provider requires a URL and has one configured
         $url_option = SafeArray::get_string($provider, 'url_option');
         if (!empty($url_option)) {
-            error_log("SMO_AI_DB: Provider requires URL, checking option: " . $url_option);
+            \SMOSocial\Core\Logger::error("SMO_AI_DB: Provider requires URL, checking option: " . $url_option);
             $url = get_option($url_option);
-            error_log("SMO_AI_DB: Retrieved URL for " . $url_option . ": " . (!empty($url) ? $url : 'empty'));
+            \SMOSocial\Core\Logger::error("SMO_AI_DB: Retrieved URL for " . $url_option . ": " . (!empty($url) ? $url : 'empty'));
 
             if (empty($url)) {
-                error_log("SMO_AI_DB_ERROR: Provider {$provider_id} requires URL but none configured");
+                \SMOSocial\Core\Logger::error("SMO_AI_DB_ERROR: Provider {$provider_id} requires URL but none configured");
                 return false;
             }
         }
 
-        error_log("SMO_AI_DB: Provider {$provider_id} is fully configured");
+        \SMOSocial\Core\Logger::error("SMO_AI_DB: Provider {$provider_id} is fully configured");
         return true;
     }
 
@@ -297,15 +297,15 @@ class DatabaseProviderLoader {
         $db_config = self::transform_to_database_format($provider_id, $config);
 
         // Check if provider already exists
-        $existing = $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM $providers_table WHERE name = %s LIMIT 1",
+        $existing = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT id FROM {{id}} WHERE name = %s LIMIT 1", [$providers_table],
             $provider_id
-        ));
+        );
 
         if ($existing) {
             // Update existing provider
             $db_config['updated_at'] = current_time('mysql');
-            $result = $wpdb->update(
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $providers_table,
                 $db_config,
                 ['id' => $existing],
@@ -316,7 +316,7 @@ class DatabaseProviderLoader {
             // Insert new provider
             $db_config['created_at'] = current_time('mysql');
             $db_config['updated_at'] = current_time('mysql');
-            $result = $wpdb->insert(
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $providers_table,
                 $db_config,
                 self::get_database_format_types()

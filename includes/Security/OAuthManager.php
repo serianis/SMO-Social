@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 class OAuthManager {
     private $client_id;
@@ -41,6 +41,7 @@ class OAuthManager {
             );
         }
         
+        unset($_SESSION['oauth_state'], $_SESSION['oauth_platform']);
         // Exchange code for token
         $token_response = $this->exchange_code_for_token($platform, $code);
         
@@ -156,7 +157,7 @@ class OAuthManager {
         
         $expires_at = null;
         if (isset($token_data['expires_in'])) {
-            $expires_at = date('Y-m-d H:i:s', time() + $token_data['expires_in']);
+            $expires_at = gmdate('Y-m-d H:i:s', time() + $token_data['expires_in']);
         }
         
         $data = array(
@@ -165,23 +166,23 @@ class OAuthManager {
             'access_token' => $encrypted_token,
             'refresh_token' => $encrypted_refresh,
             'token_expires' => $expires_at,
-            'extra_data' => json_encode($token_data),
+            'extra_data' => wp_json_encode(array_intersect_key($token_data, array_flip(['scope', 'token_type', 'expires_in']))),
             'status' => 'active',
             'updated_at' => current_time('mysql')
         );
         
         // Check if record exists for this user and platform
-        $existing = $wpdb->get_row($wpdb->prepare(
-            "SELECT id FROM $table_name WHERE platform_slug = %s AND user_id = %d",
+        $existing = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT id FROM {{id}} WHERE platform_slug = %s AND user_id = %d", [$table_name],
             $platform,
             get_current_user_id()
-        ));
+        );
         
         if ($existing) {
-            $result = $wpdb->update($table_name, $data, array('id' => $existing->id));
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->update($table_name, $data, array('id' => $existing->id));
         } else {
             $data['created_at'] = current_time('mysql');
-            $result = $wpdb->insert($table_name, $data);
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, $data);
         }
         
         if ($result !== false) {
@@ -195,20 +196,17 @@ class OAuthManager {
     }
     
     private function encrypt_data($data) {
-        $key = hash('sha256', \AUTH_KEY . $this->client_secret);
-        $iv = \openssl_random_pseudo_bytes(16);
-        $encrypted = \openssl_encrypt($data, 'AES-256-CBC', $key, 0, $iv);
-        return base64_encode($iv . $encrypted);
+        return TokenStore::seal($data);
     }
-    
+
     public function refresh_token($platform) {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_platform_tokens';
-        $token_record = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE platform_slug = %s",
-            $platform
-        ));
+        $token_record = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE platform_slug = %s AND user_id = %d AND status = 'active'", [$table_name],
+            $platform, get_current_user_id()
+        );
         
         if (!$token_record || !$token_record->refresh_token) {
             return array(
@@ -257,6 +255,9 @@ class OAuthManager {
     }
     
     private function decrypt_data($encrypted_data) {
+        if (str_starts_with($encrypted_data, 'v1:')) {
+            return TokenStore::open($encrypted_data);
+        }
         $key = hash('sha256', \AUTH_KEY . $this->client_secret);
         $data = base64_decode($encrypted_data);
         $iv = substr($data, 0, 16);

@@ -6,7 +6,7 @@
  * @subpackage Admin/Views
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 if (!defined('ABSPATH')) {
     exit;

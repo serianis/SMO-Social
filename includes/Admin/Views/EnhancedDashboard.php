@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 class EnhancedDashboard
 {
@@ -20,23 +20,13 @@ class EnhancedDashboard
         global $wpdb;
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
         
-        // Check if table exists first
-        $table_exists = $wpdb->get_var($wpdb->prepare(
-            "SHOW TABLES LIKE %s",
-            $table_name
-        ));
-        
-        if (!$table_exists) {
-            return 0;
-        }
-
         // Use prepared statement for security
-        $count = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$wpdb->prefix}smo_scheduled_posts WHERE post_type = %s AND status IN (%s, %s)",
+        $count = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE post_type = %s AND status IN (%s, %s)", [$wpdb->prefix . 'smo_scheduled_posts'],
             'video',
             'published',
             'scheduled'
-        ));
+        );
 
         $result = $count ? (int) $count : 0;
         
@@ -53,18 +43,11 @@ class EnhancedDashboard
     {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_analytics';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
-            return 0;
-        }
-        $columns = $wpdb->get_col("SHOW COLUMNS FROM `{$table}`", 0);
-        if (!in_array('metric_name', $columns, true) || !in_array('metric_value', $columns, true)) {
-            return 0;
-        }
-        $views = $wpdb->get_var($wpdb->prepare(
-            "SELECT COALESCE(SUM(metric_value), 0) FROM `{$table}` WHERE metric_name IN (%s, %s)",
+        $views = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COALESCE(SUM(metric_value), 0) FROM {{id}} WHERE metric_type IN (%s, %s)", [$table],
             'views',
             'video_views'
-        ));
+        );
         return (int) $views;
     }
 
@@ -91,10 +74,8 @@ class EnhancedDashboard
     {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_post_templates';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
-            return array();
-        }
-        $rows = $wpdb->get_results("SELECT id, name, content, category FROM `{$table}` ORDER BY usage_count DESC, id DESC LIMIT 3", ARRAY_A);
+
+        $rows = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT id, name, content, category FROM {{id}} ORDER BY usage_count DESC, id DESC LIMIT 3", [$table]), ARRAY_A);
         if (empty($rows)) {
             return array();
         }
@@ -118,10 +99,8 @@ class EnhancedDashboard
     {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_post_templates';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
-            return 0;
-        }
-        return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}");
+
+        return (int) \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$table]);
     }
 
     /**
@@ -153,43 +132,7 @@ class EnhancedDashboard
         );
 
         global $wpdb;
-        $sched_table = $wpdb->prefix . 'smo_scheduled_posts';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $sched_table)) === $sched_table) {
-            $counts = $wpdb->get_row(
-                "SELECT
-                    COUNT(CASE WHEN status = 'scheduled' THEN 1 END) AS scheduled_cnt,
-                    COUNT(CASE WHEN status = 'published' THEN 1 END) AS published_cnt,
-                    COUNT(CASE WHEN status = 'draft' THEN 1 END) AS draft_cnt
-                 FROM `{$sched_table}`",
-                ARRAY_A
-            );
-            if ($counts) {
-                $stats['scheduled'] = (int) ($counts['scheduled_cnt'] ?? 0);
-                $stats['published_total'] = (int) ($counts['published_cnt'] ?? 0);
-                $stats['drafts'] = (int) ($counts['draft_cnt'] ?? 0);
-            }
-        }
-
-        $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $tokens_table)) === $tokens_table) {
-            $stats['connected_platforms'] = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$tokens_table}`");
-        }
-
-        $analytics_table = $wpdb->prefix . 'smo_analytics';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $analytics_table)) === $analytics_table) {
-            $a_cols = $wpdb->get_col("SHOW COLUMNS FROM `{$analytics_table}`", 0);
-            if (in_array('metric_name', $a_cols, true) && in_array('metric_value', $a_cols, true)) {
-                $reach_val = (int) $wpdb->get_var("SELECT COALESCE(SUM(metric_value), 0) FROM `{$analytics_table}` WHERE metric_name IN ('reach', 'impressions')");
-                $eng_val = (int) $wpdb->get_var("SELECT COALESCE(SUM(metric_value), 0) FROM `{$analytics_table}` WHERE metric_name IN ('likes', 'shares', 'comments', 'clicks', 'engagements')");
-                $stats['total_reach'] = number_format_i18n($reach_val);
-                $stats['engagement'] = $reach_val > 0 ? round(($eng_val / $reach_val) * 100, 1) . '%' : (string) number_format_i18n($eng_val);
-            }
-        }
-
-        // Map caller overrides if supplied
-        if (!empty($data) && isset($data['scheduled_posts'])) {
-            $stats['scheduled'] = (int) $data['scheduled_posts'];
-        }
+        $stats = array_replace($stats, $data);
 
         // Load feature managers
         if (file_exists(dirname(__DIR__, 2) . '/Features/BestTimeManager.php')) {
@@ -216,9 +159,9 @@ class EnhancedDashboard
 
         // Use Common Layout
         // Use Common Layout with fallback
-        $layout_available = class_exists('\SMO_Social\Admin\Views\Common\AppLayout');
+        $layout_available = class_exists('\SMOSocial\Admin\Views\Common\AppLayout');
         if ($layout_available) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_start('dashboard', __('Dashboard', 'smo-social'));
+            \SMOSocial\Admin\Views\Common\AppLayout::render_start('dashboard', __('Dashboard', 'smo-social'));
         } else {
             echo '<div class="wrap smo-dashboard">';
         }
@@ -257,7 +200,8 @@ class EnhancedDashboard
                         <p class="smo-stat-label"><?php esc_html_e('Total Reach', 'smo-social'); ?></p>
                         <span class="smo-stat-trend">
                             <?php echo (int) $stats['published_total'] > 0
-                                ? esc_html(sprintf(_n('%d published post', '%d published posts', (int) $stats['published_total'], 'smo-social'), (int) $stats['published_total']))
+                                ? esc_html(sprintf(/* translators: %d: Published post count. */
+                                    _n('%d published post', '%d published posts', (int) $stats['published_total'], 'smo-social'), (int) $stats['published_total']))
                                 : esc_html__('No published posts yet', 'smo-social'); ?>
                         </span>
                     </div>
@@ -272,7 +216,8 @@ class EnhancedDashboard
                         <p class="smo-stat-label"><?php esc_html_e('Engagement', 'smo-social'); ?></p>
                         <span class="smo-stat-trend">
                             <?php echo (int) $stats['connected_platforms'] > 0
-                                ? esc_html(sprintf(_n('%d connected account', '%d connected accounts', (int) $stats['connected_platforms'], 'smo-social'), (int) $stats['connected_platforms']))
+                                ? esc_html(sprintf(/* translators: %d: Connected account count. */
+                                    _n('%d connected account', '%d connected accounts', (int) $stats['connected_platforms'], 'smo-social'), (int) $stats['connected_platforms']))
                                 : esc_html__('Connect platforms to track', 'smo-social'); ?>
                         </span>
                     </div>
@@ -287,7 +232,8 @@ class EnhancedDashboard
                         <p class="smo-stat-label"><?php esc_html_e('Scheduled Posts', 'smo-social'); ?></p>
                         <span class="smo-stat-trend">
                             <?php echo (int) $stats['drafts'] > 0
-                                ? esc_html(sprintf(_n('%d draft saved', '%d drafts saved', (int) $stats['drafts'], 'smo-social'), (int) $stats['drafts']))
+                                ? esc_html(sprintf(/* translators: %d: Draft count. */
+                                    _n('%d draft saved', '%d drafts saved', (int) $stats['drafts'], 'smo-social'), (int) $stats['drafts']))
                                 : esc_html__('Queue ready', 'smo-social'); ?>
                         </span>
                     </div>
@@ -323,7 +269,7 @@ class EnhancedDashboard
                 <div class="smo-card">
                     <div class="smo-card-header">
                         <h3><?php \esc_html_e('Video Posts', 'smo-social'); ?></h3>
-                        <a href="<?php echo admin_url('admin.php?page=smo-social-create'); ?>" class="smo-btn smo-btn-secondary">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-create')); ?>" class="smo-btn smo-btn-secondary">
                             <?php \esc_html_e('Create Video', 'smo-social'); ?>
                         </a>
                     </div>
@@ -354,7 +300,7 @@ class EnhancedDashboard
                 <div class="smo-card">
                     <div class="smo-card-header">
                         <h3><?php \esc_html_e('Best Posting Times', 'smo-social'); ?></h3>
-                        <a href="<?php echo admin_url('admin.php?page=smo-social-calendar'); ?>" class="smo-btn smo-btn-secondary">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-calendar')); ?>" class="smo-btn smo-btn-secondary">
                             <?php \esc_html_e('View Calendar', 'smo-social'); ?>
                         </a>
                     </div>
@@ -385,7 +331,7 @@ class EnhancedDashboard
                 <div class="smo-card">
                     <div class="smo-card-header">
                         <h3><?php \esc_html_e('Content Templates', 'smo-social'); ?></h3>
-                        <a href="<?php echo admin_url('admin.php?page=smo-social-templates'); ?>" class="smo-btn smo-btn-secondary">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-templates')); ?>" class="smo-btn smo-btn-secondary">
                             <?php \esc_html_e('Browse All', 'smo-social'); ?>
                         </a>
                     </div>
@@ -408,7 +354,8 @@ class EnhancedDashboard
                             ?>
                         </div>
                         <div class="smo-template-stats">
-                            <span><?php printf(esc_html(__('%d templates available', 'smo-social')), self::get_templates_count()); ?></span>
+                            <span><?php printf(esc_html(/* translators: %d: Template count. */
+                                __('%d templates available', 'smo-social')), esc_html(self::get_templates_count())); ?></span>
                         </div>
                     </div>
                 </div>
@@ -424,13 +371,13 @@ class EnhancedDashboard
             <!-- Best Time Manager Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon purple">⏰</div>
-                <h3><?php _e('Best Posting Times', 'smo-social'); ?></h3>
-                <p><?php _e('AI-powered recommendations for optimal engagement', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('Best Posting Times', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('AI-powered recommendations for optimal engagement', 'smo-social'); ?></p>
                 
                 <div class="smo-best-time-list">
                     <?php
-                    if (class_exists('\SMO_Social\Features\BestTimeManager')) {
-                        $best_times = \SMO_Social\Features\BestTimeManager::get_best_times();
+                    if (class_exists('\SMOSocial\Features\BestTimeManager')) {
+                        $best_times = \SMOSocial\Features\BestTimeManager::get_best_times();
                         $count = 0;
                         foreach ($best_times as $platform => $time_data) {
                             if ($count >= 4) break; // Show top 4
@@ -451,26 +398,26 @@ class EnhancedDashboard
                             $count++;
                         }
                     } else {
-                        echo '<p class="smo-time-coming-soon">' . __('Best time analysis coming soon...', 'smo-social') . '</p>';
+                        echo '<p class="smo-time-coming-soon">' . esc_html__('Best time analysis coming soon...', 'smo-social') . '</p>';
                     }
                     ?>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-social-calendar'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
-                    <?php _e('View Calendar', 'smo-social'); ?>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-calendar')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
+                    <?php esc_html_e('View Calendar', 'smo-social'); ?>
                 </a>
             </div>
 
             <!-- Post Templates Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon blue">📝</div>
-                <h3><?php _e('Content Templates', 'smo-social'); ?></h3>
-                <p><?php _e('Pre-designed templates for consistent branding', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('Content Templates', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('Pre-designed templates for consistent branding', 'smo-social'); ?></p>
                 
                 <div class="smo-feature-stats">
                     <?php
-                    if (class_exists('\SMO_Social\Features\PostTemplatesManager')) {
-                        $templates = \SMO_Social\Features\PostTemplatesManager::get_user_templates();
+                    if (class_exists('\SMOSocial\Features\PostTemplatesManager')) {
+                        $templates = \SMOSocial\Features\PostTemplatesManager::get_user_templates();
                         $template_count = count($templates);
                     } else {
                         $template_count = 15;
@@ -478,23 +425,23 @@ class EnhancedDashboard
                     ?>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($template_count); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('Templates', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Templates', 'smo-social'); ?></span>
                     </div>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value">8</span>
-                        <span class="smo-stat-mini-label"><?php _e('Categories', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Categories', 'smo-social'); ?></span>
                     </div>
                 </div>
                 
                 <div class="smo-template-scroll">
                     <?php
-                    if (class_exists('\SMO_Social\Features\PostTemplatesManager')) {
-                        $templates = \SMO_Social\Features\PostTemplatesManager::get_user_templates();
+                    if (class_exists('\SMOSocial\Features\PostTemplatesManager')) {
+                        $templates = \SMOSocial\Features\PostTemplatesManager::get_user_templates();
                         $shown = 0;
                         foreach ($templates as $template) {
                             if ($shown >= 3) break;
                             ?>
-                            <div class="smo-template-preview-mini" onclick="window.location.href='<?php echo admin_url('admin.php?page=smo-social-create&template_id=' . $template['id']); ?>'">
+                            <div class="smo-template-preview-mini" onclick="window.location.href='<?php echo esc_url(admin_url('admin.php?page=smo-social-create&template_id=' . $template['id'])); ?>'">
                                 <h4><?php echo esc_html($template['name']); ?></h4>
                                 <p><?php echo esc_html($template['description']); ?></p>
                             </div>
@@ -505,21 +452,21 @@ class EnhancedDashboard
                     ?>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-social-templates'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
-                    <?php _e('Browse Templates', 'smo-social'); ?>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-templates')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
+                    <?php esc_html_e('Browse Templates', 'smo-social'); ?>
                 </a>
             </div>
 
             <!-- URL Shortener Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon green">🔗</div>
-                <h3><?php _e('URL Shortener', 'smo-social'); ?></h3>
-                <p><?php _e('Track link performance across platforms', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('URL Shortener', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('Track link performance across platforms', 'smo-social'); ?></p>
                 
                 <div class="smo-url-stats-grid">
                     <?php
-                    if (class_exists('\SMO_Social\Features\URLShortener')) {
-                        $url_stats = \SMO_Social\Features\URLShortener::get_click_stats();
+                    if (class_exists('\SMOSocial\Features\URLShortener')) {
+                        $url_stats = \SMOSocial\Features\URLShortener::get_click_stats();
                         $total_urls = is_array($url_stats) ? count($url_stats) : 0;
                         $total_clicks = 0;
                         if (is_array($url_stats)) {
@@ -534,21 +481,21 @@ class EnhancedDashboard
                     ?>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($total_urls); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('URLs', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('URLs', 'smo-social'); ?></span>
                     </div>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($total_clicks); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('Clicks', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Clicks', 'smo-social'); ?></span>
                     </div>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value">4</span>
-                        <span class="smo-stat-mini-label"><?php _e('Providers', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Providers', 'smo-social'); ?></span>
                     </div>
                 </div>
                 
                 <div class="smo-url-providers">
                     <p class="smo-providers-label">
-                        <?php _e('Supported providers:', 'smo-social'); ?>
+                        <?php esc_html_e('Supported providers:', 'smo-social'); ?>
                     </p>
                     <div class="smo-providers-badges">
                         <span class="smo-provider-badge bitly">Bitly</span>
@@ -558,21 +505,21 @@ class EnhancedDashboard
                     </div>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-social-settings&tab=url-shortener'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
-                    <?php _e('Configure', 'smo-social'); ?>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-settings&tab=url-shortener')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
+                    <?php esc_html_e('Configure', 'smo-social'); ?>
                 </a>
             </div>
 
             <!-- Network Groupings Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon orange">👥</div>
-                <h3><?php _e('Network Groups', 'smo-social'); ?></h3>
-                <p><?php _e('Organize platforms for targeted posting', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('Network Groups', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('Organize platforms for targeted posting', 'smo-social'); ?></p>
                 
                 <div class="smo-feature-stats">
                     <?php
-                    if (class_exists('\SMO_Social\Features\NetworkGroupingsManager')) {
-                        $groups = \SMO_Social\Features\NetworkGroupingsManager::get_user_groups();
+                    if (class_exists('\SMOSocial\Features\NetworkGroupingsManager')) {
+                        $groups = \SMOSocial\Features\NetworkGroupingsManager::get_user_groups();
                         $group_count = count($groups);
                         $total_platforms = 0;
                         foreach ($groups as $group) {
@@ -585,18 +532,18 @@ class EnhancedDashboard
                     ?>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($group_count); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('Groups', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Groups', 'smo-social'); ?></span>
                     </div>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($total_platforms); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('Accounts', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Accounts', 'smo-social'); ?></span>
                     </div>
                 </div>
                 
                 <div class="smo-groups-scroll">
                     <?php
-                    if (class_exists('\SMO_Social\Features\NetworkGroupingsManager')) {
-                        $groups = \SMO_Social\Features\NetworkGroupingsManager::get_user_groups();
+                    if (class_exists('\SMOSocial\Features\NetworkGroupingsManager')) {
+                        $groups = \SMOSocial\Features\NetworkGroupingsManager::get_user_groups();
                         if (!empty($groups)) {
                             foreach (array_slice($groups, 0, 3) as $group) {
                                 ?>
@@ -610,28 +557,28 @@ class EnhancedDashboard
                                 <?php
                             }
                         } else {
-                            echo '<p class="smo-no-groups">' . __('No groups created yet', 'smo-social') . '</p>';
+                            echo '<p class="smo-no-groups">' . esc_html__('No groups created yet', 'smo-social') . '</p>';
                         }
                     }
                     ?>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-social-settings&tab=network-groups'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
-                    <?php _e('Manage Groups', 'smo-social'); ?>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-settings&tab=network-groups')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
+                    <?php esc_html_e('Manage Groups', 'smo-social'); ?>
                 </a>
             </div>
 
             <!-- Branded Reports Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon purple">🎨</div>
-                <h3><?php _e('Branded Reports', 'smo-social'); ?></h3>
-                <p><?php _e('Customize your reports with your logo and branding', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('Branded Reports', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('Customize your reports with your logo and branding', 'smo-social'); ?></p>
                 
                 <?php
                 $logo_url = '';
                 $primary_color = '#667eea';
-                if (class_exists('\SMO_Social\WhiteLabel\BrandingManager')) {
-                    $branding_manager = new \SMO_Social\WhiteLabel\BrandingManager();
+                if (class_exists('\SMOSocial\WhiteLabel\BrandingManager')) {
+                    $branding_manager = new \SMOSocial\WhiteLabel\BrandingManager();
                     $logo_url = $branding_manager->get_setting('logo_url');
                     $primary_color = $branding_manager->get_setting('primary_color', '#667eea');
                 }
@@ -643,21 +590,21 @@ class EnhancedDashboard
                     <?php } else { ?>
                         <div style="color: #9ca3af; display: flex; flex-direction: column; align-items: center;">
                             <span class="dashicons dashicons-format-image" style="font-size: 32px; height: 32px; width: 32px; margin-bottom: 8px;"></span>
-                            <span style="font-size: 12px;"><?php _e('No logo uploaded', 'smo-social'); ?></span>
+                            <span style="font-size: 12px;"><?php esc_html_e('No logo uploaded', 'smo-social'); ?></span>
                         </div>
                     <?php } ?>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-branding'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; text-align: center;">
-                    <?php _e('Configure Branding', 'smo-social'); ?>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-branding')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; text-align: center;">
+                    <?php esc_html_e('Configure Branding', 'smo-social'); ?>
                 </a>
             </div>
 
             <!-- Included Users Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon blue">👥</div>
-                <h3><?php _e('Team Members', 'smo-social'); ?></h3>
-                <p><?php _e('Manage users who can access and contribute', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('Team Members', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('Manage users who can access and contribute', 'smo-social'); ?></p>
                 
                 <div class="smo-feature-stats">
                     <?php
@@ -665,8 +612,8 @@ class EnhancedDashboard
                     $active_users = 0;
                     $team_members = array();
                     
-                    if (class_exists('\SMO_Social\Collaboration\UserManager')) {
-                        $user_manager = new \SMO_Social\Collaboration\UserManager();
+                    if (class_exists('\SMOSocial\Collaboration\UserManager')) {
+                        $user_manager = new \SMOSocial\Collaboration\UserManager();
                         $team_members = $user_manager->get_team_members();
                         $total_users = count($team_members);
                         $active_users = count(array_filter($team_members, function($m) { return $m->status === 'active'; }));
@@ -674,11 +621,11 @@ class EnhancedDashboard
                     ?>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($total_users); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('Total', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Total', 'smo-social'); ?></span>
                     </div>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($active_users); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('Active', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Active', 'smo-social'); ?></span>
                     </div>
                 </div>
                 
@@ -695,30 +642,30 @@ class EnhancedDashboard
                     }
                     
                     if ($active_users > 5) {
-                        echo '<div class="smo-avatar-more">+' . ($active_users - 5) . '</div>';
+                        echo '<div class="smo-avatar-more">+' . (esc_html($active_users) - 5) . '</div>';
                     }
 
                     if ($active_users === 0) {
-                        echo '<p class="smo-no-members">' . __('No active team members', 'smo-social') . '</p>';
+                        echo '<p class="smo-no-members">' . esc_html__('No active team members', 'smo-social') . '</p>';
                     }
                     ?>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-social-users'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
-                    <?php _e('Manage Team', 'smo-social'); ?>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-users')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
+                    <?php esc_html_e('Manage Team', 'smo-social'); ?>
                 </a>
             </div>
 
             <!-- Notes Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon orange">📝</div>
-                <h3><?php _e('Internal Notes', 'smo-social'); ?></h3>
-                <p><?php _e('Recent internal comments and collaboration', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('Internal Notes', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('Recent internal comments and collaboration', 'smo-social'); ?></p>
                 
                 <div class="smo-notes-list">
                     <?php
-                    if (class_exists('\SMO_Social\Collaboration\InternalNotesManager')) {
-                        $notes_manager = new \SMO_Social\Collaboration\InternalNotesManager();
+                    if (class_exists('\SMOSocial\Collaboration\InternalNotesManager')) {
+                        $notes_manager = new \SMOSocial\Collaboration\InternalNotesManager();
                         $recent_notes = $notes_manager->get_note_history(null, null, 3);
                         
                         if (!empty($recent_notes)) {
@@ -735,9 +682,9 @@ class EnhancedDashboard
                                     <div class="smo-note-content">
                                         <div class="smo-note-header">
                                             <span class="smo-note-author"><?php echo esc_html($note['user_name']); ?></span>
-                                            <span class="smo-note-time"><?php echo human_time_diff(strtotime($note['created_at']), current_time('timestamp')) . ' ago'; ?></span>
+                                            <span class="smo-note-time"><?php echo esc_html(human_time_diff(strtotime($note['created_at']), current_time('timestamp'))) . ' ago'; ?></span>
                                         </div>
-                                        <p class="smo-note-text"><?php echo wp_trim_words(esc_html($note['content']), 10); ?></p>
+                                        <p class="smo-note-text"><?php echo esc_html(wp_trim_words(esc_html($note['content']), 10)); ?></p>
                                     </div>
                                 </div>
                                 <?php
@@ -745,17 +692,17 @@ class EnhancedDashboard
                         } else {
                             echo '<div class="smo-no-notes">';
                             echo '<span class="dashicons dashicons-edit smo-no-notes-icon"></span>';
-                            echo '<p class="smo-no-notes-text">' . __('No recent notes', 'smo-social') . '</p>';
+                            echo '<p class="smo-no-notes-text">' . esc_html__('No recent notes', 'smo-social') . '</p>';
                             echo '</div>';
                         }
                     } else {
-                         echo '<p style="color: #666; font-size: 12px;">' . __('Notes module not loaded', 'smo-social') . '</p>';
+                         echo '<p style="color: #666; font-size: 12px;">' . esc_html__('Notes module not loaded', 'smo-social') . '</p>';
                     }
                     ?>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-social-posts'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; text-align: center;">
-                    <?php _e('View All Notes', 'smo-social'); ?>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-posts')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; text-align: center;">
+                    <?php esc_html_e('View All Notes', 'smo-social'); ?>
                 </a>
             </div>
         </div>
@@ -788,12 +735,10 @@ class EnhancedDashboard
                 <?php
                 $activity_rows = array();
                 $activity_table = $wpdb->prefix . 'smo_activity_logs';
-                if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $activity_table)) === $activity_table) {
-                    $activity_rows = $wpdb->get_results(
-                        "SELECT action, resource_type, details, created_at FROM `{$activity_table}` ORDER BY created_at DESC LIMIT 6",
-                        ARRAY_A
-                    ) ?: array();
-                }
+                $activity_rows = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+                    \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT action, resource_type, details, created_at FROM {{id}} ORDER BY created_at DESC LIMIT 6", [$activity_table]),
+                    ARRAY_A
+                ) ?: array();
                 ?>
                 <?php if (!empty($activity_rows)): ?>
                     <ul class="smo-activity-list">
@@ -811,7 +756,8 @@ class EnhancedDashboard
                                 $act_icon = 'dashicons-admin-generic';
                             }
                             $act_time = !empty($act['created_at'])
-                                ? sprintf(__('%s ago', 'smo-social'), human_time_diff(strtotime($act['created_at']), current_time('timestamp')))
+                                ? sprintf(/* translators: %s: Elapsed time. */
+                                    __('%s ago', 'smo-social'), human_time_diff(strtotime($act['created_at']), current_time('timestamp')))
                                 : '';
                         ?>
                             <li class="smo-activity-item">
@@ -839,9 +785,9 @@ class EnhancedDashboard
 
         <?php
         // Check if layout was available at start to close it properly
-        $layout_available = class_exists('\SMO_Social\Admin\Views\Common\AppLayout');
+        $layout_available = class_exists('\SMOSocial\Admin\Views\Common\AppLayout');
         if ($layout_available) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+            \SMOSocial\Admin\Views\Common\AppLayout::render_end();
         } else {
             echo '</div>';
         }

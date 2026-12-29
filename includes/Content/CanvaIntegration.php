@@ -4,15 +4,15 @@
  * Provides design content import capabilities
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
-use SMO_Social\Core\SafeArray;
+use SMOSocial\Core\SafeArray;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../../includes/wordpress-functions.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../../includes/wordpress-functions.php'; }
 
 /**
  * Canva Integration Manager
@@ -65,7 +65,7 @@ class CanvaIntegration {
         $response = wp_remote_request($url, $args);
         
         if (is_wp_error($response)) {
-            throw new \Exception('API request failed: ' . $response->get_error_message());
+            throw new \Exception('API request failed: ' . esc_html($response->get_error_message()));
         }
         
         $response_code = wp_remote_retrieve_response_code($response);
@@ -74,8 +74,8 @@ class CanvaIntegration {
         if ($response_code >= 400) {
             $error_data = SafeArray::json_decode($response_body, true, array());
             $error_message = SafeArray::get($error_data, 'error.message', 'Unknown API error');
-            error_log('SMO Canva: API error ' . $response_code . ': ' . $error_message);
-            throw new \Exception('Canva API error: ' . $error_message);
+            \SMOSocial\Core\Logger::error('SMO Canva: API error ' . $response_code . ': ' . $error_message);
+            throw new \Exception('Canva API error: ' . esc_html($error_message));
         }
         
         if (empty($response_body)) {
@@ -99,7 +99,7 @@ class CanvaIntegration {
         try {
             return $this->make_api_request('/designs?' . $query_string);
         } catch (\Exception $e) {
-            error_log('SMO Social Canva list designs error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Canva list designs error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -111,7 +111,7 @@ class CanvaIntegration {
         try {
             return $this->make_api_request('/designs/' . $design_id);
         } catch (\Exception $e) {
-            error_log('SMO Social Canva get design error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Canva get design error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -128,7 +128,7 @@ class CanvaIntegration {
         try {
             return $this->make_api_request('/designs/' . $design_id . '/export', 'POST', $body);
         } catch (\Exception $e) {
-            error_log('SMO Social Canva export design error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Canva export design error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -140,7 +140,7 @@ class CanvaIntegration {
         try {
             return $this->make_api_request('/exports/' . $job_id);
         } catch (\Exception $e) {
-            error_log('SMO Social Canva export status error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Canva export status error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -159,13 +159,13 @@ class CanvaIntegration {
         ));
         
         if (is_wp_error($response)) {
-            throw new \Exception('Download failed: ' . $response->get_error_message());
+            throw new \Exception('Download failed: ' . esc_html($response->get_error_message()));
         }
         
         $response_code = wp_remote_retrieve_response_code($response);
         
         if ($response_code >= 400) {
-            throw new \Exception('Export download error: HTTP ' . $response_code);
+            throw new \Exception('Export download error: HTTP ' . esc_html($response_code));
         }
         
         $content = wp_remote_retrieve_body($response);
@@ -191,7 +191,7 @@ class CanvaIntegration {
         try {
             return $this->make_api_request('/templates/search?' . $query_string);
         } catch (\Exception $e) {
-            error_log('SMO Social Canva search templates error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Canva search templates error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -211,7 +211,7 @@ class CanvaIntegration {
         try {
             return $this->make_api_request('/designs', 'POST', $body);
         } catch (\Exception $e) {
-            error_log('SMO Social Canva create design error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Canva create design error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -249,15 +249,15 @@ class CanvaIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (!$this->is_connected()) {
-            wp_send_json_error(__('Not connected to Canva'));
+            wp_send_json_error(__('Not connected to Canva', 'smo-social'));
         }
         
-        $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 20;
-        $offset = isset($_POST['offset']) ? intval($_POST['offset']) : 0;
+        $limit = isset($_POST['limit']) ? intval($_POST['limit'] ?? 0) : 20;
+        $offset = isset($_POST['offset']) ? intval($_POST['offset'] ?? 0) : 0;
         
         try {
             $result = $this->list_designs($limit, $offset);
@@ -276,15 +276,15 @@ class CanvaIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (!$this->is_connected()) {
-            wp_send_json_error(__('Not connected to Canva'));
+            wp_send_json_error(__('Not connected to Canva', 'smo-social'));
         }
         
-        $design_id = sanitize_text_field($_POST['design_id']);
-        $format = isset($_POST['format']) ? sanitize_text_field($_POST['format']) : 'png';
+        $design_id = sanitize_text_field(wp_unslash($_POST['design_id'] ?? ''));
+        $format = isset($_POST['format']) ? sanitize_text_field(wp_unslash($_POST['format'])) : 'png';
         
         try {
             // Start export job
@@ -292,7 +292,7 @@ class CanvaIntegration {
             
             $job_id = SafeArray::get($export_result, 'job.id');
             if (empty($job_id)) {
-                error_log('SMO Canva: Export job not started for design ' . $design_id . '. Response: ' . print_r($export_result, true));
+                
                 throw new \Exception('Export job not started');
             }
             
@@ -315,7 +315,7 @@ class CanvaIntegration {
                     wp_send_json_success($imported_content);
                 } elseif ($job_status === 'error') {
                     $error_message = SafeArray::get($status, 'job.error.message', 'Unknown error');
-                    error_log('SMO Canva: Export failed for job ' . $job_id . ': ' . $error_message);
+                    \SMOSocial\Core\Logger::error('SMO Canva: Export failed for job ' . $job_id . ': ' . $error_message);
                     throw new \Exception('Export failed: ' . $error_message);
                 }
                 
@@ -339,15 +339,15 @@ class CanvaIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (!$this->is_connected()) {
-            wp_send_json_error(__('Not connected to Canva'));
+            wp_send_json_error(__('Not connected to Canva', 'smo-social'));
         }
         
-        $query = sanitize_text_field($_POST['query']);
-        $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 20;
+        $query = sanitize_text_field(wp_unslash($_POST['query'] ?? ''));
+        $limit = isset($_POST['limit']) ? intval($_POST['limit'] ?? 0) : 20;
         
         try {
             $result = $this->search_templates($query, $limit);
@@ -364,7 +364,7 @@ class CanvaIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         $result = $this->test_connection();

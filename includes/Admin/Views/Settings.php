@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -79,8 +79,8 @@ class Settings
 
         global $wpdb;
         $configured_providers_count = 0;
-        if (class_exists('\SMO_Social\AI\ProvidersConfig')) {
-            foreach (\SMO_Social\AI\ProvidersConfig::get_all_providers() as $pid => $pconf) {
+        if (class_exists('\SMOSocial\AI\ProvidersConfig')) {
+            foreach (\SMOSocial\AI\ProvidersConfig::get_all_providers() as $pid => $pconf) {
                 if (!empty($pconf['requires_key']) && !empty($pconf['key_option'])) {
                     if (trim((string) get_option($pconf['key_option'], '')) !== '') {
                         $configured_providers_count++;
@@ -90,22 +90,22 @@ class Settings
         }
         $connected_platforms_count = 0;
         $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $tokens_table)) === $tokens_table) {
-            $connected_platforms_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$tokens_table}`");
+        if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $tokens_table) === $tokens_table) {
+            $connected_platforms_count = (int) \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$tokens_table]);
         }
         $rules_count = 0;
         $rules_table = $wpdb->prefix . 'smo_import_automation_rules';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $rules_table)) === $rules_table) {
-            $rules_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$rules_table}`");
+        if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $rules_table) === $rules_table) {
+            $rules_count = (int) \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$rules_table]);
         }
         $system_status_label = $enabled ? __('Enabled', 'smo-social') : __('Standby', 'smo-social');
 
         // Use Common Layout wrapper
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_start('settings', __('Settings', 'smo-social'));
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_start('settings', __('Settings', 'smo-social'));
             
             // Render standardized gradient header using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_header([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_header([
                 'icon' => '⚙️',
                 'title' => __('System Settings', 'smo-social'),
                 'subtitle' => __('Configure your preferences', 'smo-social'),
@@ -126,7 +126,7 @@ class Settings
             ]);
             
             // Render standardized stats dashboard using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_stats_dashboard([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_stats_dashboard([
                 [
                     'icon' => 'admin-tools',
                     'value' => (string) $configured_providers_count,
@@ -158,7 +158,7 @@ class Settings
             ]);
             
             // Render standardized quick actions using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_quick_actions([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_quick_actions([
                 [
                     'icon' => 'admin-network',
                     'label' => __('Test Connections', 'smo-social'),
@@ -243,8 +243,8 @@ class Settings
 
         <?php
         // Close AppLayout wrapper
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_end();
         }
         
         $this->render_modals();
@@ -319,13 +319,13 @@ class Settings
                 <label class="smo-form-label" for="smo-primary-provider"><?php esc_html_e('Primary AI Provider', 'smo-social'); ?></label>
                 <select name="smo_social_primary_provider" id="smo-primary-provider" class="smo-form-select">
                     <?php
-                    if (class_exists('\SMO_Social\AI\ProvidersHelper')) {
-                        $categories = \SMO_Social\AI\ProvidersHelper::get_providers_by_category();
+                    if (class_exists('\SMOSocial\AI\ProvidersHelper')) {
+                        $categories = \SMOSocial\AI\ProvidersHelper::get_providers_by_category();
                         foreach ($categories as $type => $category) {
                             echo '<optgroup label="' . esc_attr($category['name']) . '">';
                             foreach ($category['providers'] as $id => $provider) {
                                 $selected = selected($ai_provider, $id, false);
-                                echo '<option value="' . esc_attr($id) . '" ' . $selected . '>';
+                                echo '<option value="' . esc_attr($id) . '" ' . esc_html($selected) . '>';
                                 echo esc_html($provider['name']);
                                 echo '</option>';
                             }
@@ -346,20 +346,21 @@ class Settings
 
             <!-- Dynamic Provider Configuration Cards -->
             <?php
-            if (class_exists('\SMO_Social\AI\ProvidersConfig')) {
-                $all_providers = \SMO_Social\AI\ProvidersConfig::get_all_providers();
+            if (class_exists('\SMOSocial\AI\ProvidersConfig')) {
+                $all_providers = \SMOSocial\AI\ProvidersConfig::get_all_providers();
 
                 foreach ($all_providers as $provider_id => $provider) {
                     $is_active = ($ai_provider === $provider_id);
                     $display_style = $is_active ? 'block' : 'none';
                     ?>
-                    <div class="smo-form-section smo-provider-config" id="provider-config-<?php echo esc_attr($provider_id); ?>" data-provider="<?php echo esc_attr($provider_id); ?>" style="display: <?php echo $display_style; ?>;">
+                    <div class="smo-form-section smo-provider-config" id="provider-config-<?php echo esc_attr($provider_id); ?>" data-provider="<?php echo esc_attr($provider_id); ?>" style="display: <?php echo esc_attr($display_style); ?>;">
                         <h4 class="smo-form-section-title">
                             <span class="icon">🤖</span>
                             <?php echo esc_html($provider['name']); ?> <?php esc_html_e('Configuration', 'smo-social'); ?>
                         </h4>
                         <p class="smo-form-section-description">
-                            <?php echo esc_html(!empty($provider['description']) ? $provider['description'] : sprintf(__('Configure your %s AI provider settings', 'smo-social'), $provider['name'])); ?>
+                            <?php echo esc_html(!empty($provider['description']) ? $provider['description'] : sprintf(/* translators: %s: Provider name. */
+                                __('Configure your %s AI provider settings', 'smo-social'), $provider['name'])); ?>
                             <?php if (!empty($provider['docs_url'])): ?>
                                 — <a href="<?php echo esc_url($provider['docs_url']); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Get API Key / Docs ↗', 'smo-social'); ?></a>
                             <?php endif; ?>
@@ -383,7 +384,8 @@ class Settings
                                            aria-describedby="<?php echo esc_attr($provider['key_option']); ?>-help">
                                     <p id="<?php echo esc_attr($provider['key_option']); ?>-help" class="smo-form-help">
                                         <span class="icon">🔑</span>
-                                        <?php printf(__('Your %s API key is stored securely in WordPress options', 'smo-social'), esc_html($provider['name'])); ?>
+                                        <?php printf(/* translators: %s: Provider name. */
+                                            esc_html__('Your %s API key is stored securely in WordPress options', 'smo-social'), esc_html($provider['name'])); ?>
                                     </p>
                                 </div>
                             <?php endif; ?>

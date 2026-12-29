@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Version-2.0.0-blue?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/PHP-7.4+-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP">
-  <img src="https://img.shields.io/badge/WordPress-5.0+-21759B?style=for-the-badge&logo=wordpress&logoColor=white" alt="WordPress">
+  <img src="https://img.shields.io/badge/WordPress-5.9+-21759B?style=for-the-badge&logo=wordpress&logoColor=white" alt="WordPress">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-green?style=for-the-badge" alt="License">
 </p>
 
@@ -190,7 +190,7 @@
 | Requirement | Minimum | Recommended |
 |-------------|---------|-------------|
 | PHP | 7.4+ | 8.0+ |
-| WordPress | 5.0+ | 6.4+ |
+| WordPress | 5.9+ | 6.4+ |
 | MySQL | 5.6+ | 8.0+ |
 | Memory | 128MB | 256MB+ |
 
@@ -328,7 +328,7 @@ define('SMO_SOCIAL_CACHE_DURATION', 3600);
 
 **Solution:**
 1. Ensure PHP 7.4+ is installed
-2. Check WordPress is 5.0+
+2. Check WordPress is 5.9+
 3. Verify write permissions on `wp-content/plugins/`
 4. Check error logs: `wp-content/debug.log`
 

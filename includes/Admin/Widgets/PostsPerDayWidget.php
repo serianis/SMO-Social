@@ -9,9 +9,9 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
-use SMO_Social\Analytics\PostsPerDayManager;
+use SMOSocial\Analytics\PostsPerDayManager;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -72,7 +72,7 @@ class PostsPerDayWidget extends BaseWidget
         $published_data = array();
 
         foreach ($trends as $day) {
-            $labels[] = date('M j', strtotime($day['date']));
+            $labels[] = gmdate('M j', strtotime($day['date']));
             $posts_data[] = $day['posts'];
             $published_data[] = $day['published'];
         }

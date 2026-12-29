@@ -7,7 +7,7 @@
  * @package SMO_Social
  */
 
-namespace SMO_Social\Features;
+namespace SMOSocial\Features;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -27,8 +27,8 @@ class NetworkGroupingsManager {
         
         $table_name = $wpdb->prefix . 'smo_network_groupings';
         
-        $results = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE user_id = %d ORDER BY group_name ASC",
+        $results = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d ORDER BY group_name ASC", [$table_name],
             $user_id
         ), ARRAY_A);
         
@@ -48,8 +48,8 @@ class NetworkGroupingsManager {
         
         $table_name = $wpdb->prefix . 'smo_network_groupings';
         
-        $group = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE id = %d",
+        $group = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE id = %d", [$table_name],
             $group_id
         ), ARRAY_A);
         
@@ -77,7 +77,7 @@ class NetworkGroupingsManager {
         
         $table_name = $wpdb->prefix . 'smo_network_groupings';
         
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'user_id' => $user_id,
@@ -135,7 +135,7 @@ class NetworkGroupingsManager {
             return new \WP_Error('no_data', 'No data to update');
         }
         
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             $update_data,
             array('id' => $group_id),
@@ -160,7 +160,7 @@ class NetworkGroupingsManager {
             return new \WP_Error('unauthorized', 'You do not have permission to delete this group');
         }
         
-        $result = $wpdb->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $table_name,
             array('id' => $group_id),
             array('%d')
@@ -349,18 +349,18 @@ class NetworkGroupingsManager {
         $placeholders = implode(',', array_fill(0, count($platform_slugs), '%s'));
         $analytics_table = $wpdb->prefix . 'smo_post_analytics';
         
-        $query = $wpdb->prepare(
+        $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 COUNT(*) as total_posts,
                 SUM(reach) as total_reach,
                 AVG(engagement_rate) as avg_engagement
-            FROM $analytics_table
+            FROM {{id}}
             WHERE platform_slug IN ($placeholders)
-            AND user_id = %d",
+            AND user_id = %d", [$analytics_table],
             array_merge($platform_slugs, array($group['user_id']))
         );
         
-        $stats = $wpdb->get_row($query, ARRAY_A);
+        $stats = \SMOSocial\Core\QueryStore::on($wpdb)->row($query, ARRAY_A);
         
         return array(
             'total_posts' => intval($stats['total_posts'] ?? 0),

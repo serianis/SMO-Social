@@ -4,7 +4,7 @@
  * Διαχειρίζεται τα polling sessions για real-time functionality
  */
 
-namespace SMO_Social\RealTime;
+namespace SMOSocial\RealTime;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -37,7 +37,6 @@ class PollingManager {
      */
     public function initialize() {
         $this->load_sessions();
-        error_log('SMO RealTime: PollingManager initialized');
     }
 
     /**
@@ -87,7 +86,7 @@ class PollingManager {
             
             // Check again
             if (count($this->polling_sessions) >= $this->config['max_concurrent_sessions']) {
-                error_log('SMO RealTime: Maximum polling sessions reached');
+                \SMOSocial\Core\Logger::error('SMO RealTime: Maximum polling sessions reached');
                 return false;
             }
         }
@@ -103,13 +102,13 @@ class PollingManager {
             'last_activity' => current_time('mysql'),
             'request_count' => 0,
             'ip_address' => $this->get_client_ip(),
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? ''
+            'user_agent' => sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? ''))
         ];
 
         $this->polling_sessions[$session_id] = $session;
         $this->save_sessions();
 
-        error_log("SMO RealTime: Created polling session {$session_id} for user {$user_id}");
+        \SMOSocial\Core\Logger::error("SMO RealTime: Created polling session {$session_id} for user {$user_id}");
         return $session_id;
     }
 
@@ -231,7 +230,7 @@ class PollingManager {
             unset($this->polling_sessions[$session_id]);
             $this->save_sessions();
             
-            error_log("SMO RealTime: Removed polling session {$session_id} for user {$user_id}");
+            \SMOSocial\Core\Logger::error("SMO RealTime: Removed polling session {$session_id} for user {$user_id}");
             return true;
         }
         return false;
@@ -267,7 +266,7 @@ class PollingManager {
 
         if (!empty($removed_sessions)) {
             $this->save_sessions();
-            error_log('SMO RealTime: Cleaned up ' . count($removed_sessions) . ' idle sessions');
+            \SMOSocial\Core\Logger::error('SMO RealTime: Cleaned up ' . count($removed_sessions) . ' idle sessions');
         }
 
         return $removed_sessions;
@@ -320,7 +319,7 @@ class PollingManager {
         
         foreach ($ip_keys as $key) {
             if (!empty($_SERVER[$key])) {
-                $ips = explode(',', $_SERVER[$key]);
+                $ips = explode(',', sanitize_text_field(wp_unslash($_SERVER[$key])));
                 return trim($ips[0]);
             }
         }
@@ -363,7 +362,7 @@ class PollingManager {
         
         if ($removed_count > 0) {
             $this->save_sessions();
-            error_log("SMO RealTime: Force cleanup removed {$removed_count} sessions");
+            \SMOSocial\Core\Logger::error("SMO RealTime: Force cleanup removed {$removed_count} sessions");
         }
         
         return $removed_count;

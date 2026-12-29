@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\Platforms;
+namespace SMOSocial\Platforms;
 
-use SMO_Social\Core\SafeArray;
+use SMOSocial\Core\SafeArray;
 
 class Platform {
     private $config;
@@ -76,7 +76,7 @@ class Platform {
             $formatted_content = $this->format_content($content, $options);
             
             // Get authentication
-            $auth_headers = $this->get_auth_headers();
+            $auth_headers = $this->get_auth_headers($options['user_id'] ?? null);
             if (!$auth_headers['valid']) {
                 return array(
                     'success' => false,
@@ -86,7 +86,18 @@ class Platform {
             }
 
             // Make API call
-            $response = $this->make_api_call('POST', '/posts', $formatted_content, $auth_headers['headers']);
+            $endpoint = '/posts';
+            if ($this->get_slug() === 'twitter') {
+                $endpoint = '/tweets';
+                $formatted_content = ['text' => $content];
+            } elseif ($this->get_slug() === 'facebook') {
+                $endpoint = '/me/feed';
+                $formatted_content = ['message' => $content];
+            }
+            if (!str_starts_with($this->get_api_base(), 'https://')) {
+                return ['success' => false, 'error' => 'No publishing endpoint configured.'];
+            }
+            $response = $this->make_api_call('POST', $endpoint, $formatted_content, $auth_headers['headers']);
             
             if (\is_wp_error($response)) {
                 $this->logger->log_error($this->get_slug(), 'API_POST_FAILED', $response->get_error_message());
@@ -130,7 +141,7 @@ class Platform {
     // Content validation specific to platform
     private function validate_content($content, $options = array()) {
         // Character limit check
-        if (strlen($content) > $this->get_max_chars()) {
+        if ((function_exists('mb_strlen') ? mb_strlen($content) : strlen($content)) > $this->get_max_chars()) {
             return array(
                 'valid' => false,
                 'error' => 'Content exceeds character limit of ' . $this->get_max_chars()
@@ -228,10 +239,10 @@ class Platform {
     }
 
     // Enhanced authentication
-    private function get_auth_headers() {
-        $token_data = $this->get_stored_token();
+    private function get_auth_headers($owner = null) {
+        $token_data = $this->get_stored_token($owner);
         
-        if (!$token_data) {
+        if (empty($token_data['access_token'])) {
             return array(
                 'valid' => false,
                 'error' => 'No authentication token found. Please connect your account.',
@@ -258,14 +269,15 @@ class Platform {
         );
     }
 
-    protected function get_stored_token() {
+    protected function get_stored_token($owner = null) {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_platform_tokens';
-        $result = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE platform_slug = %s LIMIT 1",
-            $this->get_slug()
-        ));
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE platform_slug = %s AND status = 'active'
+             AND (user_id = %d OR user_id IS NULL) ORDER BY user_id IS NULL, updated_at DESC LIMIT 1", [$table_name],
+            $this->get_slug(), $owner ?? get_current_user_id()
+        );
 
         if ($result) {
             $extra_data = SafeArray::json_decode($result->extra_data ?? null, true, array());
@@ -335,6 +347,9 @@ class Platform {
     }
 
     private function decrypt_token($encrypted_token) {
+        if (str_starts_with($encrypted_token, 'v1:')) {
+            return \SMOSocial\Security\TokenStore::open($encrypted_token);
+        }
         $key = $this->get_encryption_key();
         $data = base64_decode($encrypted_token);
         $iv = substr($data, 0, 16);
@@ -588,7 +603,7 @@ class Platform {
     private function check_authentication_status() {
         $token_data = $this->get_stored_token();
         
-        if (!$token_data) {
+        if (empty($token_data['access_token'])) {
             return array(
                 'status' => 'critical',
                 'message' => 'No authentication token found',
@@ -635,7 +650,7 @@ class Platform {
      */
     private function check_token_validity() {
         $token_data = $this->get_stored_token();
-        if (!$token_data) {
+        if (empty($token_data['access_token'])) {
             return array(
                 'status' => 'critical',
                 'message' => 'No token found',
@@ -1051,7 +1066,7 @@ class Platform {
         // Create table if it doesn't exist
         $this->create_health_logs_table();
         
-        $wpdb->insert(
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'platform_slug' => $this->get_slug(),
@@ -1147,13 +1162,15 @@ class PlatformLogger {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_activity_logs';
-        $wpdb->insert(
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'action' => 'PLATFORM_ERROR',
                 'resource_type' => 'platform',
-                'resource_id' => $platform,
+                'resource_id' => null,
+                'user_id' => get_current_user_id(),
                 'details' => json_encode(array(
+                    'platform' => $platform,
                     'code' => $code,
                     'message' => $message,
                     'timestamp' => current_time('mysql')
@@ -1165,8 +1182,6 @@ class PlatformLogger {
 
     public function log_success($platform, $action, $data) {
         // Log successful operations (optional, for debugging)
-        if (WP_DEBUG && WP_DEBUG_LOG) {
-            error_log("SMO-Social [$platform] $action: " . json_encode($data));
-        }
+        \SMOSocial\Core\Logger::debug($action, ['platform' => $platform]);
     }
 }

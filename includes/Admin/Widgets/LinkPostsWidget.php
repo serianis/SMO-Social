@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -45,23 +45,23 @@ class LinkPostsWidget extends BaseWidget
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
         // Get recent link posts
-        $recent_link_posts = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $posts_table 
+        $recent_link_posts = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
              WHERE created_by = %d 
              AND post_type = 'link'
              ORDER BY created_at DESC 
-             LIMIT 10",
+             LIMIT 10", [$posts_table],
             $user_id
         ), ARRAY_A);
 
         // Get link post statistics
-        $stats = $wpdb->get_row($wpdb->prepare(
+        $stats = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 COUNT(*) as total_links,
                 SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) as published,
                 SUM(CASE WHEN status = 'scheduled' THEN 1 ELSE 0 END) as scheduled
-             FROM $posts_table 
-             WHERE created_by = %d AND post_type = 'link'",
+             FROM {{id}} 
+             WHERE created_by = %d AND post_type = 'link'", [$posts_table],
             $user_id
         ), ARRAY_A);
 
@@ -80,10 +80,10 @@ class LinkPostsWidget extends BaseWidget
         global $wpdb;
         $table = $wpdb->prefix . 'smo_platform_tokens';
 
-        $platforms = $wpdb->get_results(
-            "SELECT DISTINCT platform_slug, platform_name 
-             FROM $table 
-             WHERE status = 'active'",
+        $platforms = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT DISTINCT platform_slug, platform_name 
+             FROM {{id}} 
+             WHERE status = 'active'", [$table]),
             ARRAY_A
         );
 

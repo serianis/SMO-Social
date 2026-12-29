@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
-use SMO_Social\Chat\DatabaseSchema;
+use SMOSocial\Chat\DatabaseSchema;
 
 /**
  * Database Provider Migrator
@@ -18,13 +18,13 @@ class DatabaseProviderMigrator {
         $providers_table = $wpdb->prefix . 'smo_ai_providers';
 
         // Check if migration is needed
-        $existing_count = $wpdb->get_var("SELECT COUNT(*) FROM $providers_table");
+        $existing_count = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$providers_table]);
         if ($existing_count > 0) {
-            error_log("DatabaseProviderMigrator: Database already has providers, skipping migration");
+            \SMOSocial\Core\Logger::error("DatabaseProviderMigrator: Database already has providers, skipping migration");
             return;
         }
 
-        error_log("DatabaseProviderMigrator: Starting migration of static providers to database");
+        \SMOSocial\Core\Logger::error("DatabaseProviderMigrator: Starting migration of static providers to database");
 
         // Get all static providers
         $static_providers = ProvidersConfig::get_all_providers();
@@ -33,7 +33,7 @@ class DatabaseProviderMigrator {
             self::migrate_single_provider($provider_id, $config);
         }
 
-        error_log("DatabaseProviderMigrator: Migration completed. Migrated " . count($static_providers) . " providers");
+        \SMOSocial\Core\Logger::error("DatabaseProviderMigrator: Migration completed. Migrated " . count($static_providers) . " providers");
     }
 
     /**
@@ -45,13 +45,13 @@ class DatabaseProviderMigrator {
         $providers_table = $wpdb->prefix . 'smo_ai_providers';
 
         // Check if provider already exists
-        $existing = $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM $providers_table WHERE name = %s LIMIT 1",
+        $existing = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT id FROM {{id}} WHERE name = %s LIMIT 1", [$providers_table],
             $provider_id
-        ));
+        );
 
         if ($existing) {
-            error_log("DatabaseProviderMigrator: Provider {$provider_id} already exists, skipping");
+            \SMOSocial\Core\Logger::error("DatabaseProviderMigrator: Provider {$provider_id} already exists, skipping");
             return;
         }
 
@@ -76,7 +76,7 @@ class DatabaseProviderMigrator {
         ];
 
         // Insert provider
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $providers_table,
             $db_config,
             [
@@ -86,9 +86,9 @@ class DatabaseProviderMigrator {
         );
 
         if ($result) {
-            error_log("DatabaseProviderMigrator: Successfully migrated provider {$provider_id}");
+            \SMOSocial\Core\Logger::error("DatabaseProviderMigrator: Successfully migrated provider {$provider_id}");
         } else {
-            error_log("DatabaseProviderMigrator: Failed to migrate provider {$provider_id}");
+            \SMOSocial\Core\Logger::error("DatabaseProviderMigrator: Failed to migrate provider {$provider_id}");
         }
     }
 
@@ -97,7 +97,7 @@ class DatabaseProviderMigrator {
      */
     public static function ensure_database_ready() {
         // Ensure tables exist
-        \SMO_Social\Chat\DatabaseSchema::create_tables();
+        \SMOSocial\Chat\DatabaseSchema::create_tables();
 
         // Migrate static providers if database is empty
         self::migrate_static_providers_to_database();

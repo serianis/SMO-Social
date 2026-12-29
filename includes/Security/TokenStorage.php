@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 /**
  * Secure Token Storage with AES-256 encryption
@@ -185,7 +185,7 @@ class TokenStorage {
         
         foreach ($ip_keys as $key) {
             if (!empty($_SERVER[$key])) {
-                $ip = $_SERVER[$key];
+                $ip = sanitize_text_field(wp_unslash($_SERVER[$key]));
                 // Handle comma-separated IPs
                 if (strpos($ip, ',') !== false) {
                     $ip = trim(explode(',', $ip)[0]);

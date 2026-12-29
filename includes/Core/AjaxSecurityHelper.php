@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
@@ -66,26 +66,10 @@ class AjaxSecurityHelper {
             return check_ajax_referer($action, $query_arg, $die) !== false;
         }
         
-        // Fallback for non-WordPress environments
-        $nonce = self::getNonceFromRequest($query_arg);
-        if (empty($nonce)) {
-            if ($die) {
-                wp_die('Security check failed - nonce missing', 403);
-            }
-            throw new \Exception('Security check failed - nonce missing');
-        }
-        
-        // Basic validation (in real implementation, you'd verify against stored nonces)
-        if (!self::isValidNonceFormat($nonce)) {
-            if ($die) {
-                wp_die('Security check failed - invalid nonce format', 403);
-            }
-            throw new \Exception('Security check failed - invalid nonce format');
-        }
-        
-        return true;
+        // A syntactically valid token is not proof of authenticity.
+        return false;
     }
-    
+
     /**
      * Check user permissions
      * 
@@ -130,16 +114,11 @@ class AjaxSecurityHelper {
         
         $options = wp_parse_args($options, $defaults);
         
-        // Validate the main request
-        if (!self::validateAjaxRequest(
-            $options['nonce_action'],
-            self::DEFAULT_NONCE_FIELD,
-            $options['capability'],
-            false
-        )) {
+        if (!check_ajax_referer($options['nonce_action'], self::DEFAULT_NONCE_FIELD, false)
+            || !self::checkPermission($options['capability'], false)) {
             return false;
         }
-        
+
         // Check for required parameters
         foreach ($options['required_params'] as $param) {
             if (!isset($_POST[$param]) && !isset($_GET[$param])) {
@@ -152,7 +131,7 @@ class AjaxSecurityHelper {
         
         // Validate specific parameters
         foreach ($options['validate_params'] as $param => $validator) {
-            $value = $_POST[$param] ?? $_GET[$param] ?? null;
+            $value = isset($_REQUEST[$param]) ? map_deep(wp_unslash($_REQUEST[$param]), 'sanitize_text_field') : null;
             if ($value !== null && !$validator($value)) {
                 if ($options['capability'] === 'manage_options') {
                     wp_send_json_error('Invalid parameter: ' . $param, 400);
@@ -247,9 +226,7 @@ class AjaxSecurityHelper {
      * @param string $field Field name to look for
      * @return string|null
      */
-    private static function getNonceFromRequest($field = self::DEFAULT_NONCE_FIELD) {
-        return $_POST[$field] ?? $_GET[$field] ?? null;
-    }
+
     
     /**
      * Check if nonce format is valid

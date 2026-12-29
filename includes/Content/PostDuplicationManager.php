@@ -4,14 +4,14 @@
  * Handles cloning and reusing posts across platforms and campaigns
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * Post Duplication Manager
@@ -58,10 +58,10 @@ class PostDuplicationManager {
         global $wpdb;
         
         // Get original post
-        $original_post = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['scheduled_posts']} WHERE id = %d",
+        $original_post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
-        ));
+        );
         
         if (!$original_post) {
             throw new \Exception('Original post not found');
@@ -138,7 +138,7 @@ class PostDuplicationManager {
         $media_urls = $original_post->media_urls;
         
         // Insert duplicated post
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['scheduled_posts'],
             array(
                 'title' => $new_title,
@@ -156,7 +156,7 @@ class PostDuplicationManager {
         );
         
         if ($result === false) {
-            error_log("SMO Social: Failed to duplicate post: " . $wpdb->last_error);
+            \SMOSocial\Core\Logger::error("SMO Social: Failed to duplicate post: " . $wpdb->last_error);
             return false;
         }
         
@@ -164,7 +164,7 @@ class PostDuplicationManager {
         
         // Copy tags and categories if they exist
         if ($original_post->tags) {
-            $wpdb->update(
+            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['scheduled_posts'],
                 array('tags' => $original_post->tags),
                 array('id' => $new_post_id),
@@ -269,11 +269,11 @@ class PostDuplicationManager {
         );
         
         $time = isset($default_times[$platform]) ? $default_times[$platform] : '12:00:00';
-        $date = date('Y-m-d');
+        $date = gmdate('Y-m-d');
         
         // If time has passed today, schedule for tomorrow
-        if ($time <= date('H:i:s')) {
-            $date = date('Y-m-d', strtotime('+1 day'));
+        if ($time <= gmdate('H:i:s')) {
+            $date = gmdate('Y-m-d', strtotime('+1 day'));
         }
         
         return $date . ' ' . $time;
@@ -288,7 +288,7 @@ class PostDuplicationManager {
         }
         
         $adjusted_time = strtotime($original_time) + ($adjustment_hours * 3600);
-        return date('Y-m-d H:i:s', $adjusted_time);
+        return gmdate('Y-m-d H:i:s', $adjusted_time);
     }
     
     /**
@@ -297,7 +297,7 @@ class PostDuplicationManager {
     public function create_post_template($template_data) {
         global $wpdb;
         
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['post_templates'],
             array(
                 'name' => sanitize_text_field($template_data['name']),
@@ -315,7 +315,7 @@ class PostDuplicationManager {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to create post template: ' . $wpdb->last_error);
+            throw new \Exception('Failed to create post template: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $wpdb->insert_id;
@@ -348,10 +348,10 @@ class PostDuplicationManager {
     public function use_post_template($template_id, $variables = array()) {
         global $wpdb;
         
-        $template = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['post_templates']} WHERE id = %d",
+        $template = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['post_templates']],
             $template_id
-        ));
+        );
         
         if (!$template) {
             throw new \Exception('Template not found');
@@ -387,7 +387,7 @@ class PostDuplicationManager {
                 $duplicates = $this->duplicate_post($post_id, $options);
                 $duplicated_posts = array_merge($duplicated_posts, $duplicates);
             } catch (\Exception $e) {
-                error_log("SMO Social: Failed to duplicate post {$post_id}: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Failed to duplicate post {$post_id}: " . $e->getMessage());
             }
         }
         
@@ -400,7 +400,7 @@ class PostDuplicationManager {
     private function record_duplication_history($original_post_id, $duplicated_post_ids, $options) {
         global $wpdb;
         
-        $wpdb->insert(
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['duplication_history'],
             array(
                 'original_post_id' => $original_post_id,
@@ -444,10 +444,10 @@ class PostDuplicationManager {
         $where_values[] = $filters['limit'] ?? 50;
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -478,10 +478,10 @@ class PostDuplicationManager {
                   ORDER BY pt.created_at DESC";
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        $templates = $wpdb->get_results($query, ARRAY_A);
+        $templates = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
         
         // Decode JSON variables for each template
         foreach ($templates as &$template) {
@@ -500,13 +500,13 @@ class PostDuplicationManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $post_id = intval($_POST['post_id']);
+        $post_id = intval($_POST['post_id'] ?? 0);
         $options = array(
-            'platforms' => array_map('sanitize_text_field', $_POST['platforms'] ?? array()),
-            'title_suffix' => sanitize_text_field($_POST['title_suffix'] ?? ' (Copy)'),
+            'platforms' => array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array())),
+            'title_suffix' => sanitize_text_field(wp_unslash($_POST['title_suffix'] ?? ' (Copy)')),
             'schedule_immediately' => !empty($_POST['schedule_immediately']),
             'time_adjustment_hours' => intval($_POST['time_adjustment_hours'] ?? 24)
         );
@@ -515,7 +515,8 @@ class PostDuplicationManager {
             $duplicated_post_ids = $this->duplicate_post($post_id, $options);
             wp_send_json_success(array(
                 'duplicated_posts' => $duplicated_post_ids,
-                'message' => sprintf(__('Successfully duplicated post. Created %d new posts.', 'smo-social'), count($duplicated_post_ids))
+                'message' => sprintf(/* translators: %d: New post count. */
+                    __('Successfully duplicated post. Created %d new posts.', 'smo-social'), count($duplicated_post_ids))
             ));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -528,18 +529,18 @@ class PostDuplicationManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $template_data = array(
-            'name' => sanitize_text_field($_POST['name']),
-            'title_template' => sanitize_text_field($_POST['title_template']),
-            'content_template' => wp_kses_post($_POST['content_template']),
-            'platforms' => array_map('sanitize_text_field', $_POST['platforms'] ?? array()),
-            'default_media' => sanitize_text_field($_POST['default_media'] ?? ''),
-            'tags' => sanitize_text_field($_POST['tags'] ?? ''),
-            'category' => sanitize_text_field($_POST['category'] ?? ''),
-            'variables' => $_POST['variables'] ?? array()
+            'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+            'title_template' => sanitize_text_field(wp_unslash($_POST['title_template'] ?? '')),
+            'content_template' => wp_kses_post(wp_unslash($_POST['content_template'] ?? '')),
+            'platforms' => array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array())),
+            'default_media' => sanitize_text_field(wp_unslash($_POST['default_media'] ?? '')),
+            'tags' => sanitize_text_field(wp_unslash($_POST['tags'] ?? '')),
+            'category' => sanitize_text_field(wp_unslash($_POST['category'] ?? '')),
+            'variables' => map_deep((array) wp_unslash($_POST['variables'] ?? array()), 'sanitize_text_field')
         );
         
         try {
@@ -554,11 +555,11 @@ class PostDuplicationManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
             'created_by' => intval($_POST['created_by'] ?? 0)
         );
         
@@ -572,11 +573,11 @@ class PostDuplicationManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $template_id = intval($_POST['template_id']);
-        $variables = $_POST['variables'] ?? array();
+        $template_id = intval($_POST['template_id'] ?? 0);
+        $variables = map_deep((array) wp_unslash($_POST['variables'] ?? array()), 'sanitize_text_field');
         
         try {
             $post_data = $this->use_post_template($template_id, $variables);
@@ -590,13 +591,13 @@ class PostDuplicationManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $post_ids = array_map('intval', $_POST['post_ids'] ?? array());
         $options = array(
-            'platforms' => array_map('sanitize_text_field', $_POST['platforms'] ?? array()),
-            'title_suffix' => sanitize_text_field($_POST['title_suffix'] ?? ' (Copy)'),
+            'platforms' => array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array())),
+            'title_suffix' => sanitize_text_field(wp_unslash($_POST['title_suffix'] ?? ' (Copy)')),
             'schedule_immediately' => !empty($_POST['schedule_immediately']),
             'time_adjustment_hours' => intval($_POST['time_adjustment_hours'] ?? 24)
         );
@@ -605,7 +606,8 @@ class PostDuplicationManager {
             $duplicated_post_ids = $this->bulk_duplicate_posts($post_ids, $options);
             wp_send_json_success(array(
                 'duplicated_posts' => $duplicated_post_ids,
-                'message' => sprintf(__('Successfully duplicated %d posts. Created %d new posts.', 'smo-social'), 
+                'message' => sprintf(/* translators: 1: Original post count, 2: new post count. */
+                    __('Successfully duplicated %1$d posts. Created %2$d new posts.', 'smo-social'), 
                     count($post_ids), count($duplicated_post_ids))
             ));
         } catch (\Exception $e) {
@@ -617,7 +619,7 @@ class PostDuplicationManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(

@@ -5,7 +5,7 @@
  * Provides high-performance caching with Redis support and fallback
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 require_once __DIR__ . '/CacheObjectPool.php';
 require_once __DIR__ . '/CacheConnectionCleanup.php';
@@ -31,7 +31,7 @@ class CacheManager
                 }
             } catch (\Exception $e) {
                 // Redis connection failed, fall back to WordPress cache
-                error_log('SMO Social: Redis connection failed - ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Redis connection failed - ' . $e->getMessage());
             }
         }
         $this->initialize_cache_metadata_stream();
@@ -46,7 +46,7 @@ class CacheManager
         // Initialize cache metadata stream with default configuration
         $this->batch_size = 1000;
         $this->max_memory_usage = 30; // MB
-        $this->cache_metadata_stream = new \SMO_Social\Core\CacheMetadataStream($this->batch_size, $this->max_memory_usage);
+        $this->cache_metadata_stream = new \SMOSocial\Core\CacheMetadataStream($this->batch_size, $this->max_memory_usage);
     }
 
     /**
@@ -101,7 +101,7 @@ class CacheManager
                 $max_memory_usage = max(10, intval($settings['redis_cache']['max_memory_usage']));
             }
 
-            $this->bounded_redis_cache = new \SMO_Social\Core\BoundedRedisCache($this->redis, $max_cache_size, $max_memory_usage);
+            $this->bounded_redis_cache = new \SMOSocial\Core\BoundedRedisCache($this->redis, $max_cache_size, $max_memory_usage);
         }
     }
 
@@ -120,7 +120,7 @@ class CacheManager
                     return json_decode($cached, true);
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social: Redis get error - ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Redis get error - ' . $e->getMessage());
             }
         }
         
@@ -148,7 +148,7 @@ class CacheManager
                     }
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social: Redis set error - ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Redis set error - ' . $e->getMessage());
                 $success = false;
             }
         }
@@ -176,7 +176,7 @@ class CacheManager
                     $success = false;
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social: Redis delete error - ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Redis delete error - ' . $e->getMessage());
                 $success = false;
             }
         }
@@ -203,7 +203,7 @@ class CacheManager
                     return true;
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social: Redis exists error - ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Redis exists error - ' . $e->getMessage());
             }
         }
         
@@ -227,7 +227,7 @@ class CacheManager
                     $success = false;
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social: Redis clear error - ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Redis clear error - ' . $e->getMessage());
                 $success = false;
             }
         }
@@ -260,7 +260,7 @@ class CacheManager
                     }
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social: Redis mget error - ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Redis mget error - ' . $e->getMessage());
                 $missing_keys = $keys; // Fall back to individual gets
             }
         } else {
@@ -298,7 +298,7 @@ class CacheManager
                     $results[$key] = (bool) $result;
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social: Redis mset error - ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Redis mset error - ' . $e->getMessage());
                 // Fall back to individual sets
                 foreach ($data as $key => $value) {
                     $results[$key] = $this->set($key, $value, $ttl);
@@ -341,7 +341,7 @@ class CacheManager
             $cache_metadata = $this->cache_metadata_stream->get_cache_statistics();
             $stats = array_merge($stats, $cache_metadata);
         } catch (\Exception $e) {
-            error_log('SMO Core Cache: Failed to get cache metadata - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Core Cache: Failed to get cache metadata - ' . $e->getMessage());
         }
 
         return $stats;
@@ -396,22 +396,22 @@ class CacheManager
         global $wpdb;
         
         try {
-            $results = $wpdb->get_results($wpdb->prepare(
+            $results = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
                 "SELECT platform, COUNT(*) as comment_count, AVG(CASE 
                     WHEN sentiment = 'positive' THEN 1 
                     WHEN sentiment = 'neutral' THEN 0 
                     WHEN sentiment = 'negative' THEN -1 
                     ELSE 0 
                 END) as avg_sentiment 
-                FROM {$wpdb->prefix}smo_social_comments 
+                FROM {{id}} 
                 WHERE user_id = %d 
-                GROUP BY platform",
+                GROUP BY platform", [$wpdb->prefix . 'smo_social_comments'],
                 $user_id
-            ));
+            );
             
             return $results ?: [];
         } catch (\Exception $e) {
-            error_log('SMO Social: Failed to fetch comment scores - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Failed to fetch comment scores - ' . $e->getMessage());
             return [];
         }
     }
@@ -592,7 +592,7 @@ class CacheManager
                 }
                 return true;
             } catch (\Exception $e) {
-                error_log('SMO Social: Pattern invalidation error - ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Pattern invalidation error - ' . $e->getMessage());
                 return false;
             }
         }
@@ -639,7 +639,7 @@ class CacheManager
     public function cleanup_cache_object_pool() {
         if ($this->cache_object_pool instanceof CacheObjectPool) {
             $this->cache_object_pool->clear_pool();
-            error_log('SMO Social: Cache object pool cleaned up');
+            \SMOSocial\Core\Logger::error('SMO Social: Cache object pool cleaned up');
         }
     }
 
@@ -647,13 +647,13 @@ class CacheManager
      * Register with MemoryMonitor for integrated monitoring
      */
     private function register_with_memory_monitor() {
-        if (class_exists('\SMO_Social\Core\MemoryMonitor')) {
+        if (class_exists('\SMOSocial\Core\MemoryMonitor')) {
             try {
                 // The MemoryMonitor will collect stats from CacheManager when available
                 // This ensures the CacheManager is recognized as an integrated system
-                error_log('SMO Social: CacheManager registered for memory monitoring integration');
+                \SMOSocial\Core\Logger::error('SMO Social: CacheManager registered for memory monitoring integration');
             } catch (\Exception $e) {
-                error_log('SMO Social: Failed to register CacheManager with MemoryMonitor: ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Failed to register CacheManager with MemoryMonitor: ' . $e->getMessage());
             }
         }
     }

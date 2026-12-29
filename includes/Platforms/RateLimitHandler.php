@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Platforms;
+namespace SMOSocial\Platforms;
 
 /**
  * Advanced Rate Limit Handler with Platform-Specific Intelligence
@@ -224,7 +224,7 @@ class RateLimitHandler {
         update_option("smo_social_{$this->platform_slug}_last_rate_limit", time(), false);
         
         // Log the rate limit hit
-        error_log("SMO Social - Rate limit hit for {$this->platform_slug}, backoff: {$new_backoff}s");
+        \SMOSocial\Core\Logger::error("SMO Social - Rate limit hit for {$this->platform_slug}, backoff: {$new_backoff}s");
     }
 
     /**
@@ -261,7 +261,7 @@ class RateLimitHandler {
         $backoff = min($base_backoff, $max_backoff);
         
         // Add jitter to prevent thundering herd
-        $jitter = $backoff * $this->backoff_strategy['jitter_factor'] * (rand(1, 100) / 100);
+        $jitter = $backoff * $this->backoff_strategy['jitter_factor'] * (wp_rand(1, 100) / 100);
         
         return intval($backoff + $jitter);
     }

@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Integrations;
+namespace SMOSocial\Integrations;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -95,7 +95,7 @@ class CanvaIntegration extends BaseIntegration {
             case 'search_templates':
                 return $this->search_templates($params['query'] ?? '');
             default:
-                throw new \Exception(__('Invalid action', 'smo-social'));
+                throw new \Exception(esc_html__('Invalid action', 'smo-social'));
         }
     }
     

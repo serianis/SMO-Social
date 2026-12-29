@@ -1,11 +1,11 @@
 <?php
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 class PreviewSystem {
     private $platform_manager;
 
     public function __construct() {
-        $this->platform_manager = new \SMO_Social\Platforms\Manager();
+        $this->platform_manager = new \SMOSocial\Platforms\Manager();
         $this->init_hooks();
     }
 
@@ -722,7 +722,7 @@ class PreviewSystem {
             'title' => 'Link Preview Title',
             'description' => 'Link preview description would be extracted from the webpage.',
             'image' => 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22200%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e7eb%22/%3E%3C/svg%3E',
-            'domain' => parse_url($url, PHP_URL_HOST)
+            'domain' => wp_parse_url($url, PHP_URL_HOST)
         );
         
         return $link_data;
@@ -764,7 +764,7 @@ class PreviewSystem {
      * Add preview JavaScript with enhanced features
      */
     public function add_preview_javascript() {
-        if (!\is_admin() || !isset($_GET['page']) || strpos($_GET['page'], 'smo-social') === false) {
+        if (!\is_admin() || !str_starts_with(sanitize_key((string) filter_input(INPUT_GET, 'page')), 'smo-social')) {
             return;
         }
         ?>
@@ -905,7 +905,7 @@ class PreviewSystem {
                         media: media,
                         platforms: platforms,
                         view_mode: this.currentView,
-                        nonce: '<?php echo \wp_create_nonce("smo_social_nonce"); ?>'
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
                     }, (response) => {
                         if (response.success) {
                             this.saveToCache(cacheKey, response.data);
@@ -1205,9 +1205,9 @@ class PreviewSystem {
         \check_ajax_referer('smo_social_nonce', 'nonce');
         
         // Safely get POST data with fallback values
-        $content = isset($_POST['content']) ? \sanitize_textarea_field($_POST['content']) : '';
-        $media = isset($_POST['media']) ? array_map('\esc_url_raw', $_POST['media']) : array();
-        $platforms = isset($_POST['platforms']) ? array_map('\sanitize_text_field', $_POST['platforms']) : array();
+        $content = isset($_POST['content']) ? \sanitize_textarea_field(wp_unslash($_POST['content'])) : '';
+        $media = isset($_POST['media']) ? array_map('\esc_url_raw', map_deep((array) wp_unslash($_POST['media']), 'sanitize_text_field')) : array();
+        $platforms = isset($_POST['platforms']) ? array_map('\sanitize_text_field', map_deep((array) wp_unslash($_POST['platforms']), 'sanitize_text_field')) : array();
         
         $previews = $this->get_previews($content, $media, $platforms);
         
@@ -1221,8 +1221,8 @@ class PreviewSystem {
         \check_ajax_referer('smo_social_nonce', 'nonce');
         
         // Safely get POST data with fallback values
-        $platform = isset($_POST['platform']) ? \sanitize_text_field($_POST['platform']) : '';
-        $media_url = isset($_POST['media_url']) ? \esc_url_raw($_POST['media_url']) : '';
+        $platform = isset($_POST['platform']) ? \sanitize_text_field(wp_unslash($_POST['platform'])) : '';
+        $media_url = isset($_POST['media_url']) ? \esc_url_raw(wp_unslash($_POST['media_url'])) : '';
         
         // Validate required parameters
         if (empty($platform)) {

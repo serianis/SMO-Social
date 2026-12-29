@@ -1,12 +1,12 @@
 <?php
-namespace SMO_Social\Admin\Ajax;
+namespace SMOSocial\Admin\Ajax;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-use SMO_Social\Content\ContentCategoriesManager;
-use SMO_Social\Content\ContentIdeasManager;
+use SMOSocial\Content\ContentCategoriesManager;
+use SMOSocial\Content\ContentIdeasManager;
 
 /**
  * Content Organizer AJAX Handler
@@ -76,7 +76,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
                 'total_scheduled' => intval($total_scheduled)
             ));
         } catch (\Exception $e) {
-            error_log('SMO Social: Error in ajax_get_organizer_stats: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Error in ajax_get_organizer_stats: ' . $e->getMessage());
             $this->send_error(__('Failed to get organizer stats: ', 'smo-social') . $e->getMessage());
         }
     }
@@ -93,8 +93,8 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         $user_id = get_current_user_id();
         $sources_table = $wpdb->prefix . 'smo_content_sources';
         
-        $feeds = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $sources_table WHERE user_id = %d AND type = 'rss' ORDER BY created_at DESC",
+        $feeds = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d AND type = 'rss' ORDER BY created_at DESC", [$sources_table],
             $user_id
         ), ARRAY_A);
         
@@ -111,7 +111,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         
         $url = $this->get_text('url');
         $name = $this->get_text('name');
-        $auto_import = isset($_POST['auto_import']) ? (bool)$_POST['auto_import'] : false;
+        $auto_import = isset($this->fields['auto_import']) ? (bool)$this->fields['auto_import'] : false;
         
         if (empty($url)) {
             $this->send_error(__('Feed URL is required', 'smo-social'));
@@ -121,9 +121,9 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         global $wpdb;
         $sources_table = $wpdb->prefix . 'smo_content_sources';
         
-        $result = $wpdb->insert($sources_table, array(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($sources_table, array(
             'user_id' => get_current_user_id(),
-            'name' => $name ?: parse_url($url, PHP_URL_HOST),
+            'name' => $name ?: wp_parse_url($url, PHP_URL_HOST),
             'type' => 'rss',
             'url' => $url,
             'settings' => json_encode(array(
@@ -156,8 +156,8 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         global $wpdb;
         $imports_table = $wpdb->prefix . 'smo_imported_content';
         
-        $items = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $imports_table WHERE user_id = %d ORDER BY imported_at DESC LIMIT %d",
+        $items = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d ORDER BY imported_at DESC LIMIT %d", [$imports_table],
             get_current_user_id(),
             $limit
         ), ARRAY_A);
@@ -178,7 +178,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         
         $id = $this->get_int('id');
         $name = $this->get_text('name');
-        $description = isset($_POST['description']) ? sanitize_textarea_field($_POST['description']) : '';
+        $description = isset($this->fields['description']) ? sanitize_textarea_field($this->fields['description']) : '';
         $color = $this->get_text('color', '#667eea');
         $icon = $this->get_text('icon', '📁');
         
@@ -198,11 +198,11 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         
         if ($id > 0) {
             // Update existing category
-            $result = $wpdb->update($table, $data, ['id' => $id, 'user_id' => get_current_user_id()]);
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->update($table, $data, ['id' => $id, 'user_id' => get_current_user_id()]);
         } else {
             // Create new category
             $data['created_at'] = current_time('mysql');
-            $result = $wpdb->insert($table, $data);
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table, $data);
             $id = $wpdb->insert_id;
         }
         
@@ -227,8 +227,8 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_content_categories';
         
-        $categories = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $table WHERE user_id = %d AND is_active = 1 ORDER BY sort_order ASC, name ASC",
+        $categories = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d AND is_active = 1 ORDER BY sort_order ASC, name ASC", [$table],
             get_current_user_id()
         ), ARRAY_A);
         
@@ -239,88 +239,88 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
      * AJAX: Delete category
      */
     public function ajax_delete_category() {
-        error_log('SMO Social: ajax_delete_category called - Starting deletion process');
+        \SMOSocial\Core\Logger::error('SMO Social: ajax_delete_category called - Starting deletion process');
         
         try {
             // Step 1: Verify request security
-            error_log('SMO Social: Step 1 - Verifying request security');
+            \SMOSocial\Core\Logger::error('SMO Social: Step 1 - Verifying request security');
             if (!$this->verify_request()) {
-                error_log('SMO Social: Request verification failed - aborting');
+                \SMOSocial\Core\Logger::error('SMO Social: Request verification failed - aborting');
                 return;
             }
-            error_log('SMO Social: Request verification passed');
+            \SMOSocial\Core\Logger::error('SMO Social: Request verification passed');
             
             // Step 2: Get and validate category ID
-            error_log('SMO Social: Step 2 - Getting category ID');
+            \SMOSocial\Core\Logger::error('SMO Social: Step 2 - Getting category ID');
             $id = $this->get_int('id');
-            error_log('SMO Social: Category ID received: ' . $id);
+            \SMOSocial\Core\Logger::error('SMO Social: Category ID received: ' . $id);
             
             if ($id <= 0) {
-                error_log('SMO Social: Invalid category ID: ' . $id);
+                \SMOSocial\Core\Logger::error('SMO Social: Invalid category ID: ' . $id);
                 $this->send_error(__('Invalid category ID', 'smo-social'));
                 return;
             }
             
             // Step 3: Initialize database connection
-            error_log('SMO Social: Step 3 - Initializing database connection');
+            \SMOSocial\Core\Logger::error('SMO Social: Step 3 - Initializing database connection');
             global $wpdb;
             $table = $wpdb->prefix . 'smo_content_categories';
-            error_log('SMO Social: Table name: ' . $table);
+            \SMOSocial\Core\Logger::error('SMO Social: Table name: ' . $table);
             
             // Step 4: Check if table exists
-            error_log('SMO Social: Step 4 - Checking table existence');
-            $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table)) === $table;
-            error_log('SMO Social: Table exists: ' . ($table_exists ? 'Yes' : 'No'));
+            \SMOSocial\Core\Logger::error('SMO Social: Step 4 - Checking table existence');
+            $table_exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SHOW TABLES LIKE %s", [], $table) === $table;
+            \SMOSocial\Core\Logger::error('SMO Social: Table exists: ' . ($table_exists ? 'Yes' : 'No'));
             
             if (!$table_exists) {
-                error_log('SMO Social: Table does not exist - database setup may be incomplete');
+                \SMOSocial\Core\Logger::error('SMO Social: Table does not exist - database setup may be incomplete');
                 $this->send_error(__('Database table not found. Please run plugin setup.', 'smo-social'));
                 return;
             }
             
             // Step 5: Check current user permissions
-            error_log('SMO Social: Step 5 - Checking user permissions');
+            \SMOSocial\Core\Logger::error('SMO Social: Step 5 - Checking user permissions');
             $user_id = get_current_user_id();
-            error_log('SMO Social: Current user ID: ' . $user_id);
-            error_log('SMO Social: User can manage options: ' . (current_user_can('manage_options') ? 'Yes' : 'No'));
+            \SMOSocial\Core\Logger::error('SMO Social: Current user ID: ' . $user_id);
+            \SMOSocial\Core\Logger::error('SMO Social: User can manage options: ' . (current_user_can('manage_options') ? 'Yes' : 'No'));
             
             if (!current_user_can('manage_options')) {
-                error_log('SMO Social: User lacks manage_options capability');
+                \SMOSocial\Core\Logger::error('SMO Social: User lacks manage_options capability');
                 $this->send_error(__('Insufficient permissions', 'smo-social'));
                 return;
             }
             
             // Step 6: Check if category exists and belongs to user
-            error_log('SMO Social: Step 6 - Verifying category ownership');
-            $category_exists = $wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM $table WHERE id = %d AND user_id = %d",
+            \SMOSocial\Core\Logger::error('SMO Social: Step 6 - Verifying category ownership');
+            $category_exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT COUNT(*) FROM {{id}} WHERE id = %d AND user_id = %d", [$table],
                 $id,
                 $user_id
-            ));
-            error_log('SMO Social: Category exists and belongs to user: ' . ($category_exists > 0 ? 'Yes' : 'No'));
+            );
+            \SMOSocial\Core\Logger::error('SMO Social: Category exists and belongs to user: ' . ($category_exists > 0 ? 'Yes' : 'No'));
             
             if (!$category_exists) {
-                error_log('SMO Social: Category not found or does not belong to user');
+                \SMOSocial\Core\Logger::error('SMO Social: Category not found or does not belong to user');
                 $this->send_error(__('Category not found or access denied', 'smo-social'));
                 return;
             }
             
             // Step 7: Perform deletion
-            error_log('SMO Social: Step 7 - Performing deletion');
-            $result = $wpdb->delete($table, [
+            \SMOSocial\Core\Logger::error('SMO Social: Step 7 - Performing deletion');
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete($table, [
                 'id' => $id,
                 'user_id' => $user_id
             ]);
             
-            error_log('SMO Social: Deletion result: ' . ($result !== false ? 'Success' : 'Failed'));
-            error_log('SMO Social: Database last error: ' . ($wpdb->last_error ?: 'None'));
-            error_log('SMO Social: Rows affected: ' . $result);
+            \SMOSocial\Core\Logger::error('SMO Social: Deletion result: ' . ($result !== false ? 'Success' : 'Failed'));
+            \SMOSocial\Core\Logger::error('SMO Social: Database last error: ' . ($wpdb->last_error ?: 'None'));
+            \SMOSocial\Core\Logger::error('SMO Social: Rows affected: ' . $result);
             
             if ($result !== false && $result > 0) {
-                error_log('SMO Social: Category deleted successfully');
+                \SMOSocial\Core\Logger::error('SMO Social: Category deleted successfully');
                 $this->send_success(['message' => __('Category deleted successfully', 'smo-social')]);
             } else {
-                error_log('SMO Social: Deletion failed - no rows affected or error occurred');
+                \SMOSocial\Core\Logger::error('SMO Social: Deletion failed - no rows affected or error occurred');
                 $error_message = __('Failed to delete category', 'smo-social');
                 if ($wpdb->last_error) {
                     $error_message .= ': ' . $wpdb->last_error;
@@ -329,12 +329,12 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
             }
             
         } catch (\Exception $e) {
-            error_log('SMO Social: Exception in ajax_delete_category: ' . $e->getMessage());
-            error_log('SMO Social: Exception trace: ' . $e->getTraceAsString());
+            \SMOSocial\Core\Logger::error('SMO Social: Exception in ajax_delete_category: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Exception trace: ' . $e->getTraceAsString());
             $this->send_error(__('An unexpected error occurred while deleting the category', 'smo-social'));
         } catch (\Error $e) {
-            error_log('SMO Social: Fatal error in ajax_delete_category: ' . $e->getMessage());
-            error_log('SMO Social: Fatal error trace: ' . $e->getTraceAsString());
+            \SMOSocial\Core\Logger::error('SMO Social: Fatal error in ajax_delete_category: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Fatal error trace: ' . $e->getTraceAsString());
             $this->send_error(__('A critical error occurred', 'smo-social'));
         }
     }
@@ -351,7 +351,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         $table = $wpdb->prefix . 'smo_content_ideas';
         
         $title = $this->get_text('title');
-        $description = isset($_POST['description']) ? sanitize_textarea_field($_POST['description']) : '';
+        $description = isset($this->fields['description']) ? sanitize_textarea_field($this->fields['description']) : '';
         $category = $this->get_int('category');
         $priority = $this->get_text('priority', 'medium');
         
@@ -370,7 +370,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
             'created_at' => current_time('mysql')
         ];
         
-        $result = $wpdb->insert($table, $data);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table, $data);
         
         if ($result) {
             $this->send_success([
@@ -395,7 +395,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         
         $id = $this->get_int('id');
         $title = $this->get_text('title');
-        $content = wp_kses_post($_POST['content'] ?? '');
+        $content = wp_kses_post($this->fields['content'] ?? '');
         $category = $this->get_int('category');
         $priority = $this->get_text('priority', 'medium');
         $status = $this->get_text('status', 'idea');
@@ -421,11 +421,11 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         
         if ($id > 0) {
             // Update existing idea
-            $result = $wpdb->update($table, $data, ['id' => $id, 'user_id' => get_current_user_id()]);
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->update($table, $data, ['id' => $id, 'user_id' => get_current_user_id()]);
         } else {
             // Create new idea
             $data['created_at'] = current_time('mysql');
-            $result = $wpdb->insert($table, $data);
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table, $data);
             $id = $wpdb->insert_id;
         }
         
@@ -451,12 +451,12 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         $table = $wpdb->prefix . 'smo_content_ideas';
         $categories_table = $wpdb->prefix . 'smo_content_categories';
         
-        $ideas = $wpdb->get_results($wpdb->prepare(
+        $ideas = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT i.*, c.name as category_name, c.color_code as category_color 
-             FROM $table i 
-             LEFT JOIN $categories_table c ON i.category_id = c.id 
+             FROM {{id}} i 
+             LEFT JOIN {{id}} c ON i.category_id = c.id 
              WHERE i.user_id = %d 
-             ORDER BY i.sort_order ASC, i.created_at DESC",
+             ORDER BY i.sort_order ASC, i.created_at DESC", [$table, $categories_table],
             get_current_user_id()
         ), ARRAY_A);
         
@@ -497,7 +497,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_content_ideas';
         
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table,
             ['status' => $status, 'updated_at' => current_time('mysql')],
             ['id' => $idea_id, 'user_id' => get_current_user_id()]
@@ -514,88 +514,88 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
      * AJAX: Delete idea
      */
     public function ajax_delete_idea() {
-        error_log('SMO Social: ajax_delete_idea called - Starting deletion process');
+        \SMOSocial\Core\Logger::error('SMO Social: ajax_delete_idea called - Starting deletion process');
         
         try {
             // Step 1: Verify request security
-            error_log('SMO Social: Step 1 - Verifying request security');
+            \SMOSocial\Core\Logger::error('SMO Social: Step 1 - Verifying request security');
             if (!$this->verify_request()) {
-                error_log('SMO Social: Request verification failed - aborting');
+                \SMOSocial\Core\Logger::error('SMO Social: Request verification failed - aborting');
                 return;
             }
-            error_log('SMO Social: Request verification passed');
+            \SMOSocial\Core\Logger::error('SMO Social: Request verification passed');
             
             // Step 2: Get and validate idea ID
-            error_log('SMO Social: Step 2 - Getting idea ID');
+            \SMOSocial\Core\Logger::error('SMO Social: Step 2 - Getting idea ID');
             $id = $this->get_int('id');
-            error_log('SMO Social: Idea ID received: ' . $id);
+            \SMOSocial\Core\Logger::error('SMO Social: Idea ID received: ' . $id);
             
             if ($id <= 0) {
-                error_log('SMO Social: Invalid idea ID: ' . $id);
+                \SMOSocial\Core\Logger::error('SMO Social: Invalid idea ID: ' . $id);
                 $this->send_error(__('Invalid idea ID', 'smo-social'));
                 return;
             }
             
             // Step 3: Initialize database connection
-            error_log('SMO Social: Step 3 - Initializing database connection');
+            \SMOSocial\Core\Logger::error('SMO Social: Step 3 - Initializing database connection');
             global $wpdb;
             $table = $wpdb->prefix . 'smo_content_ideas';
-            error_log('SMO Social: Table name: ' . $table);
+            \SMOSocial\Core\Logger::error('SMO Social: Table name: ' . $table);
             
             // Step 4: Check if table exists
-            error_log('SMO Social: Step 4 - Checking table existence');
-            $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table)) === $table;
-            error_log('SMO Social: Table exists: ' . ($table_exists ? 'Yes' : 'No'));
+            \SMOSocial\Core\Logger::error('SMO Social: Step 4 - Checking table existence');
+            $table_exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SHOW TABLES LIKE %s", [], $table) === $table;
+            \SMOSocial\Core\Logger::error('SMO Social: Table exists: ' . ($table_exists ? 'Yes' : 'No'));
             
             if (!$table_exists) {
-                error_log('SMO Social: Table does not exist - database setup may be incomplete');
+                \SMOSocial\Core\Logger::error('SMO Social: Table does not exist - database setup may be incomplete');
                 $this->send_error(__('Database table not found. Please run plugin setup.', 'smo-social'));
                 return;
             }
             
             // Step 5: Check current user permissions
-            error_log('SMO Social: Step 5 - Checking user permissions');
+            \SMOSocial\Core\Logger::error('SMO Social: Step 5 - Checking user permissions');
             $user_id = get_current_user_id();
-            error_log('SMO Social: Current user ID: ' . $user_id);
-            error_log('SMO Social: User can manage options: ' . (current_user_can('manage_options') ? 'Yes' : 'No'));
+            \SMOSocial\Core\Logger::error('SMO Social: Current user ID: ' . $user_id);
+            \SMOSocial\Core\Logger::error('SMO Social: User can manage options: ' . (current_user_can('manage_options') ? 'Yes' : 'No'));
             
             if (!current_user_can('manage_options')) {
-                error_log('SMO Social: User lacks manage_options capability');
+                \SMOSocial\Core\Logger::error('SMO Social: User lacks manage_options capability');
                 $this->send_error(__('Insufficient permissions', 'smo-social'));
                 return;
             }
             
             // Step 6: Check if idea exists and belongs to user
-            error_log('SMO Social: Step 6 - Verifying idea ownership');
-            $idea_exists = $wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM $table WHERE id = %d AND user_id = %d",
+            \SMOSocial\Core\Logger::error('SMO Social: Step 6 - Verifying idea ownership');
+            $idea_exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT COUNT(*) FROM {{id}} WHERE id = %d AND user_id = %d", [$table],
                 $id,
                 $user_id
-            ));
-            error_log('SMO Social: Idea exists and belongs to user: ' . ($idea_exists > 0 ? 'Yes' : 'No'));
+            );
+            \SMOSocial\Core\Logger::error('SMO Social: Idea exists and belongs to user: ' . ($idea_exists > 0 ? 'Yes' : 'No'));
             
             if (!$idea_exists) {
-                error_log('SMO Social: Idea not found or does not belong to user');
+                \SMOSocial\Core\Logger::error('SMO Social: Idea not found or does not belong to user');
                 $this->send_error(__('Idea not found or access denied', 'smo-social'));
                 return;
             }
             
             // Step 7: Perform deletion
-            error_log('SMO Social: Step 7 - Performing deletion');
-            $result = $wpdb->delete($table, [
+            \SMOSocial\Core\Logger::error('SMO Social: Step 7 - Performing deletion');
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete($table, [
                 'id' => $id,
                 'user_id' => $user_id
             ]);
             
-            error_log('SMO Social: Deletion result: ' . ($result !== false ? 'Success' : 'Failed'));
-            error_log('SMO Social: Database last error: ' . ($wpdb->last_error ?: 'None'));
-            error_log('SMO Social: Rows affected: ' . $result);
+            \SMOSocial\Core\Logger::error('SMO Social: Deletion result: ' . ($result !== false ? 'Success' : 'Failed'));
+            \SMOSocial\Core\Logger::error('SMO Social: Database last error: ' . ($wpdb->last_error ?: 'None'));
+            \SMOSocial\Core\Logger::error('SMO Social: Rows affected: ' . $result);
             
             if ($result !== false && $result > 0) {
-                error_log('SMO Social: Idea deleted successfully');
+                \SMOSocial\Core\Logger::error('SMO Social: Idea deleted successfully');
                 $this->send_success(['message' => __('Idea deleted successfully', 'smo-social')]);
             } else {
-                error_log('SMO Social: Deletion failed - no rows affected or error occurred');
+                \SMOSocial\Core\Logger::error('SMO Social: Deletion failed - no rows affected or error occurred');
                 $error_message = __('Failed to delete idea', 'smo-social');
                 if ($wpdb->last_error) {
                     $error_message .= ': ' . $wpdb->last_error;
@@ -604,12 +604,12 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
             }
             
         } catch (\Exception $e) {
-            error_log('SMO Social: Exception in ajax_delete_idea: ' . $e->getMessage());
-            error_log('SMO Social: Exception trace: ' . $e->getTraceAsString());
+            \SMOSocial\Core\Logger::error('SMO Social: Exception in ajax_delete_idea: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Exception trace: ' . $e->getTraceAsString());
             $this->send_error(__('An unexpected error occurred while deleting the idea', 'smo-social'));
         } catch (\Error $e) {
-            error_log('SMO Social: Fatal error in ajax_delete_idea: ' . $e->getMessage());
-            error_log('SMO Social: Fatal error trace: ' . $e->getTraceAsString());
+            \SMOSocial\Core\Logger::error('SMO Social: Fatal error in ajax_delete_idea: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Fatal error trace: ' . $e->getTraceAsString());
             $this->send_error(__('A critical error occurred', 'smo-social'));
         }
     }

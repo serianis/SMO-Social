@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Integrations;
+namespace SMOSocial\Integrations;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -67,7 +67,7 @@ class PixabayIntegration extends BaseIntegration {
         $response = wp_remote_get($url, ['timeout' => 30]);
         
         if (is_wp_error($response)) {
-            throw new \Exception($response->get_error_message());
+            throw new \Exception(esc_html($response->get_error_message()));
         }
         
         $body = wp_remote_retrieve_body($response);
@@ -81,7 +81,7 @@ class PixabayIntegration extends BaseIntegration {
             case 'search_videos':
                 return $this->search_videos($params);
             default:
-                throw new \Exception(__('Invalid action', 'smo-social'));
+                throw new \Exception(esc_html__('Invalid action', 'smo-social'));
         }
     }
     

@@ -1,13 +1,13 @@
 <?php
-namespace SMO_Social\Collaboration;
+namespace SMOSocial\Collaboration;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
 }
 
-use SMO_Social\Core\AjaxSecurityHelper;
-use SMO_Social\Core\WordPressCompatibilityHelper;
-use SMO_Social\Content\DataValidator;
+use SMOSocial\Core\AjaxSecurityHelper;
+use SMOSocial\Core\WordPressCompatibilityHelper;
+use SMOSocial\Content\DataValidator;
 
 /**
  * SMO_ContentApproval - Content Approval Workflow System
@@ -153,7 +153,7 @@ class ContentApproval {
 
         // Check if there's already a pending approval for this content
         if ($existing_id) {
-            $result = $this->wpdb->update(
+            $result = \SMOSocial\Core\QueryStore::on($this->wpdb)->update(
                 $this->table_name,
                 array(
                     'content_hash' => $content_hash,
@@ -170,7 +170,7 @@ class ContentApproval {
                 array('%d')
             );
         } else {
-            $result = $this->wpdb->insert(
+            $result = \SMOSocial\Core\QueryStore::on($this->wpdb)->insert(
                 $this->table_name,
                 array(
                     'post_id' => $post_id,
@@ -207,7 +207,7 @@ class ContentApproval {
      * Approve content
      */
     public function approve_content($approval_id, $approver_id, $notes = '') {
-        $result = $this->wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($this->wpdb)->update(
             $this->table_name,
             array(
                 'status' => self::STATUS_APPROVED,
@@ -243,7 +243,7 @@ class ContentApproval {
      * Reject content
      */
     public function reject_content($approval_id, $approver_id, $reason = '') {
-        $result = $this->wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($this->wpdb)->update(
             $this->table_name,
             array(
                 'status' => self::STATUS_REJECTED,
@@ -319,7 +319,7 @@ class ContentApproval {
         $query_params[] = $limit;
         $query_params[] = $offset;
 
-        return $this->wpdb->get_results($this->wpdb->prepare($query, $query_params));
+        return \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound($query, [], $query_params);
     }
 
     /**
@@ -337,31 +337,28 @@ class ContentApproval {
         $stats = array();
 
         // Total submissions
-        $stats['total'] = $this->wpdb->get_var(
-            "SELECT COUNT(*) FROM {$this->table_name} {$where_clause}",
-            $query_params
-        );
+        $stats['total'] = \SMOSocial\Core\QueryStore::on($this->wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} {$where_clause}", [$this->table_name], $query_params);
 
         // Pending approvals
-        $stats['pending'] = $this->wpdb->get_var($this->wpdb->prepare(
-            "SELECT COUNT(*) FROM {$this->table_name} WHERE status = %s" . 
-            ($user_id ? ' AND submitted_by = %d' : ''),
+        $stats['pending'] = \SMOSocial\Core\QueryStore::on($this->wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE status = %s" . 
+            ($user_id ? ' AND submitted_by = %d' : ''), [$this->table_name],
             array_merge(array(self::STATUS_PENDING), $query_params)
-        ));
+        );
 
         // Approved count
-        $stats['approved'] = $this->wpdb->get_var($this->wpdb->prepare(
-            "SELECT COUNT(*) FROM {$this->table_name} WHERE status = %s" . 
-            ($user_id ? ' AND submitted_by = %d' : ''),
+        $stats['approved'] = \SMOSocial\Core\QueryStore::on($this->wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE status = %s" . 
+            ($user_id ? ' AND submitted_by = %d' : ''), [$this->table_name],
             array_merge(array(self::STATUS_APPROVED), $query_params)
-        ));
+        );
 
         // Rejected count
-        $stats['rejected'] = $this->wpdb->get_var($this->wpdb->prepare(
-            "SELECT COUNT(*) FROM {$this->table_name} WHERE status = %s" . 
-            ($user_id ? ' AND submitted_by = %d' : ''),
+        $stats['rejected'] = \SMOSocial\Core\QueryStore::on($this->wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE status = %s" . 
+            ($user_id ? ' AND submitted_by = %d' : ''), [$this->table_name],
             array_merge(array(self::STATUS_REJECTED), $query_params)
-        ));
+        );
 
         // Approval rate
         if ($stats['total'] > 0) {
@@ -400,32 +397,32 @@ class ContentApproval {
         
         ?>
         <div class="wrap smo-approval-queue">
-            <h1><?php _e('Content Approval Queue', 'smo-social'); ?></h1>
+            <h1><?php esc_html_e('Content Approval Queue', 'smo-social'); ?></h1>
             
             <!-- Stats Cards -->
             <div class="smo-stats-row">
                 <div class="smo-stat-card">
-                    <h3><?php _e('Total Submissions', 'smo-social'); ?></h3>
-                    <div class="smo-stat-number"><?php echo $stats['total']; ?></div>
+                    <h3><?php esc_html_e('Total Submissions', 'smo-social'); ?></h3>
+                    <div class="smo-stat-number"><?php echo esc_html($stats['total']); ?></div>
                 </div>
                 <div class="smo-stat-card">
-                    <h3><?php _e('Pending Approval', 'smo-social'); ?></h3>
-                    <div class="smo-stat-number"><?php echo $stats['pending']; ?></div>
+                    <h3><?php esc_html_e('Pending Approval', 'smo-social'); ?></h3>
+                    <div class="smo-stat-number"><?php echo esc_html($stats['pending']); ?></div>
                 </div>
                 <div class="smo-stat-card">
-                    <h3><?php _e('Approved', 'smo-social'); ?></h3>
-                    <div class="smo-stat-number"><?php echo $stats['approved']; ?></div>
+                    <h3><?php esc_html_e('Approved', 'smo-social'); ?></h3>
+                    <div class="smo-stat-number"><?php echo esc_html($stats['approved']); ?></div>
                 </div>
                 <div class="smo-stat-card">
-                    <h3><?php _e('Approval Rate', 'smo-social'); ?></h3>
-                    <div class="smo-stat-number"><?php echo $stats['approval_rate']; ?>%</div>
+                    <h3><?php esc_html_e('Approval Rate', 'smo-social'); ?></h3>
+                    <div class="smo-stat-number"><?php echo esc_html($stats['approval_rate']); ?>%</div>
                 </div>
             </div>
 
             <!-- Quick Actions -->
             <div class="smo-quick-actions">
-                <button id="refresh-queue" class="button"><?php _e('Refresh Queue', 'smo-social'); ?></button>
-                <button id="bulk-approve" class="button button-primary"><?php _e('Bulk Approve', 'smo-social'); ?></button>
+                <button id="refresh-queue" class="button"><?php esc_html_e('Refresh Queue', 'smo-social'); ?></button>
+                <button id="bulk-approve" class="button button-primary"><?php esc_html_e('Bulk Approve', 'smo-social'); ?></button>
             </div>
 
             <!-- Approval Queue -->
@@ -434,19 +431,19 @@ class ContentApproval {
                     <thead>
                         <tr>
                             <th width="50"><input type="checkbox" id="select-all"></th>
-                            <th><?php _e('Content', 'smo-social'); ?></th>
-                            <th><?php _e('Submitted By', 'smo-social'); ?></th>
-                            <th><?php _e('Assigned To', 'smo-social'); ?></th>
-                            <th><?php _e('Priority', 'smo-social'); ?></th>
-                            <th><?php _e('Submitted', 'smo-social'); ?></th>
-                            <th><?php _e('Deadline', 'smo-social'); ?></th>
-                            <th><?php _e('Actions', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Content', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Submitted By', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Assigned To', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Priority', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Submitted', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Deadline', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Actions', 'smo-social'); ?></th>
                         </tr>
                     </thead>
                     <tbody id="approval-queue-body">
                         <?php foreach ($pending_items as $item): ?>
-                            <tr data-approval-id="<?php echo $item->id; ?>">
-                                <td><input type="checkbox" class="approval-checkbox" value="<?php echo $item->id; ?>"></td>
+                            <tr data-approval-id="<?php echo esc_attr($item->id); ?>">
+                                <td><input type="checkbox" class="approval-checkbox" value="<?php echo esc_attr($item->id); ?>"></td>
                                 <td>
                                     <div class="smo-content-preview">
                                         <strong><?php echo esc_html($item->post_title); ?></strong>
@@ -469,21 +466,21 @@ class ContentApproval {
                                 <td><?php echo esc_html($item->submitted_by_name); ?></td>
                                 <td><?php echo $item->assigned_to_name ? esc_html($item->assigned_to_name) : '—'; ?></td>
                                 <td>
-                                    <span class="smo-priority priority-<?php echo $item->priority; ?>">
-                                        <?php echo ucfirst($item->priority); ?>
+                                    <span class="smo-priority priority-<?php echo esc_attr($item->priority); ?>">
+                                        <?php echo esc_html(ucfirst($item->priority)); ?>
                                     </span>
                                 </td>
-                                <td><?php echo human_time_diff(strtotime($item->submitted_at)); ?> ago</td>
-                                <td><?php echo $item->deadline ? date('M j, Y', strtotime($item->deadline)) : '—'; ?></td>
+                                <td><?php echo esc_html(human_time_diff(strtotime($item->submitted_at))); ?> ago</td>
+                                <td><?php echo $item->deadline ? esc_html(gmdate('M j, Y', strtotime($item->deadline))) : '—'; ?></td>
                                 <td>
-                                    <button class="button button-small smo-view-content" data-approval-id="<?php echo $item->id; ?>">
-                                        <?php _e('View', 'smo-social'); ?>
+                                    <button class="button button-small smo-view-content" data-approval-id="<?php echo esc_attr($item->id); ?>">
+                                        <?php esc_html_e('View', 'smo-social'); ?>
                                     </button>
-                                    <button class="button button-small button-primary smo-approve-content" data-approval-id="<?php echo $item->id; ?>">
-                                        <?php _e('Approve', 'smo-social'); ?>
+                                    <button class="button button-small button-primary smo-approve-content" data-approval-id="<?php echo esc_attr($item->id); ?>">
+                                        <?php esc_html_e('Approve', 'smo-social'); ?>
                                     </button>
-                                    <button class="button button-small smo-reject-content" data-approval-id="<?php echo $item->id; ?>">
-                                        <?php _e('Reject', 'smo-social'); ?>
+                                    <button class="button button-small smo-reject-content" data-approval-id="<?php echo esc_attr($item->id); ?>">
+                                        <?php esc_html_e('Reject', 'smo-social'); ?>
                                     </button>
                                 </td>
                             </tr>
@@ -497,14 +494,14 @@ class ContentApproval {
         <div id="content-details-modal" class="smo-modal" style="display: none;">
             <div class="smo-modal-content">
                 <span class="smo-modal-close">&times;</span>
-                <h3><?php _e('Content Details', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Content Details', 'smo-social'); ?></h3>
                 <div id="content-details-body">
                     <!-- Content will be loaded via AJAX -->
                 </div>
                 <div class="smo-modal-actions">
-                    <button id="approve-from-modal" class="button button-primary"><?php _e('Approve', 'smo-social'); ?></button>
-                    <button id="reject-from-modal" class="button"><?php _e('Reject', 'smo-social'); ?></button>
-                    <button id="edit-from-modal" class="button"><?php _e('Edit Content', 'smo-social'); ?></button>
+                    <button id="approve-from-modal" class="button button-primary"><?php esc_html_e('Approve', 'smo-social'); ?></button>
+                    <button id="reject-from-modal" class="button"><?php esc_html_e('Reject', 'smo-social'); ?></button>
+                    <button id="edit-from-modal" class="button"><?php esc_html_e('Edit Content', 'smo-social'); ?></button>
                 </div>
             </div>
         </div>
@@ -515,17 +512,18 @@ class ContentApproval {
      * AJAX: Submit content for approval
      */
     public function ajax_submit_for_approval() {
-        AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
+        check_ajax_referer('smo_collaboration_nonce', 'nonce');
+        AjaxSecurityHelper::checkPermission('edit_posts', true);
 
-        $post_id = isset($_POST['post_id']) ? intval($_POST['post_id']) : 0;
+        $post_id = isset($_POST['post_id']) ? intval($_POST['post_id'] ?? 0) : 0;
         
         $submission_data = array(
             'post_id' => $post_id,
-            'content' => $_POST['content'] ?? '',
-            'platforms' => isset($_POST['platforms']) ? $_POST['platforms'] : [],
-            'media' => isset($_POST['media']) ? $_POST['media'] : [],
-            'scheduled_time' => $_POST['scheduled_time'] ?? null,
-            'hashtags' => isset($_POST['hashtags']) ? $_POST['hashtags'] : []
+            'content' => sanitize_textarea_field(wp_unslash($_POST['content'] ?? '')),
+            'platforms' => isset($_POST['platforms']) ? map_deep((array) wp_unslash($_POST['platforms']), 'sanitize_text_field') : [],
+            'media' => isset($_POST['media']) ? map_deep((array) wp_unslash($_POST['media']), 'sanitize_text_field') : [],
+            'scheduled_time' => sanitize_text_field(wp_unslash($_POST['scheduled_time'] ?? null)),
+            'hashtags' => isset($_POST['hashtags']) ? map_deep((array) wp_unslash($_POST['hashtags']), 'sanitize_text_field') : []
         );
 
         try {
@@ -555,10 +553,11 @@ class ContentApproval {
      * AJAX: Approve content
      */
     public function ajax_approve_content() {
-        AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
+        check_ajax_referer('smo_collaboration_nonce', 'nonce');
+        AjaxSecurityHelper::checkPermission('edit_posts', true);
 
-        $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id']) : 0;
-        $notes = WordPressCompatibilityHelper::sanitizeText($_POST['notes'] ?? '');
+        $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id'] ?? 0) : 0;
+        $notes = WordPressCompatibilityHelper::sanitizeText(sanitize_text_field(wp_unslash($_POST['notes'] ?? '')));
 
         $result = $this->approve_content($approval_id, get_current_user_id(), $notes);
         
@@ -573,10 +572,11 @@ class ContentApproval {
      * AJAX: Reject content
      */
     public function ajax_reject_content() {
-        AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
+        check_ajax_referer('smo_collaboration_nonce', 'nonce');
+        AjaxSecurityHelper::checkPermission('edit_posts', true);
 
-        $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id']) : 0;
-        $reason = WordPressCompatibilityHelper::sanitizeText($_POST['reason'] ?? '');
+        $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id'] ?? 0) : 0;
+        $reason = WordPressCompatibilityHelper::sanitizeText(sanitize_text_field(wp_unslash($_POST['reason'] ?? '')));
 
         $result = $this->reject_content($approval_id, get_current_user_id(), $reason);
         
@@ -591,9 +591,10 @@ class ContentApproval {
      * AJAX: Get approval queue
      */
     public function ajax_get_approval_queue() {
-        AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
+        check_ajax_referer('smo_collaboration_nonce', 'nonce');
+        AjaxSecurityHelper::checkPermission('edit_posts', true);
 
-        $status = WordPressCompatibilityHelper::sanitizeText($_POST['status'] ?? self::STATUS_PENDING);
+        $status = WordPressCompatibilityHelper::sanitizeText(sanitize_text_field(wp_unslash($_POST['status'] ?? self::STATUS_PENDING)));
         $queue = $this->get_approval_queue($status);
         
         wp_send_json_success($queue);
@@ -603,13 +604,14 @@ class ContentApproval {
      * AJAX: Get content details
      */
     public function ajax_get_content_details() {
-        AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
+        check_ajax_referer('smo_collaboration_nonce', 'nonce');
+        AjaxSecurityHelper::checkPermission('edit_posts', true);
 
-        $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id']) : 0;
-        $approval = $this->wpdb->get_row($this->wpdb->prepare(
-            "SELECT * FROM {$this->table_name} WHERE id = %d",
+        $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id'] ?? 0) : 0;
+        $approval = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_name],
             $approval_id
-        ));
+        );
 
         if ($approval) {
             $approval->submission_data = json_decode($approval->submission_data, true);
@@ -623,10 +625,11 @@ class ContentApproval {
      * AJAX: Bulk approve
      */
     public function ajax_bulk_approve() {
-        AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
+        check_ajax_referer('smo_collaboration_nonce', 'nonce');
+        AjaxSecurityHelper::checkPermission('edit_posts', true);
 
         $approval_ids = isset($_POST['approval_ids']) && is_array($_POST['approval_ids']) ? array_map('intval', $_POST['approval_ids']) : [];
-        $notes = WordPressCompatibilityHelper::sanitizeText($_POST['notes'] ?? '');
+        $notes = WordPressCompatibilityHelper::sanitizeText(sanitize_text_field(wp_unslash($_POST['notes'] ?? '')));
 
         $success_count = 0;
         foreach ($approval_ids as $approval_id) {
@@ -651,18 +654,16 @@ class ContentApproval {
     }
 
     private function get_existing_approval($post_id) {
-        return $this->wpdb->get_row($this->wpdb->prepare(
-            "SELECT * FROM {$this->table_name} WHERE post_id = %d AND status = %s",
+        return \SMOSocial\Core\QueryStore::on($this->wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE post_id = %d AND status = %s", [$this->table_name],
             $post_id, self::STATUS_APPROVED
-        ));
+        );
     }
 
     private function send_approval_notifications($approval_id) {
         // Get approvers
-        $approvers = $this->wpdb->get_results(
-            "SELECT user_id FROM {$this->user_manager->table_name} 
-             WHERE role = '" . UserManager::ROLE_ADMIN . "' OR role = '" . UserManager::ROLE_EDITOR . "'"
-        );
+        $approvers = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound("SELECT user_id FROM {{id}} 
+             WHERE role = '" . UserManager::ROLE_ADMIN . "' OR role = '" . UserManager::ROLE_EDITOR . "'", [$this->user_manager->table_name]);
 
         foreach ($approvers as $approver) {
             // Send notification (email, in-app notification, etc.)
@@ -678,17 +679,15 @@ class ContentApproval {
     private function assign_to_approvers($approval_id) {
         // Auto-assign to available approvers based on workload
         // For now, assign to all admins and editors
-        $approvers = $this->wpdb->get_results(
-            "SELECT user_id FROM {$this->user_manager->table_name} 
+        $approvers = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound("SELECT user_id FROM {{id}} 
              WHERE role IN ('" . UserManager::ROLE_ADMIN . "', '" . UserManager::ROLE_EDITOR . "') 
-             AND status = 'active'"
-        );
+             AND status = 'active'", [$this->user_manager->table_name]);
 
         if (!empty($approvers)) {
             // Assign to the first available approver (round-robin would be better)
             $assigned_user = $approvers[0]->user_id;
             
-            $this->wpdb->update(
+            \SMOSocial\Core\QueryStore::on($this->wpdb)->update(
                 $this->table_name,
                 array('assigned_to' => $assigned_user),
                 array('id' => $approval_id),
@@ -699,10 +698,10 @@ class ContentApproval {
     }
 
     private function handle_approved_content($approval_id) {
-        $approval = $this->wpdb->get_row($this->wpdb->prepare(
-            "SELECT * FROM {$this->table_name} WHERE id = %d",
+        $approval = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_name],
             $approval_id
-        ));
+        );
 
         if ($approval && $approval->scheduled_time) {
             // Schedule the content for publishing

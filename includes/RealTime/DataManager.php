@@ -4,7 +4,7 @@
  * Διαχειρίζεται τα data structures για real-time functionality
  */
 
-namespace SMO_Social\RealTime;
+namespace SMOSocial\RealTime;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -33,7 +33,6 @@ class DataManager {
      */
     public function initialize() {
         $this->load_data();
-        error_log('SMO RealTime: DataManager initialized');
     }
 
     /**
@@ -112,7 +111,7 @@ class DataManager {
 
         $this->save_data();
         
-        error_log("SMO RealTime: User {$user_id} subscribed to channel {$channel}");
+        \SMOSocial\Core\Logger::error("SMO RealTime: User {$user_id} subscribed to channel {$channel}");
         return true;
     }
 
@@ -136,7 +135,7 @@ class DataManager {
         }
 
         $this->save_data();
-        error_log("SMO RealTime: User {$user_id} unsubscribed from channel {$channel}");
+        \SMOSocial\Core\Logger::error("SMO RealTime: User {$user_id} unsubscribed from channel {$channel}");
         return true;
     }
 
@@ -180,7 +179,7 @@ class DataManager {
 
         $this->save_data();
         
-        error_log("SMO RealTime: Message added to channel {$channel}");
+        \SMOSocial\Core\Logger::error("SMO RealTime: Message added to channel {$channel}");
         return true;
     }
 
@@ -308,7 +307,7 @@ class DataManager {
 
         $this->save_data();
         
-        error_log("SMO RealTime: Cleanup completed - removed {$cleaned_channels} channels, {$cleaned_messages} empty message arrays");
+        \SMOSocial\Core\Logger::error("SMO RealTime: Cleanup completed - removed {$cleaned_channels} channels, {$cleaned_messages} empty message arrays");
         
         return [
             'cleaned_channels' => $cleaned_channels,
@@ -373,7 +372,7 @@ class DataManager {
         ];
         
         $this->save_data();
-        error_log('SMO RealTime: All data reset');
+        \SMOSocial\Core\Logger::error('SMO RealTime: All data reset');
         return true;
     }
 }

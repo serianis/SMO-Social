@@ -9,7 +9,7 @@
  * License: GPL-3.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: smo-social
- * Requires at least: 5.0
+ * Requires at least: 5.9
  * Requires PHP: 8.2
  */
 
@@ -19,6 +19,18 @@ if (!defined('ABSPATH')) {
 }
 
 // Environment detection using the new utility
+// Keep third-party references to the original public namespace resolvable.
+spl_autoload_register(static function (string $legacy): void {
+    $prefix = 'SMO_Social\\';
+    if (!str_starts_with($legacy, $prefix)) {
+        return;
+    }
+    $canonical = 'SMOSocial\\' . substr($legacy, strlen($prefix));
+    if (class_exists($canonical) || interface_exists($canonical) || trait_exists($canonical)) {
+        class_alias($canonical, $legacy);
+    }
+});
+
 require_once __DIR__ . '/includes/EnvironmentDetector.php';
 
 // Define plugin constants first
@@ -36,9 +48,9 @@ if (!defined('SMO_SOCIAL_PLUGIN_FILE')) {
 }
 
 // Load compatibility layer and global declarations for standalone mode
-if (!\SMO_Social\Utilities\EnvironmentDetector::isWordPress()) {
-    if (!defined('SMO_SOCIAL_STANDALONE')) {
-        define('SMO_SOCIAL_STANDALONE', true);
+if (!\SMOSocial\Utilities\EnvironmentDetector::isWordPress()) {
+    if (!defined('SMOSOCIAL_STANDALONE')) {
+        define('SMOSOCIAL_STANDALONE', true);
     }
 
     // Define ABSPATH for compatibility
@@ -47,61 +59,102 @@ if (!\SMO_Social\Utilities\EnvironmentDetector::isWordPress()) {
     }
 
     // Load WordPress function compatibility layer
+    if (!is_file(__DIR__ . '/includes/wordpress-functions.php')) {
+        return;
+    }
     require_once __DIR__ . '/includes/wordpress-functions.php';
     require_once __DIR__ . '/includes/global-declarations.php';
     require_once __DIR__ . '/includes/type-stubs.php';
 }
 
-if (!function_exists('smo_social_is_wordpress')) {
-    function smo_social_is_wordpress() {
-        return \SMO_Social\Utilities\EnvironmentDetector::isWordPress();
+if (!function_exists('smosocial_is_wordpress')) {
+    function smosocial_is_wordpress() {
+        return \SMOSocial\Utilities\EnvironmentDetector::isWordPress();
     }
 }
 
 // Define plugin URL based on environment
 if (!defined('SMO_SOCIAL_PLUGIN_URL')) {
-    if (smo_social_is_wordpress() && function_exists('plugin_dir_url')) {
+    if (smosocial_is_wordpress() && function_exists('plugin_dir_url')) {
         define('SMO_SOCIAL_PLUGIN_URL', plugin_dir_url(__FILE__));
     } else {
-        // Standalone mode - auto-detect plugin URL
-        $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $script_name = $_SERVER['SCRIPT_NAME'] ?? '';
-        $plugin_path = dirname($script_name);
-        define('SMO_SOCIAL_PLUGIN_URL', $protocol . '://' . $host . $plugin_path . '/');
+        // Standalone callers can override this relative path before bootstrap.
+        define('SMO_SOCIAL_PLUGIN_URL', '/smo-social/');
     }
 }
 
 // Update basename for WordPress mode
-if (smo_social_is_wordpress() && function_exists('plugin_basename') && !defined('SMO_SOCIAL_PLUGIN_BASENAME')) {
+if (smosocial_is_wordpress() && function_exists('plugin_basename') && !defined('SMO_SOCIAL_PLUGIN_BASENAME')) {
     define('SMO_SOCIAL_PLUGIN_BASENAME', plugin_basename(__FILE__));
 }
 
+require_once __DIR__ . '/includes/Core/Logger.php';
+
+// Forward legacy extension hooks during the prefix migration.
+if (smosocial_is_wordpress()) {
+    add_action('smosocial_after_class_load', static function (...$args) {
+        do_action_deprecated('smo_after_class_load', $args, '2.0.0', 'smosocial_after_class_load');
+    }, 1, PHP_INT_MAX);
+    add_action('smosocial_ai_provider_configured', static function (...$args) {
+        do_action_deprecated('smo_ai_provider_configured', $args, '2.0.0', 'smosocial_ai_provider_configured');
+    }, 1, PHP_INT_MAX);
+    add_action('smosocial_before_class_load', static function (...$args) {
+        do_action_deprecated('smo_before_class_load', $args, '2.0.0', 'smosocial_before_class_load');
+    }, 1, PHP_INT_MAX);
+    add_action('smosocial_branding_setting_updated', static function (...$args) {
+        do_action_deprecated('smo_branding_setting_updated', $args, '2.0.0', 'smosocial_branding_setting_updated');
+    }, 1, PHP_INT_MAX);
+    add_filter('smosocial_critical_platforms', static function ($value) {
+        return apply_filters_deprecated('smo_critical_platforms', [$value], '2.0.0', 'smosocial_critical_platforms');
+    }, 1);
+    add_action('smosocial_process_queue_now', static function (...$args) {
+        do_action_deprecated('smo_process_queue_now', $args, '2.0.0', 'smosocial_process_queue_now');
+    }, 1, PHP_INT_MAX);
+    add_filter('smosocial_ai_provider', static function ($value) {
+        return apply_filters_deprecated('smo_social_ai_provider', [$value], '2.0.0', 'smosocial_ai_provider');
+    }, 1);
+    add_action('smosocial_critical_error', static function (...$args) {
+        do_action_deprecated('smo_social_critical_error', $args, '2.0.0', 'smosocial_critical_error');
+    }, 1, PHP_INT_MAX);
+    add_filter('smosocial_enable_frontend_realtime', static function ($value) {
+        return apply_filters_deprecated('smo_social_enable_frontend_realtime', [$value], '2.0.0', 'smosocial_enable_frontend_realtime');
+    }, 1);
+    add_action('smosocial_error_log', static function (...$args) {
+        do_action_deprecated('smo_social_error_log', $args, '2.0.0', 'smosocial_error_log');
+    }, 1, PHP_INT_MAX);
+    add_action('smosocial_user_action', static function (...$args) {
+        do_action_deprecated('smo_user_action', $args, '2.0.0', 'smosocial_user_action');
+    }, 1, PHP_INT_MAX);
+    add_action('smosocial_websocket_message', static function (...$args) {
+        do_action_deprecated('smo_websocket_message', $args, '2.0.0', 'smosocial_websocket_message');
+    }, 1, PHP_INT_MAX);
+}
+
 // Validate environment and display any issues
-$validation_results = \SMO_Social\Utilities\EnvironmentDetector::validateEnvironment();
-if (!$validation_results['valid']) {
-    $error_message = 'SMO Social Plugin Environment Errors:' . PHP_EOL;
-    foreach ($validation_results['errors'] as $error) {
-        $error_message .= '- ' . $error . PHP_EOL;
+$smosocial_validation_results = \SMOSocial\Utilities\EnvironmentDetector::validateEnvironment();
+if (!$smosocial_validation_results['valid']) {
+    $smosocial_error_message = 'SMO Social Plugin Environment Errors:' . PHP_EOL;
+    foreach ($smosocial_validation_results['errors'] as $error) {
+        $smosocial_error_message .= '- ' . $error . PHP_EOL;
     }
     
-    if (smo_social_is_wordpress()) {
-        add_action('admin_notices', function() use ($validation_results) {
-            foreach ($validation_results['errors'] as $error) {
+    if (smosocial_is_wordpress()) {
+        add_action('admin_notices', function() use ($smosocial_validation_results) {
+            foreach ($smosocial_validation_results['errors'] as $error) {
                 echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
             }
         });
     } else {
         echo "<!-- SMO Social Environment Errors -->" . PHP_EOL;
-        echo $error_message;
-        \SMO_Social\Utilities\EnvironmentDetector::log($error_message, 'error');
+        echo esc_html($smosocial_error_message);
+        \SMOSocial\Utilities\EnvironmentDetector::log($smosocial_error_message, 'error');
     }
 }
 
 // Autoload classes
 spl_autoload_register(function ($class_name) {
-    if (strpos($class_name, 'SMO_Social\\') === 0) {
-        $class_name = str_replace('SMO_Social\\', '', $class_name);
+    if (strpos($class_name, 'SMOSocial\\') === 0) {
+        $class_name = str_replace('SMOSocial\\', '', $class_name);
         $class_name = str_replace('\\', '/', $class_name);
         $file_path = SMO_SOCIAL_PLUGIN_DIR . 'includes/' . $class_name . '.php';
         if (file_exists($file_path)) {
@@ -111,22 +164,18 @@ spl_autoload_register(function ($class_name) {
 });
 
 // Initialize the plugin
-function smo_social_init() {
+function smosocial_init() {
     // Error handling for missing dependencies
     $errors = array();
     
     // Validate WordPress dependencies if in WordPress mode
-    if (smo_social_is_wordpress()) {
-        // Load text domain
-        if (function_exists('load_plugin_textdomain')) {
-            load_plugin_textdomain('smo-social', false, dirname(SMO_SOCIAL_PLUGIN_BASENAME) . '/languages/');
-        }
-        
+    if (smosocial_is_wordpress()) {
         // Validate WordPress version
         if (function_exists('get_bloginfo')) {
             $wp_version = get_bloginfo('version');
-            if (version_compare($wp_version, '5.0', '<')) {
-                $errors[] = sprintf(__('SMO Social requires WordPress 5.0 or higher. Current version: %s'), $wp_version);
+            if (version_compare($wp_version, '5.9', '<')) {
+                $errors[] = sprintf(/* translators: %s: Installed WordPress version. */
+                    __('SMO Social requires WordPress 5.9 or higher. Current version: %s', 'smo-social'), $wp_version);
             }
         }
     } else {
@@ -144,7 +193,7 @@ function smo_social_init() {
     
     // Display errors if any
     if (!empty($errors)) {
-        if (smo_social_is_wordpress() && function_exists('add_action')) {
+        if (smosocial_is_wordpress() && function_exists('add_action')) {
             add_action('admin_notices', function() use ($errors) {
                 foreach ($errors as $error) {
                     echo '<div class="notice notice-error"><p>' . esc_html($error) . '</p></div>';
@@ -152,14 +201,18 @@ function smo_social_init() {
             });
         } else {
             foreach ($errors as $error) {
-                echo "Error: " . $error . "\n";
+                echo "Error: " . esc_html($error) . "\n";
             }
         }
         return;
     }
     
+    if (smosocial_is_wordpress()) {
+        \SMOSocial\Admin\AutoShare::register();
+    }
+
     // Fast-path for public frontend visitor requests: zero DB queries & lazy REST-only boot.
-    $is_wp_backend = !smo_social_is_wordpress()
+    $is_wp_backend = !smosocial_is_wordpress()
         || (function_exists('is_admin') && is_admin())
         || (function_exists('wp_doing_ajax') && wp_doing_ajax())
         || (function_exists('wp_doing_cron') && wp_doing_cron())
@@ -171,31 +224,31 @@ function smo_social_init() {
         add_action('rest_api_init', function () {
             if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php')) {
                 require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php';
-                if (class_exists('SMO_Social\\Integrations\\IntegrationActivator')) {
-                    \SMO_Social\Integrations\IntegrationActivator::init();
+                if (class_exists('SMOSocial\\Integrations\\IntegrationActivator')) {
+                    \SMOSocial\Integrations\IntegrationActivator::init();
                 }
             }
-            if (class_exists('SMO_Social\\API\\API')) {
-                new \SMO_Social\API\API();
+            if (class_exists('SMOSocial\\API\\API')) {
+                new \SMOSocial\API\API();
             }
             if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php')) {
                 require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php';
-                if (class_exists('SMO_Social\\RealTime\\RealTimeManager')) {
-                    $rt = new \SMO_Social\RealTime\RealTimeManager();
+                if (class_exists('SMOSocial\\RealTime\\RealTimeManager')) {
+                    $rt = new \SMOSocial\RealTime\RealTimeManager();
                     $rt->initialize();
                     $rt->register_compatibility_routes();
-                    $GLOBALS['smo_real_time_manager'] = $rt;
+                    $GLOBALS['smosocial_real_time_manager'] = $rt;
                 }
             }
         }, 5);
 
         // Opt-in frontend realtime scripts (no-op unless smo_social_enable_frontend_realtime filter is true)
         add_action('wp_enqueue_scripts', function () {
-            if (!apply_filters('smo_social_enable_frontend_realtime', false)) {
+            if (!apply_filters('smosocial_enable_frontend_realtime', false)) {
                 return;
             }
-            if (class_exists('SMO_Social\\Core\\Plugin')) {
-                $plugin = new \SMO_Social\Core\Plugin();
+            if (class_exists('SMOSocial\\Core\\Plugin')) {
+                $plugin = new \SMOSocial\Core\Plugin();
                 $plugin->enqueue_frontend_scripts();
             }
         });
@@ -214,19 +267,19 @@ function smo_social_init() {
             try {
                 require_once $file;
             } catch (Exception $e) {
-                error_log("SMO Social: Error loading security file: " . $file . " - " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Error loading security file: " . $file . " - " . $e->getMessage());
             }
         } else {
-            error_log("SMO Social: Missing security file: " . $file);
+            \SMOSocial\Core\Logger::error("SMO Social: Missing security file: " . $file);
         }
     }
     
     // Initialize security systems
-    if (class_exists('SMO_Social\\Security\\CSRFManager')) {
+    if (class_exists('SMOSocial\\Security\\CSRFManager')) {
         try {
-            \SMO_Social\Security\CSRFManager::init();
+            \SMOSocial\Security\CSRFManager::init();
         } catch (Exception $e) {
-            error_log("SMO Social: Error initializing CSRF Manager: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social: Error initializing CSRF Manager: " . $e->getMessage());
         }
     }
     
@@ -242,36 +295,29 @@ function smo_social_init() {
             try {
                 require_once $file;
             } catch (Exception $e) {
-                error_log("SMO Social: Error loading performance file: " . $file . " - " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Error loading performance file: " . $file . " - " . $e->getMessage());
             }
         }
     }
     
-    // Initialize Integration System
-    if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php')) {
-        try {
-            require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php';
-            if (class_exists('SMO_Social\\Integrations\\IntegrationActivator')) {
-                \SMO_Social\Integrations\IntegrationActivator::init();
-            }
-        } catch (Exception $e) {
-            error_log("SMO Social: Error initializing integration system: " . $e->getMessage());
-        }
+    $load_services = \SMOSocial\Core\Plugin::needs_services();
+    if ($load_services && class_exists('SMOSocial\Integrations\IntegrationActivator')) {
+        \SMOSocial\Integrations\IntegrationActivator::init();
     }
-    
+
     // Initialize core class with error handling
     if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Core/Plugin.php')) {
         try {
             require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/Core/Plugin.php';
-            if (class_exists('SMO_Social\\Core\\Plugin')) {
-                $plugin = new SMO_Social\Core\Plugin();
+            if (class_exists('SMOSocial\\Core\\Plugin')) {
+                $plugin = new SMOSocial\Core\Plugin();
                 $plugin->init();
             }
         } catch (Exception $e) {
-            error_log("SMO Social: Error initializing core plugin: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social: Error initializing core plugin: " . $e->getMessage());
             // In standalone mode, we can continue without full functionality
-            if (!smo_social_is_wordpress()) {
-                error_log("SMO Social: Continuing in limited standalone mode");
+            if (!smosocial_is_wordpress()) {
+                \SMOSocial\Core\Logger::error("SMO Social: Continuing in limited standalone mode");
             } else {
                 return;
             }
@@ -279,134 +325,134 @@ function smo_social_init() {
     }
     
     // Initialize Real-Time system (replaces WebSocket with REST API polling)
-    if (smo_social_is_wordpress()) {
+    if ($load_services && smosocial_is_wordpress()) {
         if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php')) {
             try {
                 require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php';
-                if (class_exists('SMO_Social\\RealTime\\RealTimeManager')) {
-                    $real_time_manager = new \SMO_Social\RealTime\RealTimeManager();
+                if (class_exists('SMOSocial\\RealTime\\RealTimeManager')) {
+                    $real_time_manager = new \SMOSocial\RealTime\RealTimeManager();
                     $real_time_manager->initialize();
                     
                     // Store instance globally for access
-                    $GLOBALS['smo_real_time_manager'] = $real_time_manager;
+                    $GLOBALS['smosocial_real_time_manager'] = $real_time_manager;
                     
-                    error_log("SMO Social: Real-Time system initialized successfully");
+
                 }
             } catch (Exception $e) {
-                error_log("SMO Social: Error initializing Real-Time system: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Error initializing Real-Time system: " . $e->getMessage());
             }
         }
     }
     
     // Schedule AI optimizations if class exists
-    if (class_exists('SMO_Social\\Performance\\AI\\AIoptimizations')) {
+    if ($load_services && !get_transient('smo_cron_checked') && class_exists('SMOSocial\\Performance\\AI\\AIoptimizations')) {
         try {
-            \SMO_Social\Performance\AI\AIoptimizations::schedule_ai_optimizations();
+            \SMOSocial\Performance\AI\AIoptimizations::schedule_ai_optimizations();
         } catch (Exception $e) {
-            error_log("SMO Social: Error scheduling AI optimizations: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social: Error scheduling AI optimizations: " . $e->getMessage());
         }
     }
 }
 
 // Hook initialization based on environment
-if (smo_social_is_wordpress()) {
+if (smosocial_is_wordpress()) {
     if (function_exists('add_action')) {
-        add_action('plugins_loaded', 'smo_social_init');
+        add_action('plugins_loaded', 'smosocial_init');
     }
 } else {
     // In standalone mode, initialize immediately
-    smo_social_init();
+    smosocial_init();
 }
 
 // Activation hook
-if (smo_social_is_wordpress()) {
-    register_activation_hook(__FILE__, 'smo_social_activate');
+if (smosocial_is_wordpress()) {
+    register_activation_hook(__FILE__, 'smosocial_activate');
 }
-function smo_social_activate() {
+function smosocial_activate() {
     // Capture any stray output so activation never emits "unexpected output"; log it for diagnosis.
     ob_start();
     try {
-        smo_social_activate_inner();
+        smosocial_activate_inner();
     } finally {
         $smo_stray_output = ob_get_clean();
         if ($smo_stray_output !== '' && $smo_stray_output !== false) {
-            error_log('SMO Social: suppressed ' . strlen($smo_stray_output) . ' chars of output during activation: ' . substr(wp_strip_all_tags($smo_stray_output), 0, 500));
+            \SMOSocial\Core\Logger::error('SMO Social: suppressed ' . strlen($smo_stray_output) . ' chars of output during activation: ' . substr(wp_strip_all_tags($smo_stray_output), 0, 500));
         }
     }
 }
 
-function smo_social_activate_inner() {
+function smosocial_activate_inner() {
     // Initialize Integration System
     if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php')) {
         require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php';
-        if (class_exists('SMO_Social\\Integrations\\IntegrationActivator')) {
-            \SMO_Social\Integrations\IntegrationActivator::activate();
+        if (class_exists('SMOSocial\\Integrations\\IntegrationActivator')) {
+            \SMOSocial\Integrations\IntegrationActivator::activate();
         }
     }
     
     // Run the activator for database setup and default options
     if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Core/Activator.php')) {
         require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/Core/Activator.php';
-        if (class_exists('SMO_Social\\Core\\Activator')) {
-            \SMO_Social\Core\Activator::activate();
+        if (class_exists('SMOSocial\\Core\\Activator')) {
+            \SMOSocial\Core\Activator::activate();
         }
     }
     
     // Initialize Real-Time system on activation
-    if (smo_social_is_wordpress()) {
+    if (smosocial_is_wordpress()) {
         if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php')) {
             try {
                 require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php';
-                if (class_exists('SMO_Social\\RealTime\\RealTimeManager')) {
-                    $real_time_manager = new \SMO_Social\RealTime\RealTimeManager();
+                if (class_exists('SMOSocial\\RealTime\\RealTimeManager')) {
+                    $real_time_manager = new \SMOSocial\RealTime\RealTimeManager();
                     $real_time_manager->initialize();
                 }
             } catch (Exception $e) {
-                error_log("SMO Social: Error initializing Real-Time system on activation: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Error initializing Real-Time system on activation: " . $e->getMessage());
             }
         }
     }
     
     // Log activation in standalone mode
-    if (!smo_social_is_wordpress()) {
-        error_log("SMO Social Plugin activated in standalone mode");
+    if (!smosocial_is_wordpress()) {
+        \SMOSocial\Core\Logger::error("SMO Social Plugin activated in standalone mode");
     }
 }
 
 // Run idempotent schema migration for existing installs after plugin updates.
-if (smo_social_is_wordpress() && function_exists('add_action')) {
+if (smosocial_is_wordpress() && function_exists('add_action')) {
     add_action('admin_init', function () {
-        if (class_exists('SMO_Social\\Core\\Activator')) {
-            \SMO_Social\Core\Activator::maybe_upgrade();
+        if (class_exists('SMOSocial\\Core\\Activator')) {
+            \SMOSocial\Core\Activator::maybe_upgrade();
         }
     });
 }
 
 // Deactivation hook
-if (smo_social_is_wordpress()) {
-    register_deactivation_hook(__FILE__, 'smo_social_deactivate');
+if (smosocial_is_wordpress()) {
+    register_deactivation_hook(__FILE__, 'smosocial_deactivate');
 }
-function smo_social_deactivate() {
+function smosocial_deactivate() {
     // Run the deactivator for cleanup
     if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Core/Deactivator.php')) {
         require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/Core/Deactivator.php';
-        if (class_exists('SMO_Social\\Core\\Deactivator')) {
-            \SMO_Social\Core\Deactivator::deactivate();
+        if (class_exists('SMOSocial\\Core\\Deactivator')) {
+            \SMOSocial\Core\Deactivator::deactivate();
         }
     }
     
     // Cleanup Real-Time system on deactivation
-    if (smo_social_is_wordpress() && isset($GLOBALS['smo_real_time_manager'])) {
+    if (smosocial_is_wordpress() && isset($GLOBALS['smosocial_real_time_manager'])) {
         try {
-            $GLOBALS['smo_real_time_manager']->cleanup_on_deactivation();
+            $GLOBALS['smosocial_real_time_manager']->cleanup_on_deactivation();
         } catch (Exception $e) {
-            error_log("SMO Social: Error cleaning up Real-Time system on deactivation: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social: Error cleaning up Real-Time system on deactivation: " . $e->getMessage());
         }
     }
     
     // Log deactivation in standalone mode
-    if (!smo_social_is_wordpress()) {
-        error_log("SMO Social Plugin deactivated in standalone mode");
+    if (!smosocial_is_wordpress()) {
+        \SMOSocial\Core\Logger::error("SMO Social Plugin deactivated in standalone mode");
     }
 }
 
@@ -414,7 +460,7 @@ function smo_social_deactivate() {
 
 
 // --- SMO-Social Greenfield Architecture Wiring (feature flag OFF by default) ---
-if (smo_social_is_wordpress()) {
+if (smosocial_is_wordpress()) {
     add_action('plugins_loaded', function () {
         if (!filter_var(get_option('smo_enable_greenfield', false), FILTER_VALIDATE_BOOLEAN)) {
             return;

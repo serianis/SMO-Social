@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
 require_once __DIR__ . '/../Core/CacheObjectPool.php';
 require_once __DIR__ . '/../Core/CacheConnectionCleanup.php';
@@ -22,32 +22,32 @@ class CacheManager {
     private $bounded_cache_manager = null;
 
     public function __construct() {
-        error_log('SMO Social CacheManager: Starting initialization');
+        \SMOSocial\Core\Logger::error('SMO Social CacheManager: Starting initialization');
 
         // Handle both WordPress and non-WordPress contexts
         if (function_exists('wp_upload_dir')) {
             $upload_dir = wp_upload_dir();
             $this->cache_dir = $upload_dir['basedir'] . '/smo-social/cache/';
             $this->default_ttl = \HOUR_IN_SECONDS * 6; // 6 hours
-            error_log('SMO Social CacheManager: Using WordPress upload dir: ' . $this->cache_dir);
+            \SMOSocial\Core\Logger::error('SMO Social CacheManager: Using WordPress upload dir: ' . $this->cache_dir);
         } else {
             // Non-WordPress context - use current directory
             $this->cache_dir = dirname(__FILE__) . '/../../cache/smo-social/cache/';
             $this->default_ttl = 21600; // 6 hours in seconds
-            error_log('SMO Social CacheManager: Using non-WordPress dir: ' . $this->cache_dir);
+            \SMOSocial\Core\Logger::error('SMO Social CacheManager: Using non-WordPress dir: ' . $this->cache_dir);
         }
 
         // Ensure cache directory exists
         if (!file_exists($this->cache_dir)) {
-            error_log('SMO Social CacheManager: Cache directory does not exist, creating: ' . $this->cache_dir);
+            \SMOSocial\Core\Logger::error('SMO Social CacheManager: Cache directory does not exist, creating: ' . $this->cache_dir);
             $result = $this->create_directory($this->cache_dir);
             if (!$result) {
-                error_log('SMO Social CacheManager: Failed to create cache directory: ' . $this->cache_dir);
+                \SMOSocial\Core\Logger::error('SMO Social CacheManager: Failed to create cache directory: ' . $this->cache_dir);
             } else {
-                error_log('SMO Social CacheManager: Successfully created cache directory');
+                \SMOSocial\Core\Logger::error('SMO Social CacheManager: Successfully created cache directory');
             }
         } else {
-            error_log('SMO Social CacheManager: Cache directory already exists');
+            \SMOSocial\Core\Logger::error('SMO Social CacheManager: Cache directory already exists');
         }
 
         // Initialize cache object pool
@@ -56,12 +56,12 @@ class CacheManager {
         // Initialize cache metadata stream with default configuration
         $this->batch_size = 1000;
         $this->max_memory_usage = 30; // MB
-        $this->cache_metadata_stream = new \SMO_Social\Core\CacheMetadataStream($this->batch_size, $this->max_memory_usage);
+        $this->cache_metadata_stream = new \SMOSocial\Core\CacheMetadataStream($this->batch_size, $this->max_memory_usage);
 
         // Initialize bounded cache manager
         $this->initialize_bounded_cache_manager();
 
-        error_log('SMO Social CacheManager: Initialization completed');
+        \SMOSocial\Core\Logger::error('SMO Social CacheManager: Initialization completed');
     }
 
     /**
@@ -93,7 +93,7 @@ class CacheManager {
                 $pool_size = max(5, min(50, intval($settings['cache_pool_size'])));
             }
 
-            $this->cache_object_pool = new \SMO_Social\Core\CacheObjectPool($pool_size);
+            $this->cache_object_pool = new \SMOSocial\Core\CacheObjectPool($pool_size);
         }
     }
 
@@ -116,7 +116,7 @@ class CacheManager {
                 $max_memory_usage = max(10, intval($settings['ai_cache']['max_memory_usage']));
             }
 
-            $this->bounded_cache_manager = new \SMO_Social\AI\BoundedCacheManager($max_cache_size, $max_memory_usage);
+            $this->bounded_cache_manager = new \SMOSocial\AI\BoundedCacheManager($max_cache_size, $max_memory_usage);
         }
     }
 
@@ -125,7 +125,7 @@ class CacheManager {
      */
     private function create_directory($dir) {
         if (!is_dir($dir)) {
-            return mkdir($dir, 0755, true);
+            return wp_mkdir_p($dir);
         }
         return true;
     }
@@ -176,7 +176,7 @@ class CacheManager {
 
         if ($cache_data['expires'] < time()) {
             // Cache expired
-            unlink($file_path);
+            wp_delete_file($file_path);
             $this->stats['misses']++;
             $this->stats['evictions']++;
             return false;
@@ -216,7 +216,7 @@ class CacheManager {
 
         if ($result === false) {
             if (function_exists('error_log')) {
-                error_log("SMO Social Cache: Failed to write cache file: $file_path");
+                \SMOSocial\Core\Logger::error("SMO Social Cache: Failed to write cache file: $file_path");
             }
             $this->stats['errors']++;
             return false;
@@ -233,7 +233,8 @@ class CacheManager {
         $file_path = $this->get_cache_file_path($key, $namespace);
 
         if (file_exists($file_path)) {
-            $result = unlink($file_path);
+            wp_delete_file($file_path);
+            $result = !file_exists($file_path);
             if ($result) {
                 $this->stats['deletes']++;
             }
@@ -264,7 +265,7 @@ class CacheManager {
         $deleted_count = 0;
         foreach ($files as $file) {
             if (is_file($file)) {
-                unlink($file);
+                wp_delete_file($file);
                 $deleted_count++;
             }
         }
@@ -303,7 +304,7 @@ class CacheManager {
             $this->stats['evictions'] += $result['processed'];
             return $result['processed'];
         } catch (\Exception $e) {
-            error_log('SMO AI Cache: Streaming cleanup failed, falling back to original method - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO AI Cache: Streaming cleanup failed, falling back to original method - ' . $e->getMessage());
 
             // Fallback to original method
             $files = glob($this->cache_dir . '**/*');
@@ -313,7 +314,7 @@ class CacheManager {
                 if (is_file($file)) {
                     $cache_data = $this->read_cache_file($file);
                     if ($cache_data !== false && $cache_data['expires'] < time()) {
-                        unlink($file);
+                        wp_delete_file($file);
                         $cleaned_count++;
                         $this->stats['evictions']++;
                     }
@@ -352,7 +353,7 @@ class CacheManager {
 
             return $stats;
         } catch (\Exception $e) {
-            error_log('SMO AI Cache: Streaming stats failed, falling back to original method - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO AI Cache: Streaming stats failed, falling back to original method - ' . $e->getMessage());
 
             // Fallback to original method
             $files = glob($this->cache_dir . '**/*');
@@ -519,7 +520,7 @@ class CacheManager {
 
         if ($cache_data === false || !isset($cache_data['data'], $cache_data['expires'])) {
             // Invalid cache file, delete it
-            unlink($file_path);
+            wp_delete_file($file_path);
             return false;
         }
 
@@ -799,7 +800,7 @@ public function get_cache_cleanup() {
     static $cleanup_instance = null;
 
     if ($cleanup_instance === null) {
-        $cleanup_instance = new \SMO_Social\Core\CacheConnectionCleanup();
+        $cleanup_instance = new \SMOSocial\Core\CacheConnectionCleanup();
     }
 
     return $cleanup_instance;
@@ -863,7 +864,7 @@ private function original_cleanup_expired() {
         $this->stats['evictions'] += $result['processed'];
         return $result['processed'];
     } catch (\Exception $e) {
-        error_log('SMO AI Cache: Streaming cleanup failed, falling back to original method - ' . $e->getMessage());
+        \SMOSocial\Core\Logger::error('SMO AI Cache: Streaming cleanup failed, falling back to original method - ' . $e->getMessage());
 
         // Fallback to original method
         $files = glob($this->cache_dir . '**/*');
@@ -873,7 +874,7 @@ private function original_cleanup_expired() {
             if (is_file($file)) {
                 $cache_data = $this->read_cache_file($file);
                 if ($cache_data !== false && $cache_data['expires'] < time()) {
-                    unlink($file);
+                    wp_delete_file($file);
                     $cleaned_count++;
                     $this->stats['evictions']++;
                 }

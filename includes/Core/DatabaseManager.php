@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
@@ -97,10 +97,10 @@ class DatabaseManager {
         $wpdb = self::getWPDB();
         
         if (!empty($params)) {
-            $query = $wpdb->prepare($query, $params);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $params);
         }
         
-        $result = $wpdb->query($query);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->execute($query);
         
         // Cache successful queries
         if ($cache_key && $result !== false) {
@@ -129,10 +129,10 @@ class DatabaseManager {
         $wpdb = self::getWPDB();
         
         if (!empty($params)) {
-            $query = $wpdb->prepare($query, $params);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $params);
         }
         
-        $result = $wpdb->get_row($query, $output);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->row($query, $output);
         
         // Cache successful queries
         if ($cache_key && $result !== null) {
@@ -161,10 +161,10 @@ class DatabaseManager {
         $wpdb = self::getWPDB();
         
         if (!empty($params)) {
-            $query = $wpdb->prepare($query, $params);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $params);
         }
         
-        $result = $wpdb->get_results($query, $output);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, $output);
         
         // Cache successful queries
         if ($cache_key && !empty($result)) {
@@ -194,10 +194,10 @@ class DatabaseManager {
         $wpdb = self::getWPDB();
         
         if (!empty($params)) {
-            $query = $wpdb->prepare($query, $params);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $params);
         }
         
-        $result = $wpdb->get_var($query, $xcol_offset, $yrow_offset);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->scalar($query, $xcol_offset, $yrow_offset);
         
         // Cache successful queries
         if ($cache_key && $result !== null) {
@@ -227,7 +227,7 @@ class DatabaseManager {
             }
         }
         
-        $result = $wpdb->insert($table_name, $data, $format);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, $data, $format);
         
         // Clear related cache
         if ($result) {
@@ -266,7 +266,7 @@ class DatabaseManager {
             }
         }
         
-        $result = $wpdb->update($table_name, $data, $where, $format, $where_format);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update($table_name, $data, $where, $format, $where_format);
         
         // Clear related cache
         if ($result !== false) {
@@ -295,7 +295,7 @@ class DatabaseManager {
             }
         }
         
-        $result = $wpdb->delete($table_name, $where, $where_format);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete($table_name, $where, $where_format);
         
         // Clear related cache
         if ($result !== false) {
@@ -366,7 +366,7 @@ class DatabaseManager {
             $table = self::getTableName($table, false);
         }
         
-        $result = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table));
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SHOW TABLES LIKE %s", [], $table);
         return $result === $table;
     }
     
@@ -382,10 +382,10 @@ class DatabaseManager {
         
         return [
             'rows' => self::getVar("SELECT COUNT(*) FROM {$table_name}"),
-            'size' => self::getVar($wpdb->prepare(
+            'size' => self::getVar(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
                 "SELECT ROUND(((data_length + index_length) / 1024 / 1024), 2) AS 'size_mb' 
                  FROM information_schema.TABLES 
-                 WHERE table_schema = %s AND table_name = %s",
+                 WHERE table_schema = %s AND table_name = %s", [],
                 DB_NAME,
                 $table_name
             ))
@@ -472,14 +472,14 @@ class DatabaseManager {
     public static function transaction($callback) {
         $wpdb = self::getWPDB();
         
-        $wpdb->query('START TRANSACTION');
+        \SMOSocial\Core\QueryStore::on($wpdb)->execute('START TRANSACTION');
         
         try {
             $result = $callback(self::getWPDB());
-            $wpdb->query('COMMIT');
+            \SMOSocial\Core\QueryStore::on($wpdb)->execute('COMMIT');
             return $result;
         } catch (\Exception $e) {
-            $wpdb->query('ROLLBACK');
+            \SMOSocial\Core\QueryStore::on($wpdb)->execute('ROLLBACK');
             return false;
         }
     }

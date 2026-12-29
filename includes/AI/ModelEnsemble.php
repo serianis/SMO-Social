@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * AI Model Ensemble Manager
@@ -127,7 +127,7 @@ class ModelEnsemble {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            error_log("ModelEnsemble optimization suggestions error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("ModelEnsemble optimization suggestions error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'suggestions' => []];
         }
     }
@@ -159,7 +159,7 @@ class ModelEnsemble {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            error_log("ModelEnsemble platform optimizations error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("ModelEnsemble platform optimizations error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'optimized_content' => $content];
         }
     }
@@ -191,7 +191,7 @@ class ModelEnsemble {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            error_log("ModelEnsemble trending optimizations error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("ModelEnsemble trending optimizations error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'optimized_content' => $content];
         }
     }
@@ -223,7 +223,7 @@ class ModelEnsemble {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            error_log("ModelEnsemble content adaptation error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("ModelEnsemble content adaptation error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'adapted_content' => $source_content];
         }
     }
@@ -255,7 +255,7 @@ class ModelEnsemble {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            error_log("ModelEnsemble algorithm optimization error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("ModelEnsemble algorithm optimization error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'optimized_content' => $content];
         }
     }
@@ -287,7 +287,7 @@ class ModelEnsemble {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            error_log("ModelEnsemble cross-platform timing error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("ModelEnsemble cross-platform timing error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'timing_strategy' => []];
         }
     }
@@ -319,7 +319,7 @@ class ModelEnsemble {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            error_log("ModelEnsemble platform compliance error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("ModelEnsemble platform compliance error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'compliance_score' => 0.5];
         }
     }

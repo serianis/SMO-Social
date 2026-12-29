@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -121,7 +121,7 @@ class ContentOptimizer {
      * @return array Content analysis
      */
     private function analyze_content($post, $platform_spec) {
-        $content = strip_tags($post->post_content);
+        $content = wp_strip_all_tags($post->post_content);
         $title = $post->post_title;
         $excerpt = $post->post_excerpt;
         
@@ -167,7 +167,7 @@ class ContentOptimizer {
      */
     private function generate_recommendations($post, $platform_spec) {
         $recommendations = array();
-        $content = strip_tags($post->post_content);
+        $content = wp_strip_all_tags($post->post_content);
         $max_chars = $platform_spec['capabilities']['max_chars'] ?? 280;
         
         // Content length recommendations
@@ -176,7 +176,8 @@ class ContentOptimizer {
                 'type' => 'warning',
                 'category' => 'content_length',
                 'message' => sprintf(
-                    \__('Content exceeds %s character limit (%d chars). Consider shortening or using a thread.', 'smo-social'),
+                    /* translators: 1: Platform, 2: character limit. */
+                        __('Content exceeds %1$s character limit (%2$d chars). Consider shortening or using a thread.', 'smo-social'),
                     $platform_spec['name'],
                     $max_chars
                 ),
@@ -197,7 +198,8 @@ class ContentOptimizer {
                 'type' => 'suggestion',
                 'category' => 'media',
                 'message' => sprintf(
-                    \__('%s posts with images get 2-3x more engagement. Consider adding a featured image.', 'smo-social'),
+                    /* translators: %s: Platform. */
+                        __('%s posts with images get 2-3x more engagement. Consider adding a featured image.', 'smo-social'),
                     $platform_spec['name']
                 ),
                 'priority' => 'medium'
@@ -214,7 +216,8 @@ class ContentOptimizer {
                 'type' => 'suggestion',
                 'category' => 'hashtags',
                 'message' => sprintf(
-                    \__('Add %d-%d relevant hashtags to increase discoverability on %s.', 'smo-social'),
+                    /* translators: 1: Minimum hashtags, 2: maximum hashtags, 3: platform. */
+                        __('Add %1$d-%2$d relevant hashtags to increase discoverability on %3$s.', 'smo-social'),
                     max(1, $optimal_hashtags - 2),
                     $optimal_hashtags + 2,
                     $platform_spec['name']
@@ -226,7 +229,8 @@ class ContentOptimizer {
                 'type' => 'warning',
                 'category' => 'hashtags',
                 'message' => sprintf(
-                    \__('Too many hashtags (%d). Optimal range is %d-%d for %s.', 'smo-social'),
+                    /* translators: 1: Hashtag count, 2: minimum hashtags, 3: maximum hashtags, 4: platform. */
+                        __('Too many hashtags (%1$d). Optimal range is %2$d-%3$d for %4$s.', 'smo-social'),
                     $tag_count,
                     max(1, $optimal_hashtags - 2),
                     $optimal_hashtags + 2,
@@ -277,7 +281,7 @@ class ContentOptimizer {
                 break;
                 
             case 'linkedin':
-                $content_length = \mb_strlen(strip_tags($post->post_content));
+                $content_length = \mb_strlen(wp_strip_all_tags($post->post_content));
                 if ($content_length < 150) {
                     $recommendations[] = array(
                         'type' => 'suggestion',
@@ -294,7 +298,8 @@ class ContentOptimizer {
                     $recommendations[] = array(
                         'type' => 'error',
                         'category' => 'media',
-                        'message' => sprintf(\__('%s requires video content.', 'smo-social'), $platform_spec['name']),
+                        'message' => sprintf(/* translators: %s: Platform. */
+                            __('%s requires video content.', 'smo-social'), $platform_spec['name']),
                         'priority' => 'critical'
                     );
                 }
@@ -329,7 +334,7 @@ class ContentOptimizer {
      * @return array Optimized content variations
      */
     private function generate_optimized_content($post, $platform_spec) {
-        $original_content = strip_tags($post->post_content);
+        $original_content = wp_strip_all_tags($post->post_content);
         $max_chars = $platform_spec['capabilities']['max_chars'] ?? 280;
         
         $variations = array();
@@ -437,7 +442,7 @@ class ContentOptimizer {
         }
         
         // AI-generated hashtags (using content analysis)
-        $content = strip_tags($post->post_content);
+        $content = wp_strip_all_tags($post->post_content);
         $ai_hashtags = $this->generate_ai_hashtags($content, $platform_spec);
         $suggestions = array_merge($suggestions, $ai_hashtags);
         
@@ -535,7 +540,7 @@ class ContentOptimizer {
         $score = 50; // Base score
         
         // Content length factor
-        $content_length = \mb_strlen(strip_tags($post->post_content));
+        $content_length = \mb_strlen(wp_strip_all_tags($post->post_content));
         $max_chars = $platform_spec['capabilities']['max_chars'] ?? 280;
         $optimal_length = $max_chars * 0.7;
         
@@ -601,14 +606,15 @@ class ContentOptimizer {
         $warnings = array();
         
         // Check content length
-        $content_length = \mb_strlen(strip_tags($post->post_content));
+        $content_length = \mb_strlen(wp_strip_all_tags($post->post_content));
         $max_chars = $platform_spec['capabilities']['max_chars'] ?? 280;
         
         if ($content_length > $max_chars) {
             $warnings[] = array(
                 'type' => 'content_truncation',
                 'severity' => 'high',
-                'message' => sprintf(\__('Content will be truncated by %d characters', 'smo-social'), $content_length - $max_chars)
+                'message' => sprintf(/* translators: %d: Number of characters removed. */
+                    __('Content will be truncated by %d characters', 'smo-social'), $content_length - $max_chars)
             );
         }
         
@@ -617,7 +623,8 @@ class ContentOptimizer {
             $warnings[] = array(
                 'type' => 'missing_media',
                 'severity' => 'critical',
-                'message' => sprintf(\__('%s requires media content', 'smo-social'), $platform_spec['name'])
+                'message' => sprintf(/* translators: %s: Platform. */
+                    __('%s requires media content', 'smo-social'), $platform_spec['name'])
             );
         }
         
@@ -693,7 +700,7 @@ class ContentOptimizer {
      * @return bool Has CTA
      */
     private function has_call_to_action($post) {
-        $content = strtolower(strip_tags($post->post_content));
+        $content = strtolower(wp_strip_all_tags($post->post_content));
         $cta_patterns = array('click', 'learn more', 'read more', 'check out', 'visit', 'download', 'subscribe', 'follow', 'share', 'comment', 'what do you think', '?');
         
         foreach ($cta_patterns as $pattern) {

@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Scheduling;
+namespace SMOSocial\Scheduling;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -20,9 +20,9 @@ class ActionScheduler {
     private $retry_delays = array(300, 900, 1800); // 5min, 15min, 30min
 
     public function __construct() {
-        $this->platform_manager = new \SMO_Social\Platforms\Manager();
-        $this->driver_engine = new \SMO_Social\Core\DriverEngine(array(), array(), 0);
-        $this->queue_manager = new \SMO_Social\Scheduling\QueueManager();
+        $this->platform_manager = new \SMOSocial\Platforms\Manager();
+        $this->driver_engine = new \SMOSocial\Core\DriverEngine(array(), array(), 0);
+        $this->queue_manager = new \SMOSocial\Scheduling\QueueManager();
         
         $this->init_hooks();
     }
@@ -150,7 +150,7 @@ class ActionScheduler {
             }
 
             // Create driver engine instance
-            $driver_engine = new \SMO_Social\Core\DriverEngine($driver_config, $credentials, $post_id);
+            $driver_engine = new \SMOSocial\Core\DriverEngine($driver_config, $credentials, $post_id);
 
             // Execute the social share
             $result = $driver_engine->publish();
@@ -312,7 +312,7 @@ class ActionScheduler {
      */
     private function is_time_in_future($time) {
         list($hours, $minutes) = explode(':', $time);
-        $target_time = mktime($hours, $minutes, 0, date('n'), date('j'), date('Y'));
+        $target_time = mktime($hours, $minutes, 0, gmdate('n'), gmdate('j'), gmdate('Y'));
         return $target_time > current_time('timestamp');
     }
 
@@ -330,9 +330,9 @@ class ActionScheduler {
         
         $current_timestamp = current_time('timestamp');
         $target_timestamp = mktime($target_hour, $target_min, 0, 
-                                 date('n'), 
-                                 $next_day ? date('j') + 1 : date('j'), 
-                                 date('Y'));
+                                 gmdate('n'), 
+                                 $next_day ? gmdate('j') + 1 : gmdate('j'), 
+                                 gmdate('Y'));
         
         return $target_timestamp - $current_timestamp;
     }
@@ -389,7 +389,7 @@ class ActionScheduler {
      * @return array|null Credentials array
      */
     private function get_platform_credentials($platform) {
-        $storage = new \SMO_Social\Security\TokenStorage($platform);
+        $storage = new \SMOSocial\Security\TokenStorage($platform);
         return $storage->get_tokens();
     }
 
@@ -451,7 +451,8 @@ class ActionScheduler {
         
         $post = get_post($post_id);
         $message = sprintf(
-            __('Successfully posted "%s" to %s', 'smo-social'),
+            /* translators: 1: Post title, 2: platform. */
+            __('Successfully posted "%1$s" to %2$s', 'smo-social'),
             $post->post_title,
             $platform
         );
@@ -473,7 +474,8 @@ class ActionScheduler {
         
         $post = get_post($post_id);
         $message = sprintf(
-            __('Failed to post "%s" to %s: %s', 'smo-social'),
+            /* translators: 1: Post title, 2: platform, 3: error message. */
+            __('Failed to post "%1$s" to %2$s: %3$s', 'smo-social'),
             $post->post_title,
             $platform,
             $error
@@ -491,7 +493,7 @@ class ActionScheduler {
     private function send_admin_notification($message, $type = 'info') {
         // Add to WordPress admin notices
         add_action('admin_notices', function() use ($message, $type) {
-            echo '<div class="notice notice-' . $type . ' is-dismissible">';
+            echo '<div class="notice notice-' . esc_html($type) . ' is-dismissible">';
             echo '<p>' . esc_html($message) . '</p>';
             echo '</div>';
         });

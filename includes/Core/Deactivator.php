@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -15,6 +15,9 @@ class Deactivator {
         return array(
             'smo_social_process_queue',
             'smo_process_queue',
+            'smo_ai_cache_optimization',
+            'smo_ai_cache_warming',
+            'smo_ai_statistics_collection',
             'smo_cleanup_failed_posts',
             'smo_check_post_schedules',
             'smo_auto_publish_cron',
@@ -39,6 +42,9 @@ class Deactivator {
     }
 
     public static function deactivate() {
+        if (function_exists('delete_transient')) {
+            delete_transient('smo_cron_checked');
+        }
         if (function_exists('wp_clear_scheduled_hook')) {
             foreach (self::get_cron_hooks() as $hook) {
                 wp_clear_scheduled_hook($hook);

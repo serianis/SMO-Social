@@ -7,7 +7,7 @@
  * @package SMO_Social
  */
 
-namespace SMO_Social\Features;
+namespace SMOSocial\Features;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -181,7 +181,10 @@ class URLShortener {
      * Shorten with TinyURL (no API key required)
      */
     private static function shorten_with_tinyurl($url, $options = array()) {
-        $response = wp_remote_get('https://tinyurl.com/api-create.php?url=' . urlencode($url), array(
+        $host = 'tinyurl.com';
+        $endpoint = add_query_arg('url', rawurlencode($url), 'https://' . $host . '/api-create.php');
+        $response = wp_safe_remote_get($endpoint, array(
+            'redirection' => 0,
             'timeout' => 15
         ));
         
@@ -189,7 +192,11 @@ class URLShortener {
             return $response;
         }
         
-        $short_url = wp_remote_retrieve_body($response);
+        $short_url = trim(wp_remote_retrieve_body($response));
+        if (wp_remote_retrieve_response_code($response) !== 200 ||
+            wp_parse_url($short_url, PHP_URL_HOST) !== $host || wp_parse_url($short_url, PHP_URL_SCHEME) !== 'https') {
+            return new \WP_Error('tinyurl_error', 'Invalid TinyURL API response');
+        }
         
         if (!empty($short_url) && filter_var($short_url, FILTER_VALIDATE_URL)) {
             return array(
@@ -211,7 +218,7 @@ class URLShortener {
         
         $table_name = $wpdb->prefix . 'smo_url_shorteners';
         
-        return $wpdb->insert(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'user_id' => get_current_user_id(),
@@ -234,18 +241,18 @@ class URLShortener {
         
         $table_name = $wpdb->prefix . 'smo_url_shorteners';
         
-        $query = $wpdb->prepare(
-            "SELECT * FROM $table_name WHERE original_url = %s",
+        $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE original_url = %s", [$table_name],
             $original_url
         );
         
         if ($provider) {
-            $query .= $wpdb->prepare(" AND provider = %s", $provider);
+            $query .= \SMOSocial\Core\QueryStore::on($wpdb)->bind(" AND provider = %s", [], $provider);
         }
         
         $query .= " ORDER BY created_at DESC LIMIT 1";
         
-        return $wpdb->get_row($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->row($query, ARRAY_A);
     }
     
     /**
@@ -261,15 +268,15 @@ class URLShortener {
         $table_name = $wpdb->prefix . 'smo_url_shorteners';
         
         if ($short_url) {
-            return $wpdb->get_row($wpdb->prepare(
-                "SELECT * FROM $table_name WHERE short_url = %s AND user_id = %d",
+            return \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+                "SELECT * FROM {{id}} WHERE short_url = %s AND user_id = %d", [$table_name],
                 $short_url,
                 $user_id
             ), ARRAY_A);
         }
         
-        return $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE user_id = %d ORDER BY created_at DESC LIMIT 50",
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d ORDER BY created_at DESC LIMIT 50", [$table_name],
             $user_id
         ), ARRAY_A);
     }
@@ -282,7 +289,7 @@ class URLShortener {
         
         $table_name = $wpdb->prefix . 'smo_url_shorteners';
         
-        return $wpdb->update(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             array('clicks' => $clicks),
             array('short_url' => $short_url),
@@ -300,16 +307,16 @@ class URLShortener {
         $table_name = $wpdb->prefix . 'smo_url_shorteners';
         $user_id = get_current_user_id();
         
-        $query = $wpdb->prepare(
-            "SELECT * FROM $table_name WHERE user_id = %d",
+        $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d", [$table_name],
             $user_id
         );
         
         if ($provider) {
-            $query .= $wpdb->prepare(" AND provider = %s", $provider);
+            $query .= \SMOSocial\Core\QueryStore::on($wpdb)->bind(" AND provider = %s", [], $provider);
         }
         
-        $urls = $wpdb->get_results($query, ARRAY_A);
+        $urls = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
         
         $synced = 0;
         

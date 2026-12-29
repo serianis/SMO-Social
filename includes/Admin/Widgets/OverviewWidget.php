@@ -5,7 +5,7 @@
  * Displays key statistics and quick metrics
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class OverviewWidget extends BaseWidget {
     /**
@@ -108,9 +108,9 @@ class OverviewWidget extends BaseWidget {
             $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
             // Get basic stats
-            $total_posts = $wpdb->get_var("SELECT COUNT(*) FROM $posts_table");
-            $scheduled_posts = $wpdb->get_var("SELECT COUNT(*) FROM $posts_table WHERE status = 'scheduled'");
-            $published_today = $wpdb->get_var("SELECT COUNT(*) FROM $posts_table WHERE status = 'published' AND DATE(created_at) = CURDATE()");
+            $total_posts = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$posts_table]);
+            $scheduled_posts = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'scheduled'", [$posts_table]);
+            $published_today = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'published' AND DATE(created_at) = CURDATE()", [$posts_table]);
 
             // Calculate engagement rate (mock data for now)
             $engagement_rate = 5.2;

@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -120,7 +120,7 @@ class CacheConnectionCleanup {
             // Check if cache object has required methods
             if (!method_exists($cache_object, 'get') || !method_exists($cache_object, 'set')) {
                 $this->health_stats['validation_failures']++;
-                error_log('SMO Social: Cache object validation failed - missing required methods');
+                \SMOSocial\Core\Logger::error('SMO Social: Cache object validation failed - missing required methods');
                 return false;
             }
 
@@ -133,7 +133,7 @@ class CacheConnectionCleanup {
 
             if (!$set_result) {
                 $this->health_stats['validation_failures']++;
-                error_log('SMO Social: Cache object validation failed - set operation failed');
+                \SMOSocial\Core\Logger::error('SMO Social: Cache object validation failed - set operation failed');
                 return false;
             }
 
@@ -142,7 +142,7 @@ class CacheConnectionCleanup {
 
             if ($get_result === false || !isset($get_result['valid']) || !$get_result['valid']) {
                 $this->health_stats['validation_failures']++;
-                error_log('SMO Social: Cache object validation failed - get operation failed');
+                \SMOSocial\Core\Logger::error('SMO Social: Cache object validation failed - get operation failed');
                 return false;
             }
 
@@ -152,7 +152,7 @@ class CacheConnectionCleanup {
             return true;
         } catch (\Exception $e) {
             $this->health_stats['validation_failures']++;
-            error_log('SMO Social: Cache object validation error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Cache object validation error - ' . $e->getMessage());
             return false;
         }
     }
@@ -314,7 +314,7 @@ class CacheConnectionCleanup {
             $this->health_stats['last_cleanup_time'] = time();
 
         } catch (\Exception $e) {
-            error_log('SMO Social: Cache object cleanup error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Cache object cleanup error - ' . $e->getMessage());
         }
 
         return $cleanup_count;
@@ -341,7 +341,7 @@ class CacheConnectionCleanup {
             $this->check_memory_based_cleanup();
 
         } catch (\Exception $e) {
-            error_log('SMO Social: Automatic cache cleanup error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Automatic cache cleanup error - ' . $e->getMessage());
         }
 
         return $cleanup_count;
@@ -354,7 +354,7 @@ class CacheConnectionCleanup {
         $current_memory = memory_get_usage(true) / (1024 * 1024);
 
         if ($current_memory > $this->config['memory_threshold']) {
-            error_log('SMO Social: High memory usage detected - ' . $current_memory . 'MB, performing aggressive cache cleanup');
+            \SMOSocial\Core\Logger::error('SMO Social: High memory usage detected - ' . $current_memory . 'MB, performing aggressive cache cleanup');
 
             // Clean up more cache objects when memory is high
             $this->cleanup_idle_cache_objects($this->config['max_cleanup_batch'] * 2);
@@ -489,7 +489,7 @@ class CacheConnectionCleanup {
             }
 
         } catch (\Exception $e) {
-            error_log('SMO Social: Cache object state monitoring error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Cache object state monitoring error - ' . $e->getMessage());
             $monitoring_results['unhealthy_cache_objects'] = $monitoring_results['monitored_cache_objects'];
         }
 
@@ -536,7 +536,7 @@ class CacheConnectionCleanup {
             }
 
         } catch (\Exception $e) {
-            error_log('SMO Social: Cache object health checking error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Cache object health checking error - ' . $e->getMessage());
         }
 
         return $health_results;
@@ -567,7 +567,7 @@ class CacheConnectionCleanup {
             $this->health_stats['last_cleanup_time'] = time();
 
         } catch (\Exception $e) {
-            error_log('SMO Social: Cleanup all cache objects error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Cleanup all cache objects error - ' . $e->getMessage());
         }
 
         return $cleanup_count;
@@ -591,7 +591,7 @@ class CacheConnectionCleanup {
                 $stats['pool_stats'] = $this->cache_object_pool->get_stats();
             }
         } catch (\Exception $e) {
-            error_log('SMO Social: Get cache object pool stats error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Get cache object pool stats error - ' . $e->getMessage());
         }
 
         return $stats;

@@ -5,7 +5,7 @@
  * Displays recent comments and engagement
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class CommentsWidget extends BaseWidget {
     /**

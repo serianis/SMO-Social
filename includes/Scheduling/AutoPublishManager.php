@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Scheduling;
+namespace SMOSocial\Scheduling;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -66,10 +66,10 @@ class AutoPublishManager {
             global $wpdb;
             $table_name = $wpdb->prefix . 'smo_auto_publish_content';
             
-            $existing = $wpdb->get_var($wpdb->prepare(
-                "SELECT id FROM $table_name WHERE post_id = %d AND status = 'pending'",
+            $existing = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT id FROM {{id}} WHERE post_id = %d AND status = 'pending'", [$table_name],
                 $post_id
-            ));
+            );
             
             if (!$existing) {
                 $this->add_to_auto_publish_queue($post_id, 'updated_post');
@@ -89,7 +89,7 @@ class AutoPublishManager {
         }
 
         // Debug: Log settings type and value
-        error_log("SMO Debug: should_auto_publish - settings type: " . gettype($settings) . ", value: " . print_r($settings, true));
+        
 
         if (empty($settings['enabled'])) {
             return false;
@@ -146,7 +146,7 @@ class AutoPublishManager {
         // Calculate publish date
         $publish_date = current_time('mysql');
         if ($settings['delay_minutes'] > 0) {
-            $publish_date = date('Y-m-d H:i:s', strtotime("+{$settings['delay_minutes']} minutes"));
+            $publish_date = gmdate('Y-m-d H:i:s', strtotime("+{$settings['delay_minutes']} minutes"));
         }
         
         // Prepare data
@@ -171,11 +171,11 @@ class AutoPublishManager {
         
         // Insert into queue
         $table_name = $wpdb->prefix . 'smo_auto_publish_content';
-        $result = $wpdb->insert($table_name, $data);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, $data);
         
         if ($result) {
             // Log activity
-            error_log("SMO Social: Added post $post_id to auto-publish queue");
+            \SMOSocial\Core\Logger::error("SMO Social: Added post $post_id to auto-publish queue");
             
             // Trigger immediate processing if delay is 0
             if ($settings['delay_minutes'] == 0) {
@@ -197,9 +197,9 @@ class AutoPublishManager {
         $excerpt = $post->post_excerpt ?: wp_trim_words($post->post_content, 30);
         
         // Remove HTML tags for social media
-        $content = strip_tags($content);
-        $title = strip_tags($title);
-        $excerpt = strip_tags($excerpt);
+        $content = wp_strip_all_tags($content);
+        $title = wp_strip_all_tags($title);
+        $excerpt = wp_strip_all_tags($excerpt);
         
         // Combine title and content
         $prepared_content = $title . "\n\n" . $excerpt;
@@ -221,14 +221,14 @@ class AutoPublishManager {
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
         
         // Get pending items ready to publish
-        $items = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $table_name 
+        $items = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
+            "SELECT * FROM {{id}} 
              WHERE status = 'pending' 
              AND publish_date <= %s
              ORDER BY priority DESC, publish_date ASC
-             LIMIT 10",
+             LIMIT 10", [$table_name],
             current_time('mysql')
-        ));
+        );
         
         foreach ($items as $item) {
             $this->process_auto_publish_item($item);
@@ -261,13 +261,13 @@ class AutoPublishManager {
             );
             
             // Insert scheduled post
-            $result = $wpdb->insert($posts_table, $post_data);
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($posts_table, $post_data);
             
             if ($result) {
                 $scheduled_post_id = $wpdb->insert_id;
                 
                 // Add platform association
-                $wpdb->insert(
+                \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                     $wpdb->prefix . 'smo_post_platforms',
                     array(
                         'post_id' => $scheduled_post_id,
@@ -277,7 +277,7 @@ class AutoPublishManager {
                 
                 // Add media if available
                 if ($item->featured_image_id) {
-                    $wpdb->insert(
+                    \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                         $wpdb->prefix . 'smo_post_media',
                         array(
                             'post_id' => $scheduled_post_id,
@@ -290,7 +290,7 @@ class AutoPublishManager {
         }
         
         // Mark auto-publish item as processed
-        $wpdb->update(
+        \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             array(
                 'status' => 'processed',
@@ -299,7 +299,7 @@ class AutoPublishManager {
             array('id' => $item->id)
         );
         
-        error_log("SMO Social: Processed auto-publish item {$item->id}");
+        \SMOSocial\Core\Logger::error("SMO Social: Processed auto-publish item {$item->id}");
     }
     
     /**
@@ -371,8 +371,8 @@ class AutoPublishManager {
         }
 
         // Debug: Log types
-        error_log("SMO Debug: update_settings - current_settings type: " . gettype($current_settings) . ", settings type: " . gettype($settings));
-        error_log("SMO Debug: update_settings - current_settings: " . print_r($current_settings, true) . ", settings: " . print_r($settings, true));
+        \SMOSocial\Core\Logger::error("SMO Debug: update_settings - current_settings type: " . gettype($current_settings) . ", settings type: " . gettype($settings));
+        
 
         $updated_settings = array_merge($current_settings, $settings);
 
@@ -389,14 +389,14 @@ class AutoPublishManager {
         
         $table_name = $wpdb->prefix . 'smo_auto_publish_content';
         
-        $stats = $wpdb->get_row(
-            "SELECT 
+        $stats = \SMOSocial\Core\QueryStore::on($wpdb)->row(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT 
                 COUNT(*) as total,
                 SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
                 SUM(CASE WHEN status = 'processed' THEN 1 ELSE 0 END) as processed,
                 SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed,
                 SUM(CASE WHEN status = 'pending' AND publish_date <= NOW() THEN 1 ELSE 0 END) as ready_to_publish
-            FROM $table_name",
+            FROM {{id}}", [$table_name]),
             ARRAY_A
         );
         
@@ -417,12 +417,12 @@ class AutoPublishManager {
         
         $table_name = $wpdb->prefix . 'smo_auto_publish_content';
         
-        $activities = $wpdb->get_results($wpdb->prepare(
+        $activities = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT apc.*, p.post_title, p.post_type 
-            FROM $table_name apc
-            LEFT JOIN {$wpdb->posts} p ON apc.post_id = p.ID
+            FROM {{id}} apc
+            LEFT JOIN {{id}} p ON apc.post_id = p.ID
             ORDER BY apc.created_at DESC
-            LIMIT %d",
+            LIMIT %d", [$table_name, $wpdb->posts],
             $limit
         ), ARRAY_A);
         
@@ -437,7 +437,7 @@ class AutoPublishManager {
         
         $table_name = $wpdb->prefix . 'smo_auto_publish_content';
         
-        $result = $wpdb->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $table_name,
             array('id' => $item_id),
             array('%d')
@@ -454,7 +454,7 @@ class AutoPublishManager {
         
         $table_name = $wpdb->prefix . 'smo_auto_publish_content';
         
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             array(
                 'status' => 'pending',

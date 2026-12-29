@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Analytics;
+namespace SMOSocial\Analytics;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -83,7 +83,7 @@ class Collector {
     private function cleanup_resources() {
         gc_collect_cycles();
         if (function_exists('error_log')) {
-            error_log('SMO Analytics Collector: Garbage collection completed. Current memory usage: ' . $this->current_memory_usage . 'MB');
+            \SMOSocial\Core\Logger::error('SMO Analytics Collector: Garbage collection completed. Current memory usage: ' . $this->current_memory_usage . 'MB');
         }
     }
 
@@ -98,7 +98,7 @@ class Collector {
 
         // Build query
         $table_name = $this->wpdb->prefix . 'smo_analytics';
-        $date_from = date('Y-m-d H:i:s', strtotime("-{$date_range} days"));
+        $date_from = gmdate('Y-m-d H:i:s', strtotime("-{$date_range} days"));
 
         $where_clause = "WHERE post_date >= %s";
         $query_params = array($date_from);
@@ -129,25 +129,25 @@ class Collector {
         }
 
         $table_name = $this->wpdb->prefix . 'smo_analytics';
-        $today = date('Y-m-d');
+        $today = gmdate('Y-m-d');
         
         // Get today's metrics
-        $today_stats = $this->wpdb->get_results($this->wpdb->prepare(
+        $today_stats = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound(
             "SELECT platform, metric_name, SUM(metric_value) as value 
-             FROM {$table_name} 
+             FROM {{id}} 
              WHERE DATE(post_date) = %s 
-             GROUP BY platform, metric_name",
+             GROUP BY platform, metric_name", [$table_name],
             $today
-        ));
+        );
 
         // Get recent activity (last 24 hours)
-        $recent_activity = $this->wpdb->get_results($this->wpdb->prepare(
-            "SELECT * FROM {$table_name} 
+        $recent_activity = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound(
+            "SELECT * FROM {{id}} 
              WHERE post_date >= %s 
              ORDER BY created_at DESC 
-             LIMIT 20",
-            date('Y-m-d H:i:s', strtotime('-24 hours'))
-        ));
+             LIMIT 20", [$table_name],
+            gmdate('Y-m-d H:i:s', strtotime('-24 hours'))
+        );
 
         $stats = array(
             'today' => $this->group_stats_by_platform($today_stats),
@@ -224,7 +224,7 @@ class Collector {
 
         // Insert each metric as a separate record
         foreach ($metrics as $metric_name => $metric_value) {
-            $this->wpdb->insert(
+            \SMOSocial\Core\QueryStore::on($this->wpdb)->insert(
                 $table_name,
                 array(
                     'post_id' => $post_id,
@@ -347,9 +347,7 @@ class Collector {
 
             $batch_params = array_merge($base_params, array($this->stream_batch_size, $offset));
 
-            $results = $this->wpdb->get_results(
-                $this->wpdb->prepare($query, $batch_params)
-            );
+            $results = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound($query, [], $batch_params);
 
             if (empty($results)) {
                 $has_more_data = false;
@@ -359,7 +357,7 @@ class Collector {
             // Process this batch
             foreach ($results as $result) {
                 $platform = $result->platform;
-                $date = date('Y-m-d', strtotime($result->post_date));
+                $date = gmdate('Y-m-d', strtotime($result->post_date));
 
                 // Initialize platform if not exists
                 if (!isset($platform_totals[$platform])) {
@@ -448,7 +446,7 @@ class Collector {
 
         foreach ($results as $result) {
             $platform = $result->platform;
-            $date = date('Y-m-d', strtotime($result->post_date));
+            $date = gmdate('Y-m-d', strtotime($result->post_date));
 
             // Initialize platform if not exists
             if (!isset($platform_totals[$platform])) {
@@ -578,14 +576,14 @@ class Collector {
     private function get_recent_posts_for_platform($platform, $limit = 50) {
         $table_name = $this->wpdb->prefix . 'smo_analytics';
         
-        return $this->wpdb->get_results($this->wpdb->prepare(
+        return \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound(
             "SELECT DISTINCT post_id, post_date 
-             FROM {$table_name} 
+             FROM {{id}} 
              WHERE platform = %s 
              ORDER BY post_date DESC 
-             LIMIT %d",
+             LIMIT %d", [$table_name],
             $platform, $limit
-        ));
+        );
     }
 
     /**
@@ -595,14 +593,14 @@ class Collector {
         $table_name = $this->wpdb->prefix . 'smo_analytics';
         
         // Update existing record or insert new one
-        $existing = $this->wpdb->get_row($this->wpdb->prepare(
-            "SELECT id FROM {$table_name} 
-             WHERE post_id = %d AND platform = %s AND metric_name = %s",
+        $existing = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowBound(
+            "SELECT id FROM {{id}} 
+             WHERE post_id = %d AND platform = %s AND metric_name = %s", [$table_name],
             $post_id, $platform, $metric_name
-        ));
+        );
 
         if ($existing) {
-            $this->wpdb->update(
+            \SMOSocial\Core\QueryStore::on($this->wpdb)->update(
                 $table_name,
                 array('metric_value' => $value, 'updated_at' => current_time('mysql')),
                 array('id' => $existing->id),
@@ -610,7 +608,7 @@ class Collector {
                 array('%d')
             );
         } else {
-            $this->wpdb->insert(
+            \SMOSocial\Core\QueryStore::on($this->wpdb)->insert(
                 $table_name,
                 array(
                     'post_id' => $post_id,

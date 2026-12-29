@@ -14,7 +14,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -65,7 +65,7 @@ class MediaLibraryManager
     /**
      * Add Media Library menu item
      */
-    public function add_media_library_menu()
+    public static function add_media_library_menu()
     {
         // Add to main SMO Social menu
         \add_submenu_page(
@@ -74,7 +74,7 @@ class MediaLibraryManager
             __('Media Library', 'smo-social'),
             'edit_posts',
             'smo-social-media-library',
-            array($this, 'render_media_library_page')
+            static function () { (new self())->render_media_library_page(); }
         );
     }
 
@@ -240,8 +240,8 @@ class MediaLibraryManager
                 case 'today':
                     $date_query = array(
                         array(
-                            'after' => date('Y-m-d 00:00:00'),
-                            'before' => date('Y-m-d 23:59:59'),
+                            'after' => gmdate('Y-m-d 00:00:00'),
+                            'before' => gmdate('Y-m-d 23:59:59'),
                             'inclusive' => true
                         )
                     );
@@ -250,7 +250,7 @@ class MediaLibraryManager
                 case 'week':
                     $date_query = array(
                         array(
-                            'after' => date('Y-m-d 00:00:00', strtotime('-7 days')),
+                            'after' => gmdate('Y-m-d 00:00:00', strtotime('-7 days')),
                             'before' => $current_time
                         )
                     );
@@ -259,7 +259,7 @@ class MediaLibraryManager
                 case 'month':
                     $date_query = array(
                         array(
-                            'after' => date('Y-m-01 00:00:00'),
+                            'after' => gmdate('Y-m-01 00:00:00'),
                             'before' => $current_time
                         )
                     );
@@ -268,7 +268,7 @@ class MediaLibraryManager
                 case '3months':
                     $date_query = array(
                         array(
-                            'after' => date('Y-m-d 00:00:00', strtotime('-3 months')),
+                            'after' => gmdate('Y-m-d 00:00:00', strtotime('-3 months')),
                             'before' => $current_time
                         )
                     );
@@ -277,7 +277,7 @@ class MediaLibraryManager
                 case 'year':
                     $date_query = array(
                         array(
-                            'after' => date('Y-01-01 00:00:00'),
+                            'after' => gmdate('Y-01-01 00:00:00'),
                             'before' => $current_time
                         )
                     );
@@ -428,7 +428,7 @@ class MediaLibraryManager
         if ($schedule_type === 'scheduled') {
             $scheduled_time = $sharing_options['scheduled_time'] ?? null;
         } elseif ($schedule_type === 'queue') {
-            $scheduled_time = date('Y-m-d H:i:s', strtotime('+1 hour'));
+            $scheduled_time = gmdate('Y-m-d H:i:s', strtotime('+1 hour'));
         }
 
         // Create scheduled posts for each platform
@@ -501,7 +501,7 @@ class MediaLibraryManager
         if ($schedule_type === 'scheduled') {
             $scheduled_time = $sharing_options['scheduled_time'] ?? null;
         } elseif ($schedule_type === 'queue') {
-            $scheduled_time = date('Y-m-d H:i:s', strtotime('+1 hour'));
+            $scheduled_time = gmdate('Y-m-d H:i:s', strtotime('+1 hour'));
         }
 
         // Create posts for each platform
@@ -546,8 +546,8 @@ class MediaLibraryManager
     private function schedule_post_for_platform($platform, $content, $media_urls, $scheduled_time, $options)
     {
         // Use the existing scheduler
-        if (class_exists('\SMO_Social\Scheduling\Scheduler')) {
-            $scheduler = new \SMO_Social\Scheduling\Scheduler();
+        if (class_exists('\SMOSocial\Scheduling\Scheduler')) {
+            $scheduler = new \SMOSocial\Scheduling\Scheduler();
 
             $post_options = array(
                 'media' => $media_urls,
@@ -571,7 +571,7 @@ class MediaLibraryManager
                     $post_title,
                     $content,
                     array($platform),
-                    date('Y-m-d H:i:s', strtotime('+1 minute')),
+                    gmdate('Y-m-d H:i:s', strtotime('+1 minute')),
                     $post_options
                 );
             }
@@ -634,10 +634,10 @@ class MediaLibraryManager
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_enhanced_templates';
-        $template = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE id = %d",
+        $template = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$table_name],
             $template_id
-        ));
+        );
 
         if ($template && !empty($template->content_template)) {
             // Simple template replacement - could be enhanced with more sophisticated templating
@@ -699,12 +699,12 @@ class MediaLibraryManager
 
         try {
             $filters = array(
-                'search' => sanitize_text_field($_POST['search'] ?? ''),
-                'date_range' => sanitize_text_field($_POST['date_range'] ?? ''),
-                'file_types' => array_map('sanitize_text_field', $_POST['file_types'] ?? array()),
-                'file_size' => sanitize_text_field($_POST['file_size'] ?? ''),
-                'dimensions' => array_map('sanitize_text_field', $_POST['dimensions'] ?? array()),
-                'sort_by' => sanitize_text_field($_POST['sort_by'] ?? 'date'),
+                'search' => sanitize_text_field(wp_unslash($_POST['search'] ?? '')),
+                'date_range' => sanitize_text_field(wp_unslash($_POST['date_range'] ?? '')),
+                'file_types' => array_map('sanitize_text_field', wp_unslash($_POST['file_types'] ?? array())),
+                'file_size' => sanitize_text_field(wp_unslash($_POST['file_size'] ?? '')),
+                'dimensions' => array_map('sanitize_text_field', wp_unslash($_POST['dimensions'] ?? array())),
+                'sort_by' => sanitize_text_field(wp_unslash($_POST['sort_by'] ?? 'date')),
                 'per_page' => intval($_POST['per_page'] ?? 24)
             );
 
@@ -736,14 +736,14 @@ class MediaLibraryManager
         try {
             $image_ids = array_map('intval', $_POST['image_ids'] ?? array());
             $sharing_options = array(
-                'content' => sanitize_textarea_field($_POST['content'] ?? ''),
-                'hashtags' => sanitize_text_field($_POST['hashtags'] ?? ''),
-                'platforms' => array_map('sanitize_text_field', $_POST['platforms'] ?? array()),
-                'sharing_method' => sanitize_text_field($_POST['sharing_method'] ?? 'individual'),
-                'schedule_type' => sanitize_text_field($_POST['schedule_type'] ?? 'now'),
-                'scheduled_time' => sanitize_text_field($_POST['scheduled_time'] ?? ''),
+                'content' => sanitize_textarea_field(wp_unslash($_POST['content'] ?? '')),
+                'hashtags' => sanitize_text_field(wp_unslash($_POST['hashtags'] ?? '')),
+                'platforms' => array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array())),
+                'sharing_method' => sanitize_text_field(wp_unslash($_POST['sharing_method'] ?? 'individual')),
+                'schedule_type' => sanitize_text_field(wp_unslash($_POST['schedule_type'] ?? 'now')),
+                'scheduled_time' => sanitize_text_field(wp_unslash($_POST['scheduled_time'] ?? '')),
                 'template_id' => intval($_POST['template_id'] ?? 0) ?: null,
-                'priority' => sanitize_text_field($_POST['priority'] ?? 'normal')
+                'priority' => sanitize_text_field(wp_unslash($_POST['priority'] ?? 'normal'))
             );
 
             $results = $this->share_selected_images($image_ids, $sharing_options);
@@ -767,10 +767,10 @@ class MediaLibraryManager
         }
 
         try {
-            $image_url = esc_url_raw($_POST['image_url'] ?? '');
-            $content = sanitize_textarea_field($_POST['content'] ?? '');
-            $hashtags = sanitize_text_field($_POST['hashtags'] ?? '');
-            $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
+            $image_url = esc_url_raw(wp_unslash($_POST['image_url'] ?? ''));
+            $content = sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
+            $hashtags = sanitize_text_field(wp_unslash($_POST['hashtags'] ?? ''));
+            $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
 
             $preview_content = $this->generate_preview($image_url, $content, $hashtags, $platforms);
 
@@ -793,7 +793,7 @@ class MediaLibraryManager
         }
 
         try {
-            $content = sanitize_textarea_field($_POST['content'] ?? '');
+            $content = sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
 
             if (empty($content)) {
                 wp_send_json_error('Content is required for hashtag generation');
@@ -852,8 +852,8 @@ class MediaLibraryManager
 
         try {
             $image_id = intval($_POST['image_id'] ?? 0);
-            $image_data = $_POST['image_data'] ?? '';
-            $filename = sanitize_file_name($_POST['filename'] ?? 'edited-image.jpg');
+            $image_data = sanitize_text_field(wp_unslash($_POST['image_data'] ?? ''));
+            $filename = sanitize_file_name(wp_unslash($_POST['filename'] ?? 'edited-image.jpg'));
 
             if (empty($image_data)) {
                 wp_send_json_error('No image data received');

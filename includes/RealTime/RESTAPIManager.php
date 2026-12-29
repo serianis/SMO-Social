@@ -4,7 +4,7 @@
  * Αντικαθιστά το WebSocket system με WordPress-native REST API polling
  */
 
-namespace SMO_Social\RealTime;
+namespace SMOSocial\RealTime;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -172,7 +172,6 @@ class RESTAPIManager {
         // Initialize polling manager
         $this->polling_manager->initialize();
         
-        error_log('SMO RealTime: REST API system initialized');
     }
 
     /**
@@ -375,7 +374,7 @@ class RESTAPIManager {
             'success' => true,
             'token' => $token,
             'user_id' => $user_id,
-            'expires' => date('Y-m-d H:i:s', time() + 3600) // 1 hour
+            'expires' => gmdate('Y-m-d H:i:s', time() + 3600) // 1 hour
         ];
     }
 
@@ -441,7 +440,7 @@ class RESTAPIManager {
         $this->data_manager->cleanup_old_data($this->config['max_data_age']);
         $this->polling_manager->cleanup_idle_sessions();
         
-        error_log('SMO RealTime: Cleanup completed');
+        \SMOSocial\Core\Logger::error('SMO RealTime: Cleanup completed');
     }
 
     /**

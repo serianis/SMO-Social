@@ -5,7 +5,7 @@
  * Αντικαθιστά το παλιό WebSocket system
  */
 
-namespace SMO_Social\RealTime;
+namespace SMOSocial\RealTime;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -64,7 +64,6 @@ class RealTimeManager {
         }
 
         if (!$this->config['enabled']) {
-            error_log('SMO RealTime: System disabled in configuration');
             return;
         }
 
@@ -79,10 +78,9 @@ class RealTimeManager {
 
             $this->initialized = true;
             
-            error_log('SMO RealTime: System initialized successfully with method: ' . $this->config['method']);
 
         } catch (\Exception $e) {
-            error_log('SMO RealTime: Initialization failed: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO RealTime: Initialization failed: ' . $e->getMessage());
             $this->config['enabled'] = false;
         }
     }
@@ -135,7 +133,7 @@ class RealTimeManager {
      */
     public function enqueue_scripts($hook = '') {
         // Frontend polling is opt-in: zero extra requests/queries on public pages by default.
-        if (!is_admin() && !apply_filters('smo_social_enable_frontend_realtime', false)) {
+        if (!is_admin() && !apply_filters('smosocial_enable_frontend_realtime', false)) {
             return;
         }
         // In wp-admin, load only on SMO Social screens so unrelated admin pages stay untouched.
@@ -317,7 +315,7 @@ class RealTimeManager {
         $this->config['enabled'] = (bool) $enabled;
         update_option('smo_realtime_config', $this->config);
         
-        error_log('SMO RealTime: System ' . ($enabled ? 'enabled' : 'disabled'));
+        \SMOSocial\Core\Logger::error('SMO RealTime: System ' . ($enabled ? 'enabled' : 'disabled'));
         
         return $this->config['enabled'];
     }
@@ -391,7 +389,7 @@ class RealTimeManager {
             $this->polling_manager->force_cleanup();
         }
         
-        error_log('SMO RealTime: Cleanup completed on deactivation');
+        \SMOSocial\Core\Logger::error('SMO RealTime: Cleanup completed on deactivation');
     }
 
     /**
@@ -401,7 +399,7 @@ class RealTimeManager {
         $this->initialized = false;
         $this->initialize();
         
-        error_log('SMO RealTime: System restarted');
+        \SMOSocial\Core\Logger::error('SMO RealTime: System restarted');
         
         return $this->initialized;
     }

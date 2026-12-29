@@ -4,7 +4,7 @@
  * Manages Google Drive, Dropbox, and Canva API configurations
  */
 
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -65,13 +65,13 @@ class APIIntegrationsSettings {
      * Display API settings page
      */
     public function display_api_settings_page() {
-        $google_drive = new \SMO_Social\Content\GoogleDriveIntegration();
-        $dropbox = new \SMO_Social\Content\DropboxIntegration();
-        $canva = new \SMO_Social\Content\CanvaIntegration();
+        $google_drive = new \SMOSocial\Content\GoogleDriveIntegration();
+        $dropbox = new \SMOSocial\Content\DropboxIntegration();
+        $canva = new \SMOSocial\Content\CanvaIntegration();
         
         ?>
         <div class="wrap smo-api-settings">
-            <h1><?php _e('API Integrations', 'smo-social'); ?></h1>
+            <h1><?php esc_html_e('API Integrations', 'smo-social'); ?></h1>
             
             <div class="smo-api-status-cards">
                 <!-- Google Drive Status -->
@@ -79,18 +79,18 @@ class APIIntegrationsSettings {
                     <div class="smo-api-header">
                         <h3>Google Drive</h3>
                         <span class="smo-status-indicator <?php echo $google_drive->is_connected() ? 'status-connected' : 'status-disconnected'; ?>">
-                            <?php echo $google_drive->is_connected() ? __('Connected', 'smo-social') : __('Not Connected', 'smo-social'); ?>
+                            <?php echo $google_drive->is_connected() ? esc_html__('Connected', 'smo-social') : esc_html__('Not Connected', 'smo-social'); ?>
                         </span>
                     </div>
                     <div class="smo-api-content">
-                        <p><?php _e('Import documents, spreadsheets, and media files from your Google Drive.', 'smo-social'); ?></p>
+                        <p><?php esc_html_e('Import documents, spreadsheets, and media files from your Google Drive.', 'smo-social'); ?></p>
                         <div class="smo-api-actions">
                             <?php if ($google_drive->is_connected()): ?>
-                                <button type="button" class="button" id="smo-gdrive-disconnect"><?php _e('Disconnect', 'smo-social'); ?></button>
+                                <button type="button" class="button" id="smo-gdrive-disconnect"><?php esc_html_e('Disconnect', 'smo-social'); ?></button>
                             <?php else: ?>
-                                <button type="button" class="button button-primary" id="smo-gdrive-connect"><?php _e('Connect Google Drive', 'smo-social'); ?></button>
+                                <button type="button" class="button button-primary" id="smo-gdrive-connect"><?php esc_html_e('Connect Google Drive', 'smo-social'); ?></button>
                             <?php endif; ?>
-                            <button type="button" class="button" id="smo-gdrive-test"><?php _e('Test Connection', 'smo-social'); ?></button>
+                            <button type="button" class="button" id="smo-gdrive-test"><?php esc_html_e('Test Connection', 'smo-social'); ?></button>
                         </div>
                     </div>
                 </div>
@@ -100,18 +100,18 @@ class APIIntegrationsSettings {
                     <div class="smo-api-header">
                         <h3>Dropbox</h3>
                         <span class="smo-status-indicator <?php echo $dropbox->is_connected() ? 'status-connected' : 'status-disconnected'; ?>">
-                            <?php echo $dropbox->is_connected() ? __('Connected', 'smo-social') : __('Not Connected', 'smo-social'); ?>
+                            <?php echo $dropbox->is_connected() ? esc_html__('Connected', 'smo-social') : esc_html__('Not Connected', 'smo-social'); ?>
                         </span>
                     </div>
                     <div class="smo-api-content">
-                        <p><?php _e('Sync files and folders from your Dropbox account.', 'smo-social'); ?></p>
+                        <p><?php esc_html_e('Sync files and folders from your Dropbox account.', 'smo-social'); ?></p>
                         <div class="smo-api-actions">
                             <?php if ($dropbox->is_connected()): ?>
-                                <button type="button" class="button" id="smo-dropbox-disconnect"><?php _e('Disconnect', 'smo-social'); ?></button>
+                                <button type="button" class="button" id="smo-dropbox-disconnect"><?php esc_html_e('Disconnect', 'smo-social'); ?></button>
                             <?php else: ?>
-                                <button type="button" class="button button-primary" id="smo-dropbox-connect"><?php _e('Connect Dropbox', 'smo-social'); ?></button>
+                                <button type="button" class="button button-primary" id="smo-dropbox-connect"><?php esc_html_e('Connect Dropbox', 'smo-social'); ?></button>
                             <?php endif; ?>
-                            <button type="button" class="button" id="smo-dropbox-test"><?php _e('Test Connection', 'smo-social'); ?></button>
+                            <button type="button" class="button" id="smo-dropbox-test"><?php esc_html_e('Test Connection', 'smo-social'); ?></button>
                         </div>
                     </div>
                 </div>
@@ -121,18 +121,18 @@ class APIIntegrationsSettings {
                     <div class="smo-api-header">
                         <h3>Canva</h3>
                         <span class="smo-status-indicator <?php echo $canva->is_connected() ? 'status-connected' : 'status-disconnected'; ?>">
-                            <?php echo $canva->is_connected() ? __('Connected', 'smo-social') : __('Not Connected', 'smo-social'); ?>
+                            <?php echo $canva->is_connected() ? esc_html__('Connected', 'smo-social') : esc_html__('Not Connected', 'smo-social'); ?>
                         </span>
                     </div>
                     <div class="smo-api-content">
-                        <p><?php _e('Import your Canva designs and templates.', 'smo-social'); ?></p>
+                        <p><?php esc_html_e('Import your Canva designs and templates.', 'smo-social'); ?></p>
                         <div class="smo-api-actions">
                             <?php if ($canva->is_connected()): ?>
-                                <button type="button" class="button" id="smo-canva-disconnect"><?php _e('Disconnect', 'smo-social'); ?></button>
+                                <button type="button" class="button" id="smo-canva-disconnect"><?php esc_html_e('Disconnect', 'smo-social'); ?></button>
                             <?php else: ?>
-                                <button type="button" class="button button-primary" id="smo-canva-connect"><?php _e('Connect Canva', 'smo-social'); ?></button>
+                                <button type="button" class="button button-primary" id="smo-canva-connect"><?php esc_html_e('Connect Canva', 'smo-social'); ?></button>
                             <?php endif; ?>
-                            <button type="button" class="button" id="smo-canva-test"><?php _e('Test Connection', 'smo-social'); ?></button>
+                            <button type="button" class="button" id="smo-canva-test"><?php esc_html_e('Test Connection', 'smo-social'); ?></button>
                         </div>
                     </div>
                 </div>
@@ -140,7 +140,7 @@ class APIIntegrationsSettings {
             
             <!-- API Configuration Forms -->
             <div class="smo-api-config-section">
-                <h2><?php _e('API Configuration', 'smo-social'); ?></h2>
+                <h2><?php esc_html_e('API Configuration', 'smo-social'); ?></h2>
                 
                 <form method="post" action="options.php">
                     <?php settings_fields('smo_social_api_settings'); ?>
@@ -148,11 +148,11 @@ class APIIntegrationsSettings {
                     <div class="smo-config-grid">
                         <!-- Google Drive Configuration -->
                         <div class="smo-config-card">
-                            <h3><?php _e('Google Drive Configuration', 'smo-social'); ?></h3>
+                            <h3><?php esc_html_e('Google Drive Configuration', 'smo-social'); ?></h3>
                             <table class="form-table">
                                 <tr>
                                     <th scope="row">
-                                        <label for="smo_google_drive_client_id"><?php _e('Client ID', 'smo-social'); ?></label>
+                                        <label for="smo_google_drive_client_id"><?php esc_html_e('Client ID', 'smo-social'); ?></label>
                                     </th>
                                     <td>
                                         <input type="text" 
@@ -160,13 +160,13 @@ class APIIntegrationsSettings {
                                                name="smo_google_drive_client_id" 
                                                value="<?php echo esc_attr(get_option('smo_google_drive_client_id', '')); ?>" 
                                                class="regular-text" 
-                                               placeholder="<?php _e('Enter Google Drive Client ID', 'smo-social'); ?>" />
-                                        <p class="description"><?php _e('Get this from Google Cloud Console', 'smo-social'); ?></p>
+                                               placeholder="<?php esc_attr_e('Enter Google Drive Client ID', 'smo-social'); ?>" />
+                                        <p class="description"><?php esc_html_e('Get this from Google Cloud Console', 'smo-social'); ?></p>
                                     </td>
                                 </tr>
                                 <tr>
                                     <th scope="row">
-                                        <label for="smo_google_drive_client_secret"><?php _e('Client Secret', 'smo-social'); ?></label>
+                                        <label for="smo_google_drive_client_secret"><?php esc_html_e('Client Secret', 'smo-social'); ?></label>
                                     </th>
                                     <td>
                                         <input type="password" 
@@ -174,8 +174,8 @@ class APIIntegrationsSettings {
                                                name="smo_google_drive_client_secret" 
                                                value="<?php echo esc_attr(get_option('smo_google_drive_client_secret', '')); ?>" 
                                                class="regular-text" 
-                                               placeholder="<?php _e('Enter Google Drive Client Secret', 'smo-social'); ?>" />
-                                        <p class="description"><?php _e('Get this from Google Cloud Console', 'smo-social'); ?></p>
+                                               placeholder="<?php esc_attr_e('Enter Google Drive Client Secret', 'smo-social'); ?>" />
+                                        <p class="description"><?php esc_html_e('Get this from Google Cloud Console', 'smo-social'); ?></p>
                                     </td>
                                 </tr>
                             </table>
@@ -183,11 +183,11 @@ class APIIntegrationsSettings {
                         
                         <!-- Dropbox Configuration -->
                         <div class="smo-config-card">
-                            <h3><?php _e('Dropbox Configuration', 'smo-social'); ?></h3>
+                            <h3><?php esc_html_e('Dropbox Configuration', 'smo-social'); ?></h3>
                             <table class="form-table">
                                 <tr>
                                     <th scope="row">
-                                        <label for="smo_dropbox_client_id"><?php _e('App Key', 'smo-social'); ?></label>
+                                        <label for="smo_dropbox_client_id"><?php esc_html_e('App Key', 'smo-social'); ?></label>
                                     </th>
                                     <td>
                                         <input type="text" 
@@ -195,13 +195,13 @@ class APIIntegrationsSettings {
                                                name="smo_dropbox_client_id" 
                                                value="<?php echo esc_attr(get_option('smo_dropbox_client_id', '')); ?>" 
                                                class="regular-text" 
-                                               placeholder="<?php _e('Enter Dropbox App Key', 'smo-social'); ?>" />
-                                        <p class="description"><?php _e('Get this from Dropbox App Console', 'smo-social'); ?></p>
+                                               placeholder="<?php esc_attr_e('Enter Dropbox App Key', 'smo-social'); ?>" />
+                                        <p class="description"><?php esc_html_e('Get this from Dropbox App Console', 'smo-social'); ?></p>
                                     </td>
                                 </tr>
                                 <tr>
                                     <th scope="row">
-                                        <label for="smo_dropbox_client_secret"><?php _e('App Secret', 'smo-social'); ?></label>
+                                        <label for="smo_dropbox_client_secret"><?php esc_html_e('App Secret', 'smo-social'); ?></label>
                                     </th>
                                     <td>
                                         <input type="password" 
@@ -209,8 +209,8 @@ class APIIntegrationsSettings {
                                                name="smo_dropbox_client_secret" 
                                                value="<?php echo esc_attr(get_option('smo_dropbox_client_secret', '')); ?>" 
                                                class="regular-text" 
-                                               placeholder="<?php _e('Enter Dropbox App Secret', 'smo-social'); ?>" />
-                                        <p class="description"><?php _e('Get this from Dropbox App Console', 'smo-social'); ?></p>
+                                               placeholder="<?php esc_attr_e('Enter Dropbox App Secret', 'smo-social'); ?>" />
+                                        <p class="description"><?php esc_html_e('Get this from Dropbox App Console', 'smo-social'); ?></p>
                                     </td>
                                 </tr>
                             </table>
@@ -218,11 +218,11 @@ class APIIntegrationsSettings {
                         
                         <!-- Canva Configuration -->
                         <div class="smo-config-card">
-                            <h3><?php _e('Canva Configuration', 'smo-social'); ?></h3>
+                            <h3><?php esc_html_e('Canva Configuration', 'smo-social'); ?></h3>
                             <table class="form-table">
                                 <tr>
                                     <th scope="row">
-                                        <label for="smo_canva_api_key"><?php _e('API Key', 'smo-social'); ?></label>
+                                        <label for="smo_canva_api_key"><?php esc_html_e('API Key', 'smo-social'); ?></label>
                                     </th>
                                     <td>
                                         <input type="password" 
@@ -230,8 +230,8 @@ class APIIntegrationsSettings {
                                                name="smo_canva_api_key" 
                                                value="<?php echo esc_attr(get_option('smo_canva_api_key', '')); ?>" 
                                                class="regular-text" 
-                                               placeholder="<?php _e('Enter Canva API Key', 'smo-social'); ?>" />
-                                        <p class="description"><?php _e('Get this from Canva Developers', 'smo-social'); ?></p>
+                                               placeholder="<?php esc_attr_e('Enter Canva API Key', 'smo-social'); ?>" />
+                                        <p class="description"><?php esc_html_e('Get this from Canva Developers', 'smo-social'); ?></p>
                                     </td>
                                 </tr>
                             </table>
@@ -342,7 +342,7 @@ class APIIntegrationsSettings {
             $('#smo-gdrive-connect').on('click', function() {
                 $.post(ajaxurl, {
                     action: 'smo_google_drive_auth',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
                 }, function(response) {
                     if (response.success) {
                         window.location.href = response.data.auth_url;
@@ -356,7 +356,7 @@ class APIIntegrationsSettings {
             $('#smo-dropbox-connect').on('click', function() {
                 $.post(ajaxurl, {
                     action: 'smo_dropbox_auth',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
                 }, function(response) {
                     if (response.success) {
                         window.location.href = response.data.auth_url;
@@ -370,16 +370,16 @@ class APIIntegrationsSettings {
             $('#smo-canva-connect').on('click', function() {
                 var apiKey = $('#smo_canva_api_key').val();
                 if (!apiKey) {
-                    alert('<?php _e("Please enter your Canva API key first", "smo-social"); ?>');
+                    alert('<?php echo esc_js(__("Please enter your Canva API key first", "smo-social")); ?>');
                     return;
                 }
                 
                 $.post(ajaxurl, {
                     action: 'smo_canva_test_connection',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
                 }, function(response) {
                     if (response.success) {
-                        alert('<?php _e("Canva connected successfully!", "smo-social"); ?>');
+                        alert('<?php echo esc_js(__("Canva connected successfully!", "smo-social")); ?>');
                         location.reload();
                     } else {
                         alert('Error: ' + response.data);
@@ -390,17 +390,17 @@ class APIIntegrationsSettings {
             // Test connections
             $('#smo-gdrive-test, #smo-dropbox-test, #smo-canva-test').on('click', function() {
                 var button = $(this);
-                button.prop('disabled', true).text('<?php _e("Testing...", "smo-social"); ?>');
+                button.prop('disabled', true).text('<?php echo esc_js(__("Testing...", "smo-social")); ?>');
                 
                 setTimeout(function() {
-                    button.prop('disabled', false).text('<?php _e("Test Connection", "smo-social"); ?>');
-                    alert('<?php _e("Connection test completed", "smo-social"); ?>');
+                    button.prop('disabled', false).text('<?php echo esc_js(__("Test Connection", "smo-social")); ?>');
+                    alert('<?php echo esc_js(__("Connection test completed", "smo-social")); ?>');
                 }, 2000);
             });
             
             // Disconnect handlers
             $('#smo-gdrive-disconnect, #smo-dropbox-disconnect, #smo-canva-disconnect').on('click', function() {
-                if (confirm('<?php _e("Are you sure you want to disconnect this integration?", "smo-social"); ?>')) {
+                if (confirm('<?php echo esc_js(__("Are you sure you want to disconnect this integration?", "smo-social")); ?>')) {
                     location.reload();
                 }
             });

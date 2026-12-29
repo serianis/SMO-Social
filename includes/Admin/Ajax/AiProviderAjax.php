@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\Admin\Ajax;
+namespace SMOSocial\Admin\Ajax;
 
-use SMO_Social\AI\ProvidersConfig;
+use SMOSocial\AI\ProvidersConfig;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -49,7 +49,7 @@ class AiProviderAjax extends BaseAjaxHandler {
         $model = isset($_POST['model']) ? trim(sanitize_text_field(wp_unslash($_POST['model']))) : '';
 
         try {
-            $manager = new \SMO_Social\AI\Models\UniversalManager($provider_id);
+            $manager = new \SMOSocial\AI\Models\UniversalManager($provider_id);
             $overrides = [];
             if ($api_key !== '') {
                 $overrides['api_key'] = $api_key;
@@ -85,9 +85,11 @@ class AiProviderAjax extends BaseAjaxHandler {
                 'provider' => $provider_id,
                 'latency_ms' => $latency_ms,
                 'reply' => mb_substr($reply_preview, 0, 80)
-            ], sprintf(__('Connection verified (%d ms)', 'smo-social'), $latency_ms));
+            ], sprintf(/* translators: %d: Latency in milliseconds. */
+                __('Connection verified (%d ms)', 'smo-social'), $latency_ms));
         } catch (\Exception $e) {
-            $this->send_error(sprintf(__('Connection failed: %s', 'smo-social'), $e->getMessage()));
+            $this->send_error(sprintf(/* translators: %s: Connection error. */
+                __('Connection failed: %s', 'smo-social'), $e->getMessage()));
         }
     }
 
@@ -100,7 +102,7 @@ class AiProviderAjax extends BaseAjaxHandler {
             return;
         }
 
-        $config = isset($_POST['config']) ? $_POST['config'] : [];
+        $config = isset($this->fields['config']) ? map_deep((array) $this->fields['config'], 'sanitize_text_field') : [];
         if (empty($config)) {
              $this->send_error(__('Configuration data is missing', 'smo-social'));
              return;
@@ -118,7 +120,7 @@ class AiProviderAjax extends BaseAjaxHandler {
         update_option($option_name, $sanitized_config);
 
         // Also update specific options if defined in ProvidersConfig (legacy/bridge support)
-        if (class_exists('SMO_Social\AI\ProvidersConfig')) {
+        if (class_exists('SMOSocial\AI\ProvidersConfig')) {
             $provider_details = ProvidersConfig::get_provider($provider);
             if ($provider_details) {
                 // Update API Key option if defined
@@ -179,7 +181,7 @@ class AiProviderAjax extends BaseAjaxHandler {
         // Check for API key (most providers require this)
         // Also check specific option if config is empty
         $api_key = $provider_config['api_key'] ?? '';
-        if (empty($api_key) && class_exists('SMO_Social\AI\ProvidersConfig')) {
+        if (empty($api_key) && class_exists('SMOSocial\AI\ProvidersConfig')) {
              $provider_details = ProvidersConfig::get_provider($provider);
              if ($provider_details && !empty($provider_details['key_option'])) {
                  $api_key = get_option($provider_details['key_option']);
@@ -193,7 +195,7 @@ class AiProviderAjax extends BaseAjaxHandler {
         } else {
             // Some providers don't need keys (localhost)
             $needs_key = true;
-            if (class_exists('SMO_Social\AI\ProvidersConfig')) {
+            if (class_exists('SMOSocial\AI\ProvidersConfig')) {
                 $provider_details = ProvidersConfig::get_provider($provider);
                 if ($provider_details && isset($provider_details['requires_key']) && !$provider_details['requires_key']) {
                      $needs_key = false;
@@ -230,10 +232,10 @@ class AiProviderAjax extends BaseAjaxHandler {
         }
 
         // Helper to find validator if needed
-        $validator_exists = class_exists('\\SMO_Social\\Security\\APIKeyFormatValidator');
+        $validator_exists = class_exists('\\SMOSocial\\Security\\APIKeyFormatValidator');
         
         if ($validator_exists) {
-             $validator = new \SMO_Social\Security\APIKeyFormatValidator();
+             $validator = new \SMOSocial\Security\APIKeyFormatValidator();
              $validation_result = $validator->validate_key_format($api_key, $provider);
 
              if ($validation_result['valid']) {
@@ -279,7 +281,7 @@ class AiProviderAjax extends BaseAjaxHandler {
 
         // Get provider details from ProvidersConfig
         $provider_details = [];
-        if (class_exists('SMO_Social\AI\ProvidersConfig')) {
+        if (class_exists('SMOSocial\AI\ProvidersConfig')) {
             $provider_details = ProvidersConfig::get_provider($provider);
         }
 
@@ -340,7 +342,8 @@ class AiProviderAjax extends BaseAjaxHandler {
                 'value' => $url_value,
                 'required' => empty($default_url), // Required if no default
                 'placeholder' => $default_url ?: 'https://api.example.com/v1',
-                'description' => !empty($default_url) ? sprintf(__('Default: %s', 'smo-social'), $default_url) : ''
+                'description' => !empty($default_url) ? sprintf(/* translators: %s: Default URL. */
+                    __('Default: %s', 'smo-social'), $default_url) : ''
             ];
         }
 
@@ -447,7 +450,7 @@ class AiProviderAjax extends BaseAjaxHandler {
             <?php endforeach; ?>
 
             <div class="smo-config-actions">
-                 <button type="submit" class="button button-primary"><?php _e('Save Configuration', 'smo-social'); ?></button>
+                 <button type="submit" class="button button-primary"><?php esc_html_e('Save Configuration', 'smo-social'); ?></button>
             </div>
 
             <script>

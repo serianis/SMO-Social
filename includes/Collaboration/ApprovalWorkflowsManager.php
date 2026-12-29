@@ -4,14 +4,14 @@
  * Handles content approval processes and team collaboration
  */
 
-namespace SMO_Social\Collaboration;
+namespace SMOSocial\Collaboration;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * Approval Workflows Manager
@@ -66,10 +66,10 @@ class ApprovalWorkflowsManager {
         }
         
         // Check if post exists and is eligible for approval
-        $post = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['scheduled_posts']} WHERE id = %d",
+        $post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
-        ));
+        );
         
         if (!$post) {
             throw new \Exception('Post not found');
@@ -81,15 +81,15 @@ class ApprovalWorkflowsManager {
         }
         
         // Check if approval already exists
-        $existing = $wpdb->get_row($wpdb->prepare(
-            "SELECT id FROM {$this->table_names['approval_workflows']} 
-             WHERE post_id = %d AND status = 'pending'",
+        $existing = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT id FROM {{id}} 
+             WHERE post_id = %d AND status = 'pending'", [$this->table_names['approval_workflows']],
             $post_id
-        ));
+        );
         
         if ($existing) {
             // Update existing approval
-            $result = $wpdb->update(
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['approval_workflows'],
                 array(
                     'assigned_to' => $reviewer_id,
@@ -103,7 +103,7 @@ class ApprovalWorkflowsManager {
             );
         } else {
             // Create new approval workflow
-            $result = $wpdb->insert(
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $this->table_names['approval_workflows'],
                 array(
                     'post_id' => $post_id,
@@ -116,12 +116,12 @@ class ApprovalWorkflowsManager {
         }
         
         if ($result === false) {
-            throw new \Exception('Failed to assign reviewer: ' . $wpdb->last_error);
+            throw new \Exception('Failed to assign reviewer: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         // Update post status to indicate it needs approval
         if ($post->status !== 'pending_approval') {
-            $wpdb->update(
+            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['scheduled_posts'],
                 array('approval_status' => 'pending_approval'),
                 array('id' => $post_id),
@@ -155,18 +155,18 @@ class ApprovalWorkflowsManager {
         }
         
         // Get current approval workflow
-        $approval = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['approval_workflows']} 
-             WHERE post_id = %d AND status = 'pending'",
+        $approval = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} 
+             WHERE post_id = %d AND status = 'pending'", [$this->table_names['approval_workflows']],
             $post_id
-        ));
+        );
         
         if (!$approval) {
             throw new \Exception('No pending approval found for this post');
         }
         
         // Update approval status
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_names['approval_workflows'],
             array(
                 'status' => $status,
@@ -180,14 +180,14 @@ class ApprovalWorkflowsManager {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to update approval status: ' . $wpdb->last_error);
+            throw new \Exception('Failed to update approval status: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         // Update post approval status
         $post_approval_status = $status === 'approved' ? 'approved' : 
                                ($status === 'rejected' ? 'rejected' : 'pending_approval');
         
-        $wpdb->update(
+        \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_names['scheduled_posts'],
             array('approval_status' => $post_approval_status),
             array('id' => $post_id),
@@ -212,10 +212,10 @@ class ApprovalWorkflowsManager {
             return;
         }
         
-        $post = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['scheduled_posts']} WHERE id = %d",
+        $post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
-        ));
+        );
         
         if (!$post) {
             return;
@@ -249,7 +249,7 @@ class ApprovalWorkflowsManager {
                   AND upp.expires_at > NOW()
                   ORDER BY u.display_name";
         
-        return $wpdb->get_results($wpdb->prepare($query, $platform), ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $platform), ARRAY_A);
     }
     
     /**
@@ -261,11 +261,11 @@ class ApprovalWorkflowsManager {
         $workload = array();
         
         foreach ($reviewers as $reviewer) {
-            $pending_count = $wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM {$this->table_names['approval_workflows']} 
-                 WHERE assigned_to = %d AND status = 'pending'",
+            $pending_count = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT COUNT(*) FROM {{id}} 
+                 WHERE assigned_to = %d AND status = 'pending'", [$this->table_names['approval_workflows']],
                 $reviewer['user_id']
-            ));
+            );
             
             $workload[] = array(
                 'user_id' => $reviewer['user_id'],
@@ -335,10 +335,10 @@ class ApprovalWorkflowsManager {
                   ORDER BY aw.assigned_at ASC";
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -381,10 +381,10 @@ class ApprovalWorkflowsManager {
         $where_values[] = $filters['limit'] ?? 50;
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -399,30 +399,30 @@ class ApprovalWorkflowsManager {
         $where_values = $user_id ? array($user_id) : array();
         
         // Pending approvals
-        $pending_count = $wpdb->get_var(
-            "SELECT COUNT(*) FROM {$this->table_names['approval_workflows']} WHERE status = 'pending'",
+        $pending_count = \SMOSocial\Core\QueryStore::on($wpdb)->scalar(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT COUNT(*) FROM {{id}} WHERE status = 'pending'", [$this->table_names['approval_workflows']]),
             $where_values
         );
         
         // Approved this month
-        $approved_this_month = $wpdb->get_var(
-            "SELECT COUNT(*) FROM {$this->table_names['approval_workflows']} 
-             WHERE status = 'approved' AND reviewed_at >= DATE_SUB(NOW(), INTERVAL 1 MONTH)",
+        $approved_this_month = \SMOSocial\Core\QueryStore::on($wpdb)->scalar(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT COUNT(*) FROM {{id}} 
+             WHERE status = 'approved' AND reviewed_at >= DATE_SUB(NOW(), INTERVAL 1 MONTH)", [$this->table_names['approval_workflows']]),
             $where_values
         );
         
         // Average review time
-        $avg_review_time = $wpdb->get_var(
-            "SELECT AVG(TIMESTAMPDIFF(HOUR, assigned_at, reviewed_at)) 
-             FROM {$this->table_names['approval_workflows']} 
-             WHERE status != 'pending' AND reviewed_at IS NOT NULL",
+        $avg_review_time = \SMOSocial\Core\QueryStore::on($wpdb)->scalar(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT AVG(TIMESTAMPDIFF(HOUR, assigned_at, reviewed_at)) 
+             FROM {{id}} 
+             WHERE status != 'pending' AND reviewed_at IS NOT NULL", [$this->table_names['approval_workflows']]),
             array()
         );
         
         // Approval rate
-        $total_reviews = $wpdb->get_var(
-            "SELECT COUNT(*) FROM {$this->table_names['approval_workflows']} 
-             WHERE status != 'pending' AND reviewed_at IS NOT NULL",
+        $total_reviews = \SMOSocial\Core\QueryStore::on($wpdb)->scalar(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT COUNT(*) FROM {{id}} 
+             WHERE status != 'pending' AND reviewed_at IS NOT NULL", [$this->table_names['approval_workflows']]),
             array()
         );
         
@@ -460,11 +460,11 @@ class ApprovalWorkflowsManager {
     private function reviewer_can_review($reviewer_id, $platform) {
         global $wpdb;
         
-        $permission = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['user_platform_permissions']} 
-             WHERE user_id = %d AND platform = %s",
+        $permission = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} 
+             WHERE user_id = %d AND platform = %s", [$this->table_names['user_platform_permissions']],
             $reviewer_id, $platform
-        ));
+        );
         
         return $permission !== null;
     }
@@ -475,10 +475,10 @@ class ApprovalWorkflowsManager {
     private function send_assignment_notification($reviewer_id, $post_id, $auto_assign) {
         global $wpdb;
         
-        $post = $wpdb->get_row($wpdb->prepare(
-            "SELECT title, platform FROM {$this->table_names['scheduled_posts']} WHERE id = %d",
+        $post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT title, platform FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
-        ));
+        );
         
         $reviewer = get_userdata($reviewer_id);
         if (!$reviewer || !$post) {
@@ -509,13 +509,13 @@ class ApprovalWorkflowsManager {
     private function send_status_notification($post_id, $status, $comments) {
         global $wpdb;
         
-        $post = $wpdb->get_row($wpdb->prepare(
+        $post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT sp.title, sp.platform, sp.created_by, u.display_name as creator_name
-             FROM {$this->table_names['scheduled_posts']} sp
-             LEFT JOIN {$wpdb->prefix}users u ON sp.created_by = u.ID
-             WHERE sp.id = %d",
+             FROM {{id}} sp
+             LEFT JOIN {{id}} u ON sp.created_by = u.ID
+             WHERE sp.id = %d", [$this->table_names['scheduled_posts'], $wpdb->prefix . 'users'],
             $post_id
-        ));
+        );
         
         if (!$post || !$post->creator_name) {
             return;
@@ -554,15 +554,15 @@ class ApprovalWorkflowsManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $post_id = intval($_POST['post_id']);
-        $reviewer_id = intval($_POST['reviewer_id']);
+        $post_id = intval($_POST['post_id'] ?? 0);
+        $reviewer_id = intval($_POST['reviewer_id'] ?? 0);
         
         try {
             $this->assign_reviewer($post_id, $reviewer_id);
-            wp_send_json_success(__('Reviewer assigned successfully'));
+            wp_send_json_success(__('Reviewer assigned successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -574,16 +574,16 @@ class ApprovalWorkflowsManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $post_id = intval($_POST['post_id']);
-        $status = sanitize_text_field($_POST['status']);
-        $comments = wp_kses_post($_POST['comments'] ?? '');
+        $post_id = intval($_POST['post_id'] ?? 0);
+        $status = sanitize_text_field(wp_unslash($_POST['status'] ?? ''));
+        $comments = wp_kses_post(wp_unslash($_POST['comments'] ?? ''));
         
         try {
             $this->update_approval_status($post_id, $status, $comments);
-            wp_send_json_success(__('Approval status updated successfully'));
+            wp_send_json_success(__('Approval status updated successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -593,14 +593,14 @@ class ApprovalWorkflowsManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
             'assigned_to' => intval($_POST['assigned_to'] ?? 0),
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
-            'status' => sanitize_text_field($_POST['status'] ?? ''),
-            'priority' => sanitize_text_field($_POST['priority'] ?? '')
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
+            'status' => sanitize_text_field(wp_unslash($_POST['status'] ?? '')),
+            'priority' => sanitize_text_field(wp_unslash($_POST['priority'] ?? ''))
         );
         
         $queue = $this->get_approval_queue($filters);
@@ -611,13 +611,13 @@ class ApprovalWorkflowsManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
             'post_id' => intval($_POST['post_id'] ?? 0),
             'reviewed_by' => intval($_POST['reviewed_by'] ?? 0),
-            'status' => sanitize_text_field($_POST['status'] ?? ''),
+            'status' => sanitize_text_field(wp_unslash($_POST['status'] ?? '')),
             'limit' => intval($_POST['limit'] ?? 50)
         );
         
@@ -631,11 +631,11 @@ class ApprovalWorkflowsManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $post_ids = array_map('intval', $_POST['post_ids'] ?? array());
-        $reviewer_id = intval($_POST['reviewer_id']);
+        $reviewer_id = intval($_POST['reviewer_id'] ?? 0);
         
         $assigned_count = 0;
         foreach ($post_ids as $post_id) {
@@ -643,13 +643,14 @@ class ApprovalWorkflowsManager {
                 $this->assign_reviewer($post_id, $reviewer_id);
                 $assigned_count++;
             } catch (\Exception $e) {
-                error_log("SMO Social: Failed to assign reviewer to post {$post_id}: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Failed to assign reviewer to post {$post_id}: " . $e->getMessage());
             }
         }
         
         wp_send_json_success(array(
             'assigned_count' => $assigned_count,
-            'message' => sprintf(__('Successfully assigned reviewer to %d posts', 'smo-social'), $assigned_count)
+            'message' => sprintf(/* translators: %d: Post count. */
+                __('Successfully assigned reviewer to %d posts', 'smo-social'), $assigned_count)
         ));
     }
     
@@ -657,7 +658,7 @@ class ApprovalWorkflowsManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $user_id = intval($_POST['user_id'] ?? get_current_user_id());

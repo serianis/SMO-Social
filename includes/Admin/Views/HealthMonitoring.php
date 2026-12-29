@@ -9,15 +9,15 @@ if (!defined('ABSPATH')) {
 }
 
 // Use Common Layout
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_start('health-monitoring', __('Health Monitoring', 'smo-social'));
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_start('health-monitoring', __('Health Monitoring', 'smo-social'));
 }
 
 // Get platform manager and current health data
-$platform_manager = new \SMO_Social\Platforms\Manager();
-$platforms = $platform_manager->get_platforms();
-$health_data = array();
-$overall_health = array(
+$smosocial_platform_manager = new \SMOSocial\Platforms\Manager();
+$smosocial_platforms = $smosocial_platform_manager->get_platforms();
+$smosocial_health_data = array();
+$smosocial_overall_health = array(
     'healthy' => 0,
     'warning' => 0,
     'critical' => 0,
@@ -25,29 +25,29 @@ $overall_health = array(
 );
 
 // Get latest health data for each platform
-$sanitizer = '\SMO_Social\Admin\Helpers\ViewDataSanitizer';
-foreach ($platforms as $platform_slug => $platform) {
-    $health_cache_key = 'smo_health_status_' . $platform_slug;
-    $cached_health = get_transient($health_cache_key);
+$smosocial_sanitizer = '\SMOSocial\Admin\Helpers\ViewDataSanitizer';
+foreach ($smosocial_platforms as $smosocial_platform_slug => $smosocial_platform) {
+    $smosocial_health_cache_key = 'smo_health_status_' . $smosocial_platform_slug;
+    $smosocial_cached_health = get_transient($smosocial_health_cache_key);
     
-    if ($cached_health) {
-        $health_data[$platform_slug] = $cached_health;
-        $status = $sanitizer::safe_get($cached_health, 'status', 'unknown');
-        if (isset($overall_health[$status])) {
-            $overall_health[$status]++;
+    if ($smosocial_cached_health) {
+        $smosocial_health_data[$smosocial_platform_slug] = $smosocial_cached_health;
+        $status = $smosocial_sanitizer::safe_get($smosocial_cached_health, 'status', 'unknown');
+        if (isset($smosocial_overall_health[$status])) {
+            $smosocial_overall_health[$status]++;
         }
-        $overall_health['total']++;
+        $smosocial_overall_health['total']++;
     } else {
         // Trigger health check if no cached data
-        $platform->health_check();
-        $cached_health = get_transient($health_cache_key);
-        if ($cached_health) {
-            $health_data[$platform_slug] = $cached_health;
-            $status = $sanitizer::safe_get($cached_health, 'status', 'unknown');
-            if (isset($overall_health[$status])) {
-                $overall_health[$status]++;
+        $smosocial_platform->health_check();
+        $smosocial_cached_health = get_transient($smosocial_health_cache_key);
+        if ($smosocial_cached_health) {
+            $smosocial_health_data[$smosocial_platform_slug] = $smosocial_cached_health;
+            $status = $smosocial_sanitizer::safe_get($smosocial_cached_health, 'status', 'unknown');
+            if (isset($smosocial_overall_health[$status])) {
+                $smosocial_overall_health[$status]++;
             }
-            $overall_health['total']++;
+            $smosocial_overall_health['total']++;
         }
     }
 }
@@ -57,98 +57,98 @@ foreach ($platforms as $platform_slug => $platform) {
     
     <!-- Overall Health Summary -->
     <div class="smo-health-summary">
-        <h3><?php _e('Overall Platform Health', 'smo-social'); ?></h3>
+        <h3><?php esc_html_e('Overall Platform Health', 'smo-social'); ?></h3>
         <div class="smo-health-stats">
             <div class="smo-stat-card healthy">
-                <span class="smo-stat-number"><?php echo $overall_health['healthy']; ?></span>
-                <span class="smo-stat-label"><?php _e('Healthy', 'smo-social'); ?></span>
+                <span class="smo-stat-number"><?php echo esc_html($smosocial_overall_health['healthy']); ?></span>
+                <span class="smo-stat-label"><?php esc_html_e('Healthy', 'smo-social'); ?></span>
             </div>
             <div class="smo-stat-card warning">
-                <span class="smo-stat-number"><?php echo $overall_health['warning']; ?></span>
-                <span class="smo-stat-label"><?php _e('Warning', 'smo-social'); ?></span>
+                <span class="smo-stat-number"><?php echo esc_html($smosocial_overall_health['warning']); ?></span>
+                <span class="smo-stat-label"><?php esc_html_e('Warning', 'smo-social'); ?></span>
             </div>
             <div class="smo-stat-card critical">
-                <span class="smo-stat-number"><?php echo $overall_health['critical']; ?></span>
-                <span class="smo-stat-label"><?php _e('Critical', 'smo-social'); ?></span>
+                <span class="smo-stat-number"><?php echo esc_html($smosocial_overall_health['critical']); ?></span>
+                <span class="smo-stat-label"><?php esc_html_e('Critical', 'smo-social'); ?></span>
             </div>
             <div class="smo-stat-card total">
-                <span class="smo-stat-number"><?php echo $overall_health['total']; ?></span>
-                <span class="smo-stat-label"><?php _e('Total Platforms', 'smo-social'); ?></span>
+                <span class="smo-stat-number"><?php echo esc_html($smosocial_overall_health['total']); ?></span>
+                <span class="smo-stat-label"><?php esc_html_e('Total Platforms', 'smo-social'); ?></span>
             </div>
         </div>
     </div>
 
     <!-- Platform Health Details -->
     <div class="smo-platform-health-grid">
-        <?php foreach ($platforms as $platform_slug => $platform): ?>
+        <?php foreach ($smosocial_platforms as $smosocial_platform_slug => $smosocial_platform): ?>
             <?php 
-            $platform_health = $health_data[$platform_slug] ?? null;
-            $platform_name = $platform->get_name();
-            $platform_icon = $this->get_platform_icon($platform_slug);
+            $smosocial_platform_health = $smosocial_health_data[$smosocial_platform_slug] ?? null;
+            $smosocial_platform_name = $smosocial_platform->get_name();
+            $smosocial_platform_icon = $this->get_platform_icon($smosocial_platform_slug);
             ?>
             
-            <div class="smo-platform-health-card" data-platform="<?php echo esc_attr($platform_slug); ?>">
+            <div class="smo-platform-health-card" data-platform="<?php echo esc_attr($smosocial_platform_slug); ?>">
                 <div class="smo-platform-header">
                     <div class="smo-platform-info">
-                        <span class="smo-platform-icon"><?php echo $platform_icon; ?></span>
-                        <h4><?php echo esc_html($platform_name); ?></h4>
+                        <span class="smo-platform-icon"><?php echo esc_html($smosocial_platform_icon); ?></span>
+                        <h4><?php echo esc_html($smosocial_platform_name); ?></h4>
                     </div>
                     <div class="smo-platform-status">
-                        <?php if ($platform_health): ?>
+                        <?php if ($smosocial_platform_health): ?>
                                         <?php
-                                        $health_status = $sanitizer::safe_get($platform_health, 'status', 'unknown');
+                                        $smosocial_health_status = $smosocial_sanitizer::safe_get($smosocial_platform_health, 'status', 'unknown');
                                         ?>
-                                        <span class="smo-status-indicator status-<?php echo esc_attr($health_status); ?>">
-                                            <?php echo $this->get_status_icon($health_status); ?>
+                                        <span class="smo-status-indicator status-<?php echo esc_attr($smosocial_health_status); ?>">
+                                            <?php echo wp_kses_post($this->get_status_icon($smosocial_health_status)); ?>
                                         </span>
-                                        <span class="smo-status-text"><?php echo ucfirst($health_status); ?></span>
+                                        <span class="smo-status-text"><?php echo esc_html(ucfirst($smosocial_health_status)); ?></span>
                                     <?php else: ?>
                                         <span class="smo-status-indicator status-unknown">
                                             <span class="dashicons dashicons-clock"></span>
                                         </span>
-                                        <span class="smo-status-text"><?php _e('Checking...', 'smo-social'); ?></span>
+                                        <span class="smo-status-text"><?php esc_html_e('Checking...', 'smo-social'); ?></span>
                                     <?php endif; ?>
                     </div>
                 </div>
                 
-                <?php if ($platform_health): ?>
+                <?php if ($smosocial_platform_health): ?>
                     <?php
-                    $response_time = $sanitizer::safe_get($platform_health, 'response_time', 0);
-                    $last_check = $sanitizer::safe_get($platform_health, 'last_check', '');
-                    $summary = $sanitizer::safe_get($platform_health, 'summary', array());
-                    $critical_issues = $sanitizer::safe_get($summary, 'critical_issues', 0);
-                    $warnings = $sanitizer::safe_get($summary, 'warnings', 0);
-                    $total_issues = $critical_issues + $warnings;
+                    $smosocial_response_time = $smosocial_sanitizer::safe_get($smosocial_platform_health, 'response_time', 0);
+                    $smosocial_last_check = $smosocial_sanitizer::safe_get($smosocial_platform_health, 'last_check', '');
+                    $smosocial_summary = $smosocial_sanitizer::safe_get($smosocial_platform_health, 'summary', array());
+                    $smosocial_critical_issues = $smosocial_sanitizer::safe_get($smosocial_summary, 'critical_issues', 0);
+                    $smosocial_warnings = $smosocial_sanitizer::safe_get($smosocial_summary, 'warnings', 0);
+                    $smosocial_total_issues = $smosocial_critical_issues + $smosocial_warnings;
                     ?>
                     <div class="smo-platform-metrics">
                          <div class="smo-metric">
-                             <span class="smo-metric-label"><?php _e('Response Time', 'smo-social'); ?></span>
-                             <span class="smo-metric-value"><?php echo $response_time; ?>ms</span>
+                             <span class="smo-metric-label"><?php esc_html_e('Response Time', 'smo-social'); ?></span>
+                             <span class="smo-metric-value"><?php echo esc_html($smosocial_response_time); ?>ms</span>
                          </div>
                          <div class="smo-metric">
-                             <span class="smo-metric-label"><?php _e('Last Check', 'smo-social'); ?></span>
+                             <span class="smo-metric-label"><?php esc_html_e('Last Check', 'smo-social'); ?></span>
                              <span class="smo-metric-value">
-                                 <?php echo !empty($last_check) ? human_time_diff(strtotime($last_check)) . ' ago' : __('N/A', 'smo-social'); ?>
+                                 <?php echo !empty($smosocial_last_check) ? esc_html(human_time_diff(strtotime($smosocial_last_check))) . ' ago' : esc_html__('N/A', 'smo-social'); ?>
                              </span>
                          </div>
                          <div class="smo-metric">
-                             <span class="smo-metric-label"><?php _e('Issues', 'smo-social'); ?></span>
-                             <span class="smo-metric-value"><?php echo $total_issues; ?></span>
+                             <span class="smo-metric-label"><?php esc_html_e('Issues', 'smo-social'); ?></span>
+                             <span class="smo-metric-value"><?php echo esc_html($smosocial_total_issues); ?></span>
                          </div>
                      </div>
 
-                     <?php if ($critical_issues > 0 || $warnings > 0): ?>
+                     <?php if ($smosocial_critical_issues > 0 || $smosocial_warnings > 0): ?>
                          <div class="smo-platform-issues">
-                             <?php if ($critical_issues > 0): ?>
+                             <?php if ($smosocial_critical_issues > 0): ?>
                                  <div class="smo-issue critical">
-                                     <strong><?php _e('Critical Issues:', 'smo-social'); ?></strong>
-                                     <span><?php echo $critical_issues; ?></span>
+                                     <strong><?php esc_html_e('Critical Issues:', 'smo-social'); ?></strong>
+                                     <span><?php echo esc_html($smosocial_critical_issues); ?></span>
                                  </div>
                              <?php endif; ?>
-                             <?php if ($warnings > 0): ?>
+                             <?php if ($smosocial_warnings > 0): ?>
                                  <div class="smo-issue warning">
-                                     <strong><?php _e('Warnings:', 'smo-social'); ?></strong>
-                                     <span><?php echo $warnings; ?></span>
+                                     <strong><?php esc_html_e('Warnings:', 'smo-social'); ?></strong>
+                                     <span><?php echo esc_html($smosocial_warnings); ?></span>
                                  </div>
                              <?php endif; ?>
                          </div>
@@ -156,11 +156,11 @@ foreach ($platforms as $platform_slug => $platform) {
                 <?php endif; ?>
                 
                 <div class="smo-platform-actions">
-                    <button class="button smo-refresh-health" data-platform="<?php echo esc_attr($platform_slug); ?>">
-                        <?php _e('Refresh', 'smo-social'); ?>
+                    <button class="button smo-refresh-health" data-platform="<?php echo esc_attr($smosocial_platform_slug); ?>">
+                        <?php esc_html_e('Refresh', 'smo-social'); ?>
                     </button>
-                    <button class="button smo-view-details" data-platform="<?php echo esc_attr($platform_slug); ?>">
-                        <?php _e('Details', 'smo-social'); ?>
+                    <button class="button smo-view-details" data-platform="<?php echo esc_attr($smosocial_platform_slug); ?>">
+                        <?php esc_html_e('Details', 'smo-social'); ?>
                     </button>
                 </div>
             </div>
@@ -169,7 +169,7 @@ foreach ($platforms as $platform_slug => $platform) {
 
     <!-- Real-time Updates Notice -->
     <div class="smo-realtime-notice">
-        <p><?php _e('Health data automatically refreshes every 5 minutes. Click "Refresh" to update immediately.', 'smo-social'); ?></p>
+        <p><?php esc_html_e('Health data automatically refreshes every 5 minutes. Click "Refresh" to update immediately.', 'smo-social'); ?></p>
     </div>
 
 </div>
@@ -178,7 +178,7 @@ foreach ($platforms as $platform_slug => $platform) {
 <div id="smo-health-details-modal" class="smo-modal" style="display: none;">
     <div class="smo-modal-content">
         <div class="smo-modal-header">
-            <h3><?php _e('Platform Health Details', 'smo-social'); ?></h3>
+            <h3><?php esc_html_e('Platform Health Details', 'smo-social'); ?></h3>
             <span class="smo-modal-close">&times;</span>
         </div>
         <div class="smo-modal-body">
@@ -221,7 +221,7 @@ jQuery(document).ready(function($) {
             data: {
                 action: 'smo_refresh_platform_health',
                 platform: platform,
-                nonce: '<?php echo wp_create_nonce("smo_health_nonce"); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce("smo_health_nonce")); ?>'
             },
             success: function(response) {
                 if (response.success) {
@@ -245,7 +245,7 @@ jQuery(document).ready(function($) {
             data: {
                 action: 'smo_get_platform_health_details',
                 platform: platform,
-                nonce: '<?php echo wp_create_nonce("smo_health_nonce"); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce("smo_health_nonce")); ?>'
             },
             success: function(response) {
                 if (response.success) {
@@ -261,9 +261,9 @@ jQuery(document).ready(function($) {
 
 <?php
 // Helper methods for the view
-class HealthMonitoringViewHelper {
+class SMOSocialHealthMonitoringViewHelper {
     
-    public function get_platform_icon($platform_slug) {
+    public function get_platform_icon($smosocial_platform_slug) {
         $icons = array(
             'twitter' => '🐦',
             'facebook' => '📘',
@@ -277,7 +277,7 @@ class HealthMonitoringViewHelper {
             'whatsapp' => '💬'
         );
         
-        return $icons[$platform_slug] ?? '🌐';
+        return $icons[$smosocial_platform_slug] ?? '🌐';
     }
     
     public function get_status_icon($status) {
@@ -292,5 +292,5 @@ class HealthMonitoringViewHelper {
     }
 }
 
-$helper = new HealthMonitoringViewHelper();
+$smosocial_helper = new SMOSocialHealthMonitoringViewHelper();
 ?>

@@ -4,8 +4,7 @@ declare(strict_types=1);
 namespace SMOSocial\Greenfield\Adapters;
 
 use SMOSocial\Greenfield\PlatformAdapterInterface;
-use SMO_Social\Platforms\Platform;
-use RuntimeException;
+use SMOSocial\Platforms\Platform;
 
 class LegacyPlatformAdapter implements PlatformAdapterInterface {
     private Platform $legacyDriver;
@@ -40,6 +39,7 @@ class LegacyPlatformAdapter implements PlatformAdapterInterface {
             ? (is_array($response['error']) ? ($response['error']['message'] ?? json_encode($response['error'])) : $response['error'])
             : 'Unknown API error';
             
-        throw new RuntimeException("Failed to post to {$this->platformName}: {$errorMsg}");
+        $failure = AdapterFailure::fromProvider("Failed to post to {$this->platformName}: {$errorMsg}");
+        throw $failure;
     }
 }

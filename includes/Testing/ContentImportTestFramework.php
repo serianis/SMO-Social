@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 /**
  * Content Import Testing Framework
  */
-class SMOContentImportTester {
+class SMOSocialContentImportTester {
     
     /**
      * Test content import workflows
@@ -457,7 +457,7 @@ class SMOContentImportTester {
             
             $table_name = $wpdb->prefix . 'smo_imported_content';
             
-            $wpdb->insert(
+            \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $table_name,
                 [
                     'service_id' => $service_id,
@@ -705,38 +705,38 @@ class SMOContentImportTester {
 }
 
 // AJAX handler for content import tests
-add_action('wp_ajax_smo_test_content_imports', 'smo_handle_content_import_tests');
+add_action('wp_ajax_smo_test_content_imports', 'smosocial_handle_content_import_tests');
 
-function smo_handle_content_import_tests() {
+function smosocial_handle_content_import_tests() {
     check_ajax_referer('smo_content_import_tests', 'nonce');
     
     if (!current_user_can('manage_options')) {
         wp_send_json_error(['message' => 'Insufficient permissions']);
     }
 
-    $test_results = SMOContentImportTester::test_content_import_workflows();
+    $test_results = SMOSocialContentImportTester::test_content_import_workflows();
     wp_send_json_success($test_results);
 }
 
 /**
  * Add content import testing admin page
  */
-function smo_add_content_import_test_admin_page() {
+function smosocial_add_content_import_test_admin_page() {
     add_submenu_page(
         'smo-social',
         'Content Import Testing',
         '📦 Import Tests',
         'manage_options',
         'smo-content-import-tests',
-        'smo_render_content_import_test_page'
+        'smosocial_render_content_import_test_page'
     );
 }
-add_action('admin_menu', 'smo_add_content_import_test_admin_page');
+add_action('admin_menu', 'smosocial_add_content_import_test_admin_page');
 
 /**
  * Render content import testing page
  */
-function smo_render_content_import_test_page() {
+function smosocial_render_content_import_test_page() {
     ?>
     <div class="wrap">
         <h1>📦 SMO Social - Content Import Testing</h1>
@@ -776,7 +776,7 @@ function smo_render_content_import_test_page() {
             type: 'POST',
             data: {
                 action: 'smo_test_content_imports',
-                nonce: '<?php echo wp_create_nonce('smo_content_import_tests'); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce('smo_content_import_tests')); ?>'
             },
             success: function(response) {
                 if (response.success) {

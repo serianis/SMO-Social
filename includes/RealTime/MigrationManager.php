@@ -4,7 +4,7 @@
  * Βοηθά στη μετάβαση από WebSocket σε REST API polling
  */
 
-namespace SMO_Social\RealTime;
+namespace SMOSocial\RealTime;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -46,13 +46,13 @@ class MigrationManager {
                     'success' => true,
                     'result' => $result
                 ];
-                error_log("SMO Migration: {$step} completed successfully");
+                \SMOSocial\Core\Logger::error("SMO Migration: {$step} completed successfully");
             } catch (\Exception $e) {
                 $results[$step] = [
                     'success' => false,
                     'error' => $e->getMessage()
                 ];
-                error_log("SMO Migration: {$step} failed: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Migration: {$step} failed: " . $e->getMessage());
                 break;
             }
         }
@@ -152,7 +152,7 @@ class MigrationManager {
 
         // Save backup
         if (!empty($backup_data)) {
-            $backup_file = wp_upload_dir()['basedir'] . '/smo_websocket_migration_backup_' . date('Y-m-d_H-i-s') . '.json';
+            $backup_file = wp_upload_dir()['basedir'] . '/smo_websocket_migration_backup_' . gmdate('Y-m-d_H-i-s') . '.json';
             file_put_contents($backup_file, json_encode($backup_data, JSON_PRETTY_PRINT));
             $backup_data['backup_file'] = $backup_file;
         }
@@ -346,7 +346,8 @@ class MigrationManager {
         
         foreach ($files_to_remove as $file) {
             if (file_exists($file)) {
-                if (unlink($file)) {
+                wp_delete_file($file);
+                if (!file_exists($file)) {
                     $removed_files[] = $file;
                 }
             }
@@ -355,13 +356,7 @@ class MigrationManager {
         // Remove WebSocket directory if empty (but keep the core WebSocket classes)
         $websocket_dir = plugin_dir_path(__DIR__) . '../../includes/WebSocket/';
         if (is_dir($websocket_dir)) {
-            $files_in_dir = glob($websocket_dir . '*');
-            // Only remove if directory is truly empty or contains only legacy files
-            if (count($files_in_dir) === 0 ||
-                (count($files_in_dir) === 1 && strpos($files_in_dir[0], 'Legacy') !== false)) {
-                rmdir($websocket_dir);
-                $removed_files[] = $websocket_dir;
-            }
+            // Leave directory ownership and removal to the plugin upgrader.
         }
 
         return $removed_files;
@@ -409,7 +404,7 @@ class MigrationManager {
             }
         }
 
-        error_log('SMO Migration: Rollback completed');
+        \SMOSocial\Core\Logger::error('SMO Migration: Rollback completed');
         return true;
     }
 }

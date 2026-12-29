@@ -4,7 +4,7 @@
  * Διαχείριση των ρυθμίσεων του real-time system
  */
 
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -64,7 +64,7 @@ class RealTimeSettings {
             'smo_realtime_main',
             __('Real-Time Configuration', 'smo-social'),
             function() {
-                echo '<p>' . __('Configure the real-time system settings.', 'smo-social') . '</p>';
+                echo '<p>' . esc_html__('Configure the real-time system settings.', 'smo-social') . '</p>';
             },
             'smo_realtime_config'
         );
@@ -90,16 +90,21 @@ class RealTimeSettings {
      */
     public function handle_actions() {
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions', 'smo-social'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['smo_realtime_action'])) {
-            wp_redirect(admin_url('admin.php?page=' . $this->page_slug));
+            wp_safe_redirect(admin_url('admin.php?page=' . $this->page_slug));
             exit;
         }
 
-        $action = sanitize_text_field($_POST['smo_realtime_action']);
+        $action = sanitize_text_field(wp_unslash($_POST['smo_realtime_action']));
 
+        $allowed = ['migrate' => 'migration', 'rollback' => 'rollback', 'cleanup' => 'cleanup', 'test' => 'test'];
+        if (!isset($allowed[$action])) {
+            wp_die(esc_html__('Unknown action.', 'smo-social'));
+        }
+        check_admin_referer('smo_realtime_' . $allowed[$action]);
         switch ($action) {
             case 'migrate':
                 $this->handle_migration();
@@ -115,7 +120,7 @@ class RealTimeSettings {
                 break;
         }
 
-        wp_redirect(admin_url('admin.php?page=' . $this->page_slug));
+        wp_safe_redirect(admin_url('admin.php?page=' . $this->page_slug));
         exit;
     }
 
@@ -123,15 +128,15 @@ class RealTimeSettings {
      * Handle migration
      */
     private function handle_migration() {
-        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'smo_realtime_migration')) {
-            wp_die(__('Invalid nonce', 'smo-social'));
+        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'smo_realtime_migration')) {
+            wp_die(esc_html__('Invalid nonce', 'smo-social'));
         }
 
-        if (!class_exists('SMO_Social\\RealTime\\MigrationManager')) {
+        if (!class_exists('SMOSocial\\RealTime\\MigrationManager')) {
             require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/MigrationManager.php';
         }
 
-        $migration_manager = new \SMO_Social\RealTime\MigrationManager();
+        $migration_manager = new \SMOSocial\RealTime\MigrationManager();
         $results = $migration_manager->run_migration();
 
         // Store results for display
@@ -152,11 +157,13 @@ class RealTimeSettings {
 
             if ($error_count === 0) {
                 echo '<div class="notice notice-success is-dismissible">';
-                echo '<p>' . sprintf(__('Migration completed successfully! %d steps completed.', 'smo-social'), $success_count) . '</p>';
+                echo '<p>' . sprintf(/* translators: %d: Completed steps. */
+                    esc_html__('Migration completed successfully! %d steps completed.', 'smo-social'), esc_html($success_count)) . '</p>';
                 echo '</div>';
             } else {
                 echo '<div class="notice notice-error is-dismissible">';
-                echo '<p>' . sprintf(__('Migration completed with %d errors and %d successes.', 'smo-social'), $error_count, $success_count) . '</p>';
+                echo '<p>' . sprintf(/* translators: 1: Error count, 2: success count. */
+                    esc_html__('Migration completed with %1$d errors and %2$d successes.', 'smo-social'), esc_html($error_count), esc_html($success_count)) . '</p>';
                 echo '</div>';
             }
         });
@@ -166,20 +173,20 @@ class RealTimeSettings {
      * Handle rollback
      */
     private function handle_rollback() {
-        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'smo_realtime_rollback')) {
-            wp_die(__('Invalid nonce', 'smo-social'));
+        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'smo_realtime_rollback')) {
+            wp_die(esc_html__('Invalid nonce', 'smo-social'));
         }
 
-        if (!class_exists('SMO_Social\\RealTime\\MigrationManager')) {
+        if (!class_exists('SMOSocial\\RealTime\\MigrationManager')) {
             require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/MigrationManager.php';
         }
 
-        $migration_manager = new \SMO_Social\RealTime\MigrationManager();
+        $migration_manager = new \SMOSocial\RealTime\MigrationManager();
         $migration_manager->rollback_migration();
 
         add_action('admin_notices', function() {
             echo '<div class="notice notice-warning is-dismissible">';
-            echo '<p>' . __('Migration rolled back successfully. WebSocket system has been re-enabled.', 'smo-social') . '</p>';
+            echo '<p>' . esc_html__('Migration rolled back successfully. WebSocket system has been re-enabled.', 'smo-social') . '</p>';
             echo '</div>';
         });
     }
@@ -188,21 +195,22 @@ class RealTimeSettings {
      * Handle cleanup
      */
     private function handle_cleanup() {
-        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'smo_realtime_cleanup')) {
-            wp_die(__('Invalid nonce', 'smo-social'));
+        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'smo_realtime_cleanup')) {
+            wp_die(esc_html__('Invalid nonce', 'smo-social'));
         }
 
-        if (!class_exists('SMO_Social\\RealTime\\MigrationManager')) {
+        if (!class_exists('SMOSocial\\RealTime\\MigrationManager')) {
             require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/MigrationManager.php';
         }
 
-        $migration_manager = new \SMO_Social\RealTime\MigrationManager();
+        $migration_manager = new \SMOSocial\RealTime\MigrationManager();
         $removed_files = $migration_manager->cleanup_websocket_files();
 
         add_action('admin_notices', function() use ($removed_files) {
             if (!empty($removed_files)) {
                 echo '<div class="notice notice-success is-dismissible">';
-                echo '<p>' . sprintf(__('Cleanup completed. Removed %d files.', 'smo-social'), count($removed_files)) . '</p>';
+                echo '<p>' . sprintf(/* translators: %d: Removed file count. */
+                    esc_html__('Cleanup completed. Removed %d files.', 'smo-social'), count($removed_files)) . '</p>';
                 echo '<ul>';
                 foreach ($removed_files as $file) {
                     echo '<li>' . esc_html($file) . '</li>';
@@ -211,7 +219,7 @@ class RealTimeSettings {
                 echo '</div>';
             } else {
                 echo '<div class="notice notice-info is-dismissible">';
-                echo '<p>' . __('No WebSocket files found to remove.', 'smo-social') . '</p>';
+                echo '<p>' . esc_html__('No WebSocket files found to remove.', 'smo-social') . '</p>';
                 echo '</div>';
             }
         });
@@ -221,14 +229,14 @@ class RealTimeSettings {
      * Handle test
      */
     private function handle_test() {
-        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'smo_realtime_test')) {
-            wp_die(__('Invalid nonce', 'smo-social'));
+        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'smo_realtime_test')) {
+            wp_die(esc_html__('Invalid nonce', 'smo-social'));
         }
 
         // Test is handled in the view file
         add_action('admin_notices', function() {
             echo '<div class="notice notice-success is-dismissible">';
-            echo '<p>' . __('Test completed. Check results below.', 'smo-social') . '</p>';
+            echo '<p>' . esc_html__('Test completed. Check results below.', 'smo-social') . '</p>';
             echo '</div>';
         });
     }

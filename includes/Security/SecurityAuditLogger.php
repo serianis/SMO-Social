@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 /**
  * Security Audit Logger
@@ -91,7 +91,7 @@ class SecurityAuditLogger
         
         // Also log to error log for critical events
         if ($level === self::LOG_LEVEL_CRITICAL) {
-            error_log('SMO Social Security [CRITICAL]: ' . $message . ' - ' . json_encode($context));
+            \SMOSocial\Core\Logger::error('SMO Social Security [CRITICAL]: ' . $message . ' - ' . json_encode($context));
         }
         
         return $stored;
@@ -270,10 +270,10 @@ class SecurityAuditLogger
         $query_params[] = $offset;
         
         if (!empty($query_params)) {
-            $query = $wpdb->prepare($query, $query_params);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $query_params);
         }
         
-        return $wpdb->get_results($query, ARRAY_A) ?: [];
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A) ?: [];
     }
     
     /**
@@ -287,12 +287,12 @@ class SecurityAuditLogger
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_security_logs';
-        $cutoff_date = date('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $cutoff_date = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
-        $deleted = $wpdb->query($wpdb->prepare(
-            "DELETE FROM {$table_name} WHERE timestamp < %s",
+        $deleted = \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
+            "DELETE FROM {{id}} WHERE timestamp < %s", [$table_name],
             $cutoff_date
-        ));
+        );
         
         return (int) $deleted;
     }
@@ -308,44 +308,44 @@ class SecurityAuditLogger
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_security_logs';
-        $date_from = date('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $date_from = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         // Total events by type
-        $events_by_type = $wpdb->get_results($wpdb->prepare(
-            "SELECT event_type, COUNT(*) as count FROM {$table_name} 
+        $events_by_type = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT event_type, COUNT(*) as count FROM {{id}} 
              WHERE timestamp >= %s 
-             GROUP BY event_type ORDER BY count DESC",
+             GROUP BY event_type ORDER BY count DESC", [$table_name],
             $date_from
         ), ARRAY_A);
         
         // Events by level
-        $events_by_level = $wpdb->get_results($wpdb->prepare(
-            "SELECT level, COUNT(*) as count FROM {$table_name} 
+        $events_by_level = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT level, COUNT(*) as count FROM {{id}} 
              WHERE timestamp >= %s 
-             GROUP BY level ORDER BY count DESC",
+             GROUP BY level ORDER BY count DESC", [$table_name],
             $date_from
         ), ARRAY_A);
         
         // Top IP addresses
-        $top_ips = $wpdb->get_results($wpdb->prepare(
-            "SELECT ip_address, COUNT(*) as count FROM {$table_name} 
+        $top_ips = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT ip_address, COUNT(*) as count FROM {{id}} 
              WHERE timestamp >= %s 
-             GROUP BY ip_address ORDER BY count DESC LIMIT 10",
+             GROUP BY ip_address ORDER BY count DESC LIMIT 10", [$table_name],
             $date_from
         ), ARRAY_A);
         
         // Failed events (warnings and errors)
-        $failed_events = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$table_name} 
-             WHERE timestamp >= %s AND level IN ('warning', 'error', 'critical')",
+        $failed_events = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} 
+             WHERE timestamp >= %s AND level IN ('warning', 'error', 'critical')", [$table_name],
             $date_from
-        ));
+        );
         
         return [
-            'total_events' => $wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM {$table_name} WHERE timestamp >= %s",
+            'total_events' => \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT COUNT(*) FROM {{id}} WHERE timestamp >= %s", [$table_name],
                 $date_from
-            )),
+            ),
             'failed_events' => (int) $failed_events,
             'events_by_type' => $events_by_type ?: [],
             'events_by_level' => $events_by_level ?: [],
@@ -409,7 +409,7 @@ class SecurityAuditLogger
         }
         
         // Insert log entry
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             [
                 'timestamp' => $log_entry['timestamp'],
@@ -440,7 +440,7 @@ class SecurityAuditLogger
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_security_logs';
-        return $wpdb->get_var("SHOW TABLES LIKE '{$table_name}'") === $table_name;
+        return \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($table_name)) === $table_name;
     }
     
     /**
@@ -481,7 +481,7 @@ class SecurityAuditLogger
         
         foreach ($ip_keys as $key) {
             if (isset($_SERVER[$key]) && !empty($_SERVER[$key])) {
-                $ips = explode(',', $_SERVER[$key]);
+                $ips = explode(',', sanitize_text_field(wp_unslash($_SERVER[$key])));
                 $ip = trim($ips[0]);
                 if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
                     return $ip;
@@ -489,7 +489,7 @@ class SecurityAuditLogger
             }
         }
         
-        return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        return sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
     }
     
     /**
@@ -497,7 +497,7 @@ class SecurityAuditLogger
      */
     private static function getUserAgent(): string
     {
-        return $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+        return sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? 'unknown'));
     }
     
     /**

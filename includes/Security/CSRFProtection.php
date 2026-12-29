@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 class CSRFProtection {
     private $token_lifetime;
@@ -60,11 +60,18 @@ class CSRFProtection {
     public function get_form_token_field($action = '') {
         $token = $this->generate_token($action);
         
-        return '<input type="hidden" name="smo_csrf_token" value="' . esc_attr($token) . '">' .
+        return wp_nonce_field('smosocial_csrf_' . $action, 'smosocial_form_nonce', false, false) .
+               '<input type="hidden" name="smo_csrf_token" value="' . esc_attr($token) . '">' .
                '<input type="hidden" name="smo_csrf_action" value="' . esc_attr($action) . '">';
     }
     
     public function check_request_token() {
+        if (!isset($_POST['smosocial_form_nonce']) || !wp_verify_nonce(
+            sanitize_text_field(wp_unslash($_POST['smosocial_form_nonce'])),
+            'smosocial_csrf_' . sanitize_text_field(wp_unslash($_POST['smo_csrf_action'] ?? ''))
+        )) {
+            return ['valid' => false, 'error' => 'Invalid form nonce'];
+        }
         if (empty($_POST['smo_csrf_token']) || empty($_POST['smo_csrf_action'])) {
             return array(
                 'valid' => false,
@@ -72,8 +79,8 @@ class CSRFProtection {
             );
         }
         
-        $token = $_POST['smo_csrf_token'];
-        $action = $_POST['smo_csrf_action'];
+        $token = sanitize_text_field(wp_unslash($_POST['smo_csrf_token']));
+        $action = sanitize_text_field(wp_unslash($_POST['smo_csrf_action']));
         
         if (!$this->validate_token($token, $action)) {
             return array(
@@ -154,7 +161,7 @@ class CSRFProtection {
             'event_type' => $event_type,
             'details' => $details,
             'timestamp' => current_time('mysql'),
-            'ip' => $_SERVER['REMOTE_ADDR'] ?? 'unknown'
+            'ip' => sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? 'unknown'))
         );
         
         // Store in database if available
@@ -162,7 +169,7 @@ class CSRFProtection {
             global $wpdb;
             if ($wpdb) {
                 $table_name = $wpdb->prefix . 'smo_security_logs';
-                $wpdb->insert($table_name, $log_data);
+                \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, $log_data);
             }
         }
         

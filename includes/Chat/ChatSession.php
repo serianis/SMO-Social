@@ -1,9 +1,9 @@
 <?php
-namespace SMO_Social\Chat;
+namespace SMOSocial\Chat;
 
-use SMO_Social\AI\Manager as AIManager;
-use SMO_Social\Security\TokenStorage;
-use SMO_Social\Chat\DatabaseSchema;
+use SMOSocial\AI\Manager as AIManager;
+use SMOSocial\Security\TokenStorage;
+use SMOSocial\Chat\DatabaseSchema;
 
 /**
  * Chat Session Management
@@ -34,7 +34,7 @@ class ChatSession {
         
         $session_data = [
             'user_id' => $user_id,
-            'session_name' => $options['session_name'] ?? 'Chat Session ' . date('Y-m-d H:i:s'),
+            'session_name' => $options['session_name'] ?? 'Chat Session ' . gmdate('Y-m-d H:i:s'),
             'provider_id' => $options['provider_id'] ?? $this->get_default_provider_id(),
             'model_name' => $options['model_name'] ?? 'microsoft/DialoGPT-medium',
             'system_prompt' => $options['system_prompt'] ?? $this->get_default_system_prompt(),
@@ -52,7 +52,7 @@ class ChatSession {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to create chat session: ' . $this->db->last_error);
+            throw new \Exception('Failed to create chat session: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         $session_id = $this->db->insert_id;
@@ -327,7 +327,7 @@ class ChatSession {
      * Clean up old sessions
      */
     public function cleanup_old_sessions($days = 90) {
-        $cutoff_date = date('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $cutoff_date = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         $deleted_count = $this->db->query($this->db->prepare("
             UPDATE {$this->get_table_name('sessions')}
@@ -344,8 +344,8 @@ class ChatSession {
      */
     private function get_default_system_prompt() {
         // Check if WordPress documentation manager is available
-        if (class_exists('SMO_Social\WordPress\DocumentationManager')) {
-            $doc_manager = new \SMO_Social\WordPress\DocumentationManager();
+        if (class_exists('SMOSocial\WordPress\DocumentationManager')) {
+            $doc_manager = new \SMOSocial\WordPress\DocumentationManager();
             return $doc_manager->getEnhancedSystemPrompt('Chat interface');
         }
         
@@ -377,7 +377,7 @@ class ChatSession {
             'estimated_cost' => 0.000000,
             'cost_breakdown' => [],
             'remaining_quota' => 1000,
-            'quota_reset_date' => date('Y-m-d', strtotime('+1 month'))
+            'quota_reset_date' => gmdate('Y-m-d', strtotime('+1 month'))
         ];
     }
     

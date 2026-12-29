@@ -3,14 +3,14 @@
  * AI Provider Configuration Interface
  * Handles user-friendly configuration forms for all AI providers
  */
-class SMO_AI_Provider_Configurator {
+class SMOSOCIAL_AI_Provider_Configurator {
 
     private $marketplace;
     private $external_ai_configurator;
 
     public function __construct() {
-        $this->marketplace = new \SMO_Social\AI\ProviderMarketplace();
-        $this->external_ai_configurator = new \SMO_Social\AI\ExternalAIConfigurator();
+        $this->marketplace = new \SMOSocial\AI\ProviderMarketplace();
+        $this->external_ai_configurator = new \SMOSocial\AI\ExternalAIConfigurator();
     }
     
     public function render_configuration_interface($provider_key = '') {
@@ -36,15 +36,15 @@ class SMO_AI_Provider_Configurator {
         <div class="smo-ai-config-interface">
             <div class="config-header">
                 <div class="provider-breadcrumb">
-                    <a href="<?php echo admin_url('options-general.php?page=smo-ai-settings&tab=marketplace'); ?>" class="back-link">
+                    <a href="<?php echo esc_url(admin_url('options-general.php?page=smo-ai-settings&tab=marketplace')); ?>" class="back-link">
                         ← Back to Marketplace
                     </a>
                 </div>
                 <div class="provider-title">
-                    <div class="provider-icon"><?php echo $this->get_provider_icon($provider_key); ?></div>
+                    <div class="provider-icon"><?php echo wp_kses_post($this->get_provider_icon($provider_key)); ?></div>
                     <div>
-                        <h2>Configure <?php echo $provider['name']; ?></h2>
-                        <p class="provider-subtitle"><?php echo $provider['description']; ?></p>
+                        <h2>Configure <?php echo esc_html($provider['name']); ?></h2>
+                        <p class="provider-subtitle"><?php echo esc_html($provider['description']); ?></p>
                     </div>
                     <div class="config-status">
                         <?php if ($is_configured): ?>
@@ -82,7 +82,7 @@ class SMO_AI_Provider_Configurator {
                                         </button>
                                     </div>
                                     <div class="field-help">
-                                        <p>Get your API key from <a href="<?php echo $provider['signup_url']; ?>" target="_blank"><?php echo $provider['name']; ?></a></p>
+                                        <p>Get your API key from <a href="<?php echo esc_url($provider['signup_url']); ?>" target="_blank"><?php echo esc_attr($provider['name']); ?></a></p>
                                         <?php if ($provider_key === 'openrouter'): ?>
                                             <p><strong>OpenRouter:</strong> Sign up at <a href="https://openrouter.ai/" target="_blank">openrouter.ai</a> → API Keys → Create Key</p>
                                         <?php elseif ($provider_key === 'openai'): ?>
@@ -103,7 +103,7 @@ class SMO_AI_Provider_Configurator {
                                            value="<?php echo esc_attr($config['base_url'] ?? $provider['base_url']); ?>" 
                                            class="readonly-field" 
                                            readonly>
-                                    <p class="field-help">Auto-configured endpoint for <?php echo $provider['name']; ?></p>
+                                    <p class="field-help">Auto-configured endpoint for <?php echo esc_html($provider['name']); ?></p>
                                 </div>
                             </div>
                         </div>
@@ -132,7 +132,7 @@ class SMO_AI_Provider_Configurator {
                             <div class="model-recommendations">
                                 <h4>Recommended Settings for Selected Model</h4>
                                 <div id="model-settings">
-                                    <?php echo $this->get_model_recommendations($provider_key, $config['default_model'] ?? ''); ?>
+                                    <?php echo wp_kses_post($this->get_model_recommendations($provider_key, $config['default_model'] ?? '')); ?>
                                 </div>
                             </div>
                         </div>
@@ -218,7 +218,7 @@ class SMO_AI_Provider_Configurator {
                             <div class="usage-info">
                                 <h4>Provider Pricing Reference</h4>
                                 <div class="pricing-info">
-                                    <?php echo $this->get_pricing_info($provider_key); ?>
+                                    <?php echo wp_kses_post($this->get_pricing_info($provider_key)); ?>
                                 </div>
                             </div>
                         </div>
@@ -272,18 +272,18 @@ class SMO_AI_Provider_Configurator {
                     
                     <div class="action-group secondary">
                         <button type="button" class="button button-secondary test-connection-btn" 
-                                data-provider="<?php echo $provider_key; ?>">
+                                data-provider="<?php echo esc_attr($provider_key); ?>">
                             🔗 Test Connection
                         </button>
                         
                         <button type="button" class="button button-secondary sample-generation-btn" 
-                                data-provider="<?php echo $provider_key; ?>">
+                                data-provider="<?php echo esc_attr($provider_key); ?>">
                             ✨ Sample Generation
                         </button>
                         
                         <?php if ($is_configured): ?>
                         <button type="button" class="button button-secondary reset-config-btn" 
-                                data-provider="<?php echo $provider_key; ?>">
+                                data-provider="<?php echo esc_attr($provider_key); ?>">
                             🔄 Reset
                         </button>
                         <?php endif; ?>
@@ -791,7 +791,7 @@ class SMO_AI_Provider_Configurator {
         <div class="smo-ai-config-interface">
             <div class="config-header">
                 <div class="provider-breadcrumb">
-                    <a href="<?php echo admin_url('options-general.php?page=smo-ai-settings&tab=marketplace'); ?>" class="back-link">
+                    <a href="<?php echo esc_url(admin_url('options-general.php?page=smo-ai-settings&tab=marketplace')); ?>" class="back-link">
                         ← Back to Marketplace
                     </a>
                 </div>
@@ -917,7 +917,7 @@ class SMO_AI_Provider_Configurator {
                     <section class="config-section">
                         <h3>⚙️ Generation Parameters</h3>
                         <div class="section-content">
-                            <?php echo $this->render_parameter_fields($config); ?>
+                            <?php $this->render_parameter_fields($config); ?>
                         </div>
                     </section>
                 </div>
@@ -1074,7 +1074,7 @@ class SMO_AI_Provider_Configurator {
     }
     
     private function render_parameter_fields($config) {
-        return '
+        echo '
         <div class="parameters-grid">
             <div class="form-group">
                 <label for="max_tokens">Max Tokens</label>

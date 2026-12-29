@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * Real-time AI Processing Engine
@@ -155,8 +155,8 @@ class RealtimeProcessor {
 
     private function initialize_websocket() {
         // Initialize WebSocket connection for real-time updates
-        if (class_exists('\SMO_Social\WebSocket\WebSocketServerManager')) {
-            $this->websocket_manager = new \SMO_Social\WebSocket\WebSocketServerManager();
+        if (class_exists('\SMOSocial\WebSocket\WebSocketServerManager')) {
+            $this->websocket_manager = new \SMOSocial\WebSocket\WebSocketServerManager();
         }
     }
 
@@ -597,7 +597,7 @@ class RealtimeProcessor {
 
     private function get_real_time_metrics($content) {
         return [
-            'processing_time' => microtime(true) - $_SERVER['REQUEST_TIME_FLOAT'],
+            'processing_time' => microtime(true) - floatval($_SERVER['REQUEST_TIME_FLOAT'] ?? microtime(true)),
             'ai_confidence' => 0.85,
             'cache_hit' => false,
             'model_version' => 'enhanced-v2.1'

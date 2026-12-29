@@ -15,28 +15,28 @@ if (!defined('ABSPATH')) {
 }
 
 // Get users with SMO Social capabilities
-$users = $this->get_smo_users();
-$roles = $this->get_smo_roles();
-$current_user_id = get_current_user_id();
+$smosocial_users = $this->get_smo_users();
+$smosocial_roles = $this->get_smo_roles();
+$smosocial_current_user_id = get_current_user_id();
 
 // Get platforms for channel access
-$platforms = array();
+$smosocial_platforms = array();
 if (isset($this->platform_manager) && method_exists($this->platform_manager, 'get_connected_platforms')) {
-    $platforms = $this->platform_manager->get_connected_platforms();
+    $smosocial_platforms = $this->platform_manager->get_connected_platforms();
 }
-if (empty($platforms)) {
+if (empty($smosocial_platforms)) {
     // Fallback: get from database directly
     global $wpdb;
-    $platforms_table = $wpdb->prefix . 'smo_platforms';
-    $platforms_result = $wpdb->get_results("SELECT * FROM $platforms_table WHERE status = 'active'", ARRAY_A);
-    if ($platforms_result) {
-        $platforms = $platforms_result;
+    $smosocial_platforms_table = $wpdb->prefix . 'smo_platforms';
+    $smosocial_platforms_result = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE status = 'active'", [$smosocial_platforms_table]), ARRAY_A);
+    if ($smosocial_platforms_result) {
+        $smosocial_platforms = $smosocial_platforms_result;
     }
 }
 
 // Use Common Layout
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_start('users', __('User Management', 'smo-social'));
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_start('users', __('User Management', 'smo-social'));
 }
 ?>
 
@@ -45,16 +45,16 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         <div class="smo-header-content">
             <h1 class="smo-page-title">
                 <span class="smo-icon">👥</span>
-                <?php _e('User Management', 'smo-social'); ?>
+                <?php esc_html_e('User Management', 'smo-social'); ?>
             </h1>
             <p class="smo-page-subtitle">
-                <?php _e('Manage team members, permissions, and approval workflows', 'smo-social'); ?>
+                <?php esc_html_e('Manage team members, permissions, and approval workflows', 'smo-social'); ?>
             </p>
         </div>
         <div class="smo-header-actions">
             <button type="button" class="smo-btn smo-btn-primary" id="smo-invite-user">
                 <span class="dashicons dashicons-plus"></span>
-                <?php _e('Invite User', 'smo-social'); ?>
+                <?php esc_html_e('Invite User', 'smo-social'); ?>
             </button>
         </div>
     </div>
@@ -67,8 +67,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <span class="dashicons dashicons-groups"></span>
                 </div>
                 <div class="smo-stat-content">
-                    <h3 class="smo-stat-number"><?php echo count($users); ?></h3>
-                    <p class="smo-stat-label"><?php _e('Active Users', 'smo-social'); ?></p>
+                    <h3 class="smo-stat-number"><?php echo count($smosocial_users); ?></h3>
+                    <p class="smo-stat-label"><?php esc_html_e('Active Users', 'smo-social'); ?></p>
                     <span class="smo-stat-trend">👥 Team</span>
                 </div>
             </div>
@@ -78,9 +78,9 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <span class="dashicons dashicons-admin-users"></span>
                 </div>
                 <div class="smo-stat-content">
-                    <h3 class="smo-stat-number"><?php echo count(array_filter($users, function ($u) {
+                    <h3 class="smo-stat-number"><?php echo count(array_filter($smosocial_users, function ($u) {
                         return $u['role'] === 'editor'; })); ?></h3>
-                    <p class="smo-stat-label"><?php _e('Editors', 'smo-social'); ?></p>
+                    <p class="smo-stat-label"><?php esc_html_e('Editors', 'smo-social'); ?></p>
                     <span class="smo-stat-trend">✏️ Active</span>
                 </div>
             </div>
@@ -90,9 +90,9 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <span class="dashicons dashicons-edit"></span>
                 </div>
                 <div class="smo-stat-content">
-                    <h3 class="smo-stat-number"><?php echo count(array_filter($users, function ($u) {
+                    <h3 class="smo-stat-number"><?php echo count(array_filter($smosocial_users, function ($u) {
                         return $u['role'] === 'author'; })); ?></h3>
-                    <p class="smo-stat-label"><?php _e('Authors', 'smo-social'); ?></p>
+                    <p class="smo-stat-label"><?php esc_html_e('Authors', 'smo-social'); ?></p>
                     <span class="smo-stat-trend">📝 Writing</span>
                 </div>
             </div>
@@ -102,8 +102,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <span class="dashicons dashicons-admin-network"></span>
                 </div>
                 <div class="smo-stat-content">
-                    <h3 class="smo-stat-number"><?php echo count($platforms); ?></h3>
-                    <p class="smo-stat-label"><?php _e('Platforms', 'smo-social'); ?></p>
+                    <h3 class="smo-stat-number"><?php echo count($smosocial_platforms); ?></h3>
+                    <p class="smo-stat-label"><?php esc_html_e('Platforms', 'smo-social'); ?></p>
                     <span class="smo-stat-trend">🔗 Connected</span>
                 </div>
             </div>
@@ -113,15 +113,15 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     <div class="smo-tabs-nav">
         <button class="smo-tab-btn active" data-tab="team-members">
             <span class="dashicons dashicons-groups"></span>
-            <?php _e('Team Members', 'smo-social'); ?>
+            <?php esc_html_e('Team Members', 'smo-social'); ?>
         </button>
         <button class="smo-tab-btn" data-tab="channel-access">
             <span class="dashicons dashicons-admin-network"></span>
-            <?php _e('Channel Access', 'smo-social'); ?>
+            <?php esc_html_e('Channel Access', 'smo-social'); ?>
         </button>
         <button class="smo-tab-btn" data-tab="approval-workflows">
             <span class="dashicons dashicons-yes-alt"></span>
-            <?php _e('Approval Workflows', 'smo-social'); ?>
+            <?php esc_html_e('Approval Workflows', 'smo-social'); ?>
         </button>
     </div>
 
@@ -132,7 +132,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-groups"></span>
-                        <?php _e('Team Members', 'smo-social'); ?>
+                        <?php esc_html_e('Team Members', 'smo-social'); ?>
                     </h2>
                 </div>
                 <div class="smo-card-body">
@@ -140,39 +140,39 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         <table class="wp-list-table widefat fixed striped">
                             <thead>
                                 <tr>
-                                    <th><?php _e('User', 'smo-social'); ?></th>
-                                    <th><?php _e('Role', 'smo-social'); ?></th>
-                                    <th><?php _e('Last Active', 'smo-social'); ?></th>
-                                    <th><?php _e('Actions', 'smo-social'); ?></th>
+                                    <th><?php esc_html_e('User', 'smo-social'); ?></th>
+                                    <th><?php esc_html_e('Role', 'smo-social'); ?></th>
+                                    <th><?php esc_html_e('Last Active', 'smo-social'); ?></th>
+                                    <th><?php esc_html_e('Actions', 'smo-social'); ?></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($users as $user): ?>
-                                    <tr data-user-id="<?php echo esc_attr($user['ID']); ?>">
+                                <?php foreach ($smosocial_users as $smosocial_user): ?>
+                                    <tr data-user-id="<?php echo esc_attr($smosocial_user['ID']); ?>">
                                         <td>
                                             <div class="smo-user-info">
-                                                <img src="<?php echo esc_url($user['avatar']); ?>" alt="" class="smo-user-avatar-enhanced">
+                                                <img src="<?php echo esc_url($smosocial_user['avatar']); ?>" alt="" class="smo-user-avatar-enhanced">
                                                 <div class="smo-user-details">
-                                                    <strong><?php echo esc_html($user['display_name']); ?></strong>
-                                                    <br><small><?php echo esc_html($user['user_email']); ?></small>
+                                                    <strong><?php echo esc_html($smosocial_user['display_name']); ?></strong>
+                                                    <br><small><?php echo esc_html($smosocial_user['user_email']); ?></small>
                                                 </div>
                                             </div>
                                         </td>
                                         <td>
-                                            <select class="smo-user-role" data-user-id="<?php echo esc_attr($user['ID']); ?>">
-                                                <?php foreach ($roles as $role_key => $role_name): ?>
-                                                    <option value="<?php echo esc_attr($role_key); ?>" <?php selected($user['role'], $role_key); ?>>
-                                                        <?php echo esc_html($role_name); ?>
+                                            <select class="smo-user-role" data-user-id="<?php echo esc_attr($smosocial_user['ID']); ?>">
+                                                <?php foreach ($smosocial_roles as $smosocial_role_key => $smosocial_role_name): ?>
+                                                    <option value="<?php echo esc_attr($smosocial_role_key); ?>" <?php selected($smosocial_user['role'], $smosocial_role_key); ?>>
+                                                        <?php echo esc_html($smosocial_role_name); ?>
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select>
                                         </td>
-                                        <td><?php echo esc_html($user['last_active']); ?></td>
+                                        <td><?php echo esc_html($smosocial_user['last_active']); ?></td>
                                         <td>
                                             <div class="smo-user-actions">
-                                                <?php if ($user['ID'] !== $current_user_id): ?>
-                                                    <button type="button" class="button button-small button-link-delete smo-remove-user" data-user-id="<?php echo esc_attr($user['ID']); ?>">
-                                                        <?php _e('Remove', 'smo-social'); ?>
+                                                <?php if ($smosocial_user['ID'] !== $smosocial_current_user_id): ?>
+                                                    <button type="button" class="button button-small button-link-delete smo-remove-user" data-user-id="<?php echo esc_attr($smosocial_user['ID']); ?>">
+                                                        <?php esc_html_e('Remove', 'smo-social'); ?>
                                                     </button>
                                                 <?php endif; ?>
                                             </div>
@@ -192,45 +192,45 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             <div class="smo-card-header">
                 <h2 class="smo-card-title">
                     <span class="dashicons dashicons-admin-network"></span>
-                    <?php _e('Channel Access Permissions', 'smo-social'); ?>
+                    <?php esc_html_e('Channel Access Permissions', 'smo-social'); ?>
                 </h2>
-                <p class="smo-card-description"><?php _e('Manage which channels each team member can access and their permission level.', 'smo-social'); ?></p>
+                <p class="smo-card-description"><?php esc_html_e('Manage which channels each team member can access and their permission level.', 'smo-social'); ?></p>
             </div>
             <div class="smo-card-body">
-                <?php if (empty($platforms)): ?>
+                <?php if (empty($smosocial_platforms)): ?>
                     <div class="smo-empty-state">
-                        <p><?php _e('No platforms connected. Connect platforms first to manage access.', 'smo-social'); ?></p>
-                        <a href="<?php echo admin_url('admin.php?page=smo-social-platforms'); ?>" class="smo-btn smo-btn-primary"><?php _e('Connect Platforms', 'smo-social'); ?></a>
+                        <p><?php esc_html_e('No platforms connected. Connect platforms first to manage access.', 'smo-social'); ?></p>
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-platforms')); ?>" class="smo-btn smo-btn-primary"><?php esc_html_e('Connect Platforms', 'smo-social'); ?></a>
                     </div>
                 <?php else: ?>
                     <div class="smo-channel-access-container">
                         <table class="wp-list-table widefat fixed striped">
                             <thead>
                                 <tr>
-                                    <th><?php _e('User', 'smo-social'); ?></th>
-                                    <?php foreach ($platforms as $platform): ?>
+                                    <th><?php esc_html_e('User', 'smo-social'); ?></th>
+                                    <?php foreach ($smosocial_platforms as $smosocial_platform): ?>
                                         <th class="smo-text-center">
-                                            <span class="dashicons dashicons-<?php echo esc_attr(strtolower($platform['platform'] ?? 'admin-site')); ?>"></span>
-                                            <?php echo esc_html($platform['account_name'] ?? $platform['platform'] ?? 'Platform'); ?>
+                                            <span class="dashicons dashicons-<?php echo esc_attr(strtolower($smosocial_platform['platform'] ?? 'admin-site')); ?>"></span>
+                                            <?php echo esc_html($smosocial_platform['account_name'] ?? $smosocial_platform['platform'] ?? 'Platform'); ?>
                                         </th>
                                     <?php endforeach; ?>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($users as $user): ?>
-                                    <tr data-user-id="<?php echo esc_attr($user['ID']); ?>">
+                                <?php foreach ($smosocial_users as $smosocial_user): ?>
+                                    <tr data-user-id="<?php echo esc_attr($smosocial_user['ID']); ?>">
                                         <td>
-                                            <strong><?php echo esc_html($user['display_name']); ?></strong>
+                                            <strong><?php echo esc_html($smosocial_user['display_name']); ?></strong>
                                         </td>
-                                        <?php foreach ($platforms as $platform): ?>
+                                        <?php foreach ($smosocial_platforms as $smosocial_platform): ?>
                                             <td class="smo-text-center">
                                                 <select class="smo-channel-permission" 
-                                                        data-user-id="<?php echo esc_attr($user['ID']); ?>" 
-                                                        data-platform-id="<?php echo esc_attr($platform['id'] ?? 0); ?>">
-                                                    <option value="none"><?php _e('No Access', 'smo-social'); ?></option>
-                                                    <option value="view"><?php _e('View Only', 'smo-social'); ?></option>
-                                                    <option value="draft"><?php _e('Draft', 'smo-social'); ?></option>
-                                                    <option value="publish"><?php _e('Publish', 'smo-social'); ?></option>
+                                                        data-user-id="<?php echo esc_attr($smosocial_user['ID']); ?>" 
+                                                        data-platform-id="<?php echo esc_attr($smosocial_platform['id'] ?? 0); ?>">
+                                                    <option value="none"><?php esc_html_e('No Access', 'smo-social'); ?></option>
+                                                    <option value="view"><?php esc_html_e('View Only', 'smo-social'); ?></option>
+                                                    <option value="draft"><?php esc_html_e('Draft', 'smo-social'); ?></option>
+                                                    <option value="publish"><?php esc_html_e('Publish', 'smo-social'); ?></option>
                                                 </select>
                                             </td>
                                         <?php endforeach; ?>
@@ -240,7 +240,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         </table>
                         <div class="smo-actions-footer">
                             <button type="button" class="smo-btn smo-btn-primary" id="smo-save-channel-access">
-                                <?php _e('Save Changes', 'smo-social'); ?>
+                                <?php esc_html_e('Save Changes', 'smo-social'); ?>
                             </button>
                         </div>
                     </div>
@@ -254,12 +254,12 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             <div class="smo-card-header">
                 <h2 class="smo-card-title">
                     <span class="dashicons dashicons-yes-alt"></span>
-                    <?php _e('Approval Workflows', 'smo-social'); ?>
+                    <?php esc_html_e('Approval Workflows', 'smo-social'); ?>
                 </h2>
                 <div class="smo-card-actions">
                     <button type="button" class="smo-btn smo-btn-primary" id="smo-create-workflow">
                         <span class="dashicons dashicons-plus"></span>
-                        <?php _e('Create Workflow', 'smo-social'); ?>
+                        <?php esc_html_e('Create Workflow', 'smo-social'); ?>
                     </button>
                 </div>
             </div>
@@ -276,25 +276,25 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     <div id="smo-invite-modal" class="smo-modal">
         <div class="smo-modal-content">
             <div class="smo-modal-header">
-                <h3><?php _e('Invite Team Member', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Invite Team Member', 'smo-social'); ?></h3>
                 <button type="button" class="smo-modal-close">&times;</button>
             </div>
             <div class="smo-modal-body">
                 <form id="smo-invite-form">
                     <div class="smo-form-group">
-                        <label class="smo-form-label" for="invite_email"><?php _e('Email Address:', 'smo-social'); ?></label>
+                        <label class="smo-form-label" for="invite_email"><?php esc_html_e('Email Address:', 'smo-social'); ?></label>
                         <input type="email" id="invite_email" name="email" required class="smo-form-input">
                     </div>
                     <div class="smo-form-group">
-                        <label class="smo-form-label" for="invite_role"><?php _e('Role:', 'smo-social'); ?></label>
+                        <label class="smo-form-label" for="invite_role"><?php esc_html_e('Role:', 'smo-social'); ?></label>
                         <select id="invite_role" name="role" class="smo-form-select">
-                            <?php foreach ($roles as $role_key => $role_name): ?>
-                                <option value="<?php echo esc_attr($role_key); ?>"><?php echo esc_html($role_name); ?></option>
+                            <?php foreach ($smosocial_roles as $smosocial_role_key => $smosocial_role_name): ?>
+                                <option value="<?php echo esc_attr($smosocial_role_key); ?>"><?php echo esc_html($smosocial_role_name); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="smo-form-group">
-                        <button type="submit" class="smo-btn smo-btn-primary"><?php _e('Send Invitation', 'smo-social'); ?></button>
+                        <button type="submit" class="smo-btn smo-btn-primary"><?php esc_html_e('Send Invitation', 'smo-social'); ?></button>
                     </div>
                 </form>
             </div>
@@ -305,37 +305,37 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     <div id="smo-workflow-modal" class="smo-modal">
         <div class="smo-modal-content">
             <div class="smo-modal-header">
-                <h3><?php _e('Create Approval Workflow', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Create Approval Workflow', 'smo-social'); ?></h3>
                 <button type="button" class="smo-modal-close">&times;</button>
             </div>
             <div class="smo-modal-body">
                 <form id="smo-workflow-form">
                     <input type="hidden" name="workflow_id" id="workflow_id" value="">
                     <div class="smo-form-group">
-                        <label class="smo-form-label" for="workflow_name"><?php _e('Workflow Name:', 'smo-social'); ?></label>
+                        <label class="smo-form-label" for="workflow_name"><?php esc_html_e('Workflow Name:', 'smo-social'); ?></label>
                         <input type="text" id="workflow_name" name="name" required class="smo-form-input" placeholder="e.g., Standard Content Approval">
                     </div>
                     <div class="smo-form-group">
-                        <label class="smo-form-label" for="workflow_description"><?php _e('Description:', 'smo-social'); ?></label>
+                        <label class="smo-form-label" for="workflow_description"><?php esc_html_e('Description:', 'smo-social'); ?></label>
                         <textarea id="workflow_description" name="description" rows="3" class="smo-form-control"></textarea>
                     </div>
                     <div class="smo-form-group">
-                        <label class="smo-form-label" for="required_approvals"><?php _e('Required Approvals:', 'smo-social'); ?></label>
+                        <label class="smo-form-label" for="required_approvals"><?php esc_html_e('Required Approvals:', 'smo-social'); ?></label>
                         <input type="number" id="required_approvals" name="required_approvals" min="1" value="1" class="smo-form-input smo-w-100">
                     </div>
                     <div class="smo-form-group">
-                        <label class="smo-form-label"><?php _e('Select Approvers:', 'smo-social'); ?></label>
+                        <label class="smo-form-label"><?php esc_html_e('Select Approvers:', 'smo-social'); ?></label>
                         <div class="smo-approvers-list">
-                            <?php foreach ($users as $user): ?>
+                            <?php foreach ($smosocial_users as $smosocial_user): ?>
                                 <label class="smo-label-flex">
-                                    <input type="checkbox" name="approvers[]" value="<?php echo esc_attr($user['ID']); ?>">
-                                    <?php echo esc_html($user['display_name']); ?>
+                                    <input type="checkbox" name="approvers[]" value="<?php echo esc_attr($smosocial_user['ID']); ?>">
+                                    <?php echo esc_html($smosocial_user['display_name']); ?>
                                 </label>
                             <?php endforeach; ?>
                         </div>
                     </div>
                     <div class="smo-form-group">
-                        <button type="submit" class="smo-btn smo-btn-primary"><?php _e('Save Workflow', 'smo-social'); ?></button>
+                        <button type="submit" class="smo-btn smo-btn-primary"><?php esc_html_e('Save Workflow', 'smo-social'); ?></button>
                     </div>
                 </form>
             </div>
@@ -343,8 +343,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     </div>
 
 <?php
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_end();
 }
 ?>
 
@@ -398,11 +398,11 @@ jQuery(document).ready(function($) {
             data: {
                 action: 'smo_save_channel_access',
                 permissions: permissions,
-                nonce: '<?php echo wp_create_nonce("smo_users_nonce"); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce("smo_users_nonce")); ?>'
             },
             success: function(response) {
                 if (response.success) {
-                    alert('<?php _e("Permissions saved successfully!", "smo-social"); ?>');
+                    alert('<?php echo esc_js(__("Permissions saved successfully!", "smo-social")); ?>');
                 }
             }
         });
@@ -416,7 +416,7 @@ jQuery(document).ready(function($) {
         $.ajax({
             url: ajaxurl,
             type: 'POST',
-            data: formData + '&action=smo_save_workflow&nonce=<?php echo wp_create_nonce("smo_users_nonce"); ?>',
+            data: formData + '&action=smo_save_workflow&nonce=<?php echo esc_js(wp_create_nonce("smo_users_nonce")); ?>',
             success: function(response) {
                 if (response.success) {
                     $('#smo-workflow-modal').hide();
@@ -434,7 +434,7 @@ jQuery(document).ready(function($) {
             type: 'POST',
             data: {
                 action: 'smo_get_workflows',
-                nonce: '<?php echo wp_create_nonce("smo_users_nonce"); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce("smo_users_nonce")); ?>'
             },
             success: function(response) {
                 if (response.success) {
@@ -446,20 +446,20 @@ jQuery(document).ready(function($) {
 
     function renderWorkflows(workflows) {
         if (workflows.length === 0) {
-            $('#smo-workflows-list').html('<div class="smo-empty-state"><p><?php _e("No workflows found.", "smo-social"); ?></p></div>');
+            $('#smo-workflows-list').html('<div class="smo-empty-state"><p><?php echo esc_js(__("No workflows found.", "smo-social")); ?></p></div>');
             return;
         }
 
-        let html = '<table class="wp-list-table widefat fixed striped"><thead><tr><th><?php _e("Name", "smo-social"); ?></th><th><?php _e("Approvers", "smo-social"); ?></th><th><?php _e("Required", "smo-social"); ?></th><th><?php _e("Actions", "smo-social"); ?></th></tr></thead><tbody>';
+        let html = '<table class="wp-list-table widefat fixed striped"><thead><tr><th><?php echo esc_js(__("Name", "smo-social")); ?></th><th><?php echo esc_js(__("Approvers", "smo-social")); ?></th><th><?php echo esc_js(__("Required", "smo-social")); ?></th><th><?php echo esc_js(__("Actions", "smo-social")); ?></th></tr></thead><tbody>';
         
         workflows.forEach(function(workflow) {
             html += `<tr>
                 <td><strong>${workflow.name}</strong><br><small>${workflow.description || ''}</small></td>
-                <td>${workflow.approvers_count} <?php _e("Approvers", "smo-social"); ?></td>
+                <td>${workflow.approvers_count} <?php echo esc_js(__("Approvers", "smo-social")); ?></td>
                 <td>${workflow.required_approvals}</td>
                 <td>
-                    <button class="button button-small smo-edit-workflow" data-id="${workflow.id}"><?php _e("Edit", "smo-social"); ?></button>
-                    <button class="button button-small button-link-delete smo-delete-workflow" data-id="${workflow.id}"><?php _e("Delete", "smo-social"); ?></button>
+                    <button class="button button-small smo-edit-workflow" data-id="${workflow.id}"><?php echo esc_js(__("Edit", "smo-social")); ?></button>
+                    <button class="button button-small button-link-delete smo-delete-workflow" data-id="${workflow.id}"><?php echo esc_js(__("Delete", "smo-social")); ?></button>
                 </td>
             </tr>`;
         });
@@ -475,7 +475,7 @@ jQuery(document).ready(function($) {
             type: 'POST',
             data: {
                 action: 'smo_get_channel_access',
-                nonce: '<?php echo wp_create_nonce("smo_users_nonce"); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce("smo_users_nonce")); ?>'
             },
             success: function(response) {
                 if (response.success && response.data.permissions) {
@@ -489,7 +489,7 @@ jQuery(document).ready(function($) {
     
     // Delete Workflow
     $(document).on('click', '.smo-delete-workflow', function() {
-        if(!confirm('<?php _e("Are you sure?", "smo-social"); ?>')) return;
+        if(!confirm('<?php echo esc_js(__("Are you sure?", "smo-social")); ?>')) return;
         
         const id = $(this).data('id');
         $.ajax({
@@ -498,7 +498,7 @@ jQuery(document).ready(function($) {
             data: {
                 action: 'smo_delete_workflow',
                 id: id,
-                nonce: '<?php echo wp_create_nonce("smo_users_nonce"); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce("smo_users_nonce")); ?>'
             },
             success: function(response) {
                 if (response.success) loadWorkflows();

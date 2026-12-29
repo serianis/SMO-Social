@@ -4,14 +4,14 @@
  * Tracks and analyzes audience demographics across all platforms
  */
 
-namespace SMO_Social\Analytics;
+namespace SMOSocial\Analytics;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * Audience Demographics Tracking System
@@ -68,7 +68,7 @@ class AudienceDemographicsTracker {
             try {
                 $this->sync_platform_demographics($platform);
             } catch (\Exception $e) {
-                error_log("SMO Social: Failed to sync demographics for {$platform}: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Failed to sync demographics for {$platform}: " . $e->getMessage());
             }
         }
     }
@@ -189,15 +189,15 @@ class AudienceDemographicsTracker {
         
         foreach ($demographics_data as $data) {
             // Check if record already exists
-            $existing = $wpdb->get_row($wpdb->prepare(
-                "SELECT id FROM {$this->table_names['audience_demographics']} 
-                 WHERE platform = %s AND age_range = %s AND gender = %s AND location_country = %s AND location_city = %s",
+            $existing = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+                "SELECT id FROM {{id}} 
+                 WHERE platform = %s AND age_range = %s AND gender = %s AND location_country = %s AND location_city = %s", [$this->table_names['audience_demographics']],
                 $platform, $data['age_range'], $data['gender'], $data['location_country'], $data['location_city']
-            ));
+            );
             
             if ($existing) {
                 // Update existing record
-                $wpdb->update(
+                \SMOSocial\Core\QueryStore::on($wpdb)->update(
                     $this->table_names['audience_demographics'],
                     array(
                         'percentage' => $data['percentage'],
@@ -209,7 +209,7 @@ class AudienceDemographicsTracker {
                 );
             } else {
                 // Insert new record
-                $wpdb->insert(
+                \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                     $this->table_names['audience_demographics'],
                     array(
                         'platform' => $platform,
@@ -276,10 +276,10 @@ class AudienceDemographicsTracker {
                   ORDER BY total_percentage DESC";
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -322,10 +322,10 @@ class AudienceDemographicsTracker {
                   ORDER BY date ASC";
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -589,16 +589,16 @@ class AudienceDemographicsTracker {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
-            'age_range' => sanitize_text_field($_POST['age_range'] ?? ''),
-            'gender' => sanitize_text_field($_POST['gender'] ?? ''),
-            'location_country' => sanitize_text_field($_POST['location_country'] ?? ''),
-            'date_from' => sanitize_text_field($_POST['date_from'] ?? ''),
-            'date_to' => sanitize_text_field($_POST['date_to'] ?? '')
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
+            'age_range' => sanitize_text_field(wp_unslash($_POST['age_range'] ?? '')),
+            'gender' => sanitize_text_field(wp_unslash($_POST['gender'] ?? '')),
+            'location_country' => sanitize_text_field(wp_unslash($_POST['location_country'] ?? '')),
+            'date_from' => sanitize_text_field(wp_unslash($_POST['date_from'] ?? '')),
+            'date_to' => sanitize_text_field(wp_unslash($_POST['date_to'] ?? ''))
         );
         
         $demographics = $this->get_demographics($filters);
@@ -609,18 +609,19 @@ class AudienceDemographicsTracker {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $platform = sanitize_text_field($_POST['platform'] ?? '');
+        $platform = sanitize_text_field(wp_unslash($_POST['platform'] ?? ''));
         
         try {
             if ($platform) {
                 $this->sync_platform_demographics($platform);
-                wp_send_json_success(__("Demographics synchronized for {$platform}"));
+                /* translators: %s: Social platform name. */
+        wp_send_json_success(sprintf(__('Demographics synchronized for %s', 'smo-social'), $platform));
             } else {
                 $this->sync_all_demographics();
-                wp_send_json_success(__('All platform demographics synchronized'));
+                wp_send_json_success(__('All platform demographics synchronized', 'smo-social'));
             }
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -631,14 +632,14 @@ class AudienceDemographicsTracker {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
-            'metric' => sanitize_text_field($_POST['metric'] ?? ''),
-            'date_from' => sanitize_text_field($_POST['date_from'] ?? ''),
-            'date_to' => sanitize_text_field($_POST['date_to'] ?? '')
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
+            'metric' => sanitize_text_field(wp_unslash($_POST['metric'] ?? '')),
+            'date_from' => sanitize_text_field(wp_unslash($_POST['date_from'] ?? '')),
+            'date_to' => sanitize_text_field(wp_unslash($_POST['date_to'] ?? ''))
         );
         
         $trends = $this->get_demographic_trends($filters);
@@ -649,13 +650,13 @@ class AudienceDemographicsTracker {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
-            'date_from' => sanitize_text_field($_POST['date_from'] ?? ''),
-            'date_to' => sanitize_text_field($_POST['date_to'] ?? '')
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
+            'date_from' => sanitize_text_field(wp_unslash($_POST['date_from'] ?? '')),
+            'date_to' => sanitize_text_field(wp_unslash($_POST['date_to'] ?? ''))
         );
         
         $insights = $this->get_demographic_insights($filters);
@@ -666,16 +667,16 @@ class AudienceDemographicsTracker {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
-            'date_from' => sanitize_text_field($_POST['date_from'] ?? ''),
-            'date_to' => sanitize_text_field($_POST['date_to'] ?? '')
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
+            'date_from' => sanitize_text_field(wp_unslash($_POST['date_from'] ?? '')),
+            'date_to' => sanitize_text_field(wp_unslash($_POST['date_to'] ?? ''))
         );
         
-        $format = sanitize_text_field($_POST['format'] ?? 'csv');
+        $format = sanitize_text_field(wp_unslash($_POST['format'] ?? 'csv'));
         
         try {
             $export_data = $this->export_demographics($filters, $format);

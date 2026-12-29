@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -406,7 +406,7 @@ class MemoryEfficientConfig {
 class MemoryConfigLogger {
     public function log($message) {
         if (function_exists('error_log')) {
-            error_log('SMO Memory Config: ' . $message);
+            \SMOSocial\Core\Logger::error('SMO Memory Config: ' . $message);
         }
     }
 }

@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -55,7 +55,7 @@ class CacheMetadataStream {
      */
     private function create_directory($dir) {
         if (!is_dir($dir)) {
-            return mkdir($dir, 0755, true);
+            return wp_mkdir_p($dir);
         }
         return true;
     }
@@ -282,7 +282,8 @@ class CacheMetadataStream {
 
         if ($cache_data !== false && isset($cache_data['expires']) && $cache_data['expires'] < time()) {
             // Cache is expired, delete it
-            return unlink($file_path);
+            wp_delete_file($file_path);
+            return !file_exists($file_path);
         }
 
         return false;
@@ -308,7 +309,8 @@ class CacheMetadataStream {
      * Delete cache file
      */
     private function delete_cache_file($file_path) {
-        return unlink($file_path);
+        wp_delete_file($file_path);
+        return !file_exists($file_path);
     }
 
     /**
@@ -329,7 +331,7 @@ class CacheMetadataStream {
 
         if ($cache_data === false || !isset($cache_data['data'], $cache_data['expires'])) {
             // Invalid cache file, delete it
-            unlink($file_path);
+            wp_delete_file($file_path);
             return false;
         }
 
@@ -404,7 +406,7 @@ class CacheMetadataStream {
 class CacheStreamLogger {
     public function log($message) {
         if (function_exists('error_log')) {
-            error_log('SMO Cache Stream: ' . $message);
+            \SMOSocial\Core\Logger::error('SMO Cache Stream: ' . $message);
         }
     }
 }

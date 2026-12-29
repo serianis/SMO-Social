@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -95,7 +95,7 @@ class PlatformAdvisor {
         $total_score = 0;
 
         // Content length compatibility (0-25 points)
-        $content_length = mb_strlen(strip_tags($post->post_content));
+        $content_length = mb_strlen(wp_strip_all_tags($post->post_content));
         $max_chars = $platform_spec['capabilities']['max_chars'] ?? 280;
         
         if ($content_length <= $max_chars) {
@@ -171,7 +171,7 @@ class PlatformAdvisor {
         }
 
         // Long-form content platforms
-        $word_count = str_word_count(strip_tags($post->post_content));
+        $word_count = str_word_count(wp_strip_all_tags($post->post_content));
         if ($word_count > 500) {
             if (in_array($platform, array('medium', 'linkedin', 'facebook', 'tumblr'))) {
                 $score += 10;
@@ -390,7 +390,7 @@ class PlatformAdvisor {
      * @return bool Has CTA
      */
     private function has_call_to_action($post) {
-        $content = strtolower(strip_tags($post->post_content));
+        $content = strtolower(wp_strip_all_tags($post->post_content));
         $cta_patterns = array('click', 'learn more', 'read more', 'check out', 'visit', 'download', 'subscribe', 'follow', 'share', 'comment', 'what do you think', '?');
         
         foreach ($cta_patterns as $pattern) {

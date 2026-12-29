@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Community;
+namespace SMOSocial\Community;
 
 /**
  * ValidationPipeline - Automated validation system for drivers and templates
@@ -751,8 +751,8 @@ class ValidationPipeline {
             wp_die('Insufficient permissions');
         }
         
-        $file_path = sanitize_text_field($_POST['file_path']);
-        $type = sanitize_text_field($_POST['type']);
+        $file_path = sanitize_text_field(wp_unslash($_POST['file_path'] ?? ''));
+        $type = sanitize_text_field(wp_unslash($_POST['type'] ?? ''));
         
         $results = $this->run_validation($file_path, $type);
         wp_send_json($results);
@@ -768,7 +768,7 @@ class ValidationPipeline {
             wp_die('Insufficient permissions');
         }
         
-        $file_path = sanitize_text_field($_POST['file_path']);
+        $file_path = sanitize_text_field(wp_unslash($_POST['file_path'] ?? ''));
         $results = $this->get_validation_results($file_path);
         
         if ($results) {

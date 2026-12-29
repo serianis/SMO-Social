@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Platforms;
+namespace SMOSocial\Platforms;
 
 class Manager {
     private $platforms = array();
@@ -73,7 +73,7 @@ class Manager {
         
         // If specific platform class doesn't exist, use the generic Platform class
         if (!class_exists($class_name)) {
-            $class_name = '\\SMO_Social\\Platforms\\Platform';
+            $class_name = '\\SMOSocial\\Platforms\\Platform';
         }
         
         try {
@@ -84,7 +84,7 @@ class Manager {
             
             return $platform;
         } catch (\Exception $e) {
-            error_log("SMO Social: Failed to load platform {$slug}: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social: Failed to load platform {$slug}: " . $e->getMessage());
             return null;
         }
     }
@@ -98,11 +98,8 @@ class Manager {
             $config['name'] = ucfirst(str_replace('_', ' ', $slug));
         }
         
-        // Set default values for API configuration
-        if (!isset($config['api_base'])) {
-            $config['api_base'] = '';
-        }
-        
+        // Let specific drivers supply their API base.
+        $config['slug'] = $slug;
         if (!isset($config['auth_type'])) {
             $config['auth_type'] = 'oauth';
         }
@@ -137,7 +134,7 @@ class Manager {
      * Get platform class name for given slug
      */
     private function get_platform_class($slug) {
-        return '\\SMO_Social\\Platforms\\' . ucfirst($slug);
+        return '\\SMOSocial\\Platforms\\' . ucfirst($slug);
     }
 
     /**
@@ -270,7 +267,7 @@ class Manager {
      */
     public function preload_critical_platforms(): array {
         // Define critical platforms based on usage frequency
-        $critical_platforms = apply_filters('smo_critical_platforms', array('twitter', 'facebook', 'linkedin', 'instagram'));
+        $critical_platforms = apply_filters('smosocial_critical_platforms', array('twitter', 'facebook', 'linkedin', 'instagram'));
         
         return $this->load_platform_batch(array_intersect($critical_platforms, $this->enabled_platforms));
     }

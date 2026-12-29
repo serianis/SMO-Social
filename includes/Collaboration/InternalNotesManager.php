@@ -4,14 +4,14 @@
  * Handles internal comments and collaboration on posts
  */
 
-namespace SMO_Social\Collaboration;
+namespace SMOSocial\Collaboration;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * Internal Notes Manager
@@ -65,7 +65,7 @@ class InternalNotesManager {
             throw new \Exception('Insufficient permissions to add note to this post');
         }
         
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['internal_notes'],
             array(
                 'post_id' => $post_id,
@@ -78,7 +78,7 @@ class InternalNotesManager {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to add internal note: ' . $wpdb->last_error);
+            throw new \Exception('Failed to add internal note: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         $note_id = $wpdb->insert_id;
@@ -113,10 +113,10 @@ class InternalNotesManager {
                   ORDER BY n.created_at DESC";
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        $notes = $wpdb->get_results($query, ARRAY_A);
+        $notes = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
         
         // Enhance notes with additional data
         foreach ($notes as &$note) {
@@ -138,7 +138,7 @@ class InternalNotesManager {
             throw new \Exception('Insufficient permissions to edit this note');
         }
         
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_names['internal_notes'],
             array(
                 'content' => wp_kses_post($content),
@@ -150,7 +150,7 @@ class InternalNotesManager {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to update internal note: ' . $wpdb->last_error);
+            throw new \Exception('Failed to update internal note: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         // Process mentions in updated content
@@ -170,14 +170,14 @@ class InternalNotesManager {
             throw new \Exception('Insufficient permissions to delete this note');
         }
         
-        $result = $wpdb->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['internal_notes'],
             array('id' => $note_id),
             array('%d')
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to delete internal note: ' . $wpdb->last_error);
+            throw new \Exception('Failed to delete internal note: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $result;
@@ -225,7 +225,7 @@ class InternalNotesManager {
     private function record_mention($user_id, $note_id, $post_id) {
         // This could be expanded to a separate mentions table
         // For now, just log it
-        error_log("SMO Social: User {$user_id} mentioned in note {$note_id} for post {$post_id}");
+        \SMOSocial\Core\Logger::error("SMO Social: User {$user_id} mentioned in note {$note_id} for post {$post_id}");
     }
     
     /**
@@ -248,10 +248,10 @@ class InternalNotesManager {
     private function send_mention_notification($user_id, $post_id, $mentioner_username) {
         // Get post title for context
         global $wpdb;
-        $post = $wpdb->get_row($wpdb->prepare(
-            "SELECT title FROM {$this->table_names['scheduled_posts']} WHERE id = %d",
+        $post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT title FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
-        ));
+        );
         
         $post_title = $post ? $post->title : 'Unknown Post';
         
@@ -279,10 +279,10 @@ class InternalNotesManager {
         
         // Check if user is the post creator
         global $wpdb;
-        $post = $wpdb->get_row($wpdb->prepare(
-            "SELECT created_by FROM {$this->table_names['scheduled_posts']} WHERE id = %d",
+        $post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT created_by FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
-        ));
+        );
         
         if ($post && $post->created_by == $user_id) {
             return true;
@@ -298,10 +298,10 @@ class InternalNotesManager {
     private function user_can_edit_note($note_id) {
         global $wpdb;
         
-        $note = $wpdb->get_row($wpdb->prepare(
-            "SELECT user_id FROM {$this->table_names['internal_notes']} WHERE id = %d",
+        $note = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT user_id FROM {{id}} WHERE id = %d", [$this->table_names['internal_notes']],
             $note_id
-        ));
+        );
         
         // Users can edit their own notes, or admins can edit any note
         return $note && ($note->user_id == get_current_user_id() || current_user_can('manage_options'));
@@ -313,10 +313,10 @@ class InternalNotesManager {
     private function user_can_delete_note($note_id) {
         global $wpdb;
         
-        $note = $wpdb->get_row($wpdb->prepare(
-            "SELECT user_id FROM {$this->table_names['internal_notes']} WHERE id = %d",
+        $note = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT user_id FROM {{id}} WHERE id = %d", [$this->table_names['internal_notes']],
             $note_id
-        ));
+        );
         
         // Users can delete their own notes, or admins can delete any note
         return $note && ($note->user_id == get_current_user_id() || current_user_can('manage_options'));
@@ -354,10 +354,10 @@ class InternalNotesManager {
         $where_values[] = $limit;
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -372,22 +372,15 @@ class InternalNotesManager {
         $where_values = $user_id ? array($user_id) : array();
         
         // Total notes
-        $total_notes = $wpdb->get_var(
-            "SELECT COUNT(*) FROM {$this->table_names['internal_notes']} $where_clause",
-            $where_values
-        );
+        $total_notes = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} $where_clause", [$this->table_names['internal_notes']], $where_values);
         
         // Notes by type
-        $notes_by_type = $wpdb->get_results(
-            "SELECT note_type, COUNT(*) as count FROM {$this->table_names['internal_notes']} $where_clause GROUP BY note_type",
-            ARRAY_A
+        $notes_by_type = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT note_type, COUNT(*) as count FROM {{id}} $where_clause GROUP BY note_type", [$this->table_names['internal_notes']], $where_values), ARRAY_A
         );
         
         // Recent notes (last 7 days)
-        $recent_notes = $wpdb->get_var(
-            "SELECT COUNT(*) FROM {$this->table_names['internal_notes']} $where_clause AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)",
-            $where_values
-        );
+        $recent_notes = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} $where_clause AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)", [$this->table_names['internal_notes']], $where_values);
         
         return array(
             'total_notes' => intval($total_notes),
@@ -404,15 +397,15 @@ class InternalNotesManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $post_id = intval($_POST['post_id']);
-        $content = wp_kses_post($_POST['content']);
-        $note_type = sanitize_text_field($_POST['note_type'] ?? 'general');
+        $post_id = intval($_POST['post_id'] ?? 0);
+        $content = wp_kses_post(wp_unslash($_POST['content'] ?? ''));
+        $note_type = sanitize_text_field(wp_unslash($_POST['note_type'] ?? 'general'));
         
         if (empty($content)) {
-            wp_send_json_error(__('Note content cannot be empty'));
+            wp_send_json_error(__('Note content cannot be empty', 'smo-social'));
         }
         
         try {
@@ -431,7 +424,7 @@ class InternalNotesManager {
             wp_send_json_success(array(
                 'note_id' => $note_id,
                 'note' => $new_note,
-                'message' => __('Internal note added successfully')
+                'message' => __('Internal note added successfully', 'smo-social')
             ));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -444,11 +437,11 @@ class InternalNotesManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $post_id = intval($_POST['post_id']);
-        $note_type = sanitize_text_field($_POST['note_type'] ?? '');
+        $post_id = intval($_POST['post_id'] ?? 0);
+        $note_type = sanitize_text_field(wp_unslash($_POST['note_type'] ?? ''));
         
         $notes = $this->get_internal_notes($post_id, $note_type);
         wp_send_json_success($notes);
@@ -460,19 +453,19 @@ class InternalNotesManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $note_id = intval($_POST['note_id']);
-        $content = wp_kses_post($_POST['content']);
+        $note_id = intval($_POST['note_id'] ?? 0);
+        $content = wp_kses_post(wp_unslash($_POST['content'] ?? ''));
         
         if (empty($content)) {
-            wp_send_json_error(__('Note content cannot be empty'));
+            wp_send_json_error(__('Note content cannot be empty', 'smo-social'));
         }
         
         try {
             $this->update_internal_note($note_id, $content);
-            wp_send_json_success(__('Internal note updated successfully'));
+            wp_send_json_success(__('Internal note updated successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -484,14 +477,14 @@ class InternalNotesManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $note_id = intval($_POST['note_id']);
+        $note_id = intval($_POST['note_id'] ?? 0);
         
         try {
             $this->delete_internal_note($note_id);
-            wp_send_json_success(__('Internal note deleted successfully'));
+            wp_send_json_success(__('Internal note deleted successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -501,7 +494,7 @@ class InternalNotesManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $post_id = intval($_POST['post_id'] ?? 0);

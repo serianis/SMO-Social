@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
@@ -286,7 +286,7 @@ class WordPressCompatibilityHelper {
         }
         
         // Fallback sanitization
-        return strip_tags(trim($text));
+        return wp_strip_all_tags(trim($text));
     }
     
     /**
@@ -344,7 +344,7 @@ class WordPressCompatibilityHelper {
         }
         
         // Fallback based on URL path
-        $request_uri = $_SERVER['REQUEST_URI'] ?? '';
+        $request_uri = esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'] ?? ''));
         return strpos($request_uri, '/wp-admin/') !== false || strpos($request_uri, 'admin.php') !== false;
     }
     
@@ -355,7 +355,7 @@ class WordPressCompatibilityHelper {
      */
     public static function isAjaxRequest() {
         return self::safeExecute('wp_doing_ajax', [], false) || 
-               (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest');
+               (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower(sanitize_text_field(wp_unslash($_SERVER['HTTP_X_REQUESTED_WITH']))) === 'xmlhttprequest');
     }
     
     /**
@@ -372,7 +372,7 @@ class WordPressCompatibilityHelper {
         
         // Fallback for non-WordPress environments
         $protocol = is_ssl() ? 'https' : 'http';
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $host = sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'] ?? 'localhost'));
         return $protocol . '://' . $host . '/' . ltrim($path, '/');
     }
     
@@ -471,7 +471,9 @@ class WordPressCompatibilityHelper {
      */
     public static function doAction($hook, ...$args) {
         if (self::functionExists('do_action')) {
-            do_action($hook, ...$args);
+            if (str_starts_with($hook, 'smosocial_')) {
+                do_action('smosocial_' . substr($hook, 10), ...$args);
+            }
         } elseif (isset(self::$available_functions['hooks'][$hook])) {
             // Execute manually queued actions
             foreach (self::$available_functions['hooks'][$hook] as $action) {

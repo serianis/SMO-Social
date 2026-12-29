@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 /**
  * Enhanced Data Sanitizer with improved security and type safety
@@ -107,7 +107,7 @@ class DataSanitizer
         
         // Strip HTML tags if requested
         if ($options['strip_tags']) {
-            $data = strip_tags($data);
+            $data = wp_strip_all_tags($data);
         }
         
         // Remove control characters except allowed ones
@@ -186,7 +186,7 @@ class DataSanitizer
         }
         
         // Additional validation for protocols
-        $parsed_url = parse_url($url);
+        $parsed_url = wp_parse_url($url);
         if ($parsed_url && isset($parsed_url['scheme'])) {
             if (!in_array($parsed_url['scheme'], $options['allowed_protocols'])) {
                 return '';
@@ -264,28 +264,17 @@ class DataSanitizer
     {
         // Log deprecation warning
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log('SMO Social: sanitize_sql is deprecated. Use prepared statements instead.');
+            \SMOSocial\Core\Logger::error('SMO Social: sanitize_sql is deprecated. Use prepared statements instead.');
         }
         
         // Escape SQL special characters
         global $wpdb;
         if ($wpdb && method_exists($wpdb, 'prepare')) {
             // This is still not ideal, but better than raw escaping
-            return $wpdb->prepare('%s', $data);
+            return \SMOSocial\Core\QueryStore::on($wpdb)->bind('%s', [], $data);
         }
         
-        if (function_exists('\mysqli_real_escape_string')) {
-            // Use MySQLi if available
-            global $wpdb;
-            if ($wpdb && isset($wpdb->dbh)) {
-                return \mysqli_real_escape_string($wpdb->dbh, $data);
-            } else {
-                return addslashes($data);
-            }
-        } else {
-            // Fallback to addslashes
-            return addslashes($data);
-        }
+        throw new \RuntimeException('WordPress database is unavailable.');
     }
     
     /**
@@ -501,7 +490,7 @@ class DataSanitizer
         $is_valid = empty($errors);
         
         // Log validation attempt
-        if (class_exists('SMO_Social\\Security\\SecurityAuditLogger')) {
+        if (class_exists('SMOSocial\\Security\\SecurityAuditLogger')) {
             SecurityAuditLogger::logInputValidation($form_name, $is_valid, $errors, [
                 'fields_validated' => count($rules),
                 'errors_found' => count($errors)
@@ -530,7 +519,7 @@ class DataSanitizer
         $sanitized_data = $this->sanitize($data, $type, $options);
         
         // Log if data was modified during sanitization (potential security issue)
-        if ($original_data !== $sanitized_data && class_exists('SMO_Social\\Security\\SecurityAuditLogger')) {
+        if ($original_data !== $sanitized_data && class_exists('SMOSocial\\Security\\SecurityAuditLogger')) {
             SecurityAuditLogger::log(
                 SecurityAuditLogger::EVENT_INPUT_VALIDATION,
                 SecurityAuditLogger::LOG_LEVEL_WARNING,

@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Analytics;
+namespace SMOSocial\Analytics;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -59,14 +59,14 @@ class Dashboard {
     /**
      * Add analytics menu page
      */
-    public function add_analytics_menu() {
+    public static function add_analytics_menu() {
         add_submenu_page(
             'smo-social',
             __('Analytics', 'smo-social'),
             __('Analytics', 'smo-social'),
             'edit_posts',
             'smo-social-analytics',
-            array($this, 'analytics_dashboard_page')
+            static function () { (new self())->analytics_dashboard_page(); }
         );
     }
 
@@ -96,7 +96,7 @@ class Dashboard {
      */
     public function analytics_dashboard_page() {
         if (!current_user_can('edit_posts')) {
-            wp_die(__('You do not have sufficient permissions to access this page.'));
+            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'smo-social'));
         }
 
         // Check if analytics tables exist, create if not
@@ -104,24 +104,24 @@ class Dashboard {
 
         ?>
         <div class="wrap smo-analytics-dashboard">
-            <h1><?php _e('SMO Social Analytics Dashboard', 'smo-social'); ?></h1>
+            <h1><?php esc_html_e('SMO Social Analytics Dashboard', 'smo-social'); ?></h1>
             
             <!-- Dashboard Controls -->
             <div class="smo-dashboard-controls">
                 <div class="smo-control-group">
-                    <label for="date-range"><?php _e('Date Range:', 'smo-social'); ?></label>
+                    <label for="date-range"><?php esc_html_e('Date Range:', 'smo-social'); ?></label>
                     <select id="date-range">
-                        <option value="7"><?php _e('Last 7 days', 'smo-social'); ?></option>
-                        <option value="30" selected><?php _e('Last 30 days', 'smo-social'); ?></option>
-                        <option value="90"><?php _e('Last 90 days', 'smo-social'); ?></option>
-                        <option value="365"><?php _e('Last year', 'smo-social'); ?></option>
+                        <option value="7"><?php esc_html_e('Last 7 days', 'smo-social'); ?></option>
+                        <option value="30" selected><?php esc_html_e('Last 30 days', 'smo-social'); ?></option>
+                        <option value="90"><?php esc_html_e('Last 90 days', 'smo-social'); ?></option>
+                        <option value="365"><?php esc_html_e('Last year', 'smo-social'); ?></option>
                     </select>
                 </div>
                 
                 <div class="smo-control-group">
-                    <label for="platform-filter"><?php _e('Platform:', 'smo-social'); ?></label>
+                    <label for="platform-filter"><?php esc_html_e('Platform:', 'smo-social'); ?></label>
                     <select id="platform-filter">
-                        <option value="all" selected><?php _e('All Platforms', 'smo-social'); ?></option>
+                        <option value="all" selected><?php esc_html_e('All Platforms', 'smo-social'); ?></option>
                         <?php foreach ($this->get_active_platforms() as $platform): ?>
                             <option value="<?php echo esc_attr($platform['slug']); ?>">
                                 <?php echo esc_html($platform['name']); ?>
@@ -131,33 +131,33 @@ class Dashboard {
                 </div>
                 
                 <div class="smo-control-group">
-                    <button id="refresh-analytics" class="button"><?php _e('Refresh Data', 'smo-social'); ?></button>
-                    <button id="export-analytics" class="button button-primary"><?php _e('Export Data', 'smo-social'); ?></button>
+                    <button id="refresh-analytics" class="button"><?php esc_html_e('Refresh Data', 'smo-social'); ?></button>
+                    <button id="export-analytics" class="button button-primary"><?php esc_html_e('Export Data', 'smo-social'); ?></button>
                 </div>
             </div>
 
             <!-- Key Metrics Row -->
             <div class="smo-metrics-row">
                 <div class="smo-metric-card">
-                    <h3><?php _e('Total Posts', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Total Posts', 'smo-social'); ?></h3>
                     <div class="smo-metric-value" id="total-posts">-</div>
                     <div class="smo-metric-change" id="total-posts-change">-</div>
                 </div>
                 
                 <div class="smo-metric-card">
-                    <h3><?php _e('Total Reach', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Total Reach', 'smo-social'); ?></h3>
                     <div class="smo-metric-value" id="total-reach">-</div>
                     <div class="smo-metric-change" id="total-reach-change">-</div>
                 </div>
                 
                 <div class="smo-metric-card">
-                    <h3><?php _e('Engagement Rate', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Engagement Rate', 'smo-social'); ?></h3>
                     <div class="smo-metric-value" id="engagement-rate">-</div>
                     <div class="smo-metric-change" id="engagement-rate-change">-</div>
                 </div>
                 
                 <div class="smo-metric-card">
-                    <h3><?php _e('Best Platform', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Best Platform', 'smo-social'); ?></h3>
                     <div class="smo-metric-value" id="best-platform">-</div>
                     <div class="smo-metric-change" id="best-platform-score">-</div>
                 </div>
@@ -166,19 +166,19 @@ class Dashboard {
             <!-- Charts Row -->
             <div class="smo-charts-row">
                 <div class="smo-chart-container">
-                    <h3><?php _e('Posts Over Time', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Posts Over Time', 'smo-social'); ?></h3>
                     <canvas id="posts-timeline-chart" width="400" height="200"></canvas>
                 </div>
                 
                 <div class="smo-chart-container">
-                    <h3><?php _e('Platform Performance', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Platform Performance', 'smo-social'); ?></h3>
                     <canvas id="platform-performance-chart" width="400" height="200"></canvas>
                 </div>
             </div>
 
             <!-- Engagement Analysis -->
             <div class="smo-engagement-section">
-                <h3><?php _e('Engagement Analysis', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Engagement Analysis', 'smo-social'); ?></h3>
                 <div class="smo-chart-container">
                     <canvas id="engagement-chart" width="400" height="200"></canvas>
                 </div>
@@ -186,7 +186,7 @@ class Dashboard {
 
             <!-- Best Times Analysis -->
             <div class="smo-best-times-section">
-                <h3><?php _e('Best Posting Times', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Best Posting Times', 'smo-social'); ?></h3>
                 <div id="best-times-grid" class="smo-best-times-grid">
                     <!-- Generated by JavaScript -->
                 </div>
@@ -194,16 +194,16 @@ class Dashboard {
 
             <!-- Content Performance Table -->
             <div class="smo-performance-table">
-                <h3><?php _e('Top Performing Content', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Top Performing Content', 'smo-social'); ?></h3>
                 <table class="wp-list-table widefat fixed striped">
                     <thead>
                         <tr>
-                            <th><?php _e('Content', 'smo-social'); ?></th>
-                            <th><?php _e('Platform', 'smo-social'); ?></th>
-                            <th><?php _e('Date', 'smo-social'); ?></th>
-                            <th><?php _e('Reach', 'smo-social'); ?></th>
-                            <th><?php _e('Engagement', 'smo-social'); ?></th>
-                            <th><?php _e('Engagement Rate', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Content', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Platform', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Date', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Reach', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Engagement', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Engagement Rate', 'smo-social'); ?></th>
                         </tr>
                     </thead>
                     <tbody id="performance-table-body">
@@ -214,22 +214,19 @@ class Dashboard {
 
             <!-- Real-time Updates -->
             <div class="smo-realtime-section">
-                <h3><?php _e('Real-time Activity', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Real-time Activity', 'smo-social'); ?></h3>
                 <div id="realtime-activity" class="smo-realtime-activity">
                     <?php
                     global $wpdb;
-                    $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
-                    $connected_count = 0;
-                    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $tokens_table)) === $tokens_table) {
-                        $connected_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$tokens_table}`");
-                    }
+                    $connected_count = count(\SMOSocial\Admin\AutoShare::platforms());
                     ?>
                     <div class="smo-status-indicator">
                         <span class="smo-status-dot" style="background: <?php echo $connected_count > 0 ? 'var(--smo-success, #10b981)' : '#94a3b8'; ?>;"></span>
                         <span class="smo-status-text">
                             <?php
                             echo $connected_count > 0
-                                ? esc_html(sprintf(_n('%d Platform Connected', '%d Platforms Connected', $connected_count, 'smo-social'), $connected_count))
+                                ? esc_html(sprintf(/* translators: %d: Connected platform count. */
+                                    _n('%d Platform Connected', '%d Platforms Connected', $connected_count, 'smo-social'), $connected_count))
                                 : esc_html__('No Platforms Connected Yet', 'smo-social');
                             ?>
                         </span>
@@ -245,11 +242,11 @@ class Dashboard {
         <div id="export-modal" class="smo-modal" style="display: none;">
             <div class="smo-modal-content">
                 <span class="smo-modal-close">&times;</span>
-                <h3><?php _e('Export Analytics Data', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Export Analytics Data', 'smo-social'); ?></h3>
                 
                 <div class="smo-export-options">
                     <div class="smo-export-group">
-                        <label for="export-format"><?php _e('Format:', 'smo-social'); ?></label>
+                        <label for="export-format"><?php esc_html_e('Format:', 'smo-social'); ?></label>
                         <select id="export-format">
                             <option value="csv">CSV</option>
                             <option value="json">JSON</option>
@@ -258,7 +255,7 @@ class Dashboard {
                     </div>
                     
                     <div class="smo-export-group">
-                        <label for="export-data"><?php _e('Data Type:', 'smo-social'); ?></label>
+                        <label for="export-data"><?php esc_html_e('Data Type:', 'smo-social'); ?></label>
                         <select id="export-data">
                             <option value="summary">Summary</option>
                             <option value="detailed">Detailed</option>
@@ -267,8 +264,8 @@ class Dashboard {
                     </div>
                     
                     <div class="smo-export-group">
-                        <button id="start-export" class="button button-primary"><?php _e('Export', 'smo-social'); ?></button>
-                        <button id="cancel-export" class="button"><?php _e('Cancel', 'smo-social'); ?></button>
+                        <button id="start-export" class="button button-primary"><?php esc_html_e('Export', 'smo-social'); ?></button>
+                        <button id="cancel-export" class="button"><?php esc_html_e('Cancel', 'smo-social'); ?></button>
                     </div>
                 </div>
                 
@@ -276,7 +273,7 @@ class Dashboard {
                     <div class="smo-progress-bar">
                         <div class="smo-progress-fill"></div>
                     </div>
-                    <div class="smo-progress-text"><?php _e('Preparing export...', 'smo-social'); ?></div>
+                    <div class="smo-progress-text"><?php esc_html_e('Preparing export...', 'smo-social'); ?></div>
                 </div>
             </div>
         </div>
@@ -287,6 +284,10 @@ class Dashboard {
      * Ensure analytics tables exist
      */
     public function ensure_analytics_tables() {
+        if (get_option('smo_analytics_schema_version') === SMO_SOCIAL_VERSION) {
+            return;
+        }
+        $complete = true;
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_analytics';
@@ -311,13 +312,12 @@ class Dashboard {
             KEY post_date (post_date)
         ) $charset_collate;";
 
-        $wpdb->query($create_sql);
+        \SMOSocial\Core\QueryStore::on($wpdb)->execute($create_sql);
 
         // Check if table exists and get current columns
-        $existing_columns = $wpdb->get_results("SHOW COLUMNS FROM {$table_name}", ARRAY_A);
+        $existing_columns = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SHOW COLUMNS FROM {{id}}", [$table_name]), ARRAY_A);
         $current_columns = array_column($existing_columns, 'Field');
 
-        error_log("SMO Social: Current analytics table columns: " . json_encode($current_columns));
 
         // Define required columns and their definitions
         $required_columns = array(
@@ -336,19 +336,17 @@ class Dashboard {
         // Add missing columns
         foreach ($required_columns as $column => $alter_sql) {
             if (!in_array($column, $current_columns)) {
-                error_log("SMO Social: Adding missing column {$column} with SQL: {$alter_sql}");
-                $result = $wpdb->query($alter_sql);
+                $result = \SMOSocial\Core\QueryStore::on($wpdb)->execute($alter_sql);
                 if ($result === false) {
-                    error_log("SMO Social: Failed to add column {$column}: " . $wpdb->last_error);
-                } else {
-                    error_log("SMO Social: Successfully added column {$column}");
+                    $complete = false;
+                    \SMOSocial\Core\Logger::error("SMO Social: Failed to add column {$column}: " . $wpdb->last_error);
                 }
             }
         }
 
         // Create indexes for performance (MySQL 5.7/8.0 & MariaDB compatible: check SHOW INDEX before CREATE INDEX)
         $existing_indexes = array();
-        $index_rows = $wpdb->get_results("SHOW INDEX FROM `{$table_name}`", ARRAY_A);
+        $index_rows = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SHOW INDEX FROM {{id}}", [$table_name]), ARRAY_A);
         if (is_array($index_rows)) {
             foreach ($index_rows as $idx_row) {
                 if (!empty($idx_row['Key_name'])) {
@@ -367,13 +365,16 @@ class Dashboard {
             if (isset($existing_indexes[$index_name])) {
                 continue;
             }
-            $index_result = $wpdb->query($index_sql);
+            $index_result = \SMOSocial\Core\QueryStore::on($wpdb)->execute($index_sql);
             if ($index_result === false) {
-                error_log("SMO Social: Failed to create index {$index_name}: " . $wpdb->last_error);
+                $complete = false;
+                \SMOSocial\Core\Logger::error("SMO Social: Failed to create index {$index_name}: " . $wpdb->last_error);
             }
         }
 
-        error_log("SMO Social: Analytics table setup completed");
+        if ($complete) {
+            update_option('smo_analytics_schema_version', SMO_SOCIAL_VERSION, false);
+        }
     }
 
     /**
@@ -439,7 +440,7 @@ class Dashboard {
             
             wp_send_json_success($processed_data);
         } catch (\Throwable $e) {
-            error_log('Analytics data retrieval failed: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('Analytics data retrieval failed: ' . $e->getMessage());
             wp_send_json_error('Failed to retrieve analytics data. Please try again.');
         }
     }
@@ -464,7 +465,7 @@ class Dashboard {
             $performance_data = $this->data_processor->get_performance_insights();
             wp_send_json_success($performance_data);
         } catch (\Exception $e) {
-            error_log('Performance data retrieval failed: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('Performance data retrieval failed: ' . $e->getMessage());
             wp_send_json_error('Failed to retrieve performance data. Please try again.');
         }
     }
@@ -489,7 +490,7 @@ class Dashboard {
             $realtime_stats = $this->data_collector->get_realtime_stats();
             wp_send_json_success($realtime_stats);
         } catch (\Exception $e) {
-            error_log('Real-time stats retrieval failed: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('Real-time stats retrieval failed: ' . $e->getMessage());
             wp_send_json_error('Failed to retrieve real-time stats. Please try again.');
         }
     }
@@ -552,7 +553,7 @@ class Dashboard {
                 wp_send_json_error('Failed to generate export data. Please try again with different parameters.');
             }
         } catch (\Exception $e) {
-            error_log('Export data generation failed: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('Export data generation failed: ' . $e->getMessage());
             wp_send_json_error('Export failed due to an error. Please try again.');
         }
     }
@@ -583,13 +584,13 @@ class Dashboard {
         $end = \DateTime::createFromFormat($date_format, $end_date);
         
         if (!$start || !$end) {
-            error_log('Invalid date format in filter_by_date_range');
+            \SMOSocial\Core\Logger::error('Invalid date format in filter_by_date_range');
             return [];
         }
         
         // Ensure start date is not after end date
         if ($start > $end) {
-            error_log('Start date is after end date in filter_by_date_range');
+            \SMOSocial\Core\Logger::error('Start date is after end date in filter_by_date_range');
             return [];
         }
 
@@ -597,30 +598,30 @@ class Dashboard {
         if ($platform !== 'all') {
             $valid_platforms = array_column($this->get_active_platforms(), 'slug');
             if (!in_array($platform, $valid_platforms)) {
-                error_log("Invalid platform {$platform} in filter_by_date_range");
+                \SMOSocial\Core\Logger::error("Invalid platform {$platform} in filter_by_date_range");
                 return [];
             }
         }
 
         $table_name = $wpdb->prefix . 'smo_analytics';
-        $query = $wpdb->prepare(
-            "SELECT * FROM {$table_name}
-             WHERE post_date BETWEEN %s AND %s",
+        $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}}
+             WHERE post_date BETWEEN %s AND %s", [$table_name],
             $start_date, $end_date
         );
 
         if ($platform !== 'all') {
-            $query .= $wpdb->prepare(" AND platform = %s", $platform);
+            $query .= \SMOSocial\Core\QueryStore::on($wpdb)->bind(" AND platform = %s", [], $platform);
         }
 
         // Limit results to prevent memory issues
         $query .= " ORDER BY post_date DESC LIMIT 10000";
 
         try {
-            $results = $wpdb->get_results($query, ARRAY_A);
+            $results = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
             return $results ?: [];
         } catch (\Exception $e) {
-            error_log('Database query failed in filter_by_date_range: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('Database query failed in filter_by_date_range: ' . $e->getMessage());
             return [];
         }
     }
@@ -637,13 +638,13 @@ class Dashboard {
         // Validate platform
         $valid_platforms = array_column($this->get_active_platforms(), 'slug');
         if ($platform !== 'all' && !in_array($platform, $valid_platforms)) {
-            error_log("Invalid platform {$platform} in filter_by_platform");
+            \SMOSocial\Core\Logger::error("Invalid platform {$platform} in filter_by_platform");
             return [];
         }
         
         // Validate date range
         if ($date_range < 1 || $date_range > 365) {
-            error_log("Invalid date range {$date_range} in filter_by_platform");
+            \SMOSocial\Core\Logger::error("Invalid date range {$date_range} in filter_by_platform");
             return [];
         }
         
@@ -664,7 +665,7 @@ class Dashboard {
             return true; // Skip rate limiting if no cache available
         }
         
-        $identifier = md5($_SERVER['REMOTE_ADDR'] ?? '' . $action);
+        $identifier = md5(sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '' . $action)));
         $current_time = time();
         $window_start = $current_time - $window_seconds;
         

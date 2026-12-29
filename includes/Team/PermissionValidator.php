@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Team;
+namespace SMOSocial\Team;
 
 class PermissionValidator {
     private $role_manager;
@@ -167,7 +167,7 @@ class PermissionValidator {
             global $wpdb;
             if ($wpdb) {
                 $table_name = $wpdb->prefix . 'smo_permission_logs';
-                $wpdb->insert($table_name, array(
+                \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, array(
                     'user_id' => $user_id,
                     'permission' => $permission,
                     'result' => $result ? 'granted' : 'denied',
@@ -182,7 +182,7 @@ class PermissionValidator {
     
     public function validate_api_access($api_key, $required_permission) {
         // Validate API key access
-        $api_validator = new \SMO_Social\Security\APIKeyValidator();
+        $api_validator = new \SMOSocial\Security\APIKeyValidator();
         $validation = $api_validator->validate_api_key($api_key);
         
         if (!$validation['valid']) {

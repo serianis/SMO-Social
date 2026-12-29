@@ -4,24 +4,18 @@
  * Creates professional, branded reports with logos and custom layouts
  */
 
-namespace SMO_Social\Reports;
+namespace SMOSocial\Reports;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
 // PHP Superglobal variables (for Intelephense compatibility) - Direct declarations
-global $_POST, $_SERVER, $_GET, $_COOKIE, $_FILES;
-if (!isset($_POST)) $_POST = array();
-if (!isset($_SERVER)) $_SERVER = array('REMOTE_ADDR' => '127.0.0.1');
-if (!isset($_GET)) $_GET = array();
-if (!isset($_COOKIE)) $_COOKIE = array();
-if (!isset($_FILES)) $_FILES = array();
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
-require_once __DIR__ . '/../global-declarations.php';
-require_once __DIR__ . '/../type-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../global-declarations.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../type-stubs.php'; }
 
 /**
  * Branded Reports Generation System
@@ -133,7 +127,7 @@ class BrandedReportsGenerator {
     public function create_branded_report_template($template_data) {
         global $wpdb;
         
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['branded_reports'],
             array(
                 'name' => sanitize_text_field($template_data['name']),
@@ -149,7 +143,7 @@ class BrandedReportsGenerator {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to create branded report template: ' . $wpdb->last_error);
+            throw new \Exception('Failed to create branded report template: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $wpdb->insert_id;
@@ -162,10 +156,10 @@ class BrandedReportsGenerator {
         global $wpdb;
         
         // Get template
-        $template = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['branded_reports']} WHERE id = %d",
+        $template = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['branded_reports']],
             $template_id
-        ));
+        );
         
         if (!$template) {
             throw new \Exception('Report template not found');
@@ -203,8 +197,8 @@ class BrandedReportsGenerator {
     private function prepare_report_data($config) {
         global $wpdb;
         
-        $date_from = $config['date_from'] ?? date('Y-m-d', strtotime('-30 days'));
-        $date_to = $config['date_to'] ?? date('Y-m-d');
+        $date_from = $config['date_from'] ?? gmdate('Y-m-d', strtotime('-30 days'));
+        $date_to = $config['date_to'] ?? gmdate('Y-m-d');
         $platform = $config['platform'] ?? 'all';
         $template = $config['template'] ?? 'executive_summary';
         
@@ -259,24 +253,24 @@ class BrandedReportsGenerator {
         $metrics = array();
         
         // Total posts
-        $metrics['total_posts'] = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(DISTINCT post_id) FROM {$this->table_names['enhanced_analytics']} $where_clause",
+        $metrics['total_posts'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(DISTINCT post_id) FROM {{id}} $where_clause", [$this->table_names['enhanced_analytics']],
             $where_values
-        ));
+        );
         
         // Total impressions
-        $metrics['total_impressions'] = $wpdb->get_var($wpdb->prepare(
-            "SELECT SUM(metric_value) FROM {$this->table_names['enhanced_analytics']} 
-             $where_clause AND metric_type = 'impressions'",
+        $metrics['total_impressions'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT SUM(metric_value) FROM {{id}} 
+             $where_clause AND metric_type = 'impressions'", [$this->table_names['enhanced_analytics']],
             $where_values
-        )) ?: 0;
+        ) ?: 0;
         
         // Total engagement
-        $metrics['total_engagement'] = $wpdb->get_var($wpdb->prepare(
-            "SELECT SUM(metric_value) FROM {$this->table_names['enhanced_analytics']} 
-             $where_clause AND metric_type = 'engagement'",
+        $metrics['total_engagement'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT SUM(metric_value) FROM {{id}} 
+             $where_clause AND metric_type = 'engagement'", [$this->table_names['enhanced_analytics']],
             $where_values
-        )) ?: 0;
+        ) ?: 0;
         
         // Engagement rate
         $metrics['engagement_rate'] = $metrics['total_impressions'] > 0 ? 
@@ -305,15 +299,15 @@ class BrandedReportsGenerator {
         
         $where_clause = 'WHERE ' . implode(' AND ', $where_conditions);
         
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT platform, 
                     COUNT(DISTINCT post_id) as total_posts,
                     SUM(CASE WHEN metric_type = 'impressions' THEN metric_value ELSE 0 END) as impressions,
                     SUM(CASE WHEN metric_type = 'engagement' THEN metric_value ELSE 0 END) as engagement
-             FROM {$this->table_names['enhanced_analytics']}
+             FROM {{id}}
              $where_clause
              GROUP BY platform
-             ORDER BY engagement DESC",
+             ORDER BY engagement DESC", [$this->table_names['enhanced_analytics']],
             $where_values
         ), ARRAY_A);
     }
@@ -334,16 +328,16 @@ class BrandedReportsGenerator {
         
         $where_clause = 'WHERE ' . implode(' AND ', $where_conditions);
         
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT ea.platform, sp.title, sp.content, sp.published_at,
                     SUM(CASE WHEN metric_type = 'impressions' THEN metric_value ELSE 0 END) as impressions,
                     SUM(CASE WHEN metric_type = 'engagement' THEN metric_value ELSE 0 END) as engagement
-             FROM {$this->table_names['enhanced_analytics']} ea
-             LEFT JOIN {$this->table_names['scheduled_posts']} sp ON ea.post_id = sp.id
+             FROM {{id}} ea
+             LEFT JOIN {{id}} sp ON ea.post_id = sp.id
              $where_clause
              GROUP BY ea.post_id, ea.platform, sp.title, sp.content, sp.published_at
              ORDER BY engagement DESC
-             LIMIT 10",
+             LIMIT 10", [$this->table_names['enhanced_analytics'], $this->table_names['scheduled_posts']],
             $where_values
         ), ARRAY_A);
     }
@@ -364,13 +358,13 @@ class BrandedReportsGenerator {
         
         $where_clause = 'WHERE ' . implode(' AND ', $where_conditions);
         
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT age_range, gender, location_country, 
                     SUM(percentage) as total_percentage
-             FROM {$this->table_names['audience_demographics']}
+             FROM {{id}}
              $where_clause
              GROUP BY age_range, gender, location_country
-             ORDER BY total_percentage DESC",
+             ORDER BY total_percentage DESC", [$this->table_names['audience_demographics']],
             $where_values
         ), ARRAY_A);
     }
@@ -391,14 +385,14 @@ class BrandedReportsGenerator {
         
         $where_clause = 'WHERE ' . implode(' AND ', $where_conditions);
         
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT DATE(recorded_at) as date, 
                     SUM(CASE WHEN metric_type = 'impressions' THEN metric_value ELSE 0 END) as impressions,
                     SUM(CASE WHEN metric_type = 'engagement' THEN metric_value ELSE 0 END) as engagement
-             FROM {$this->table_names['enhanced_analytics']}
+             FROM {{id}}
              $where_clause
              GROUP BY DATE(recorded_at)
-             ORDER BY date",
+             ORDER BY date", [$this->table_names['enhanced_analytics']],
             $where_values
         ), ARRAY_A);
     }
@@ -464,7 +458,7 @@ class BrandedReportsGenerator {
                 
                 <div class="report-details">
                     <p><strong>Report Period:</strong> ' . esc_html($config['date_from'] ?? '') . ' to ' . esc_html($config['date_to'] ?? '') . '</p>
-                    <p><strong>Generated:</strong> ' . date('F j, Y') . '</p>
+                    <p><strong>Generated:</strong> ' . gmdate('F j, Y') . '</p>
                     <p><strong>Platform:</strong> ' . esc_html(ucfirst($config['platform'] ?? 'All')) . '</p>
                 </div>
             </div>
@@ -600,7 +594,7 @@ class BrandedReportsGenerator {
         $content .= '<table class="data-table"><thead><tr><th>Date</th><th>Impressions</th><th>Engagement</th></tr></thead><tbody>';
         
         foreach ($trends as $trend) {
-            $content .= '<tr><td>' . date('M j', strtotime($trend['date'])) . '</td><td>' . number_format($trend['impressions']) . '</td><td>' . number_format($trend['engagement']) . '</td></tr>';
+            $content .= '<tr><td>' . gmdate('M j', strtotime($trend['date'])) . '</td><td>' . number_format($trend['impressions']) . '</td><td>' . number_format($trend['engagement']) . '</td></tr>';
         }
         
         $content .= '</tbody></table></div>';
@@ -704,8 +698,8 @@ class BrandedReportsGenerator {
      * Generate report filename
      */
     private function generate_report_filename($config) {
-        $date_from = $config['date_from'] ?? date('Y-m-d');
-        $date_to = $config['date_to'] ?? date('Y-m-d');
+        $date_from = $config['date_from'] ?? gmdate('Y-m-d');
+        $date_to = $config['date_to'] ?? gmdate('Y-m-d');
         $platform = $config['platform'] ?? 'all';
         $template = $config['template'] ?? 'report';
         
@@ -720,7 +714,7 @@ class BrandedReportsGenerator {
     private function save_report_record($template_id, $config, $content, $filename) {
         global $wpdb;
         
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $wpdb->prefix . 'smo_generated_reports',
             array(
                 'template_id' => $template_id,
@@ -736,7 +730,7 @@ class BrandedReportsGenerator {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to save report record: ' . $wpdb->last_error);
+            throw new \Exception('Failed to save report record: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $wpdb->insert_id;
@@ -755,7 +749,7 @@ class BrandedReportsGenerator {
     public function generate_scheduled_reports() {
         // Get scheduled reports (this would be implemented based on your scheduling system)
         // For now, we'll skip this implementation
-        error_log('SMO Social: Scheduled report generation triggered');
+        \SMOSocial\Core\Logger::error('SMO Social: Scheduled report generation triggered');
     }
     
     // AJAX handlers
@@ -765,22 +759,22 @@ class BrandedReportsGenerator {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $template_id = isset($_POST['template_id']) ? intval($_POST['template_id']) : 0;
+        $template_id = isset($_POST['template_id']) ? intval($_POST['template_id'] ?? 0) : 0;
         
         if (empty($template_id)) {
-            wp_send_json_error(__('Template ID not provided'));
+            wp_send_json_error(__('Template ID not provided', 'smo-social'));
         }
         
         $report_config = array(
-            'title' => isset($_POST['title']) ? sanitize_text_field($_POST['title']) : '',
-            'subtitle' => isset($_POST['subtitle']) ? sanitize_text_field($_POST['subtitle']) : '',
-            'date_from' => isset($_POST['date_from']) ? sanitize_text_field($_POST['date_from']) : '',
-            'date_to' => isset($_POST['date_to']) ? sanitize_text_field($_POST['date_to']) : '',
-            'platform' => isset($_POST['platform']) ? sanitize_text_field($_POST['platform']) : 'all',
-            'template' => isset($_POST['template']) ? sanitize_text_field($_POST['template']) : 'executive_summary'
+            'title' => isset($_POST['title']) ? sanitize_text_field(wp_unslash($_POST['title'])) : '',
+            'subtitle' => isset($_POST['subtitle']) ? sanitize_text_field(wp_unslash($_POST['subtitle'])) : '',
+            'date_from' => isset($_POST['date_from']) ? sanitize_text_field(wp_unslash($_POST['date_from'])) : '',
+            'date_to' => isset($_POST['date_to']) ? sanitize_text_field(wp_unslash($_POST['date_to'])) : '',
+            'platform' => isset($_POST['platform']) ? sanitize_text_field(wp_unslash($_POST['platform'])) : 'all',
+            'template' => isset($_POST['template']) ? sanitize_text_field(wp_unslash($_POST['template'])) : 'executive_summary'
         );
         
         try {
@@ -795,7 +789,7 @@ class BrandedReportsGenerator {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         wp_send_json_success($this->report_templates);
@@ -806,13 +800,13 @@ class BrandedReportsGenerator {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $config = array(
-            'date_from' => isset($_POST['date_from']) ? sanitize_text_field($_POST['date_from']) : '',
-            'date_to' => isset($_POST['date_to']) ? sanitize_text_field($_POST['date_to']) : '',
-            'platform' => isset($_POST['platform']) ? sanitize_text_field($_POST['platform']) : 'all'
+            'date_from' => isset($_POST['date_from']) ? sanitize_text_field(wp_unslash($_POST['date_from'])) : '',
+            'date_to' => isset($_POST['date_to']) ? sanitize_text_field(wp_unslash($_POST['date_to'])) : '',
+            'platform' => isset($_POST['platform']) ? sanitize_text_field(wp_unslash($_POST['platform'])) : 'all'
         );
         
         $data = $this->prepare_report_data($config);

@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 /**
  * Batch Configuration Class
  */
-class SMOBatchConfigurator {
+class SMOSocialBatchConfigurator {
     
     /**
      * Configuration mapping for all services
@@ -199,7 +199,7 @@ class SMOBatchConfigurator {
      * Handle form submission
      */
     public static function handle_form_submission() {
-        if (!isset($_POST['smo_batch_nonce']) || !wp_verify_nonce($_POST['smo_batch_nonce'], 'smo_batch_config')) {
+        if (!isset($_POST['smo_batch_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['smo_batch_nonce'])), 'smo_batch_config')) {
             return ['success' => false, 'error' => 'Invalid nonce'];
         }
 
@@ -207,7 +207,7 @@ class SMOBatchConfigurator {
             return ['success' => false, 'error' => 'Insufficient permissions'];
         }
 
-        $config_data = $_POST['config'] ?? [];
+        $config_data = map_deep((array) wp_unslash($_POST['config'] ?? []), 'sanitize_text_field');
         
         if (empty($config_data)) {
             return ['success' => false, 'error' => 'No configuration data provided'];
@@ -274,18 +274,18 @@ class SMOBatchConfigurator {
 }
 
 // AJAX Handlers
-add_action('wp_ajax_smo_batch_config', 'smo_handle_batch_config');
-add_action('wp_ajax_smo_validate_batch_config', 'smo_handle_batch_validation');
-add_action('wp_ajax_smo_clear_batch_config', 'smo_handle_batch_clear');
+add_action('wp_ajax_smo_batch_config', 'smosocial_handle_batch_config');
+add_action('wp_ajax_smo_validate_batch_config', 'smosocial_handle_batch_validation');
+add_action('wp_ajax_smo_clear_batch_config', 'smosocial_handle_batch_clear');
 
-function smo_handle_batch_config() {
+function smosocial_handle_batch_config() {
     check_ajax_referer('smo_batch_config', 'nonce');
     
     if (!current_user_can('manage_options')) {
         wp_send_json_error(['message' => 'Insufficient permissions']);
     }
 
-    $result = SMOBatchConfigurator::handle_form_submission();
+    $result = SMOSocialBatchConfigurator::handle_form_submission();
     
     if ($result['success']) {
         wp_send_json_success($result);
@@ -294,18 +294,18 @@ function smo_handle_batch_config() {
     }
 }
 
-function smo_handle_batch_validation() {
+function smosocial_handle_batch_validation() {
     check_ajax_referer('smo_batch_validation', 'nonce');
     
     if (!current_user_can('manage_options')) {
         wp_send_json_error(['message' => 'Insufficient permissions']);
     }
 
-    $validation = SMOBatchConfigurator::validate_configuration();
+    $validation = SMOSocialBatchConfigurator::validate_configuration();
     wp_send_json_success($validation);
 }
 
-function smo_handle_batch_clear() {
+function smosocial_handle_batch_clear() {
     check_ajax_referer('smo_batch_clear', 'nonce');
     
     if (!current_user_can('manage_options')) {
@@ -315,7 +315,7 @@ function smo_handle_batch_clear() {
     $cleared_count = 0;
     $total_count = 0;
 
-    foreach (SMOBatchConfigurator::$config_mapping as $service_id => $mapping) {
+    foreach (SMOSocialBatchConfigurator::$config_mapping as $service_id => $mapping) {
         foreach ($mapping['options'] as $option_name) {
             $total_count++;
             $deleted = delete_option($option_name);
@@ -335,22 +335,22 @@ function smo_handle_batch_clear() {
 /**
  * Add batch configuration to admin menu
  */
-function smo_add_batch_config_admin_page() {
+function smosocial_add_batch_config_admin_page() {
     add_submenu_page(
         'smo-social',
         'Batch Configuration',
         '🔧 Batch Config',
         'manage_options',
         'smo-batch-config',
-        'smo_render_batch_config_page'
+        'smosocial_render_batch_config_page'
     );
 }
-add_action('admin_menu', 'smo_add_batch_config_admin_page');
+add_action('admin_menu', 'smosocial_add_batch_config_admin_page');
 
 /**
  * Render batch configuration page
  */
-function smo_render_batch_config_page() {
+function smosocial_render_batch_config_page() {
     ?>
     <div class="wrap">
         <h1>🔧 SMO Social - Batch API Configuration</h1>
@@ -363,7 +363,7 @@ function smo_render_batch_config_page() {
         </div>
         
         <div class="smo-batch-form-container">
-            <?php echo SMOBatchConfigurator::generate_config_form(); ?>
+            <?php echo esc_html(SMOSocialBatchConfigurator::generate_config_form()); ?>
         </div>
     </div>
     
@@ -421,7 +421,7 @@ function smo_render_batch_config_page() {
             type: 'POST',
             data: {
                 action: 'smo_validate_batch_config',
-                nonce: '<?php echo wp_create_nonce('smo_batch_validation'); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce('smo_batch_validation')); ?>'
             },
             success: function(response) {
                 if (response.success) {
@@ -462,7 +462,7 @@ function smo_render_batch_config_page() {
             type: 'POST',
             data: {
                 action: 'smo_validate_batch_config',
-                nonce: '<?php echo wp_create_nonce('smo_batch_validation'); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce('smo_batch_validation')); ?>'
             },
             success: function(response) {
                 if (response.success) {
@@ -479,7 +479,7 @@ function smo_render_batch_config_page() {
             type: 'POST',
             data: {
                 action: 'smo_clear_batch_config',
-                nonce: '<?php echo wp_create_nonce('smo_batch_clear'); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce('smo_batch_clear')); ?>'
             },
             success: function(response) {
                 if (response.success) {
@@ -586,7 +586,7 @@ function smo_render_batch_config_page() {
 /**
  * Create deployment validation function
  */
-function smo_validate_deployment_readiness() {
+function smosocial_validate_deployment_readiness() {
     $validation = [
         'database_tables' => [
             'smo_integrations' => 'CREATE TABLE IF NOT EXISTS `smo_integrations`',
@@ -613,7 +613,7 @@ function smo_validate_deployment_readiness() {
     global $wpdb;
     $tables_ok = true;
     foreach ($validation['database_tables'] as $table => $sql) {
-        $exists = $wpdb->get_var("SHOW TABLES LIKE '{$wpdb->prefix}{$table}'");
+        $exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($wpdb->prefix . $table));
         $validation['database_tables'][$table] = !empty($exists);
         if (!$exists) $tables_ok = false;
     }

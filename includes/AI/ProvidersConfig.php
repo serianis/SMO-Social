@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
-use SMO_Social\AI\DatabaseProviderLoader;
+use SMOSocial\AI\DatabaseProviderLoader;
 
 /**
  * AI Providers Configuration
@@ -15,6 +15,12 @@ class ProvidersConfig {
      * @return array Array of provider configurations
      */
     public static function get_all_providers() {
+        // Use the AWS regional dual-stack runtime endpoint, including the China partition.
+        $region = function_exists('get_option') ? (string) get_option('smosocial_bedrock_region', 'us-east-1') : 'us-east-1';
+        if (!preg_match('/^[a-z]{2}(?:-gov)?-[a-z]+-[0-9]+$/D', $region)) {
+            $region = 'us-east-1';
+        }
+        $aws_domain = str_starts_with($region, 'cn-') ? 'api.amazonwebservices.com.cn' : 'api.aws';
         return [
             // ========================================
             // 🌐 MAJOR CLOUD AI PROVIDERS
@@ -145,7 +151,7 @@ class ProvidersConfig {
                 'name' => 'AWS Bedrock',
                 'type' => 'cloud',
                 'auth_type' => 'aws_credentials',
-                'base_url' => 'https://bedrock-runtime.{region}.amazonaws.com',
+                'base_url' => sprintf('https://bedrock-runtime.%s.%s', $region, $aws_domain),
                 'models' => ['claude-3-opus', 'claude-3-sonnet', 'llama-3-70b', 'mistral-large', 'titan'],
                 'capabilities' => ['chat', 'enterprise', 'multi-model'],
                 'requires_key' => true,
@@ -460,17 +466,17 @@ class ProvidersConfig {
      * @return array|null Provider configuration or null if not found
      */
     public static function get_provider($provider_id) {
-        error_log("SMO_AI_CONFIG: Requesting provider configuration for {$provider_id}");
+        \SMOSocial\Core\Logger::error("SMO_AI_CONFIG: Requesting provider configuration for {$provider_id}");
         // Use unified configuration system
         $unified_provider = self::get_unified_provider($provider_id);
 
         if ($unified_provider) {
-            error_log("SMO_AI_CONFIG: Using unified provider configuration for {$provider_id}");
-            error_log("SMO_AI_CONFIG: Provider config: " . print_r($unified_provider, true));
+            \SMOSocial\Core\Logger::error("SMO_AI_CONFIG: Using unified provider configuration for {$provider_id}");
+            
             return $unified_provider;
         }
 
-        error_log("SMO_AI_CONFIG_ERROR: Provider {$provider_id} not found in unified configuration");
+        \SMOSocial\Core\Logger::error("SMO_AI_CONFIG_ERROR: Provider {$provider_id} not found in unified configuration");
         return null;
     }
 
@@ -554,32 +560,32 @@ class ProvidersConfig {
      * @return array|null Unified provider configuration
      */
     private static function get_unified_provider($provider_id) {
-        error_log("SMO_AI_CONFIG: Attempting unified provider lookup for {$provider_id}");
+        \SMOSocial\Core\Logger::error("SMO_AI_CONFIG: Attempting unified provider lookup for {$provider_id}");
 
         // First try database
         $db_provider = DatabaseProviderLoader::get_provider_from_database($provider_id);
-        error_log("SMO_AI_CONFIG: Database provider result for {$provider_id}: " . ($db_provider ? 'found' : 'not found'));
+        \SMOSocial\Core\Logger::error("SMO_AI_CONFIG: Database provider result for {$provider_id}: " . ($db_provider ? 'found' : 'not found'));
 
         if ($db_provider) {
-            error_log("SMO_AI_CONFIG: Database provider data: " . print_r($db_provider, true));
+            
 
             // Validate database provider against static schema
             $static_provider = self::get_all_providers()[$provider_id] ?? null;
             if ($static_provider) {
-                error_log("SMO_AI_CONFIG: Static provider found for {$provider_id}, checking consistency");
+                \SMOSocial\Core\Logger::error("SMO_AI_CONFIG: Static provider found for {$provider_id}, checking consistency");
                 $mismatches = self::check_provider_consistency($db_provider, $static_provider);
                 if (!empty($mismatches)) {
-                    error_log("SMO_AI_CONFIG_WARNING: Configuration mismatches detected for {$provider_id}: " . implode(', ', $mismatches));
-                    error_log("SMO_AI_CONFIG: Static provider data: " . print_r($static_provider, true));
+                    \SMOSocial\Core\Logger::error("SMO_AI_CONFIG_WARNING: Configuration mismatches detected for {$provider_id}: " . implode(', ', $mismatches));
+                    
                     // Merge to resolve inconsistencies
                     $merged_provider = self::merge_provider_configurations($db_provider, $static_provider);
-                    error_log("SMO_AI_CONFIG: Merged provider data: " . print_r($merged_provider, true));
+                    
                     return $merged_provider;
                 } else {
-                    error_log("SMO_AI_CONFIG: No mismatches found, using database provider as-is");
+                    \SMOSocial\Core\Logger::error("SMO_AI_CONFIG: No mismatches found, using database provider as-is");
                 }
             } else {
-                error_log("SMO_AI_CONFIG_WARNING: No static provider found for {$provider_id}, using database provider only");
+                \SMOSocial\Core\Logger::error("SMO_AI_CONFIG_WARNING: No static provider found for {$provider_id}, using database provider only");
             }
             return $db_provider;
         }
@@ -587,11 +593,11 @@ class ProvidersConfig {
         // Fall back to static config
         $static_provider = self::get_all_providers()[$provider_id] ?? null;
         if ($static_provider) {
-            error_log("SMO_AI_CONFIG: Using static config for {$provider_id} (database provider not found)");
+            \SMOSocial\Core\Logger::error("SMO_AI_CONFIG: Using static config for {$provider_id} (database provider not found)");
             return $static_provider;
         }
 
-        error_log("SMO_AI_CONFIG_ERROR: No provider found for {$provider_id} in either database or static config");
+        \SMOSocial\Core\Logger::error("SMO_AI_CONFIG_ERROR: No provider found for {$provider_id} in either database or static config");
         return null;
     }
 
@@ -611,7 +617,7 @@ class ProvidersConfig {
         foreach ($critical_fields as $field) {
             if (!isset($merged[$field]) && isset($static_provider[$field])) {
                 $merged[$field] = $static_provider[$field];
-                error_log("SMO_AI_CONFIG: Merged missing critical field {$field} from static config");
+                \SMOSocial\Core\Logger::error("SMO_AI_CONFIG: Merged missing critical field {$field} from static config");
             }
         }
 
@@ -620,7 +626,7 @@ class ProvidersConfig {
         foreach ($schema_fields as $field) {
             if (isset($static_provider[$field]) && (!isset($merged[$field]) || empty($merged[$field]))) {
                 $merged[$field] = $static_provider[$field];
-                error_log("SMO_AI_CONFIG: Using static config value for schema field {$field}");
+                \SMOSocial\Core\Logger::error("SMO_AI_CONFIG: Using static config value for schema field {$field}");
             }
         }
 
@@ -632,7 +638,7 @@ class ProvidersConfig {
             // Only merge if database models are missing or different
             if (empty($db_models) || $db_models !== $static_models) {
                 $merged['models'] = array_unique(array_merge($db_models, $static_models));
-                error_log("SMO_AI_CONFIG: Merged models from static config");
+                \SMOSocial\Core\Logger::error("SMO_AI_CONFIG: Merged models from static config");
             }
         }
 
@@ -643,7 +649,7 @@ class ProvidersConfig {
             // Only merge if database capabilities are missing or different
             if (empty($db_capabilities) || $db_capabilities !== $static_capabilities) {
                 $merged['capabilities'] = array_unique(array_merge($db_capabilities, $static_capabilities));
-                error_log("SMO_AI_CONFIG: Merged capabilities from static config");
+                \SMOSocial\Core\Logger::error("SMO_AI_CONFIG: Merged capabilities from static config");
             }
         }
 

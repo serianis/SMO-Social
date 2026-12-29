@@ -55,3 +55,10 @@
 /includes/SMO_Smoke_Tests.php
 /includes/type-stubs.php
 /includes/global-declarations.php
+
+# Offline WordPress shims and standalone developer diagnostics
+/includes/wordpress-functions.php
+/includes/consolidated-db-stubs.php
+/performance-optimizations/xdebug-performance-test.php
+/performance-optimizations/verify-implementation.php
+/performance-optimizations/xdebug-optimizations.php

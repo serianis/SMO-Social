@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Analytics;
+namespace SMOSocial\Analytics;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -47,7 +47,7 @@ class AnalyticsDataStream {
         $this->logger->log("Starting analytics data stream for date_range: {$date_range}, platform: {$platform}");
 
         $table_name = $this->wpdb->prefix . 'smo_analytics';
-        $date_from = date('Y-m-d H:i:s', strtotime("-{$date_range} days"));
+        $date_from = gmdate('Y-m-d H:i:s', strtotime("-{$date_range} days"));
 
         $where_clause = "WHERE post_date >= %s";
         $query_params = array($date_from);
@@ -82,9 +82,7 @@ class AnalyticsDataStream {
 
             array_push($query_params, $this->batch_size, $offset);
 
-            $results = $this->wpdb->get_results(
-                $this->wpdb->prepare($query, $query_params)
-            );
+            $results = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound($query, [], $query_params);
 
             if (empty($results)) {
                 $has_more_data = false;
@@ -151,7 +149,7 @@ class AnalyticsDataStream {
 
             foreach ($batch as $result) {
                 $platform = $result->platform;
-                $date = date('Y-m-d', strtotime($result->post_date));
+                $date = gmdate('Y-m-d', strtotime($result->post_date));
 
                 // Initialize platform if not exists
                 if (!isset($platform_totals[$platform])) {
@@ -243,7 +241,7 @@ class AnalyticsDataStream {
 class AnalyticsStreamLogger {
     public function log($message) {
         if (function_exists('error_log')) {
-            error_log('SMO Analytics Stream: ' . $message);
+            \SMOSocial\Core\Logger::error('SMO Analytics Stream: ' . $message);
         }
     }
 }

@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Integrations;
+namespace SMOSocial\Integrations;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -81,7 +81,7 @@ class FeedlyIntegration extends BaseIntegration {
             case 'search_feeds':
                 return $this->search_feeds($params['query'] ?? '');
             default:
-                throw new \Exception(__('Invalid action', 'smo-social'));
+                throw new \Exception(esc_html__('Invalid action', 'smo-social'));
         }
     }
     
@@ -169,7 +169,7 @@ class FeedlyIntegration extends BaseIntegration {
             
             // Store in imported content
             global $wpdb;
-            $wpdb->insert(
+            \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $wpdb->prefix . 'smo_imported_content',
                 [
                     'title' => $title,
@@ -177,7 +177,7 @@ class FeedlyIntegration extends BaseIntegration {
                     'source_url' => $url,
                     'source_type' => 'feedly',
                     'author' => $author,
-                    'published_date' => date('Y-m-d H:i:s', $published / 1000),
+                    'published_date' => gmdate('Y-m-d H:i:s', $published / 1000),
                     'featured_image_id' => $attachment_id,
                     'user_id' => get_current_user_id(),
                     'created_at' => current_time('mysql')

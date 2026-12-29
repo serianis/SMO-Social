@@ -4,14 +4,14 @@
  * Handles content idea capture, organization, and conversion to posts
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * Content Ideas Manager
@@ -58,7 +58,7 @@ class ContentIdeasManager {
         
         $data = DataValidator::validate_content_idea($data);
         
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['content_ideas'],
             array(
                 'user_id' => $data['user_id'],
@@ -77,7 +77,7 @@ class ContentIdeasManager {
         
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
-            throw new \Exception('Failed to add content idea: ' . $wpdb->last_error);
+            throw new \Exception('Failed to add content idea: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $wpdb->insert_id;
@@ -177,10 +177,10 @@ class ContentIdeasManager {
         
         // Prepare query if we have parameters
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -259,10 +259,10 @@ class ContentIdeasManager {
         
         // Prepare query if we have parameters
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return intval($wpdb->get_var($query));
+        return intval(\SMOSocial\Core\QueryStore::on($wpdb)->scalar($query));
     }
     
     /**
@@ -312,7 +312,7 @@ class ContentIdeasManager {
             throw new \Exception('No valid fields to update');
         }
         
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_names['content_ideas'],
             $update_data,
             array('id' => $idea_id),
@@ -322,7 +322,7 @@ class ContentIdeasManager {
         
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
-            throw new \Exception('Failed to update content idea: ' . $wpdb->last_error);
+            throw new \Exception('Failed to update content idea: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $result;
@@ -334,7 +334,7 @@ class ContentIdeasManager {
     public function delete_content_idea($idea_id) {
         global $wpdb;
         
-        $result = $wpdb->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['content_ideas'],
             array('id' => $idea_id),
             array('%d')
@@ -342,7 +342,7 @@ class ContentIdeasManager {
         
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
-            throw new \Exception('Failed to delete content idea: ' . $wpdb->last_error);
+            throw new \Exception('Failed to delete content idea: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $result;
@@ -355,8 +355,8 @@ class ContentIdeasManager {
         global $wpdb;
         
         // Get the idea
-        $idea = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['content_ideas']} WHERE id = %d",
+        $idea = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['content_ideas']],
             $idea_id
         ), ARRAY_A);
         
@@ -378,7 +378,7 @@ class ContentIdeasManager {
         );
         
         // Insert the post
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['scheduled_posts'],
             $scheduled_post_data,
             array('%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s')
@@ -386,7 +386,7 @@ class ContentIdeasManager {
         
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
-            throw new \Exception('Failed to create post from idea: ' . $wpdb->last_error);
+            throw new \Exception('Failed to create post from idea: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         $post_id = $wpdb->insert_id;
@@ -403,8 +403,8 @@ class ContentIdeasManager {
     public function duplicate_idea($idea_id, $user_id = null) {
         global $wpdb;
         
-        $original = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['content_ideas']} WHERE id = %d",
+        $original = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['content_ideas']],
             $idea_id
         ), ARRAY_A);
         
@@ -421,7 +421,7 @@ class ContentIdeasManager {
         $original['created_at'] = current_time('mysql');
         $original['scheduled_date'] = null;
         
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['content_ideas'],
             $original,
             array('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s')
@@ -429,7 +429,7 @@ class ContentIdeasManager {
         
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
-            throw new \Exception('Failed to duplicate content idea: ' . $wpdb->last_error);
+            throw new \Exception('Failed to duplicate content idea: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $wpdb->insert_id;
@@ -441,7 +441,7 @@ class ContentIdeasManager {
     public function get_idea_statistics($user_id = null) {
         global $wpdb;
         
-        $where_clause = '';
+        $where_clause = 'WHERE 1=1';
         $where_values = array();
         
         if ($user_id) {
@@ -450,44 +450,33 @@ class ContentIdeasManager {
         }
         
         // Total ideas
-        // Debug: Log the where_values to understand the data flow
-        error_log('DEBUG: get_idea_statistics where_values: ' . print_r($where_values, true));
-
-        // Fix: Use prepare() first, then get_var() on the prepared query
         $query = "SELECT COUNT(*) FROM {$this->table_names['content_ideas']} $where_clause";
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
-        $total_ideas = $wpdb->get_var($query);
+        $total_ideas = \SMOSocial\Core\QueryStore::on($wpdb)->scalar($query);
         
         // Ideas by status
-        $status_breakdown = $wpdb->get_results(
-            "SELECT status, COUNT(*) as count FROM {$this->table_names['content_ideas']} $where_clause GROUP BY status",
-            ARRAY_A
+        $status_breakdown = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT status, COUNT(*) as count FROM {{id}} $where_clause GROUP BY status", [$this->table_names['content_ideas']], $where_values), ARRAY_A
         );
         
         // Ideas by priority
-        $priority_breakdown = $wpdb->get_results(
-            "SELECT priority, COUNT(*) as count FROM {$this->table_names['content_ideas']} $where_clause GROUP BY priority",
-            ARRAY_A
+        $priority_breakdown = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT priority, COUNT(*) as count FROM {{id}} $where_clause GROUP BY priority", [$this->table_names['content_ideas']], $where_values), ARRAY_A
         );
         
         // Ideas by content type
-        $type_breakdown = $wpdb->get_results(
-            "SELECT content_type, COUNT(*) as count FROM {$this->table_names['content_ideas']} $where_clause GROUP BY content_type",
-            ARRAY_A
+        $type_breakdown = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT content_type, COUNT(*) as count FROM {{id}} $where_clause GROUP BY content_type", [$this->table_names['content_ideas']], $where_values), ARRAY_A
         );
         
         // Recent ideas (last 30 days)
-        // Debug: Log the where_values to understand the data flow
-        error_log('DEBUG: recent_ideas where_values: ' . print_r($where_values, true));
-
-        // Fix: Use prepare() first, then get_var() on the prepared query
         $query = "SELECT COUNT(*) FROM {$this->table_names['content_ideas']} $where_clause AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
-        $recent_ideas = $wpdb->get_var($query);
+        $recent_ideas = \SMOSocial\Core\QueryStore::on($wpdb)->scalar($query);
         
         return array(
             'total_ideas' => intval($total_ideas),
@@ -504,11 +493,11 @@ class ContentIdeasManager {
     public function get_popular_tags($limit = 20) {
         global $wpdb;
         
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT tag, COUNT(*) as usage_count 
              FROM (
                  SELECT TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(tags, ',', numbers.n), ',', -1)) as tag
-                 FROM {$this->table_names['content_ideas']}
+                 FROM {{id}}
                  CROSS JOIN (
                      SELECT 1 n UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION 
                      SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10
@@ -519,7 +508,7 @@ class ContentIdeasManager {
              WHERE tag != ''
              GROUP BY tag
              ORDER BY usage_count DESC
-             LIMIT %d",
+             LIMIT %d", [$this->table_names['content_ideas']],
             $limit
         ), ARRAY_A);
     }
@@ -535,17 +524,17 @@ class ContentIdeasManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $data = array(
-            'title' => sanitize_text_field($_POST['title']),
-            'description' => wp_kses_post($_POST['description']),
-            'content_type' => sanitize_text_field($_POST['content_type']),
-            'target_platforms' => array_map('sanitize_text_field', $_POST['target_platforms'] ?? array()),
-            'tags' => array_map('sanitize_text_field', $_POST['tags'] ?? array()),
-            'category' => sanitize_text_field($_POST['category']),
-            'priority' => sanitize_text_field($_POST['priority']),
+            'title' => sanitize_text_field(wp_unslash($_POST['title'] ?? '')),
+            'description' => wp_kses_post(wp_unslash($_POST['description'] ?? '')),
+            'content_type' => sanitize_text_field(wp_unslash($_POST['content_type'] ?? '')),
+            'target_platforms' => array_map('sanitize_text_field', wp_unslash($_POST['target_platforms'] ?? array())),
+            'tags' => array_map('sanitize_text_field', wp_unslash($_POST['tags'] ?? array())),
+            'category' => sanitize_text_field(wp_unslash($_POST['category'] ?? '')),
+            'priority' => sanitize_text_field(wp_unslash($_POST['priority'] ?? '')),
             'status' => 'idea'
         );
         
@@ -568,16 +557,16 @@ class ContentIdeasManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $idea_id = intval($_POST['idea_id']);
+        $idea_id = intval($_POST['idea_id'] ?? 0);
         $data = $_POST;
         unset($data['action'], $data['nonce'], $data['idea_id']);
         
         try {
             $this->update_content_idea($idea_id, $data);
-            wp_send_json_success(__('Content idea updated successfully'));
+            wp_send_json_success(__('Content idea updated successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -594,14 +583,14 @@ class ContentIdeasManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $idea_id = intval($_POST['idea_id']);
+        $idea_id = intval($_POST['idea_id'] ?? 0);
         
         try {
             $this->delete_content_idea($idea_id);
-            wp_send_json_success(__('Content idea deleted successfully'));
+            wp_send_json_success(__('Content idea deleted successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -618,15 +607,15 @@ class ContentIdeasManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
-            'status' => sanitize_text_field($_POST['status'] ?? ''),
-            'category' => sanitize_text_field($_POST['category'] ?? ''),
-            'priority' => sanitize_text_field($_POST['priority'] ?? ''),
-            'content_type' => sanitize_text_field($_POST['content_type'] ?? ''),
-            'search' => sanitize_text_field($_POST['search'] ?? ''),
+            'status' => sanitize_text_field(wp_unslash($_POST['status'] ?? '')),
+            'category' => sanitize_text_field(wp_unslash($_POST['category'] ?? '')),
+            'priority' => sanitize_text_field(wp_unslash($_POST['priority'] ?? '')),
+            'content_type' => sanitize_text_field(wp_unslash($_POST['content_type'] ?? '')),
+            'search' => sanitize_text_field(wp_unslash($_POST['search'] ?? '')),
             'limit' => intval($_POST['limit'] ?? 20),
             'offset' => intval($_POST['offset'] ?? 0)
         );
@@ -646,12 +635,12 @@ class ContentIdeasManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $idea_id = intval($_POST['idea_id']);
+        $idea_id = intval($_POST['idea_id'] ?? 0);
         $post_data = array(
-            'scheduled_time' => sanitize_text_field($_POST['scheduled_time'] ?? '')
+            'scheduled_time' => sanitize_text_field(wp_unslash($_POST['scheduled_time'] ?? ''))
         );
         
         try {
@@ -673,10 +662,10 @@ class ContentIdeasManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $idea_id = intval($_POST['idea_id']);
+        $idea_id = intval($_POST['idea_id'] ?? 0);
         
         try {
             $new_idea_id = $this->duplicate_idea($idea_id);
@@ -697,11 +686,11 @@ class ContentIdeasManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $idea_ids = array_map('intval', $_POST['idea_ids']);
-        $action = sanitize_text_field($_POST['bulk_action']);
+        $idea_ids = array_map('intval', (array) ($_POST['idea_ids'] ?? []));
+        $action = sanitize_text_field(wp_unslash($_POST['bulk_action'] ?? ''));
         $updated_count = 0;
         
         try {
@@ -714,7 +703,7 @@ class ContentIdeasManager {
                     break;
                     
                 case 'status':
-                    $new_status = sanitize_text_field($_POST['new_status']);
+                    $new_status = sanitize_text_field(wp_unslash($_POST['new_status'] ?? ''));
                     foreach ($idea_ids as $idea_id) {
                         $this->update_content_idea($idea_id, array('status' => $new_status));
                         $updated_count++;
@@ -722,7 +711,7 @@ class ContentIdeasManager {
                     break;
                     
                 case 'priority':
-                    $new_priority = sanitize_text_field($_POST['new_priority']);
+                    $new_priority = sanitize_text_field(wp_unslash($_POST['new_priority'] ?? ''));
                     foreach ($idea_ids as $idea_id) {
                         $this->update_content_idea($idea_id, array('priority' => $new_priority));
                         $updated_count++;
@@ -744,10 +733,10 @@ class ContentIdeasManager {
     
             $user_id = get_current_user_id();
     
-            return intval($wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM {$this->table_names['content_ideas']} WHERE user_id = %d",
+            return intval(\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT COUNT(*) FROM {{id}} WHERE user_id = %d", [$this->table_names['content_ideas']],
                 $user_id
-            )));
+            ));
         }
     
         /**
@@ -758,10 +747,10 @@ class ContentIdeasManager {
     
             $user_id = get_current_user_id();
     
-            return intval($wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM {$this->table_names['content_ideas']} WHERE user_id = %d AND status = %s",
+            return intval(\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT COUNT(*) FROM {{id}} WHERE user_id = %d AND status = %s", [$this->table_names['content_ideas']],
                 $user_id, $status
-            )));
+            ));
         }
     
         /**
@@ -784,8 +773,8 @@ class ContentIdeasManager {
     
             $user_id = get_current_user_id();
     
-            $ideas = $wpdb->get_results($wpdb->prepare(
-                "SELECT * FROM {$this->table_names['content_ideas']} WHERE user_id = %d ORDER BY created_at DESC",
+            $ideas = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+                "SELECT * FROM {{id}} WHERE user_id = %d ORDER BY created_at DESC", [$this->table_names['content_ideas']],
                 $user_id
             ), ARRAY_A);
     

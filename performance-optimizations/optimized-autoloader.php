@@ -11,7 +11,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Performance;
+namespace SMOSocial\Performance;
 
 // Ensure direct file access is blocked
 if (!defined('ABSPATH')) {
@@ -61,8 +61,8 @@ class OptimizedAutoloader {
         spl_autoload_register(array(__CLASS__, 'autoload'));
         
         // Add performance hooks
-        add_action('smo_before_class_load', array(__CLASS__, 'log_class_load_start'));
-        add_action('smo_after_class_load', array(__CLASS__, 'log_class_load_end'), 10, 2);
+        add_action('smosocial_before_class_load', array(__CLASS__, 'log_class_load_start'));
+        add_action('smosocial_after_class_load', array(__CLASS__, 'log_class_load_end'), 10, 2);
     }
     
     /**
@@ -70,35 +70,35 @@ class OptimizedAutoloader {
      */
     private static function init_directory_map() {
         self::$directory_map = array(
-            'Core' => 'SMO_Social\\Core',
-            'Admin' => 'SMO_Social\\Admin',
-            'AI' => 'SMO_Social\\AI',
-            'Analytics' => 'SMO_Social\\Analytics',
-            'API' => 'SMO_Social\\API',
-            'Automation' => 'SMO_Social\\Automation',
-            'Chat' => 'SMO_Social\\Chat',
-            'Collaboration' => 'SMO_Social\\Collaboration',
-            'Community' => 'SMO_Social\\Community',
-            'Content' => 'SMO_Social\\Content',
-            'Features' => 'SMO_Social\\Features',
-            'Platforms' => 'SMO_Social\\Platforms',
-            'Reports' => 'SMO_Social\\Reports',
-            'Resilience' => 'SMO_Social\\Resilience',
-            'Scheduling' => 'SMO_Social\\Scheduling',
-            'Security' => 'SMO_Social\\Security',
-            'Social' => 'SMO_Social\\Social',
-            'Team' => 'SMO_Social\\Team',
-            'Testing' => 'SMO_Social\\Testing',
-            'WebSocket' => 'SMO_Social\\WebSocket',
-            'WhiteLabel' => 'SMO_Social\\WhiteLabel',
-            'WordPress' => 'SMO_Social\\WordPress',
-            'Admin/Views' => 'SMO_Social\\Admin\\Views',
-            'Admin/Widgets' => 'SMO_Social\\Admin\\Widgets',
-            'AI/Analysis' => 'SMO_Social\\AI\\Analysis',
-            'AI/Content' => 'SMO_Social\\AI\\Content',
-            'AI/Models' => 'SMO_Social\\AI\\Models',
-            'AI/Optimization' => 'SMO_Social\\AI\\Optimization',
-            'AI/Processing' => 'SMO_Social\\AI\\Processing'
+            'Core' => 'SMOSocial\\Core',
+            'Admin' => 'SMOSocial\\Admin',
+            'AI' => 'SMOSocial\\AI',
+            'Analytics' => 'SMOSocial\\Analytics',
+            'API' => 'SMOSocial\\API',
+            'Automation' => 'SMOSocial\\Automation',
+            'Chat' => 'SMOSocial\\Chat',
+            'Collaboration' => 'SMOSocial\\Collaboration',
+            'Community' => 'SMOSocial\\Community',
+            'Content' => 'SMOSocial\\Content',
+            'Features' => 'SMOSocial\\Features',
+            'Platforms' => 'SMOSocial\\Platforms',
+            'Reports' => 'SMOSocial\\Reports',
+            'Resilience' => 'SMOSocial\\Resilience',
+            'Scheduling' => 'SMOSocial\\Scheduling',
+            'Security' => 'SMOSocial\\Security',
+            'Social' => 'SMOSocial\\Social',
+            'Team' => 'SMOSocial\\Team',
+            'Testing' => 'SMOSocial\\Testing',
+            'WebSocket' => 'SMOSocial\\WebSocket',
+            'WhiteLabel' => 'SMOSocial\\WhiteLabel',
+            'WordPress' => 'SMOSocial\\WordPress',
+            'Admin/Views' => 'SMOSocial\\Admin\\Views',
+            'Admin/Widgets' => 'SMOSocial\\Admin\\Widgets',
+            'AI/Analysis' => 'SMOSocial\\AI\\Analysis',
+            'AI/Content' => 'SMOSocial\\AI\\Content',
+            'AI/Models' => 'SMOSocial\\AI\\Models',
+            'AI/Optimization' => 'SMOSocial\\AI\\Optimization',
+            'AI/Processing' => 'SMOSocial\\AI\\Processing'
         );
     }
     
@@ -185,9 +185,9 @@ class OptimizedAutoloader {
      */
     private static function add_special_cases() {
         // Add any special class mappings here
-        self::$class_map['SMO_Social\\Core\\Plugin'] = 'includes/Core/Plugin.php';
-        self::$class_map['SMO_Social\\Core\\DatabaseManager'] = 'includes/Core/DatabaseManager.php';
-        self::$class_map['SMO_Social\\Admin\\Admin'] = 'includes/Admin/Admin.php';
+        self::$class_map['SMOSocial\\Core\\Plugin'] = 'includes/Core/Plugin.php';
+        self::$class_map['SMOSocial\\Core\\DatabaseManager'] = 'includes/Core/DatabaseManager.php';
+        self::$class_map['SMOSocial\\Admin\\Admin'] = 'includes/Admin/Admin.php';
     }
     
     /**
@@ -195,11 +195,11 @@ class OptimizedAutoloader {
      */
     public static function autoload($class_name) {
         // Only handle SMO_Social classes
-        if (strpos($class_name, 'SMO_Social\\') !== 0) {
+        if (strpos($class_name, 'SMOSocial\\') !== 0) {
             return false;
         }
         
-        do_action('smo_before_class_load', $class_name);
+        do_action('smosocial_before_class_load', $class_name);
         
         // Check if class is in our map
         if (isset(self::$class_map[$class_name])) {
@@ -209,12 +209,12 @@ class OptimizedAutoloader {
                 // Use include_once to prevent multiple includes
                 include_once $file_path;
                 
-                do_action('smo_after_class_load', $class_name, $file_path);
+                do_action('smosocial_after_class_load', $class_name, $file_path);
                 return true;
             }
         }
         
-        do_action('smo_after_class_load', $class_name, null);
+        do_action('smosocial_after_class_load', $class_name, null);
         return false;
     }
     
@@ -222,23 +222,23 @@ class OptimizedAutoloader {
      * Log class load start
      */
     public static function log_class_load_start($class_name) {
-        if (!defined('SMO_CLASS_LOAD_START')) {
-            define('SMO_CLASS_LOAD_START', microtime(true));
+        if (!defined('SMOSOCIAL_CLASS_LOAD_START')) {
+            define('SMOSOCIAL_CLASS_LOAD_START', microtime(true));
         }
         
-        $GLOBALS['smo_current_class'] = $class_name;
+        $GLOBALS['smosocial_current_class'] = $class_name;
     }
     
     /**
      * Log class load end
      */
     public static function log_class_load_end($class_name, $file_path) {
-        if (isset($GLOBALS['smo_current_class']) && $GLOBALS['smo_current_class'] === $class_name) {
-            $load_time = microtime(true) - SMO_CLASS_LOAD_START;
+        if (isset($GLOBALS['smosocial_current_class']) && $GLOBALS['smosocial_current_class'] === $class_name) {
+            $load_time = microtime(true) - SMOSOCIAL_CLASS_LOAD_START;
             
             // Log slow class loading
             if ($load_time > 0.1) { // 100ms threshold
-                error_log(sprintf(
+                \SMOSocial\Core\Logger::error(sprintf(
                     'SMO Slow Class Load: %s took %.3fs (File: %s)',
                     $class_name,
                     $load_time,
@@ -246,7 +246,7 @@ class OptimizedAutoloader {
                 ));
             }
             
-            unset($GLOBALS['smo_current_class']);
+            unset($GLOBALS['smosocial_current_class']);
         }
     }
     
@@ -276,11 +276,11 @@ class OptimizedAutoloader {
      */
     public static function preload_critical_classes() {
         $critical_classes = array(
-            'SMO_Social\\Core\\Plugin',
-            'SMO_Social\\Core\\DatabaseManager',
-            'SMO_Social\\Admin\\Admin',
-            'SMO_Social\\Platforms\\Manager',
-            'SMO_Social\\AI\\Manager'
+            'SMOSocial\\Core\\Plugin',
+            'SMOSocial\\Core\\DatabaseManager',
+            'SMOSocial\\Admin\\Admin',
+            'SMOSocial\\Platforms\\Manager',
+            'SMOSocial\\AI\\Manager'
         );
         
         foreach ($critical_classes as $class) {

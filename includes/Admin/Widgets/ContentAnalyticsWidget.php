@@ -5,7 +5,7 @@
  * Displays content performance analytics
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class ContentAnalyticsWidget extends BaseWidget {
     /**
@@ -76,25 +76,25 @@ class ContentAnalyticsWidget extends BaseWidget {
 
         return $this->get_cached_data($cache_key, 600, function() {
             // No analytics source wired yet: empty unless demo mode is enabled.
-            if (!\SMO_Social\Core\DemoData::enabled()) {
+            if (!\SMOSocial\Core\DemoData::enabled()) {
                 return array('top_content' => array());
             }
             return array(
                 'top_content' => array(
                     array(
                         'title' => 'Summer Campaign Post',
-                        'engagement' => \SMO_Social\Core\DemoData::rand(500, 2000),
-                        'reach' => \SMO_Social\Core\DemoData::rand(5000, 15000)
+                        'engagement' => \SMOSocial\Core\DemoData::rand(500, 2000),
+                        'reach' => \SMOSocial\Core\DemoData::rand(5000, 15000)
                     ),
                     array(
                         'title' => 'Product Launch Video',
-                        'engagement' => \SMO_Social\Core\DemoData::rand(300, 1500),
-                        'reach' => \SMO_Social\Core\DemoData::rand(3000, 12000)
+                        'engagement' => \SMOSocial\Core\DemoData::rand(300, 1500),
+                        'reach' => \SMOSocial\Core\DemoData::rand(3000, 12000)
                     ),
                     array(
                         'title' => 'Customer Success Story',
-                        'engagement' => \SMO_Social\Core\DemoData::rand(200, 1000),
-                        'reach' => \SMO_Social\Core\DemoData::rand(2000, 8000)
+                        'engagement' => \SMOSocial\Core\DemoData::rand(200, 1000),
+                        'reach' => \SMOSocial\Core\DemoData::rand(2000, 8000)
                     )
                 )
             );

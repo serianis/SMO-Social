@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\Admin\Ajax;
+namespace SMOSocial\Admin\Ajax;
 
-use SMO_Social\Platforms\Manager as PlatformManager;
+use SMOSocial\Platforms\Manager as PlatformManager;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -55,7 +55,8 @@ class PlatformAjax extends BaseAjaxHandler {
             if ($auth_url) {
                 $this->send_success([
                     'auth_url' => $auth_url,
-                    'message' => sprintf(__('Redirecting to %s for authentication...', 'smo-social'), $platform->get_name())
+                    'message' => sprintf(/* translators: %s: Platform. */
+                        __('Redirecting to %s for authentication...', 'smo-social'), $platform->get_name())
                 ]);
             } else {
                 $this->send_error(__('Failed to generate authorization URL', 'smo-social'));
@@ -76,14 +77,14 @@ class PlatformAjax extends BaseAjaxHandler {
             global $wpdb;
             
             // Mark tokens inactive
-            $wpdb->update(
+            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $wpdb->prefix . 'smo_platform_tokens',
                 ['status' => 'inactive', 'updated_at' => current_time('mysql')],
                 ['platform_slug' => $platform_slug]
             );
 
             // Clear settings
-            $wpdb->delete(
+            \SMOSocial\Core\QueryStore::on($wpdb)->delete(
                 $wpdb->prefix . 'smo_platform_settings',
                 ['platform_slug' => $platform_slug]
             );
@@ -167,7 +168,7 @@ class PlatformAjax extends BaseAjaxHandler {
         if (!$this->verify_request()) return;
 
         $platform_slug = $this->get_text('platform');
-        $settings = $_POST['settings'] ?? []; // Need raw input for array
+        $settings = map_deep((array) ($this->fields['settings'] ?? []), 'sanitize_text_field'); // Need raw input for array
 
         if (!$platform_slug || empty($settings)) {
             $this->send_error(__('Missing required data', 'smo-social'));
@@ -236,10 +237,10 @@ class PlatformAjax extends BaseAjaxHandler {
         global $wpdb;
         $health_table = $wpdb->prefix . 'smo_health_logs';
         
-        $health_logs = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $health_table WHERE platform_slug = %s ORDER BY check_timestamp DESC LIMIT 10",
+        $health_logs = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
+            "SELECT * FROM {{id}} WHERE platform_slug = %s ORDER BY check_timestamp DESC LIMIT 10", [$health_table],
             $platform_slug
-        ));
+        );
 
         // Generate HTML for details modal
         $html = $this->generate_health_details_html($platform_slug, $health_logs);
@@ -251,22 +252,23 @@ class PlatformAjax extends BaseAjaxHandler {
         ob_start();
         ?>
         <div class="smo-health-details">
-            <h4><?php printf(__('Health History for %s', 'smo-social'), esc_html($platform_slug)); ?></h4>
+            <h4><?php printf(/* translators: %s: Platform. */
+                esc_html__('Health History for %s', 'smo-social'), esc_html($platform_slug)); ?></h4>
             
             <?php if (empty($health_logs)): ?>
-                <p><?php _e('No health check history available.', 'smo-social'); ?></p>
+                <p><?php esc_html_e('No health check history available.', 'smo-social'); ?></p>
             <?php else: ?>
                 <div class="smo-health-timeline">
                     <?php foreach ($health_logs as $log): ?>
                         <div class="smo-health-entry status-<?php echo esc_attr($log->overall_status); ?>">
                             <div class="smo-health-entry-header">
-                                <span class="smo-status-badge"><?php echo ucfirst($log->overall_status); ?></span>
-                                <span class="smo-timestamp"><?php echo human_time_diff(strtotime($log->check_timestamp)); ?> ago</span>
-                                <span class="smo-response-time"><?php echo $log->response_time; ?>ms</span>
+                                <span class="smo-status-badge"><?php echo esc_html(ucfirst($log->overall_status)); ?></span>
+                                <span class="smo-timestamp"><?php echo esc_html(human_time_diff(strtotime($log->check_timestamp))); ?> ago</span>
+                                <span class="smo-response-time"><?php echo esc_html($log->response_time); ?>ms</span>
                             </div>
                             <?php if (!empty($log->critical_issues)): ?>
                                 <div class="smo-issues">
-                                    <strong><?php _e('Critical Issues:', 'smo-social'); ?></strong>
+                                    <strong><?php esc_html_e('Critical Issues:', 'smo-social'); ?></strong>
                                     <ul>
                                         <?php 
                                         $issues = json_decode($log->critical_issues, true);
@@ -280,7 +282,7 @@ class PlatformAjax extends BaseAjaxHandler {
                             <?php endif; ?>
                             <?php if (!empty($log->warnings)): ?>
                                 <div class="smo-warnings">
-                                    <strong><?php _e('Warnings:', 'smo-social'); ?></strong>
+                                    <strong><?php esc_html_e('Warnings:', 'smo-social'); ?></strong>
                                     <ul>
                                         <?php 
                                         $warnings = json_decode($log->warnings, true);
@@ -323,11 +325,6 @@ class PlatformAjax extends BaseAjaxHandler {
     }
 
     private function is_platform_connected($slug) {
-        global $wpdb;
-        $token = $wpdb->get_var($wpdb->prepare(
-            "SELECT access_token FROM {$wpdb->prefix}smo_platform_tokens WHERE platform_slug = %s AND status = 'active'",
-            $slug
-        ));
-        return !empty($token);
+        return in_array($slug, \SMOSocial\Admin\AutoShare::platforms(), true);
     }
 }

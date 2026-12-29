@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * Continuous Learning System
@@ -151,8 +151,8 @@ class LearningSystem {
             if (isset($pattern['engagement']['engagement_rate']) && 
                 $pattern['engagement']['engagement_rate'] > 0.05) {
                 $timestamp = $pattern['timestamp'];
-                $hour = date('G', $timestamp);
-                $day = date('w', $timestamp);
+                $hour = gmdate('G', $timestamp);
+                $day = gmdate('w', $timestamp);
                 
                 if (!isset($timing_data[$day])) {
                     $timing_data[$day] = [];

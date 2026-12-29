@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Performance\Media;
+namespace SMOSocial\Performance\Media;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -18,13 +18,13 @@ if (!defined('ABSPATH')) {
 
 // Include WordPress functions and database stubs for Intelephense support
 // These must be loaded before the namespace declaration
-require_once __DIR__ . '/../../includes/wordpress-functions.php';
-require_once __DIR__ . '/../../includes/global-declarations.php';
-require_once __DIR__ . '/../../includes/type-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../../includes/wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../../includes/global-declarations.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../../includes/type-stubs.php'; }
 
 // Ensure direct file access is blocked
 if (!defined('ABSPATH')) {
-    wp_die(__('Access denied', 'smo-social'));
+    wp_die(esc_html__('Access denied', 'smo-social'));
 }
 
 
@@ -705,7 +705,8 @@ class MediaOptimizations {
             foreach ($files as $file) {
                 if (filemtime($file) < $cutoff_time) {
                     $size = filesize($file);
-                    if (@unlink($file)) {
+                    wp_delete_file($file);
+                    if (!file_exists($file)) {
                         $results['files_removed']++;
                         $results['space_freed'] += $size;
                     } else {

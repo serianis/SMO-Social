@@ -6,8 +6,8 @@
  * with comprehensive error handling and fallback mechanisms.
  */
 
-namespace SMO_Social\Utilities;
-
+namespace SMOSocial\Utilities;
+
 
 if (!defined('ABSPATH')) {
     exit;
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 if (!defined('SMO_SOCIAL_VERSION') && defined('ABSPATH')) {
     // If we're in WordPress but the constant isn't defined, we're being loaded incorrectly
     // Only exit if we're definitely in WordPress environment and the plugin is already loaded
-    if (!function_exists('smo_social_is_wordpress') && file_exists(ABSPATH . 'wp-config.php') && defined('SMO_SOCIAL_PLUGIN_DIR')) {
+    if (!function_exists('smosocial_is_wordpress') && file_exists(ABSPATH . 'wp-config.php') && defined('SMO_SOCIAL_PLUGIN_DIR')) {
         // exit;
     }
 }
@@ -137,7 +137,7 @@ class EnvironmentDetector {
                 'available_functions' => self::getAvailableFunctions(),
                 'memory_limit' => ini_get('memory_limit'),
                 'max_execution_time' => ini_get('max_execution_time'),
-                'error_reporting' => error_reporting(),
+                'error_reporting' => ini_get('error_reporting'),
                 'debug_mode' => defined('WP_DEBUG') ? WP_DEBUG : false,
                 'standalone_mode' => !self::isWordPress()
             );
@@ -250,9 +250,9 @@ class EnvironmentDetector {
             
             // Check WordPress version
             $wp_version = self::getWordPressVersion();
-            if ($wp_version && version_compare($wp_version, '5.0', '<')) {
+            if ($wp_version && version_compare($wp_version, '5.9', '<')) {
                 $results['warnings'][] = sprintf(
-                    'WordPress version %s is below recommended 5.0+',
+                    'WordPress version %s is below recommended 5.9+',
                     $wp_version
                 );
             }
@@ -263,7 +263,7 @@ class EnvironmentDetector {
         
         // Check file permissions
         $plugin_dir = defined('SMO_SOCIAL_PLUGIN_DIR') ? SMO_SOCIAL_PLUGIN_DIR : dirname(__FILE__);
-        if (!is_writable($plugin_dir)) {
+        if (!wp_is_writable($plugin_dir)) {
             $results['warnings'][] = 'Plugin directory is not writable';
         }
         
@@ -304,7 +304,7 @@ class EnvironmentDetector {
         }
         
         // Standalone mode fallback
-        $base_url = defined('SMO_SOCIAL_PLUGIN_URL') ? SMO_SOCIAL_PLUGIN_URL : 'http://localhost/smo-social/';
+        $base_url = defined('SMO_SOCIAL_PLUGIN_URL') ? SMO_SOCIAL_PLUGIN_URL : '/smo-social/';
         return rtrim($base_url, '/') . '/' . ltrim($path, '/');
     }
     
@@ -326,20 +326,20 @@ class EnvironmentDetector {
      * @param string $level Log level (info, warning, error)
      */
     public static function log($message, $level = 'info') {
-        $timestamp = date('Y-m-d H:i:s');
+        $timestamp = gmdate('Y-m-d H:i:s');
         $log_entry = "[{$timestamp}] [{$level}] SMO Social: {$message}";
         
         if (self::isWordPress()) {
             if (function_exists('error_log')) {
-                error_log($log_entry);
+                \SMOSocial\Core\Logger::error($log_entry);
             }
         } else {
-            error_log($log_entry);
+            \SMOSocial\Core\Logger::error($log_entry);
         }
         
         // Output to stdout only in standalone CLI mode, never in WordPress HTTP/AJAX/activation requests
         if (!self::isWordPress() && PHP_SAPI === 'cli') {
-            echo $log_entry . PHP_EOL;
+            echo esc_html($log_entry) . PHP_EOL;
         }
     }
     

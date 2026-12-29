@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 // Prevent direct access
 if (!defined('ABSPATH')) {
@@ -39,7 +39,7 @@ if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script'))
     }
     
     // Add timestamp for cache busting
-    $timestamp = time();
+    $smosocial_timestamp = time();
     
     // Enqueue media library specific scripts
     // CSS and JS enqueuing moved to AssetManager for centralized management
@@ -70,7 +70,7 @@ if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script'))
 }
 
 // Get available platforms for sharing
-$available_platforms = [
+$smosocial_available_platforms = [
     'twitter' => 'Twitter',
     'facebook' => 'Facebook', 
     'linkedin' => 'LinkedIn',
@@ -82,32 +82,32 @@ $available_platforms = [
 ];
 
 // Get user's saved templates
-$templates = [];
+$smosocial_templates = [];
 try {
-    if (class_exists('\SMO_Social\Admin\Admin')) {
-        $admin = new \SMO_Social\Admin\Admin();
-        if (method_exists($admin, 'get_available_templates')) {
-            $templates = $admin->get_available_templates();
+    if (class_exists('\SMOSocial\Admin\Admin')) {
+        $smosocial_admin = new \SMOSocial\Admin\Admin();
+        if (method_exists($smosocial_admin, 'get_available_templates')) {
+            $smosocial_templates = $smosocial_admin->get_available_templates();
         }
     }
 } catch (\Exception $e) {
-    error_log('SMO Social: Error getting templates: ' . $e->getMessage());
-    $templates = [];
+    \SMOSocial\Core\Logger::error('SMO Social: Error getting templates: ' . $e->getMessage());
+    $smosocial_templates = [];
 }
 ?>
 
 <div class="wrap smo-media-library">
     <div class="smo-media-library-header">
-        <h1><?php _e('Media Library for Social Sharing', 'smo-social'); ?></h1>
+        <h1><?php esc_html_e('Media Library for Social Sharing', 'smo-social'); ?></h1>
         <div class="smo-media-actions">
             <button type="button" class="button" id="smo-upload-images">
-                <?php _e('Upload Images', 'smo-social'); ?>
+                <?php esc_html_e('Upload Images', 'smo-social'); ?>
             </button>
             <button type="button" class="button button-primary" id="smo-share-selected" disabled>
-                <?php _e('Share Selected Images', 'smo-social'); ?>
+                <?php esc_html_e('Share Selected Images', 'smo-social'); ?>
             </button>
             <button type="button" class="button" id="smo-bulk-schedule" disabled>
-                <?php _e('Bulk Schedule', 'smo-social'); ?>
+                <?php esc_html_e('Bulk Schedule', 'smo-social'); ?>
             </button>
         </div>
     </div>
@@ -116,27 +116,27 @@ try {
         <!-- Sidebar Filters -->
         <div class="smo-media-sidebar">
             <div class="smo-filter-section">
-                <h3><?php _e('Search & Filter', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Search & Filter', 'smo-social'); ?></h3>
                 <div class="smo-search-box">
-                    <input type="text" id="smo-media-search" placeholder="<?php _e('Search images...', 'smo-social'); ?>" class="widefat">
+                    <input type="text" id="smo-media-search" placeholder="<?php esc_attr_e('Search images...', 'smo-social'); ?>" class="widefat">
                     <button type="button" id="smo-clear-search" class="button">×</button>
                 </div>
             </div>
 
             <div class="smo-filter-section">
-                <h3><?php _e('Date Range', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Date Range', 'smo-social'); ?></h3>
                 <select id="smo-date-filter" class="widefat">
-                    <option value=""><?php _e('All dates', 'smo-social'); ?></option>
-                    <option value="today"><?php _e('Today', 'smo-social'); ?></option>
-                    <option value="week"><?php _e('This week', 'smo-social'); ?></option>
-                    <option value="month"><?php _e('This month', 'smo-social'); ?></option>
-                    <option value="3months"><?php _e('Last 3 months', 'smo-social'); ?></option>
-                    <option value="year"><?php _e('This year', 'smo-social'); ?></option>
+                    <option value=""><?php esc_html_e('All dates', 'smo-social'); ?></option>
+                    <option value="today"><?php esc_html_e('Today', 'smo-social'); ?></option>
+                    <option value="week"><?php esc_html_e('This week', 'smo-social'); ?></option>
+                    <option value="month"><?php esc_html_e('This month', 'smo-social'); ?></option>
+                    <option value="3months"><?php esc_html_e('Last 3 months', 'smo-social'); ?></option>
+                    <option value="year"><?php esc_html_e('This year', 'smo-social'); ?></option>
                 </select>
             </div>
 
             <div class="smo-filter-section">
-                <h3><?php _e('File Type', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('File Type', 'smo-social'); ?></h3>
                 <div class="smo-file-types">
                     <label><input type="checkbox" value="image/jpeg" checked> JPEG</label>
                     <label><input type="checkbox" value="image/png" checked> PNG</label>
@@ -146,9 +146,9 @@ try {
             </div>
 
             <div class="smo-filter-section">
-                <h3><?php _e('File Size', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('File Size', 'smo-social'); ?></h3>
                 <select id="smo-size-filter" class="widefat">
-                    <option value=""><?php _e('All sizes', 'smo-social'); ?></option>
+                    <option value=""><?php esc_html_e('All sizes', 'smo-social'); ?></option>
                     <option value="small">< 1MB</option>
                     <option value="medium">1MB - 5MB</option>
                     <option value="large">5MB - 10MB</option>
@@ -157,11 +157,11 @@ try {
             </div>
 
             <div class="smo-filter-section">
-                <h3><?php _e('Dimensions', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Dimensions', 'smo-social'); ?></h3>
                 <div class="smo-dimension-filters">
-                    <label><input type="checkbox" value="square"> <?php _e('Square (1:1)', 'smo-social'); ?></label>
-                    <label><input type="checkbox" value="landscape"> <?php _e('Landscape', 'smo-social'); ?></label>
-                    <label><input type="checkbox" value="portrait"> <?php _e('Portrait', 'smo-social'); ?></label>
+                    <label><input type="checkbox" value="square"> <?php esc_html_e('Square (1:1)', 'smo-social'); ?></label>
+                    <label><input type="checkbox" value="landscape"> <?php esc_html_e('Landscape', 'smo-social'); ?></label>
+                    <label><input type="checkbox" value="portrait"> <?php esc_html_e('Portrait', 'smo-social'); ?></label>
                 </div>
             </div>
         </div>
@@ -172,26 +172,26 @@ try {
             <div class="smo-view-controls">
                 <div class="smo-view-options">
                     <button type="button" class="button smo-view-btn active" data-view="grid">
-                        <span class="dashicons dashicons-grid-view"></span> <?php _e('Grid', 'smo-social'); ?>
+                        <span class="dashicons dashicons-grid-view"></span> <?php esc_html_e('Grid', 'smo-social'); ?>
                     </button>
                     <button type="button" class="button smo-view-btn" data-view="list">
-                        <span class="dashicons dashicons-list-view"></span> <?php _e('List', 'smo-social'); ?>
+                        <span class="dashicons dashicons-list-view"></span> <?php esc_html_e('List', 'smo-social'); ?>
                     </button>
                 </div>
                 
                 <div class="smo-sort-options">
                     <select id="smo-sort-by" class="widefat">
-                        <option value="date"><?php _e('Date (newest first)', 'smo-social'); ?></option>
-                        <option value="date_asc"><?php _e('Date (oldest first)', 'smo-social'); ?></option>
-                        <option value="name"><?php _e('Name (A-Z)', 'smo-social'); ?></option>
-                        <option value="name_desc"><?php _e('Name (Z-A)', 'smo-social'); ?></option>
-                        <option value="size"><?php _e('File size', 'smo-social'); ?></option>
-                        <option value="size_desc"><?php _e('File size (largest)', 'smo-social'); ?></option>
+                        <option value="date"><?php esc_html_e('Date (newest first)', 'smo-social'); ?></option>
+                        <option value="date_asc"><?php esc_html_e('Date (oldest first)', 'smo-social'); ?></option>
+                        <option value="name"><?php esc_html_e('Name (A-Z)', 'smo-social'); ?></option>
+                        <option value="name_desc"><?php esc_html_e('Name (Z-A)', 'smo-social'); ?></option>
+                        <option value="size"><?php esc_html_e('File size', 'smo-social'); ?></option>
+                        <option value="size_desc"><?php esc_html_e('File size (largest)', 'smo-social'); ?></option>
                     </select>
                 </div>
                 
                 <div class="smo-pagination-info">
-                    <span id="smo-results-count">0 <?php _e('images found', 'smo-social'); ?></span>
+                    <span id="smo-results-count">0 <?php esc_html_e('images found', 'smo-social'); ?></span>
                 </div>
             </div>
 
@@ -201,7 +201,7 @@ try {
                     <!-- Media items will be loaded here via AJAX -->
                     <div class="smo-loading-state">
                         <div class="smo-spinner"></div>
-                        <p><?php _e('Loading media library...', 'smo-social'); ?></p>
+                        <p><?php esc_html_e('Loading media library...', 'smo-social'); ?></p>
                     </div>
                 </div>
 
@@ -214,21 +214,21 @@ try {
             <div class="smo-pagination">
                 <div class="smo-pagination-controls">
                     <button type="button" id="smo-prev-page" class="button" disabled>
-                        <?php _e('Previous', 'smo-social'); ?>
+                        <?php esc_html_e('Previous', 'smo-social'); ?>
                     </button>
                     <span id="smo-page-info" class="smo-page-info">
-                        <?php _e('Page 1 of 1', 'smo-social'); ?>
+                        <?php esc_html_e('Page 1 of 1', 'smo-social'); ?>
                     </span>
                     <button type="button" id="smo-next-page" class="button" disabled>
-                        <?php _e('Next', 'smo-social'); ?>
+                        <?php esc_html_e('Next', 'smo-social'); ?>
                     </button>
                 </div>
                 <div class="smo-per-page">
                     <select id="smo-per-page">
-                        <option value="12">12 <?php _e('per page', 'smo-social'); ?></option>
-                        <option value="24" selected>24 <?php _e('per page', 'smo-social'); ?></option>
-                        <option value="48">48 <?php _e('per page', 'smo-social'); ?></option>
-                        <option value="96">96 <?php _e('per page', 'smo-social'); ?></option>
+                        <option value="12">12 <?php esc_html_e('per page', 'smo-social'); ?></option>
+                        <option value="24" selected>24 <?php esc_html_e('per page', 'smo-social'); ?></option>
+                        <option value="48">48 <?php esc_html_e('per page', 'smo-social'); ?></option>
+                        <option value="96">96 <?php esc_html_e('per page', 'smo-social'); ?></option>
                     </select>
                 </div>
             </div>
@@ -239,14 +239,14 @@ try {
 <!-- Selection Info Bar -->
 <div id="smo-selection-bar" class="smo-selection-bar" style="display: none;">
     <div class="smo-selection-info">
-        <span id="smo-selected-count">0 <?php _e('images selected', 'smo-social'); ?></span>
+        <span id="smo-selected-count">0 <?php esc_html_e('images selected', 'smo-social'); ?></span>
     </div>
     <div class="smo-selection-actions">
         <button type="button" class="button" id="smo-clear-selection">
-            <?php _e('Clear Selection', 'smo-social'); ?>
+            <?php esc_html_e('Clear Selection', 'smo-social'); ?>
         </button>
         <button type="button" class="button button-primary" id="smo-share-from-bar">
-            <?php _e('Share Selected', 'smo-social'); ?>
+            <?php esc_html_e('Share Selected', 'smo-social'); ?>
         </button>
     </div>
 </div>
@@ -255,77 +255,77 @@ try {
 <div id="smo-share-modal" class="smo-modal" style="display: none;">
     <div class="smo-modal-content">
         <div class="smo-modal-header">
-            <h3><?php _e('Share Images to Social Media', 'smo-social'); ?></h3>
+            <h3><?php esc_html_e('Share Images to Social Media', 'smo-social'); ?></h3>
             <button type="button" class="smo-modal-close">&times;</button>
         </div>
         <div class="smo-modal-body">
             <form id="smo-share-form">
                 <div class="smo-form-section">
-                    <h4><?php _e('Selected Images', 'smo-social'); ?></h4>
+                    <h4><?php esc_html_e('Selected Images', 'smo-social'); ?></h4>
                     <div id="smo-selected-images-preview" class="smo-selected-preview">
                         <!-- Selected images will be shown here -->
                     </div>
                 </div>
 
                 <div class="smo-form-section">
-                    <h4><?php _e('Sharing Options', 'smo-social'); ?></h4>
+                    <h4><?php esc_html_e('Sharing Options', 'smo-social'); ?></h4>
                     
                     <div class="smo-form-field">
-                        <label><?php _e('Sharing Method', 'smo-social'); ?></label>
+                        <label><?php esc_html_e('Sharing Method', 'smo-social'); ?></label>
                         <div class="smo-sharing-methods">
                             <label>
                                 <input type="radio" name="sharing_method" value="individual" checked>
-                                <?php _e('Create individual posts for each image', 'smo-social'); ?>
+                                <?php esc_html_e('Create individual posts for each image', 'smo-social'); ?>
                             </label>
                             <label>
                                 <input type="radio" name="sharing_method" value="carousel">
-                                <?php _e('Create carousel/gallery posts', 'smo-social'); ?>
+                                <?php esc_html_e('Create carousel/gallery posts', 'smo-social'); ?>
                             </label>
                         </div>
                     </div>
 
                     <div class="smo-form-field">
-                        <label for="smo-post-content"><?php _e('Post Content (optional)', 'smo-social'); ?></label>
-                        <textarea id="smo-post-content" rows="4" placeholder="<?php _e('Add your caption or description...', 'smo-social'); ?>"></textarea>
+                        <label for="smo-post-content"><?php esc_html_e('Post Content (optional)', 'smo-social'); ?></label>
+                        <textarea id="smo-post-content" rows="4" placeholder="<?php esc_attr_e('Add your caption or description...', 'smo-social'); ?>"></textarea>
                         <div class="smo-character-counter">
-                            <span id="smo-char-count">0</span> <?php _e('characters', 'smo-social'); ?>
+                            <span id="smo-char-count">0</span> <?php esc_html_e('characters', 'smo-social'); ?>
                         </div>
                     </div>
 
                     <div class="smo-form-field">
-                        <label><?php _e('Hashtags', 'smo-social'); ?></label>
-                        <input type="text" id="smo-hashtags" placeholder="<?php _e('#hashtag1 #hashtag2', 'smo-social'); ?>">
+                        <label><?php esc_html_e('Hashtags', 'smo-social'); ?></label>
+                        <input type="text" id="smo-hashtags" placeholder="<?php esc_attr_e('#hashtag1 #hashtag2', 'smo-social'); ?>">
                         <button type="button" class="button" id="smo-generate-hashtags">
-                            <?php _e('Generate Hashtags', 'smo-social'); ?>
+                            <?php esc_html_e('Generate Hashtags', 'smo-social'); ?>
                         </button>
                     </div>
 
                     <div class="smo-form-field">
-                        <label for="smo-platforms"><?php _e('Target Platforms', 'smo-social'); ?></label>
+                        <label for="smo-platforms"><?php esc_html_e('Target Platforms', 'smo-social'); ?></label>
                         <div class="smo-platform-selector">
-                            <?php foreach ($available_platforms as $slug => $name): ?>
+                            <?php foreach ($smosocial_available_platforms as $smosocial_slug => $smosocial_name): ?>
                                 <label class="smo-platform-option">
-                                    <input type="checkbox" name="platforms[]" value="<?php echo esc_attr($slug); ?>">
-                                    <span class="smo-platform-name"><?php echo esc_html($name); ?></span>
+                                    <input type="checkbox" name="platforms[]" value="<?php echo esc_attr($smosocial_slug); ?>">
+                                    <span class="smo-platform-name"><?php echo esc_html($smosocial_name); ?></span>
                                 </label>
                             <?php endforeach; ?>
                         </div>
                     </div>
 
                     <div class="smo-form-field">
-                        <label><?php _e('Scheduling', 'smo-social'); ?></label>
+                        <label><?php esc_html_e('Scheduling', 'smo-social'); ?></label>
                         <div class="smo-schedule-options">
                             <label>
                                 <input type="radio" name="schedule_type" value="now" checked>
-                                <?php _e('Post immediately', 'smo-social'); ?>
+                                <?php esc_html_e('Post immediately', 'smo-social'); ?>
                             </label>
                             <label>
                                 <input type="radio" name="schedule_type" value="queue">
-                                <?php _e('Add to queue', 'smo-social'); ?>
+                                <?php esc_html_e('Add to queue', 'smo-social'); ?>
                             </label>
                             <label>
                                 <input type="radio" name="schedule_type" value="scheduled">
-                                <?php _e('Schedule for specific time', 'smo-social'); ?>
+                                <?php esc_html_e('Schedule for specific time', 'smo-social'); ?>
                             </label>
                         </div>
                         
@@ -334,14 +334,14 @@ try {
                         </div>
                     </div>
 
-                    <?php if (!empty($templates)): ?>
+                    <?php if (!empty($smosocial_templates)): ?>
                     <div class="smo-form-field">
-                        <label><?php _e('Use Template', 'smo-social'); ?></label>
+                        <label><?php esc_html_e('Use Template', 'smo-social'); ?></label>
                         <select id="smo-post-template">
-                            <option value=""><?php _e('No template', 'smo-social'); ?></option>
-                            <?php foreach ($templates as $template): ?>
-                                <option value="<?php echo esc_attr($template['id']); ?>">
-                                    <?php echo esc_html($template['name']); ?>
+                            <option value=""><?php esc_html_e('No template', 'smo-social'); ?></option>
+                            <?php foreach ($smosocial_templates as $smosocial_template): ?>
+                                <option value="<?php echo esc_attr($smosocial_template['id']); ?>">
+                                    <?php echo esc_html($smosocial_template['name']); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -351,13 +351,13 @@ try {
 
                 <div class="smo-form-actions">
                     <button type="button" class="button" id="smo-preview-share">
-                        <?php _e('Preview', 'smo-social'); ?>
+                        <?php esc_html_e('Preview', 'smo-social'); ?>
                     </button>
                     <button type="submit" class="button button-primary" id="smo-submit-share">
-                        <?php _e('Share Now', 'smo-social'); ?>
+                        <?php esc_html_e('Share Now', 'smo-social'); ?>
                     </button>
                     <button type="button" class="button" id="smo-cancel-share">
-                        <?php _e('Cancel', 'smo-social'); ?>
+                        <?php esc_html_e('Cancel', 'smo-social'); ?>
                     </button>
                 </div>
             </form>
@@ -369,7 +369,7 @@ try {
 <div id="smo-preview-modal" class="smo-modal" style="display: none;">
     <div class="smo-modal-content">
         <div class="smo-modal-header">
-            <h3><?php _e('Post Preview', 'smo-social'); ?></h3>
+            <h3><?php esc_html_e('Post Preview', 'smo-social'); ?></h3>
             <button type="button" class="smo-modal-close">&times;</button>
         </div>
         <div class="smo-modal-body">

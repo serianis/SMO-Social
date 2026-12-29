@@ -4,14 +4,14 @@
  * Handles user access control and platform permissions
  */
 
-namespace SMO_Social\Team;
+namespace SMOSocial\Team;
 
 if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * User Management and Permissions System
@@ -134,15 +134,15 @@ class UserManagementSystem {
         }
         
         // Check if permission already exists
-        $existing = $wpdb->get_row($wpdb->prepare(
-            "SELECT id FROM {$this->table_names['user_platform_permissions']} 
-             WHERE user_id = %d AND platform = %s",
+        $existing = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT id FROM {{id}} 
+             WHERE user_id = %d AND platform = %s", [$this->table_names['user_platform_permissions']],
             $user_id, $platform
-        ));
+        );
         
         if ($existing) {
             // Update existing permission
-            $result = $wpdb->update(
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['user_platform_permissions'],
                 array(
                     'permissions' => implode(',', $valid_permissions),
@@ -155,7 +155,7 @@ class UserManagementSystem {
             );
         } else {
             // Create new permission
-            $result = $wpdb->insert(
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $this->table_names['user_platform_permissions'],
                 array(
                     'user_id' => $user_id,
@@ -170,7 +170,7 @@ class UserManagementSystem {
         }
         
         if ($result === false) {
-            throw new \Exception('Failed to grant platform permission: ' . $wpdb->last_error);
+            throw new \Exception('Failed to grant platform permission: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         // Log the permission grant
@@ -195,7 +195,7 @@ class UserManagementSystem {
         
         global $wpdb;
         
-        $result = $wpdb->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['user_platform_permissions'],
             array(
                 'user_id' => $user_id,
@@ -205,7 +205,7 @@ class UserManagementSystem {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to revoke platform permission: ' . $wpdb->last_error);
+            throw new \Exception('Failed to revoke platform permission: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         // Log the permission revocation
@@ -257,10 +257,10 @@ class UserManagementSystem {
                   ORDER BY u.display_name";
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        $members = $wpdb->get_results($query, ARRAY_A);
+        $members = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
         
         // Enhance with additional data
         foreach ($members as &$member) {
@@ -281,12 +281,12 @@ class UserManagementSystem {
         
         $user_id = $user_id ?: get_current_user_id();
         
-        $permissions = $wpdb->get_results($wpdb->prepare(
+        $permissions = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT upp.*, u.display_name as granted_by_name
-             FROM {$this->table_names['user_platform_permissions']} upp
-             LEFT JOIN {$wpdb->prefix}users u ON upp.granted_by = u.ID
+             FROM {{id}} upp
+             LEFT JOIN {{id}} u ON upp.granted_by = u.ID
              WHERE upp.user_id = %d
-             ORDER BY upp.platform",
+             ORDER BY upp.platform", [$this->table_names['user_platform_permissions'], $wpdb->prefix . 'users'],
             $user_id
         ), ARRAY_A);
         
@@ -315,7 +315,7 @@ class UserManagementSystem {
         
         // Generate invitation token
         $token = wp_generate_password(32, false);
-        $expires = date('Y-m-d H:i:s', strtotime('+7 days'));
+        $expires = gmdate('Y-m-d H:i:s', strtotime('+7 days'));
         
         // Store invitation in database (you might want a separate invitations table)
         update_option('smo_invitation_' . $token, array(
@@ -331,7 +331,7 @@ class UserManagementSystem {
         $this->send_invitation_email($email, $token, $role, $message);
         
         // Log the invitation
-        error_log("SMO Social: Team member invited - Email: {$email}, Role: {$role}");
+        \SMOSocial\Core\Logger::error("SMO Social: Team member invited - Email: {$email}, Role: {$role}");
         
         return true;
     }
@@ -359,7 +359,7 @@ class UserManagementSystem {
 
         if (is_wp_error($user_id)) {
             /** @var \WP_Error $user_id */
-            throw new \Exception($user_id->get_error_message());
+            throw new \Exception(esc_html($user_id->get_error_message()));
         }
         
         // Update user display name
@@ -398,7 +398,7 @@ class UserManagementSystem {
         
         // Remove user permissions
         global $wpdb;
-        $wpdb->delete(
+        \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['user_platform_permissions'],
             array('user_id' => $user_id),
             array('%d')
@@ -430,11 +430,11 @@ class UserManagementSystem {
         }
 
         // Check specific permissions
-        $permissions = $wpdb->get_row($wpdb->prepare(
-            "SELECT permissions FROM {$this->table_names['user_platform_permissions']} 
-             WHERE user_id = %d AND platform = %s",
+        $permissions = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT permissions FROM {{id}} 
+             WHERE user_id = %d AND platform = %s", [$this->table_names['user_platform_permissions']],
             $user_id, $platform
-        ));
+        );
         
         if (!$permissions) {
             return false;
@@ -466,11 +466,11 @@ class UserManagementSystem {
     private function get_user_total_permissions($user_id) {
         global $wpdb;
         
-        return $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$this->table_names['user_platform_permissions']} 
-             WHERE user_id = %d",
+        return \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} 
+             WHERE user_id = %d", [$this->table_names['user_platform_permissions']],
             $user_id
-        ));
+        );
     }
     
     /**
@@ -479,11 +479,11 @@ class UserManagementSystem {
     private function get_user_recent_activity($user_id) {
         global $wpdb;
         
-        return $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$this->table_names['scheduled_posts']} 
-             WHERE created_by = %d AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)",
+        return \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} 
+             WHERE created_by = %d AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)", [$this->table_names['scheduled_posts']],
             $user_id
-        ));
+        );
     }
     
     /**
@@ -507,7 +507,7 @@ class UserManagementSystem {
      */
     private function log_user_action($user_id, $action, $data = array()) {
         // This could be expanded to a proper logging system
-        error_log("SMO Social User Action: User {$user_id} - {$action} - " . json_encode($data));
+        \SMOSocial\Core\Logger::error("SMO Social User Action: User {$user_id} - {$action} - " . json_encode($data));
     }
     
     /**
@@ -566,20 +566,20 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         // Validate required POST parameters
         if (!isset($_POST['user_id']) || !isset($_POST['role'])) {
-            wp_send_json_error(__('Missing required parameters'));
+            wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
-        $user_id = intval($_POST['user_id']);
-        $role = sanitize_text_field($_POST['role']);
+        $user_id = intval($_POST['user_id'] ?? 0);
+        $role = sanitize_text_field(wp_unslash($_POST['role']));
         
         try {
             $this->assign_user_role($user_id, $role);
-            wp_send_json_success(__('User role updated successfully'));
+            wp_send_json_success(__('User role updated successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -589,22 +589,22 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         // Validate required POST parameters
         if (!isset($_POST['user_id']) || !isset($_POST['platform'])) {
-            wp_send_json_error(__('Missing required parameters'));
+            wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
-        $user_id = intval($_POST['user_id']);
-        $platform = sanitize_text_field($_POST['platform']);
-        $permissions = array_map('sanitize_text_field', $_POST['permissions'] ?? array());
-        $expires_at = sanitize_text_field($_POST['expires_at'] ?? null);
+        $user_id = intval($_POST['user_id'] ?? 0);
+        $platform = sanitize_text_field(wp_unslash($_POST['platform']));
+        $permissions = array_map('sanitize_text_field', wp_unslash($_POST['permissions'] ?? array()));
+        $expires_at = sanitize_text_field(wp_unslash($_POST['expires_at'] ?? null));
         
         try {
             $this->grant_platform_permission($user_id, $platform, $permissions, $expires_at);
-            wp_send_json_success(__('Platform permission granted successfully'));
+            wp_send_json_success(__('Platform permission granted successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -614,20 +614,20 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         // Validate required POST parameters
         if (!isset($_POST['user_id']) || !isset($_POST['platform'])) {
-            wp_send_json_error(__('Missing required parameters'));
+            wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
-        $user_id = intval($_POST['user_id']);
-        $platform = sanitize_text_field($_POST['platform']);
+        $user_id = intval($_POST['user_id'] ?? 0);
+        $platform = sanitize_text_field(wp_unslash($_POST['platform']));
         
         try {
             $this->revoke_platform_permission($user_id, $platform);
-            wp_send_json_success(__('Platform permission revoked successfully'));
+            wp_send_json_success(__('Platform permission revoked successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -637,13 +637,13 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
-            'role' => sanitize_text_field($_POST['role'] ?? ''),
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
-            'status' => sanitize_text_field($_POST['status'] ?? '')
+            'role' => sanitize_text_field(wp_unslash($_POST['role'] ?? '')),
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
+            'status' => sanitize_text_field(wp_unslash($_POST['status'] ?? ''))
         );
         
         $members = $this->get_team_members($filters);
@@ -654,7 +654,7 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $user_id = intval($_POST['user_id'] ?? get_current_user_id());
@@ -666,22 +666,22 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         // Validate required POST parameters
         if (!isset($_POST['email']) || !isset($_POST['role'])) {
-            wp_send_json_error(__('Missing required parameters'));
+            wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
-        $email = sanitize_email($_POST['email']);
-        $role = sanitize_text_field($_POST['role']);
-        $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
-        $message = sanitize_textarea_field($_POST['message'] ?? '');
+        $email = sanitize_email(wp_unslash($_POST['email']));
+        $role = sanitize_text_field(wp_unslash($_POST['role']));
+        $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
+        $message = sanitize_textarea_field(wp_unslash($_POST['message'] ?? ''));
         
         try {
             $this->invite_team_member($email, $role, $platforms, $message);
-            wp_send_json_success(__('Team member invitation sent successfully'));
+            wp_send_json_success(__('Team member invitation sent successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -691,19 +691,19 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         // Validate required POST parameters
         if (!isset($_POST['user_id'])) {
-            wp_send_json_error(__('Missing required parameters'));
+            wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
-        $user_id = intval($_POST['user_id']);
+        $user_id = intval($_POST['user_id'] ?? 0);
         
         try {
             $this->remove_team_member($user_id);
-            wp_send_json_success(__('Team member removed successfully'));
+            wp_send_json_success(__('Team member removed successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -713,18 +713,18 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         // Validate required POST parameters
         if (!isset($_POST['action']) || !isset($_POST['platform'])) {
-            wp_send_json_error(__('Missing required parameters'));
+            wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
         $user_ids = array_map('intval', $_POST['user_ids'] ?? array());
-        $action = sanitize_text_field($_POST['action']); // 'grant' or 'revoke'
-        $platform = sanitize_text_field($_POST['platform']);
-        $permissions = array_map('sanitize_text_field', $_POST['permissions'] ?? array());
+        $action = sanitize_text_field(wp_unslash($_POST['action'])); // 'grant' or 'revoke'
+        $platform = sanitize_text_field(wp_unslash($_POST['platform']));
+        $permissions = array_map('sanitize_text_field', wp_unslash($_POST['permissions'] ?? array()));
         
         $updated_count = 0;
         foreach ($user_ids as $user_id) {
@@ -736,13 +736,14 @@ class UserManagementSystem {
                 }
                 $updated_count++;
             } catch (\Exception $e) {
-                error_log("SMO Social: Failed to {$action} permission for user {$user_id}: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Failed to {$action} permission for user {$user_id}: " . $e->getMessage());
             }
         }
         
         wp_send_json_success(array(
             'updated_count' => $updated_count,
-            'message' => sprintf(__('Successfully %s permissions for %d users', 'smo-social'), $action, $updated_count)
+            'message' => sprintf(/* translators: 1: Permission action, 2: user count. */
+                __('Successfully %1$s permissions for %2$d users', 'smo-social'), $action, $updated_count)
         ));
     }
 }

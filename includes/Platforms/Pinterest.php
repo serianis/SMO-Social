@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Platforms;
+namespace SMOSocial\Platforms;
 
 class Pinterest extends Platform {
     public function __construct($config = array()) {

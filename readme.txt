@@ -1,7 +1,7 @@
 === SMO Social ===
 Contributors: texnologia
 Tags: social media, scheduling, automation, analytics, ai
-Requires at least: 5.0
+Requires at least: 5.9
 Tested up to: 7.2
 Stable tag: 2.0.0
 Requires PHP: 8.2

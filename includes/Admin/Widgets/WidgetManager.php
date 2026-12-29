@@ -5,7 +5,7 @@
  * Manages widget registration, loading, and user configurations
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class WidgetManager
 {
@@ -232,32 +232,32 @@ class WidgetManager
     {
         $widgets_to_register = array(
             // Overview widgets
-            '\SMO_Social\Admin\Widgets\OverviewWidget',
-            '\SMO_Social\Admin\Widgets\QuickStatsWidget',
+            '\SMOSocial\Admin\Widgets\OverviewWidget',
+            '\SMOSocial\Admin\Widgets\QuickStatsWidget',
 
             // Analytics widgets
-            '\SMO_Social\Admin\Widgets\PostsChartWidget',
-            '\SMO_Social\Admin\Widgets\EngagementMetricsWidget',
-            '\SMO_Social\Admin\Widgets\PlatformPerformanceWidget',
-            '\SMO_Social\Admin\Widgets\ContentAnalyticsWidget',
-            '\SMO_Social\Admin\Widgets\AudienceDemographicsWidget',
+            '\SMOSocial\Admin\Widgets\PostsChartWidget',
+            '\SMOSocial\Admin\Widgets\EngagementMetricsWidget',
+            '\SMOSocial\Admin\Widgets\PlatformPerformanceWidget',
+            '\SMOSocial\Admin\Widgets\ContentAnalyticsWidget',
+            '\SMOSocial\Admin\Widgets\AudienceDemographicsWidget',
 
             // Content widgets
-            '\SMO_Social\Admin\Widgets\ContentIdeasWidget',
-            '\SMO_Social\Admin\Widgets\ContentImportWidget',
+            '\SMOSocial\Admin\Widgets\ContentIdeasWidget',
+            '\SMOSocial\Admin\Widgets\ContentImportWidget',
 
             // Engagement widgets
-            '\SMO_Social\Admin\Widgets\CommentsWidget',
-            '\SMO_Social\Admin\Widgets\RecentActivityWidget',
+            '\SMOSocial\Admin\Widgets\CommentsWidget',
+            '\SMOSocial\Admin\Widgets\RecentActivityWidget',
 
             // Team widgets
-            '\SMO_Social\Admin\Widgets\TeamActivityWidget',
-            '\SMO_Social\Admin\Widgets\ApprovalWorkflowWidget',
+            '\SMOSocial\Admin\Widgets\TeamActivityWidget',
+            '\SMOSocial\Admin\Widgets\ApprovalWorkflowWidget',
 
             // New Feature Widgets
-            '\SMO_Social\Admin\Widgets\PostsPerDayWidget',
-            '\SMO_Social\Admin\Widgets\AutoPublishWidget',
-            '\SMO_Social\Admin\Widgets\LinkPostsWidget'
+            '\SMOSocial\Admin\Widgets\PostsPerDayWidget',
+            '\SMOSocial\Admin\Widgets\AutoPublishWidget',
+            '\SMOSocial\Admin\Widgets\LinkPostsWidget'
         );
 
         foreach ($widgets_to_register as $widget_class) {
@@ -265,10 +265,10 @@ class WidgetManager
                 if (class_exists($widget_class)) {
                     self::register_widget(new $widget_class());
                 } else {
-                    error_log("SMO Social Debug: Widget class {$widget_class} does not exist");
+                    \SMOSocial\Core\Logger::error("SMO Social Debug: Widget class {$widget_class} does not exist");
                 }
             } catch (\Exception $e) {
-                error_log("SMO Social Debug: Failed to register widget {$widget_class}: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social Debug: Failed to register widget {$widget_class}: " . $e->getMessage());
             }
         }
     }
@@ -280,8 +280,8 @@ class WidgetManager
     {
         check_ajax_referer('smo_social_nonce', 'nonce');
 
-        $widget_id = sanitize_text_field($_POST['widget_id'] ?? '');
-        $settings = isset($_POST['settings']) ? json_decode(stripslashes($_POST['settings']), true) : array();
+        $widget_id = sanitize_text_field(wp_unslash($_POST['widget_id'] ?? ''));
+        $settings = isset($_POST['settings']) ? \SMOSocial\Core\Request::json('settings') : array();
 
         if (!$widget_id) {
             wp_send_json_error('Widget ID is required');
@@ -299,10 +299,10 @@ class WidgetManager
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $config = isset($_POST['config']) ? json_decode(stripslashes($_POST['config']), true) : array();
+        $config = isset($_POST['config']) ? \SMOSocial\Core\Request::json('config') : array();
 
         if (empty($config)) {
             wp_send_json_error('Configuration is required');
@@ -325,7 +325,7 @@ class WidgetManager
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $default_config = self::get_default_config();

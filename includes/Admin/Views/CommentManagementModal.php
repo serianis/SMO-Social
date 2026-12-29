@@ -4,7 +4,7 @@
  * Real-time comment synchronization and management across platforms
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -20,7 +20,7 @@ class CommentManagementModal {
     private $comment_manager;
     
     public function __construct() {
-        $this->comment_manager = new \SMO_Social\Social\CommentManager();
+        $this->comment_manager = new \SMOSocial\Social\CommentManager();
         $this->init_hooks();
     }
     
@@ -45,17 +45,17 @@ class CommentManagementModal {
         ?>
         <div id="smo-modal-comment-management" class="smo-modal">
             <div class="smo-modal-content extra-large-modal">
-                <span class="smo-modal-close" role="button" tabindex="0" aria-label="<?php _e('Close modal', 'smo-social'); ?>">&times;</span>
+                <span class="smo-modal-close" role="button" tabindex="0" aria-label="<?php esc_attr_e('Close modal', 'smo-social'); ?>">&times;</span>
                 
                 <div class="smo-modal-header">
-                    <h3><?php _e('Comment Management Center', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Comment Management Center', 'smo-social'); ?></h3>
                     <div class="smo-modal-actions">
                         <div class="smo-status-indicator" id="smo-sync-status">
                             <span class="smo-status-dot"></span>
-                            <span class="smo-status-text"><?php _e('Live Sync Active', 'smo-social'); ?></span>
+                            <span class="smo-status-text"><?php esc_html_e('Live Sync Active', 'smo-social'); ?></span>
                         </div>
                         <button type="button" class="button button-primary" id="smo-sync-comments-btn">
-                            <?php _e('Sync Now', 'smo-social'); ?>
+                            <?php esc_html_e('Sync Now', 'smo-social'); ?>
                         </button>
                     </div>
                 </div>
@@ -64,14 +64,14 @@ class CommentManagementModal {
                     <!-- Tabs Navigation -->
                     <div class="smo-tabs-navigation">
                         <button class="smo-tab-btn active" data-tab="comments" aria-controls="tab-comments" role="tab">
-                            <?php _e('Comments', 'smo-social'); ?>
+                            <?php esc_html_e('Comments', 'smo-social'); ?>
                             <span class="smo-tab-badge" id="comments-badge">0</span>
                         </button>
                         <button class="smo-tab-btn" data-tab="scores" aria-controls="tab-scores" role="tab">
-                            <?php _e('Scores', 'smo-social'); ?>
+                            <?php esc_html_e('Scores', 'smo-social'); ?>
                         </button>
                         <button class="smo-tab-btn" data-tab="analytics" aria-controls="tab-analytics" role="tab">
-                            <?php _e('Analytics', 'smo-social'); ?>
+                            <?php esc_html_e('Analytics', 'smo-social'); ?>
                         </button>
                     </div>
                     
@@ -82,57 +82,57 @@ class CommentManagementModal {
                             <div class="smo-comments-controls">
                                 <div class="smo-filters-row">
                                     <div class="smo-filter-group">
-                                        <label for="smo-filter-platform" class="smo-filter-label"><?php _e('Platform:', 'smo-social'); ?></label>
+                                        <label for="smo-filter-platform" class="smo-filter-label"><?php esc_html_e('Platform:', 'smo-social'); ?></label>
                                         <select id="smo-filter-platform" class="smo-filter-select">
-                                            <option value=""><?php _e('All Platforms', 'smo-social'); ?></option>
-                                            <option value="facebook"><?php _e('Facebook', 'smo-social'); ?></option>
-                                            <option value="instagram"><?php _e('Instagram', 'smo-social'); ?></option>
-                                            <option value="twitter"><?php _e('Twitter/X', 'smo-social'); ?></option>
-                                            <option value="linkedin"><?php _e('LinkedIn', 'smo-social'); ?></option>
-                                            <option value="threads"><?php _e('Threads', 'smo-social'); ?></option>
-                                            <option value="bluesky"><?php _e('Bluesky', 'smo-social'); ?></option>
+                                            <option value=""><?php esc_html_e('All Platforms', 'smo-social'); ?></option>
+                                            <option value="facebook"><?php esc_html_e('Facebook', 'smo-social'); ?></option>
+                                            <option value="instagram"><?php esc_html_e('Instagram', 'smo-social'); ?></option>
+                                            <option value="twitter"><?php esc_html_e('Twitter/X', 'smo-social'); ?></option>
+                                            <option value="linkedin"><?php esc_html_e('LinkedIn', 'smo-social'); ?></option>
+                                            <option value="threads"><?php esc_html_e('Threads', 'smo-social'); ?></option>
+                                            <option value="bluesky"><?php esc_html_e('Bluesky', 'smo-social'); ?></option>
                                         </select>
                                     </div>
                                     
                                     <div class="smo-filter-group">
-                                        <label for="smo-filter-sentiment" class="smo-filter-label"><?php _e('Sentiment:', 'smo-social'); ?></label>
+                                        <label for="smo-filter-sentiment" class="smo-filter-label"><?php esc_html_e('Sentiment:', 'smo-social'); ?></label>
                                         <select id="smo-filter-sentiment" class="smo-filter-select">
-                                            <option value=""><?php _e('All Sentiments', 'smo-social'); ?></option>
-                                            <option value="positive"><?php _e('Positive', 'smo-social'); ?></option>
-                                            <option value="neutral"><?php _e('Neutral', 'smo-social'); ?></option>
-                                            <option value="negative"><?php _e('Negative', 'smo-social'); ?></option>
+                                            <option value=""><?php esc_html_e('All Sentiments', 'smo-social'); ?></option>
+                                            <option value="positive"><?php esc_html_e('Positive', 'smo-social'); ?></option>
+                                            <option value="neutral"><?php esc_html_e('Neutral', 'smo-social'); ?></option>
+                                            <option value="negative"><?php esc_html_e('Negative', 'smo-social'); ?></option>
                                         </select>
                                     </div>
                                     
                                     <div class="smo-filter-group">
-                                        <label for="smo-filter-status" class="smo-filter-label"><?php _e('Status:', 'smo-social'); ?></label>
+                                        <label for="smo-filter-status" class="smo-filter-label"><?php esc_html_e('Status:', 'smo-social'); ?></label>
                                         <select id="smo-filter-status" class="smo-filter-select">
-                                            <option value=""><?php _e('All Status', 'smo-social'); ?></option>
-                                            <option value="0"><?php _e('Unanswered', 'smo-social'); ?></option>
-                                            <option value="1"><?php _e('Replied', 'smo-social'); ?></option>
+                                            <option value=""><?php esc_html_e('All Status', 'smo-social'); ?></option>
+                                            <option value="0"><?php esc_html_e('Unanswered', 'smo-social'); ?></option>
+                                            <option value="1"><?php esc_html_e('Replied', 'smo-social'); ?></option>
                                         </select>
                                     </div>
                                     
                                     <div class="smo-search-group">
-                                        <label for="smo-search-comments" class="smo-filter-label"><?php _e('Search:', 'smo-social'); ?></label>
+                                        <label for="smo-search-comments" class="smo-filter-label"><?php esc_html_e('Search:', 'smo-social'); ?></label>
                                         <input type="text" id="smo-search-comments" class="smo-search-input" 
-                                               placeholder="<?php _e('Search comments...', 'smo-social'); ?>">
+                                               placeholder="<?php esc_attr_e('Search comments...', 'smo-social'); ?>">
                                     </div>
                                 </div>
                                 
                                 <div class="smo-bulk-actions-row">
                                     <label class="smo-checkbox-label">
                                         <input type="checkbox" id="smo-select-all-comments">
-                                        <?php _e('Select All', 'smo-social'); ?>
+                                        <?php esc_html_e('Select All', 'smo-social'); ?>
                                     </label>
                                     <div class="smo-bulk-actions" style="display: none;" id="smo-bulk-actions">
                                         <select id="smo-bulk-action-select">
-                                            <option value=""><?php _e('Bulk Actions', 'smo-social'); ?></option>
-                                            <option value="reply"><?php _e('Send Replies', 'smo-social'); ?></option>
-                                            <option value="update_sentiment"><?php _e('Update Sentiment', 'smo-social'); ?></option>
-                                            <option value="mark_read"><?php _e('Mark as Read', 'smo-social'); ?></option>
+                                            <option value=""><?php esc_html_e('Bulk Actions', 'smo-social'); ?></option>
+                                            <option value="reply"><?php esc_html_e('Send Replies', 'smo-social'); ?></option>
+                                            <option value="update_sentiment"><?php esc_html_e('Update Sentiment', 'smo-social'); ?></option>
+                                            <option value="mark_read"><?php esc_html_e('Mark as Read', 'smo-social'); ?></option>
                                         </select>
-                                        <button type="button" class="button" id="smo-apply-bulk-action"><?php _e('Apply', 'smo-social'); ?></button>
+                                        <button type="button" class="button" id="smo-apply-bulk-action"><?php esc_html_e('Apply', 'smo-social'); ?></button>
                                     </div>
                                 </div>
                             </div>
@@ -141,7 +141,7 @@ class CommentManagementModal {
                             <div class="smo-comments-list" id="smo-comments-container">
                                 <div class="smo-loading-indicator">
                                     <div class="smo-spinner"></div>
-                                    <p><?php _e('Loading comments...', 'smo-social'); ?></p>
+                                    <p><?php esc_html_e('Loading comments...', 'smo-social'); ?></p>
                                 </div>
                             </div>
                             
@@ -163,29 +163,29 @@ class CommentManagementModal {
                             <div class="smo-analytics-section">
                                 <div class="smo-analytics-cards">
                                     <div class="smo-analytics-card">
-                                        <h4><?php _e('Response Time', 'smo-social'); ?></h4>
+                                        <h4><?php esc_html_e('Response Time', 'smo-social'); ?></h4>
                                         <div class="smo-analytics-value" id="smo-avg-response-time">-</div>
-                                        <span class="smo-analytics-label"><?php _e('Average', 'smo-social'); ?></span>
+                                        <span class="smo-analytics-label"><?php esc_html_e('Average', 'smo-social'); ?></span>
                                     </div>
                                     <div class="smo-analytics-card">
-                                        <h4><?php _e('Reply Rate', 'smo-social'); ?></h4>
+                                        <h4><?php esc_html_e('Reply Rate', 'smo-social'); ?></h4>
                                         <div class="smo-analytics-value" id="smo-reply-rate">-</div>
-                                        <span class="smo-analytics-label"><?php _e('This Week', 'smo-social'); ?></span>
+                                        <span class="smo-analytics-label"><?php esc_html_e('This Week', 'smo-social'); ?></span>
                                     </div>
                                     <div class="smo-analytics-card">
-                                        <h4><?php _e('Engagement Score', 'smo-social'); ?></h4>
+                                        <h4><?php esc_html_e('Engagement Score', 'smo-social'); ?></h4>
                                         <div class="smo-analytics-value" id="smo-engagement-score">-</div>
-                                        <span class="smo-analytics-label"><?php _e('Overall', 'smo-social'); ?></span>
+                                        <span class="smo-analytics-label"><?php esc_html_e('Overall', 'smo-social'); ?></span>
                                     </div>
                                 </div>
                                 
                                 <div class="smo-analytics-charts">
                                     <div class="smo-chart-container">
-                                        <h4><?php _e('Sentiment Distribution', 'smo-social'); ?></h4>
+                                        <h4><?php esc_html_e('Sentiment Distribution', 'smo-social'); ?></h4>
                                         <canvas id="smo-sentiment-chart" width="400" height="200"></canvas>
                                     </div>
                                     <div class="smo-chart-container">
-                                        <h4><?php _e('Platform Performance', 'smo-social'); ?></h4>
+                                        <h4><?php esc_html_e('Platform Performance', 'smo-social'); ?></h4>
                                         <canvas id="smo-platform-chart" width="400" height="200"></canvas>
                                     </div>
                                 </div>
@@ -199,22 +199,22 @@ class CommentManagementModal {
         <!-- Reply Modal -->
         <div id="smo-modal-reply" class="smo-modal">
             <div class="smo-modal-content small-modal">
-                <span class="smo-modal-close" role="button" tabindex="0" aria-label="<?php _e('Close modal', 'smo-social'); ?>">&times;</span>
-                <h3><?php _e('Reply to Comment', 'smo-social'); ?></h3>
+                <span class="smo-modal-close" role="button" tabindex="0" aria-label="<?php esc_attr_e('Close modal', 'smo-social'); ?>">&times;</span>
+                <h3><?php esc_html_e('Reply to Comment', 'smo-social'); ?></h3>
                 <div class="smo-modal-body">
                     <div class="smo-reply-preview" id="smo-reply-preview"></div>
                     <form id="smo-reply-form">
                         <div class="smo-form-group">
-                            <label for="smo-reply-textarea"><?php _e('Your Reply:', 'smo-social'); ?></label>
+                            <label for="smo-reply-textarea"><?php esc_html_e('Your Reply:', 'smo-social'); ?></label>
                             <textarea id="smo-reply-textarea" rows="4" required 
-                                      placeholder="<?php _e('Type your reply here...', 'smo-social'); ?>"></textarea>
+                                      placeholder="<?php esc_attr_e('Type your reply here...', 'smo-social'); ?>"></textarea>
                         </div>
                         <div class="smo-form-actions">
                             <button type="submit" class="button button-primary" id="smo-send-reply">
-                                <?php _e('Send Reply', 'smo-social'); ?>
+                                <?php esc_html_e('Send Reply', 'smo-social'); ?>
                             </button>
                             <button type="button" class="button" id="smo-cancel-reply">
-                                <?php _e('Cancel', 'smo-social'); ?>
+                                <?php esc_html_e('Cancel', 'smo-social'); ?>
                             </button>
                         </div>
                     </form>
@@ -288,7 +288,7 @@ class CommentManagementModal {
                 
                 $.post(ajaxurl, {
                     action: 'smo_get_comment_management_data',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     filters: currentFilters
                 }, function(response) {
                     if (response.success) {
@@ -392,7 +392,7 @@ class CommentManagementModal {
                 
                 $.post(ajaxurl, {
                     action: 'smo_reply_to_comment',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     comment_id: commentId,
                     reply_content: replyText
                 }, function(response) {
@@ -423,7 +423,7 @@ class CommentManagementModal {
             function loadScores() {
                 $.post(ajaxurl, {
                     action: 'smo_get_comment_scores_modal',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
                 }, function(response) {
                     if (response.success) {
                         renderScores(response.data);
@@ -501,7 +501,7 @@ class CommentManagementModal {
             function syncComments() {
                 $.post(ajaxurl, {
                     action: 'smo_sync_comments',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
                 }, function(response) {
                     if (response.success) {
                         loadComments();
@@ -538,7 +538,7 @@ class CommentManagementModal {
                 if (sentiment && ['positive', 'neutral', 'negative'].includes(sentiment)) {
                     $.post(ajaxurl, {
                         action: 'smo_update_comment_sentiment',
-                        nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                         comment_id: commentId,
                         sentiment: sentiment
                     }, function(response) {
@@ -607,7 +607,7 @@ class CommentManagementModal {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
-        $filters = $_POST['filters'] ?? array();
+        $filters = map_deep((array) wp_unslash($_POST['filters'] ?? array()), 'sanitize_text_field');
         
         try {
             $comments = $this->comment_manager->get_comments($filters);
@@ -648,7 +648,7 @@ class CommentManagementModal {
         }
         
         $comment_ids = array_map('intval', $_POST['comment_ids'] ?? array());
-        $reply_content = wp_kses_post($_POST['reply_content']);
+        $reply_content = wp_kses_post(wp_unslash($_POST['reply_content'] ?? ''));
         
         if (empty($comment_ids) || empty($reply_content)) {
             wp_send_json_error(__('Comment IDs and reply content are required', 'smo-social'));
@@ -661,13 +661,14 @@ class CommentManagementModal {
                 $this->comment_manager->reply_to_comment($comment_id, $reply_content);
                 $success_count++;
             } catch (\Exception $e) {
-                error_log('SMO Social: Failed to reply to comment ' . $comment_id . ': ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Failed to reply to comment ' . $comment_id . ': ' . $e->getMessage());
             }
         }
         
         wp_send_json_success(array(
             'success_count' => $success_count,
-            'message' => sprintf(__('Replies sent to %d comments', 'smo-social'), $success_count)
+            'message' => sprintf(/* translators: %d: Comment count. */
+                __('Replies sent to %d comments', 'smo-social'), $success_count)
         ));
     }
     
@@ -682,7 +683,7 @@ class CommentManagementModal {
         }
         
         $comment_ids = array_map('intval', $_POST['comment_ids'] ?? array());
-        $sentiment = sanitize_text_field($_POST['sentiment']);
+        $sentiment = sanitize_text_field(wp_unslash($_POST['sentiment'] ?? ''));
         
         if (empty($comment_ids) || !in_array($sentiment, array('positive', 'neutral', 'negative'))) {
             wp_send_json_error(__('Valid comment IDs and sentiment are required', 'smo-social'));
@@ -693,16 +694,16 @@ class CommentManagementModal {
         
         foreach ($comment_ids as $comment_id) {
             // Use prepared statement with proper sanitization
-            $query = $wpdb->prepare(
-                "UPDATE {$wpdb->prefix}smo_social_comments 
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
+                "UPDATE {{id}} 
                  SET sentiment = %s, updated_at = %s 
-                 WHERE id = %d",
+                 WHERE id = %d", [$wpdb->prefix . 'smo_social_comments'],
                 $sentiment,
                 current_time('mysql'),
                 $comment_id
             );
             
-            $result = $wpdb->query($query);
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->execute($query);
             
             if ($result !== false && $result > 0) {
                 $success_count++;
@@ -711,7 +712,8 @@ class CommentManagementModal {
         
         wp_send_json_success(array(
             'success_count' => $success_count,
-            'message' => sprintf(__('Sentiment updated for %d comments', 'smo-social'), $success_count)
+            'message' => sprintf(/* translators: %d: Comment count. */
+                __('Sentiment updated for %d comments', 'smo-social'), $success_count)
         ));
     }
     
@@ -746,7 +748,7 @@ class CommentManagementModal {
         }
         
         $comment_id = intval($_POST['comment_id'] ?? 0);
-        $reply_content = wp_kses_post($_POST['reply_content'] ?? '');
+        $reply_content = wp_kses_post(wp_unslash($_POST['reply_content'] ?? ''));
         
         if (empty($comment_id) || empty($reply_content)) {
             wp_send_json_error(__('Comment ID and reply content are required', 'smo-social'));
@@ -791,7 +793,7 @@ class CommentManagementModal {
         }
         
         $comment_id = intval($_POST['comment_id'] ?? 0);
-        $sentiment = sanitize_text_field($_POST['sentiment']);
+        $sentiment = sanitize_text_field(wp_unslash($_POST['sentiment'] ?? ''));
         
         if (empty($comment_id) || !in_array($sentiment, array('positive', 'neutral', 'negative'))) {
             wp_send_json_error(__('Valid comment ID and sentiment are required', 'smo-social'));
@@ -799,16 +801,16 @@ class CommentManagementModal {
         
         global $wpdb;
         
-        $query = $wpdb->prepare(
-            "UPDATE {$wpdb->prefix}smo_social_comments 
+        $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "UPDATE {{id}} 
              SET sentiment = %s, updated_at = %s 
-             WHERE id = %d",
+             WHERE id = %d", [$wpdb->prefix . 'smo_social_comments'],
             $sentiment,
             current_time('mysql'),
             $comment_id
         );
         
-        $result = $wpdb->query($query);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->execute($query);
         
         if ($result !== false && $result > 0) {
             wp_send_json_success(__('Sentiment updated', 'smo-social'));

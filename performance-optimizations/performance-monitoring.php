@@ -20,22 +20,21 @@ if (!defined('ABSPATH')) {
  * 
  * Provides comprehensive performance monitoring and reporting
  */
-class PerformanceMonitoringDashboard {
+class SMOSocialPerformanceMonitoringDashboard {
     
     /**
      * Display the performance monitoring dashboard
      */
     public static function display_dashboard() {
-        echo self::get_dashboard_html();
+        self::render_dashboard_html();
     }
     
     /**
      * Get dashboard HTML
      */
-    private static function get_dashboard_html() {
+    private static function render_dashboard_html() {
         $performance_data = self::collect_performance_data();
         
-        ob_start();
         ?>
         <!DOCTYPE html>
         <html>
@@ -118,95 +117,95 @@ class PerformanceMonitoringDashboard {
             <div class="dashboard-container">
                 <div class="dashboard-header">
                     <h1>SMO Social Performance Dashboard</h1>
-                    <p>Last updated: <?php echo date('Y-m-d H:i:s'); ?></p>
+                    <p>Last updated: <?php echo esc_html(gmdate('Y-m-d H:i:s')); ?></p>
                 </div>
                 
                 <div class="dashboard-grid">
                     <!-- Database Performance -->
                     <div class="metric-card">
                         <div class="metric-title">Database Performance</div>
-                        <div class="metric-value"><?php echo $performance_data['database']['avg_query_time']; ?>ms</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['database']['avg_query_time']); ?>ms</div>
                         <div class="metric-subtitle">Average Query Response Time</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['database']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Optimizations: <?php echo ucfirst($performance_data['database']['status']); ?></span>
+                            <span>Optimizations: <?php echo esc_html(ucfirst($performance_data['database']['status'])); ?></span>
                         </div>
                     </div>
                     
                     <!-- AI Performance -->
                     <div class="metric-card">
                         <div class="metric-title">AI Processing Performance</div>
-                        <div class="metric-value"><?php echo $performance_data['ai']['avg_processing_time']; ?>ms</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['ai']['avg_processing_time']); ?>ms</div>
                         <div class="metric-subtitle">Average Processing Time</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['ai']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Parallel Processing: <?php echo ucfirst($performance_data['ai']['status']); ?></span>
+                            <span>Parallel Processing: <?php echo esc_html(ucfirst($performance_data['ai']['status'])); ?></span>
                         </div>
                     </div>
                     
                     <!-- Platform Performance -->
                     <div class="metric-card">
                         <div class="metric-title">Platform Performance</div>
-                        <div class="metric-value"><?php echo $performance_data['platforms']['avg_response_time']; ?>ms</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['platforms']['avg_response_time']); ?>ms</div>
                         <div class="metric-subtitle">Average Response Time</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['platforms']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Batch Processing: <?php echo ucfirst($performance_data['platforms']['status']); ?></span>
+                            <span>Batch Processing: <?php echo esc_html(ucfirst($performance_data['platforms']['status'])); ?></span>
                         </div>
                     </div>
                     
                     <!-- Cache Performance -->
                     <div class="metric-card">
                         <div class="metric-title">Cache Performance</div>
-                        <div class="metric-value"><?php echo $performance_data['cache']['hit_rate']; ?>%</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['cache']['hit_rate']); ?>%</div>
                         <div class="metric-subtitle">Cache Hit Rate</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['cache']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Cache Optimization: <?php echo ucfirst($performance_data['cache']['status']); ?></span>
+                            <span>Cache Optimization: <?php echo esc_html(ucfirst($performance_data['cache']['status'])); ?></span>
                         </div>
                     </div>
 
                     <!-- Lazy Loading Performance -->
                     <div class="metric-card">
                         <div class="metric-title">Lazy Loading Performance</div>
-                        <div class="metric-value"><?php echo $performance_data['lazy_loading']['avg_load_time']; ?>ms</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['lazy_loading']['avg_load_time']); ?>ms</div>
                         <div class="metric-subtitle">Average Load Time</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['lazy_loading']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Lazy Loading: <?php echo ucfirst($performance_data['lazy_loading']['status']); ?></span>
+                            <span>Lazy Loading: <?php echo esc_html(ucfirst($performance_data['lazy_loading']['status'])); ?></span>
                         </div>
                     </div>
 
                     <!-- Media Processing Performance -->
                     <div class="metric-card">
                         <div class="metric-title">Media Processing</div>
-                        <div class="metric-value"><?php echo $performance_data['media']['compression_ratio']; ?>%</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['media']['compression_ratio']); ?>%</div>
                         <div class="metric-subtitle">Avg Compression Ratio</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['media']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Media Optimization: <?php echo ucfirst($performance_data['media']['status']); ?></span>
+                            <span>Media Optimization: <?php echo esc_html(ucfirst($performance_data['media']['status'])); ?></span>
                         </div>
                     </div>
                     
                     <!-- System Health -->
                     <div class="metric-card">
                         <div class="metric-title">System Health</div>
-                        <div class="metric-value"><?php echo $performance_data['system']['memory_usage']; ?>MB</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['system']['memory_usage']); ?>MB</div>
                         <div class="metric-subtitle">Memory Usage</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['system']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Overall Status: <?php echo ucfirst($performance_data['system']['status']); ?></span>
+                            <span>Overall Status: <?php echo esc_html(ucfirst($performance_data['system']['status'])); ?></span>
                         </div>
                     </div>
                     
                     <!-- Optimization Summary -->
                     <div class="metric-card">
                         <div class="metric-title">Optimization Summary</div>
-                        <div class="metric-value"><?php echo $performance_data['summary']['optimizations_enabled']; ?></div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['summary']['optimizations_enabled']); ?></div>
                         <div class="metric-subtitle">Active Optimizations</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['summary']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Implementation: <?php echo ucfirst($performance_data['summary']['status']); ?></span>
+                            <span>Implementation: <?php echo esc_html(ucfirst($performance_data['summary']['status'])); ?></span>
                         </div>
                     </div>
                 </div>
@@ -215,17 +214,17 @@ class PerformanceMonitoringDashboard {
                 <div class="dashboard-grid" style="margin-top: 20px;">
                     <div class="metric-card" style="grid-column: span 2;">
                         <div class="metric-title">Database Optimization Details</div>
-                        <pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto;"><?php echo print_r($performance_data['database']['details'], true); ?></pre>
+                        <pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto;"><?php echo esc_html(wp_json_encode($performance_data['database']['details'], JSON_PRETTY_PRINT)); ?></pre>
                     </div>
                     
                     <div class="metric-card" style="grid-column: span 2;">
                         <div class="metric-title">AI Optimization Details</div>
-                        <pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto;"><?php echo print_r($performance_data['ai']['details'], true); ?></pre>
+                        <pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto;"><?php echo esc_html(wp_json_encode($performance_data['ai']['details'], JSON_PRETTY_PRINT)); ?></pre>
                     </div>
                     
                     <div class="metric-card" style="grid-column: span 2;">
                         <div class="metric-title">Platform Optimization Details</div>
-                        <pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto;"><?php echo print_r($performance_data['platforms']['details'], true); ?></pre>
+                        <pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto;"><?php echo esc_html(wp_json_encode($performance_data['platforms']['details'], JSON_PRETTY_PRINT)); ?></pre>
                     </div>
                 </div>
             </div>
@@ -240,7 +239,6 @@ class PerformanceMonitoringDashboard {
         </html>
         <?php
         
-        return ob_get_clean();
     }
     
     /**
@@ -268,11 +266,11 @@ class PerformanceMonitoringDashboard {
         try {
             // Test dashboard stats query performance
             $start_time = microtime(true);
-            \SMO_Social\Performance\Database\DatabaseOptimizations::get_dashboard_stats_optimized();
+            \SMOSocial\Performance\Database\DatabaseOptimizations::get_dashboard_stats_optimized();
             $query_time = (microtime(true) - $start_time) * 1000;
             
             // Get database metrics
-            $metrics = \SMO_Social\Performance\Database\DatabaseOptimizations::get_performance_metrics();
+            $metrics = \SMOSocial\Performance\Database\DatabaseOptimizations::get_performance_metrics();
             
             // Determine status based on query time
             $status = $query_time < 100 ? 'good' : (($query_time < 500 ? 'warning' : 'error'));
@@ -301,7 +299,7 @@ class PerformanceMonitoringDashboard {
             $content = 'Test content for performance monitoring';
             
             $start_time = microtime(true);
-            $results = \SMO_Social\Performance\AI\AIoptimizations::process_platforms_parallel(
+            $results = \SMOSocial\Performance\AI\AIoptimizations::process_platforms_parallel(
                 $platforms, 
                 $content, 
                 'caption'
@@ -309,7 +307,7 @@ class PerformanceMonitoringDashboard {
             $processing_time = (microtime(true) - $start_time) * 1000;
             
             // Get AI statistics
-            $ai_stats = \SMO_Social\Performance\AI\AIoptimizations::get_ai_statistics();
+            $ai_stats = \SMOSocial\Performance\AI\AIoptimizations::get_ai_statistics();
             
             // Determine status based on processing time and success rate
             $success_rate = $ai_stats['success_rate'] ?? 0;
@@ -320,7 +318,7 @@ class PerformanceMonitoringDashboard {
                 'avg_processing_time' => number_format($processing_time, 2),
                 'status' => $status,
                 'details' => array_merge($ai_stats, array(
-                    'last_test' => date('Y-m-d H:i:s'),
+                    'last_test' => gmdate('Y-m-d H:i:s'),
                     'test_platforms' => count($platforms),
                     'test_results' => $results
                 ))
@@ -343,7 +341,7 @@ class PerformanceMonitoringDashboard {
             
             // Test batch processing performance
             $start_time = microtime(true);
-            $batch_results = \SMO_Social\Performance\Platforms\PlatformOptimizations::batch_process_platforms(
+            $batch_results = \SMOSocial\Performance\Platforms\PlatformOptimizations::batch_process_platforms(
                 $platforms, 
                 'health_check'
             );
@@ -352,7 +350,7 @@ class PerformanceMonitoringDashboard {
             // Get performance statistics for each platform
             $platform_stats = array();
             foreach ($platforms as $platform) {
-                $stats = \SMO_Social\Performance\Platforms\PlatformOptimizations::get_platform_performance_stats($platform);
+                $stats = \SMOSocial\Performance\Platforms\PlatformOptimizations::get_platform_performance_stats($platform);
                 $platform_stats[$platform] = $stats;
             }
             
@@ -385,11 +383,11 @@ class PerformanceMonitoringDashboard {
         try {
             // Test cache optimization
             $start_time = microtime(true);
-            $cache_stats = \SMO_Social\Performance\AI\AIoptimizations::optimize_ai_cache();
+            $cache_stats = \SMOSocial\Performance\AI\AIoptimizations::optimize_ai_cache();
             $optimization_time = (microtime(true) - $start_time) * 1000;
             
             // Estimate cache hit rate (would need actual implementation in real scenario)
-            $hit_rate = mt_rand(75, 95); // Mock data for demonstration
+            $hit_rate = wp_rand(75, 95); // Mock data for demonstration
             
             // Determine status based on hit rate
             $status = ($hit_rate >= 85) ? 'good' : (($hit_rate >= 70) ? 'warning' : 'error');
@@ -420,10 +418,10 @@ class PerformanceMonitoringDashboard {
             $start_time = microtime(true);
 
             // Test posts lazy loading
-            $posts_data = \SMO_Social\Performance\Database\DatabaseOptimizations::get_posts_lazy_loading(1, 20);
+            $posts_data = \SMOSocial\Performance\Database\DatabaseOptimizations::get_posts_lazy_loading(1, 20);
 
             // Test analytics lazy loading
-            $analytics_data = \SMO_Social\Performance\Database\DatabaseOptimizations::get_analytics_lazy_loading(1, 50);
+            $analytics_data = \SMOSocial\Performance\Database\DatabaseOptimizations::get_analytics_lazy_loading(1, 50);
 
             $end_time = microtime(true);
             $load_time = ($end_time - $start_time) * 1000;
@@ -464,7 +462,7 @@ class PerformanceMonitoringDashboard {
     private static function get_media_performance_data() {
         try {
             // Test media processing performance
-            $media_stats = \SMO_Social\Performance\Media\MediaOptimizations::get_media_optimized();
+            $media_stats = \SMOSocial\Performance\Media\MediaOptimizations::get_media_optimized();
 
             // Calculate compression metrics
             $compression_ratio = 0;
@@ -609,7 +607,7 @@ class PerformanceMonitoringDashboard {
         $data = self::collect_performance_data();
         
         // Log to WordPress debug log
-        error_log('SMO Social Performance Metrics: ' . print_r($data, true));
+        
         
         // Store in database for historical tracking (would need table creation)
         $log_entry = array(
@@ -624,12 +622,12 @@ class PerformanceMonitoringDashboard {
         
         // This would store in a performance metrics table
         // For now, just log it
-        error_log('SMO Social Performance Log: ' . json_encode($log_entry));
+        \SMOSocial\Core\Logger::error('SMO Social Performance Log: ' . json_encode($log_entry));
     }
 }
 
 // Handle direct access to the monitoring dashboard
-if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
+if (basename(__FILE__) == basename(sanitize_text_field(wp_unslash($_SERVER['PHP_SELF'] ?? '')))) {
     // Check if WordPress is loaded
     if (!defined('ABSPATH')) {
         die('This script must be run within WordPress environment.');
@@ -641,5 +639,5 @@ if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
     }
     
     // Display the dashboard
-    PerformanceMonitoringDashboard::display_dashboard();
+    SMOSocialPerformanceMonitoringDashboard::display_dashboard();
 }

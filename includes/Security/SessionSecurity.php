@@ -6,7 +6,7 @@
  * @property array $_SESSION Superglobal session variables
  * @property string $random_bytes Function for generating random bytes
  */
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 
 if (!defined('ABSPATH')) {
@@ -18,8 +18,8 @@ if (!defined('ABSPATH')) {
  */
 
 // Include global declarations for Intelephense compatibility
-require_once __DIR__ . '/../global-declarations.php';
-require_once __DIR__ . '/../type-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../global-declarations.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../type-stubs.php'; }
 
 // Note: random_bytes and random_int functions are now defined in global-declarations.php
 
@@ -37,27 +37,25 @@ class SessionSecurity {
     }
     
     private function initialize_session_security() {
-        // Start session if not already started
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            session_start([
+                'use_cookies' => 1,
+                'use_only_cookies' => 1,
+                'cookie_httponly' => 1,
+                'cookie_secure' => is_ssl(),
+                'cookie_samesite' => 'Strict',
+            ]);
+        }
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return;
         }
 
-        // Set secure session configuration
-        /** @var array $_SERVER */
-        /** @var array $_SESSION */
-        
-        ini_set('session.use_cookies', 1);
-        ini_set('session.use_only_cookies', 1);
-        ini_set('session.cookie_httponly', 1);
-        ini_set('session.cookie_secure', isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on');
-        ini_set('session.cookie_samesite', 'Strict');
-        
         // Regenerate session ID on first visit
         if (!isset($_SESSION['initiated'])) {
             session_regenerate_id(true);
             $_SESSION['initiated'] = true;
             $_SESSION['ip_address'] = $this->get_client_ip();
-            $_SESSION['user_agent'] = $_SERVER['HTTP_USER_AGENT'] ?? '';
+            $_SESSION['user_agent'] = sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? ''));
             $_SESSION['created_at'] = time();
             $_SESSION['last_activity'] = time();
         } else {
@@ -84,15 +82,15 @@ class SessionSecurity {
         }
         
         // Check user agent consistency
-        $current_ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
-        if ($_SESSION['user_agent'] !== $current_ua) {
+        $current_ua = sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? ''));
+        if (sanitize_text_field($_SESSION['user_agent'] ?? '') !== $current_ua) {
             $this->destroy_session();
             return false;
         }
         
         // Check session timeout
         $current_time = time();
-        if ($current_time - $_SESSION['last_activity'] > $this->session_timeout) {
+        if ($current_time - absint($_SESSION['last_activity'] ?? 0) > $this->session_timeout) {
             $this->destroy_session();
             return false;
         }
@@ -115,7 +113,7 @@ class SessionSecurity {
         
         // Regenerate session ID periodically
         if (!isset($_SESSION['last_regeneration']) || 
-            ($current_time - $_SESSION['last_regeneration']) > $this->regenerate_interval) {
+            ($current_time - absint($_SESSION['last_regeneration'])) > $this->regenerate_interval) {
             session_regenerate_id(true);
             $_SESSION['last_regeneration'] = $current_time;
         }
@@ -141,7 +139,7 @@ class SessionSecurity {
         
         /** @var array $_SESSION */
         
-        return $_SESSION[$key] ?? $default;
+        return isset($_SESSION[$key]) ? map_deep($_SESSION[$key], 'sanitize_text_field') : $default;
     }
     
     public function destroy_session() {
@@ -192,7 +190,7 @@ class SessionSecurity {
         }
         
         $current_session = session_id();
-        $user_sessions = $_SESSION[$session_key];
+        $user_sessions = map_deep($_SESSION[$session_key], 'sanitize_text_field');
         
         // Remove expired sessions
         $current_time = time();
@@ -206,7 +204,7 @@ class SessionSecurity {
         $user_sessions[$current_session] = array(
             'timestamp' => $current_time,
             'ip_address' => $this->get_client_ip(),
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? ''
+            'user_agent' => sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? ''))
         );
         
         // Update session data
@@ -250,7 +248,7 @@ class SessionSecurity {
         
         /** @var array $stored_token */
         /** @var array $_SESSION */
-        $stored_token = $_SESSION[$token_key];
+        $stored_token = sanitize_text_field($_SESSION[$token_key]);
         
         // Check if token matches
         if (!\hash_equals($stored_token['token'], $token)) {
@@ -288,8 +286,8 @@ class SessionSecurity {
             'event_type' => $event_type,
             'session_id' => session_id(),
             'ip_address' => $this->get_client_ip(),
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? '',
-            'timestamp' => date('Y-m-d H:i:s'),
+            'user_agent' => sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? '')),
+            'timestamp' => gmdate('Y-m-d H:i:s'),
             'details' => $details
         );
         
@@ -298,7 +296,7 @@ class SessionSecurity {
             global $wpdb; // Ensure $wpdb is global here
             if ($wpdb) {
                 $table_name = $wpdb->prefix . 'smo_session_logs';
-                $wpdb->insert($table_name, $log_data);
+                \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, $log_data);
             }
         }
         
@@ -313,7 +311,7 @@ class SessionSecurity {
         
         foreach ($ip_keys as $key) {
             if (!empty($_SERVER[$key])) {
-                $ips = explode(',', $_SERVER[$key]);
+                $ips = explode(',', sanitize_text_field(wp_unslash($_SERVER[$key])));
                 $ip = trim($ips[0]);
                 if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
                     return $ip;
@@ -321,7 +319,7 @@ class SessionSecurity {
             }
         }
         
-        return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        return sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
     }
     
     public function get_session_info() {

@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 class APISecurity {
     private $rate_limits;
@@ -160,7 +160,7 @@ class APISecurity {
         $this->api_keys[$api_key] = array(
             'user_id' => $user_id,
             'permissions' => $permissions,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => gmdate('Y-m-d H:i:s'),
             'expires_at' => $expires_at,
             'active' => true
         );
@@ -186,11 +186,11 @@ class APISecurity {
     public function log_api_request($request_data) {
         $log_data = array(
             'ip' => $this->get_client_ip(),
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? '',
+            'user_agent' => sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? '')),
             'endpoint' => $request_data['endpoint'] ?? '',
             'method' => $request_data['method'] ?? '',
             'response_code' => $request_data['response_code'] ?? 200,
-            'timestamp' => date('Y-m-d H:i:s')
+            'timestamp' => gmdate('Y-m-d H:i:s')
         );
         
         // Store in database if available
@@ -228,7 +228,7 @@ class APISecurity {
     private function get_server_var($key) {
         $_SERVER = $_SERVER ?? array();
         
-        return isset($_SERVER[$key]) ? $_SERVER[$key] : null;
+        return isset($_SERVER[$key]) ? sanitize_text_field(wp_unslash($_SERVER[$key])) : null;
     }
     
     public function add_ip_to_whitelist($ip) {

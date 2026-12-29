@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 class Authentication {
     private $failed_attempts = array();
@@ -51,7 +51,7 @@ class Authentication {
 
         $_SESSION['user_id'] = $user_id;
         $_SESSION['login_time'] = time();
-        $_SESSION['ip_address'] = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $_SESSION['ip_address'] = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
 
         return session_id();
     }

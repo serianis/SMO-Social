@@ -12,20 +12,20 @@
  * @license GPL-3.0+
  */
 
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
-use \SMO_Social\Platforms\Manager as PlatformManager;
-use \SMO_Social\AI\Manager as AIManager;
-use \SMO_Social\Analytics\PostsPerDayManager;
-use \SMO_Social\Scheduling\AutoPublishManager;
-use \SMO_Social\Admin\Widgets\WidgetManager;
-use \SMO_Social\Admin\Widgets\DashboardManager;
-use SMO_Social\AI\ProvidersConfig;
-use SMO_Social\Core\Logger;
-use SMO_Social\Admin\Controllers\AjaxController;
+use \SMOSocial\Platforms\Manager as PlatformManager;
+use \SMOSocial\AI\Manager as AIManager;
+use \SMOSocial\Analytics\PostsPerDayManager;
+use \SMOSocial\Scheduling\AutoPublishManager;
+use \SMOSocial\Admin\Widgets\WidgetManager;
+use \SMOSocial\Admin\Widgets\DashboardManager;
+use SMOSocial\AI\ProvidersConfig;
+use SMOSocial\Core\Logger;
+use SMOSocial\Admin\Controllers\AjaxController;
 
 // Include WordPress functions and database stubs for Intelephense support (only in standalone mode)
-if (!\SMO_Social\Utilities\EnvironmentDetector::isWordPress()) {
+if (!\SMOSocial\Utilities\EnvironmentDetector::isWordPress()) {
     require_once __DIR__ . '/../wordpress-functions.php';
     require_once __DIR__ . '/../consolidated-db-stubs.php';
 
@@ -35,7 +35,7 @@ if (!\SMO_Social\Utilities\EnvironmentDetector::isWordPress()) {
 
 // Ensure direct file access is blocked
 if (!defined('ABSPATH')) {
-    wp_die(__('Access denied', 'smo-social'));
+    wp_die(esc_html__('Access denied', 'smo-social'));
 }
 
 /**
@@ -89,21 +89,14 @@ class Admin
     /**
      * Content Organizer instance
      * 
-     * @var \SMO_Social\Admin\Views\ContentOrganizer
+     * @var \SMOSocial\Admin\Views\ContentOrganizer
      */
     private $content_organizer;
 
     /**
-     * Content Import instance
-     * 
-     * @var \SMO_Social\Admin\Views\ContentImport
-     */
-    private $content_import;
-
-    /**
      * Integration Manager instance
      * 
-     * @var \SMO_Social\Integrations\IntegrationManager
+     * @var \SMOSocial\Integrations\IntegrationManager
      */
     private $integration_manager;
 
@@ -159,12 +152,15 @@ class Admin
         // $this->posts_per_day_manager = new PostsPerDayManager(); // REMOVED THIS
         // $this->auto_publish_manager = new AutoPublishManager(); // REMOVED THIS
 
-        // Initialize Content Organizer and Content Import early
-        // This ensures their AJAX handlers are registered before pages load
-        $this->init_content_views();
-        
-        // Initialize Integration Manager
-        $this->init_integration_manager();
+        if (\SMOSocial\Core\Plugin::needs_services()) {
+            $page = sanitize_key((string) filter_input(INPUT_GET, 'page'));
+            if ($page === 'smo-social-content-organizer' || wp_doing_ajax()) {
+                $this->init_content_views();
+            }
+            if ($page === 'smo-social-integrations' || wp_doing_ajax()) {
+                $this->init_integration_manager();
+            }
+        }
 
         // Initialize Menu Manager
         if (file_exists(__DIR__ . '/MenuManager.php')) {
@@ -232,8 +228,8 @@ class Admin
     {
         if (file_exists($this->plugin_path . 'includes/Integrations/IntegrationManager.php')) {
             require_once $this->plugin_path . 'includes/Integrations/IntegrationManager.php';
-            if (class_exists('\\SMO_Social\\Integrations\\IntegrationManager')) {
-                $this->integration_manager = new \SMO_Social\Integrations\IntegrationManager();
+            if (class_exists('\\SMOSocial\\Integrations\\IntegrationManager')) {
+                $this->integration_manager = new \SMOSocial\Integrations\IntegrationManager();
             }
         }
     }
@@ -248,18 +244,11 @@ class Admin
         // Include and instantiate Content Organizer
         if (file_exists($this->plugin_path . 'includes/Admin/Views/ContentOrganizer.php')) {
             require_once $this->plugin_path . 'includes/Admin/Views/ContentOrganizer.php';
-            if (class_exists('\\SMO_Social\\Admin\\Views\\ContentOrganizer')) {
-                $this->content_organizer = new \SMO_Social\Admin\Views\ContentOrganizer();
+            if (class_exists('\\SMOSocial\\Admin\\Views\\ContentOrganizer')) {
+                $this->content_organizer = new \SMOSocial\Admin\Views\ContentOrganizer();
             }
         }
 
-        // Include and instantiate Content Import
-        if (file_exists($this->plugin_path . 'includes/Admin/Views/ContentImport.php')) {
-            require_once $this->plugin_path . 'includes/Admin/Views/ContentImport.php';
-            if (class_exists('\\SMO_Social\\Admin\\Views\\ContentImport')) {
-                $this->content_import = new \SMO_Social\Admin\Views\ContentImport();
-            }
-        }
     }
 
     public function get_plugin_path()
@@ -376,7 +365,7 @@ class Admin
         // Content Organizer AJAX handlers - Moved to ContentOrganizerAjax
         // Old handlers removed to avoid conflicts
 
-        // Enhanced Dashboard AJAX handlers - MOVED to SMO_Social\Admin\Ajax\DashboardAjax
+        // Enhanced Dashboard AJAX handlers - MOVED to SMOSocial\Admin\Ajax\DashboardAjax
         // Old handlers removed to avoid conflicts
 
         // Team Management AJAX handlers
@@ -415,8 +404,8 @@ class Admin
         Logger::info('SMO Social: Attempting to load EnhancedDashboardManager from: ' . $correct_path);
         if (file_exists($correct_path)) {
             require_once $correct_path;
-            if (class_exists('\\SMO_Social\\Features\\EnhancedDashboardManager')) {
-                new \SMO_Social\Features\EnhancedDashboardManager();
+            if (class_exists('\\SMOSocial\\Features\\EnhancedDashboardManager')) {
+                new \SMOSocial\Features\EnhancedDashboardManager();
                 Logger::info('SMO Social: EnhancedDashboardManager initialized successfully');
             } else {
                 Logger::error('SMO Social: EnhancedDashboardManager class not found after file inclusion');
@@ -442,9 +431,9 @@ class Admin
             Logger::debug('Dashboard view included successfully');
 
             // Instantiate and render the dashboard
-            if (class_exists('\SMO_Social\Admin\Views\EnhancedDashboard')) {
+            if (class_exists('\SMOSocial\Admin\Views\EnhancedDashboard')) {
                 $stats = $this->get_dashboard_stats();
-                \SMO_Social\Admin\Views\EnhancedDashboard::render($stats);
+                \SMOSocial\Admin\Views\EnhancedDashboard::render($stats);
                 Logger::debug('Dashboard rendered successfully');
             } else {
                 Logger::error('EnhancedDashboard class not found');
@@ -466,9 +455,9 @@ class Admin
             Logger::debug('Posts view included successfully');
 
             // Instantiate and render the posts page
-            if (class_exists('\SMO_Social\Admin\Views\Posts')) {
-                $posts = new \SMO_Social\Admin\Views\Posts();
-                echo $posts->render();
+            if (class_exists('\SMOSocial\Admin\Views\Posts')) {
+                $posts = new \SMOSocial\Admin\Views\Posts();
+                echo esc_html($posts->render());
                 Logger::debug('Posts page rendered successfully');
             } else {
                 Logger::error('Posts class not found');
@@ -519,7 +508,7 @@ class Admin
         }
 
         // Check if we're in WordPress environment
-        if (\SMO_Social\Utilities\EnvironmentDetector::isWordPress()) {
+        if (\SMOSocial\Utilities\EnvironmentDetector::isWordPress()) {
             Logger::debug('Running in WordPress environment');
         } else {
             Logger::debug('Running in standalone mode');
@@ -539,7 +528,7 @@ class Admin
     // Templates page
     public function display_templates_page()
     {
-        include_once $this->plugin_path . 'includes/Admin/Views/Templates.php';
+        Workspace::render('templates');
     }
 
     // Settings page
@@ -552,8 +541,8 @@ class Admin
             Logger::debug('Settings view included successfully');
 
             // Instantiate and render the settings page
-            if (class_exists('\SMO_Social\Admin\Views\Settings')) {
-                $settings = new \SMO_Social\Admin\Views\Settings();
+            if (class_exists('\SMOSocial\Admin\Views\Settings')) {
+                $settings = new \SMOSocial\Admin\Views\Settings();
                 $settings->render();
                 Logger::debug('Settings page rendered successfully');
             } else {
@@ -575,45 +564,13 @@ class Admin
     // Content Calendar page
     public function display_calendar_page()
     {
-        Logger::debug('Starting display_calendar_page()');
-
-        try {
-            include_once $this->plugin_path . 'includes/Admin/Views/Calendar.php';
-            Logger::debug('Calendar view included successfully');
-
-            // Instantiate and render the calendar
-            if (class_exists('\SMO_Social\Admin\Views\Calendar')) {
-                $calendar = new \SMO_Social\Admin\Views\Calendar();
-                echo $calendar->render();
-                Logger::debug('Calendar rendered successfully');
-            } else {
-                Logger::error('Calendar class not found');
-                echo '<div class="wrap"><p>Calendar class not found</p></div>';
-            }
-        } catch (\Exception $e) {
-            Logger::error('Error loading calendar page: ' . $e->getMessage());
-            echo '<div class="wrap"><p>Error loading calendar page: ' . esc_html($e->getMessage()) . '</p></div>';
-        }
+        Workspace::render('calendar');
     }
 
     // Content Import & Automation page
     public function display_content_import_page()
     {
-        Logger::debug('Starting display_content_import_page()');
-
-        try {
-            // Use the existing instance that was created in constructor
-            if ($this->content_import && is_object($this->content_import)) {
-                $this->content_import->render();
-                Logger::debug('Content Import page rendered successfully using existing instance');
-            } else {
-                Logger::error('ContentImport instance not available');
-                echo '<div class="wrap"><p>Content Import class not initialized</p></div>';
-            }
-        } catch (\Exception $e) {
-            Logger::error('Error loading content import page: ' . $e->getMessage());
-            echo '<div class="wrap"><p>Error loading content import page: ' . esc_html($e->getMessage()) . '</p></div>';
-        }
+        Workspace::render('content-import');
     }
 
     // Content Organizer page
@@ -626,8 +583,8 @@ class Admin
             Logger::debug('ContentOrganizer view included successfully');
 
             // Instantiate and render the content organizer
-            if (class_exists('\SMO_Social\Admin\Views\ContentOrganizer')) {
-                $organizer = new \SMO_Social\Admin\Views\ContentOrganizer();
+            if (class_exists('\SMOSocial\Admin\Views\ContentOrganizer')) {
+                $organizer = new \SMOSocial\Admin\Views\ContentOrganizer();
                 $organizer->render();
                 Logger::debug('Content Organizer rendered successfully');
             } else {
@@ -657,7 +614,7 @@ class Admin
     // Advanced Reports page
     public function display_reports_page()
     {
-        include_once $this->plugin_path . 'includes/Admin/Views/Reports.php';
+        Workspace::render('reports');
     }
 
     // User Management page
@@ -676,9 +633,9 @@ class Admin
             Logger::debug('Notifications view included successfully');
 
             // Instantiate and render the notifications
-            if (class_exists('\SMO_Social\Admin\Views\Notifications')) {
-                $notifications = new \SMO_Social\Admin\Views\Notifications();
-                echo $notifications->render();
+            if (class_exists('\SMOSocial\Admin\Views\Notifications')) {
+                $notifications = new \SMOSocial\Admin\Views\Notifications();
+                echo esc_html($notifications->render());
                 Logger::debug('Notifications rendered successfully');
             } else {
                 Logger::error('Notifications class not found');
@@ -715,7 +672,7 @@ class Admin
     public function get_team_members()
     {
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
-        return \SMO_Social\Team\TeamManager::get_team_members();
+        return \SMOSocial\Team\TeamManager::get_team_members();
     }
 
     /**
@@ -726,7 +683,7 @@ class Admin
     public function get_user_network_assignments()
     {
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
-        return \SMO_Social\Team\TeamManager::get_user_network_assignments();
+        return \SMOSocial\Team\TeamManager::get_user_network_assignments();
     }
 
     /**
@@ -737,7 +694,7 @@ class Admin
     public function get_team_permissions()
     {
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
-        return \SMO_Social\Team\TeamManager::get_team_permissions();
+        return \SMOSocial\Team\TeamManager::get_team_permissions();
     }
 
     /**
@@ -748,7 +705,7 @@ class Admin
     public function get_team_calendar_data()
     {
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
-        return \SMO_Social\Team\TeamManager::get_team_calendar_data();
+        return \SMOSocial\Team\TeamManager::get_team_calendar_data();
     }
 
     /**
@@ -759,7 +716,7 @@ class Admin
     public function get_network_groups()
     {
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
-        return \SMO_Social\Team\TeamManager::get_network_groups();
+        return \SMOSocial\Team\TeamManager::get_network_groups();
     }
 
     /**
@@ -771,7 +728,7 @@ class Admin
     public function render_team_calendar($calendar_data)
     {
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
-        return \SMO_Social\Team\TeamManager::render_team_calendar($calendar_data);
+        return \SMOSocial\Team\TeamManager::render_team_calendar($calendar_data);
     }
 
     /**
@@ -784,7 +741,7 @@ class Admin
     public function get_permission_checkbox($user_id, $permission_key)
     {
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
-        return \SMO_Social\Team\TeamManager::get_permission_checkbox($user_id, $permission_key);
+        return \SMOSocial\Team\TeamManager::get_permission_checkbox($user_id, $permission_key);
     }
 
     // API Management page
@@ -812,22 +769,25 @@ class Admin
      * Handle OAuth callback from platforms
      */
     public function handle_oauth_callback() {
-        // Don't verify nonce for OAuth callbacks - they come from external platforms
-        // Instead, we'll verify the state parameter
-        
-        $platform = sanitize_text_field($_GET['platform'] ?? '');
-        $code = sanitize_text_field($_GET['code'] ?? '');
-        $state = sanitize_text_field($_GET['state'] ?? '');
-        $error = sanitize_text_field($_GET['error'] ?? '');
-        $error_description = sanitize_text_field($_GET['error_description'] ?? '');
+        // External callbacks carry the single-use state from the authorization flow.
+        $platform = sanitize_key((string) filter_input(INPUT_GET, 'platform'));
+        $code = sanitize_text_field((string) filter_input(INPUT_GET, 'code'));
+        $state = sanitize_text_field((string) filter_input(INPUT_GET, 'state'));
+        $error = sanitize_text_field((string) filter_input(INPUT_GET, 'error'));
+        $error_description = sanitize_text_field((string) filter_input(INPUT_GET, 'error_description'));
+        if (!current_user_can('manage_options') || !$state || !isset($_SESSION['oauth_state'], $_SESSION['oauth_platform'])
+            || $_SESSION['oauth_platform'] !== $platform || $_SESSION['oauth_state'] !== $state) {
+            wp_die(esc_html__('Invalid authorization state.', 'smo-social'), '', ['response' => 403]);
+        }
 
         // Check if user denied authorization
         if (!empty($error)) {
             set_transient('smo_oauth_error_' . $platform, 
-                sprintf(__('Authorization failed: %s', 'smo-social'), 
+                sprintf(/* translators: %s: Authorization error. */
+                    __('Authorization failed: %s', 'smo-social'), 
                     !empty($error_description) ? $error_description : $error), 
                 300);
-            wp_redirect(admin_url('admin.php?page=smo-social-platforms'));
+            wp_safe_redirect(admin_url('admin.php?page=smo-social-platforms'));
             exit;
         }
 
@@ -835,7 +795,7 @@ class Admin
             set_transient('smo_oauth_error_general', 
                 __('Missing required OAuth parameters', 'smo-social'), 
                 300);
-            wp_redirect(admin_url('admin.php?page=smo-social-platforms'));
+            wp_safe_redirect(admin_url('admin.php?page=smo-social-platforms'));
             exit;
         }
 
@@ -849,7 +809,7 @@ class Admin
             }
             
             // Initialize OAuth manager with platform configuration
-            $oauth_manager = new \SMO_Social\Security\OAuthManager([
+            $oauth_manager = new \SMOSocial\Security\OAuthManager([
                 'client_id' => $client_id,
                 'client_secret' => $client_secret,
                 'redirect_uri' => admin_url('admin.php?page=smo-social&action=oauth_callback&platform=' . $platform),
@@ -865,30 +825,33 @@ class Admin
                 
                 // Store success message and redirect back to platforms page
                 set_transient('smo_oauth_success_' . $platform, 
-                    sprintf(__('%s connected successfully!', 'smo-social'), ucfirst($platform)), 
+                    sprintf(/* translators: %s: Platform. */
+                        __('%s connected successfully!', 'smo-social'), ucfirst($platform)), 
                     300);
             } else {
                 // Store error message
                 set_transient('smo_oauth_error_' . $platform, 
-                    sprintf(__('Failed to connect %s: %s', 'smo-social'), ucfirst($platform), $result['error']), 
+                    sprintf(/* translators: 1: Platform, 2: error message. */
+                        __('Failed to connect %1$s: %2$s', 'smo-social'), ucfirst($platform), $result['error']), 
                     300);
             }
 
         } catch (\Exception $e) {
             // Log error and store error message
-            error_log('SMO Social OAuth Callback Error (' . $platform . '): ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social OAuth Callback Error (' . $platform . '): ' . $e->getMessage());
             
             $this->log_activity('PLATFORM_CONNECTION_FAILED', 'platform', $platform, array(
                 'error' => $e->getMessage()
             ));
             
             set_transient('smo_oauth_error_' . $platform, 
-                sprintf(__('OAuth error: %s', 'smo-social'), $e->getMessage()), 
+                sprintf(/* translators: %s: OAuth error. */
+                    __('OAuth error: %s', 'smo-social'), $e->getMessage()), 
                 300);
         }
 
         // Redirect back to platforms page
-        wp_redirect(admin_url('admin.php?page=smo-social-platforms'));
+        wp_safe_redirect(admin_url('admin.php?page=smo-social-platforms'));
         exit;
     }
 
@@ -897,9 +860,7 @@ class Admin
      */
     public function check_oauth_callback() {
         // Check if this is an OAuth callback request
-        if (isset($_GET['action']) && $_GET['action'] === 'oauth_callback' && 
-            isset($_GET['platform']) && !empty($_GET['platform'])) {
-            
+        if (filter_input(INPUT_GET, 'action') === 'oauth_callback' && filter_has_var(INPUT_GET, 'platform')) {
             $this->handle_oauth_callback();
         }
     }
@@ -950,10 +911,10 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!isset($_POST['post_id'])) {
-            wp_send_json_error(__('Post ID not provided'));
+            wp_send_json_error(__('Post ID not provided', 'smo-social'));
         }
 
-        $post_id = intval($_POST['post_id']);
+        $post_id = intval($_POST['post_id'] ?? 0);
 
         /** @var \wpdb $wpdb */
         global $wpdb;
@@ -967,15 +928,15 @@ class Admin
         $post = $wpdb_obj->get_row($query, ARRAY_A);
 
         if (!$post) {
-            wp_send_json_error(__('Post not found'));
+            wp_send_json_error(__('Post not found', 'smo-social'));
         }
 
         // Get platforms for this post
         /** @var string $platforms_table */
         $platforms_table = $wpdb->prefix . 'smo_post_platforms';
         /** @var array $platforms */
-        $platforms = $wpdb->get_results(
-            $wpdb->prepare("SELECT platform_slug FROM $platforms_table WHERE post_id = %d", $post_id),
+        $platforms = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT platform_slug FROM {{id}} WHERE post_id = %d", [$platforms_table], $post_id),
             ARRAY_A
         );
 
@@ -993,37 +954,37 @@ class Admin
         ?>
                 <div class="smo-post-details">
                     <div class="smo-post-meta">
-                        <p><strong><?php _e('Status:', 'smo-social'); ?></strong>
+                        <p><strong><?php esc_html_e('Status:', 'smo-social'); ?></strong>
                             <span class="smo-status-<?php echo esc_attr($post['status']); ?>">
                                 <?php echo esc_html(ucfirst($post['status'])); ?>
                             </span>
                         </p>
 
-                        <p><strong><?php _e('Scheduled Time:', 'smo-social'); ?></strong>
-                            <?php echo esc_html(date('F j, Y g:i A', strtotime($post['scheduled_time']))); ?></p>
+                        <p><strong><?php esc_html_e('Scheduled Time:', 'smo-social'); ?></strong>
+                            <?php echo esc_html(gmdate('F j, Y g:i A', strtotime($post['scheduled_time']))); ?></p>
 
-                        <p><strong><?php _e('Platforms:', 'smo-social'); ?></strong>
+                        <p><strong><?php esc_html_e('Platforms:', 'smo-social'); ?></strong>
                             <?php echo esc_html(implode(', ', $platform_names)); ?></p>
 
                         <?php if ($post['status'] === 'failed' && !empty($post['error_message'])): ?>
-                                <p><strong><?php _e('Error:', 'smo-social'); ?></strong>
+                                <p><strong><?php esc_html_e('Error:', 'smo-social'); ?></strong>
                                     <?php echo esc_html($post['error_message']); ?></p>
                         <?php endif; ?>
                     </div>
 
                     <div class="smo-post-content">
-                        <h4><?php _e('Content', 'smo-social'); ?></h4>
+                        <h4><?php esc_html_e('Content', 'smo-social'); ?></h4>
                         <div class="smo-content-preview">
                         </div>
                     </div>
 
                     <div class="smo-post-actions">
-                        <a href="<?php echo admin_url('admin.php?page=smo-social-create&edit=' . $post_id); ?>"
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-create&edit=' . $post_id)); ?>"
                             class="button button-primary">
-                            <?php _e('Edit Post', 'smo-social'); ?>
+                            <?php esc_html_e('Edit Post', 'smo-social'); ?>
                         </a>
-                        <button type="button" class="button smo-delete-post" data-post-id="<?php echo $post_id; ?>">
-                            <?php _e('Delete Post', 'smo-social'); ?>
+                        <button type="button" class="button smo-delete-post" data-post-id="<?php echo esc_attr($post_id); ?>">
+                            <?php esc_html_e('Delete Post', 'smo-social'); ?>
                         </button>
                     </div>
                 </div>
@@ -1083,11 +1044,8 @@ class Admin
 
         try {
             // DIAGNOSTIC: Log wpdb class availability and methods
-            error_log('SMO Social: $wpdb class exists: ' . (class_exists('\wpdb') ? 'YES' : 'NO'));
-            error_log('SMO Social: $wpdb global exists: ' . (isset($GLOBALS['wpdb']) ? 'YES' : 'NO'));
             if (isset($GLOBALS['wpdb'])) {
                 $wpdb_methods = get_class_methods($GLOBALS['wpdb']);
-                error_log('SMO Social: $wpdb methods: ' . implode(', ', $wpdb_methods));
             }
 
             /** @var \wpdb $wpdb */
@@ -1095,7 +1053,7 @@ class Admin
             $activity_table = $wpdb->prefix . 'smo_activity_logs';
 
             // Check if activity logs table exists
-            $table_exists = $wpdb->get_var("SHOW TABLES LIKE '" . \esc_sql($activity_table) . "'");
+            $table_exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($activity_table));
 
             if (empty($table_exists)) {
                 wp_send_json_success('<p>' . __('No recent activity to display.', 'smo-social') . '</p>');
@@ -1103,8 +1061,8 @@ class Admin
             }
 
             // Get recent activity (last 10 items)
-            $activities = $wpdb->get_results(
-                "SELECT action, details, created_at FROM $activity_table ORDER BY created_at DESC LIMIT 10",
+            $activities = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+                \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT action, details, created_at FROM {{id}} ORDER BY created_at DESC LIMIT 10", [$activity_table]),
                 ARRAY_A
             );
 
@@ -1120,7 +1078,7 @@ class Admin
                                     <div class="smo-activity-item">
                                         <span class="smo-activity-action"><?php echo esc_html($activity['action']); ?></span>
                                         <span
-                                            class="smo-activity-time"><?php echo esc_html(date('M j, g:i A', strtotime($activity['created_at']))); ?></span>
+                                            class="smo-activity-time"><?php echo esc_html(gmdate('M j, g:i A', strtotime($activity['created_at']))); ?></span>
                                     </div>
                             <?php endforeach; ?>
                         </div>
@@ -1130,7 +1088,7 @@ class Admin
                         wp_send_json_success($html);
 
         } catch (\Exception $e) {
-            error_log('SMO Social: Error getting recent activity: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Error getting recent activity: ' . $e->getMessage());
             wp_send_json_error(__('Unable to load recent activity.', 'smo-social'));
         }
     }
@@ -1178,14 +1136,15 @@ class Admin
             
             if ($wizard_completed_date) {
                 echo '<p class="smo-wizard-date">';
-                echo sprintf(esc_html__('Completed on %s', 'smo-social'),
-                    esc_html(date('F j, Y', strtotime($wizard_completed_date)))
+                echo sprintf(/* translators: %s: Completion date. */
+                    esc_html__('Completed on %s', 'smo-social'),
+                    esc_html(gmdate('F j, Y', strtotime($wizard_completed_date)))
                 );
                 echo '</p>';
             }
             
             echo '<p>';
-            echo '<a href="' . admin_url('admin.php?page=smo-social-wizard') . '" class="button button-secondary">';
+            echo '<a href="' . esc_url(admin_url('admin.php?page=smo-social-wizard')) . '" class="button button-secondary">';
             echo esc_html__('Re-run Setup', 'smo-social');
             echo '</a>';
             echo '</p>';
@@ -1209,7 +1168,7 @@ class Admin
             echo '</div>';
             
             echo '<p>';
-            echo '<a href="' . admin_url('admin.php?page=smo-social-wizard') . '" class="button button-primary button-large">';
+            echo '<a href="' . esc_url(admin_url('admin.php?page=smo-social-wizard')) . '" class="button button-primary button-large">';
             echo esc_html__('🪄 Start Setup Wizard', 'smo-social');
             echo '</a>';
             echo '</p>';
@@ -1367,7 +1326,7 @@ class Admin
         $table_name = $wpdb->prefix . 'smo_platform_tokens';
         
         // Mark tokens as inactive instead of deleting (for audit trail)
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             array(
                 'status' => 'inactive',
@@ -1380,7 +1339,7 @@ class Admin
 
         // Also clear platform settings
         $settings_table = $wpdb->prefix . 'smo_platform_settings';
-        $wpdb->delete(
+        \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $settings_table,
             array('platform_slug' => $platform_slug),
             array('%s')
@@ -1395,15 +1354,7 @@ class Admin
     public function is_platform_connected($platform_slug)
     {
         /** @var \wpdb $wpdb */
-        global $wpdb;
-
-        $table_name = $wpdb->prefix . 'smo_platform_tokens';
-        $count = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $table_name WHERE platform_slug = %s AND status = 'active'",
-            $platform_slug
-        ));
-
-        return $count > 0;
+        return in_array($platform_slug, AutoShare::platforms(), true);
     }
 
     public function get_dashboard_stats()
@@ -1411,7 +1362,11 @@ class Admin
         /** @var \wpdb $wpdb */
         global $wpdb;
 
-        error_log('SMO Social: Starting get_dashboard_stats()');
+        static $cache = [];
+        $key = $wpdb->prefix . get_current_user_id();
+        if (isset($cache[$key])) {
+            return $cache[$key];
+        }
 
         $stats = array(
             'total_reach' => '0',
@@ -1426,60 +1381,39 @@ class Admin
         );
 
         try {
-            // Validate database schema before querying
-            $this->validate_database_schema();
-
-            // Get scheduled posts count
-            $scheduled_table = $wpdb->prefix . 'smo_scheduled_posts';
-            $scheduled_count = $wpdb->get_var("SELECT COUNT(*) FROM $scheduled_table WHERE status = 'scheduled'");
-            $stats['scheduled'] = $scheduled_count ? intval($scheduled_count) : 0;
-            $stats['scheduled_posts'] = $stats['scheduled'];
-            
-            // Get connected platforms count
-            $platforms_table = $wpdb->prefix . 'smo_platform_tokens';
-            $platforms_count = $wpdb->get_var("SELECT COUNT(DISTINCT platform_slug) FROM $platforms_table WHERE status = 'active'");
-            $stats['connected_platforms'] = $platforms_count ? intval($platforms_count) : 0;
-            
-            // Get total reach from analytics
-            $analytics_table = $wpdb->prefix . 'smo_post_analytics';
-            // Check if table exists first
-            if ($wpdb->get_var("SHOW TABLES LIKE '$analytics_table'") === $analytics_table) {
-                $total_reach = $wpdb->get_var("SELECT SUM(reach) FROM $analytics_table WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
-                $stats['total_reach'] = $total_reach ? number_format($total_reach) : '0';
-                
-                // Get engagement rate
-                $avg_engagement = $wpdb->get_var("SELECT AVG(engagement_rate) FROM $analytics_table WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
-                $stats['engagement'] = $avg_engagement ? number_format($avg_engagement, 1) . '%' : '0%';
-            }
-            
-            // Get pending approvals
-            $approvals_table = $wpdb->prefix . 'smo_approval_queue';
-            if ($wpdb->get_var("SHOW TABLES LIKE '$approvals_table'") === $approvals_table) {
-                $pending_count = $wpdb->get_var("SELECT COUNT(*) FROM $approvals_table WHERE status = 'pending'");
-                $stats['pending_approvals'] = $pending_count ? intval($pending_count) : 0;
-            }
-            
-            // Calculate average response time (mock for now)
-            $stats['response_time'] = '2.5h';
+            $counts = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound("SELECT COUNT(CASE WHEN status = 'scheduled' THEN 1 END) AS scheduled,
+                        COUNT(CASE WHEN status = 'published' THEN 1 END) AS published,
+                        COUNT(CASE WHEN status = 'draft' THEN 1 END) AS drafts
+                 FROM {{id}}", [$wpdb->prefix . 'smo_scheduled_posts']);
+            $stats['scheduled_posts'] = $stats['scheduled'] = (int) ($counts->scheduled ?? 0);
+            $stats['published_total'] = (int) ($counts->published ?? 0);
+            $stats['drafts'] = (int) ($counts->drafts ?? 0);
+            $stats['connected_platforms'] = count(AutoShare::platforms());
+            $metrics = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound("SELECT SUM(CASE WHEN metric_type IN ('reach','impressions') THEN metric_value END) AS reach,
+                        SUM(CASE WHEN metric_type IN ('likes','shares','comments','clicks','engagements') THEN metric_value END) AS interactions
+                 FROM {{id}} WHERE fetched_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)", [$wpdb->prefix . 'smo_analytics']);
+            $reach = (int) ($metrics->reach ?? 0);
+            $stats['total_reach'] = number_format_i18n($reach);
+            $stats['engagement'] = $reach ? number_format_i18n(100 * $metrics->interactions / $reach, 1) . '%' : '0%';
 
             // Add enhanced posts per day analytics from the new manager
-            if (class_exists('\SMO_Social\Admin\Managers\PostsPerDayManager')) {
+            if (class_exists('\SMOSocial\Admin\Managers\PostsPerDayManager')) {
                 $stats['posts_per_day_enhanced'] = $this->get_posts_per_day_manager()->get_dashboard_stats();
             }
 
             // Add auto-publish stats
-            if (class_exists('\SMO_Social\Admin\Managers\AutoPublishManager')) {
+            if (class_exists('\SMOSocial\Admin\Managers\AutoPublishManager')) {
                 $stats['auto_publish'] = $this->get_auto_publish_manager()->get_queue_stats();
             }
 
             // Keep legacy compatibility
             $stats = array_merge($stats, $this->get_posts_per_day_stats());
 
-            error_log('SMO Social: Enhanced stats computed: ' . print_r($stats, true));
+            $cache[$key] = $stats;
             return $stats;
 
         } catch (\Exception $e) {
-            error_log('SMO Social: Error in get_dashboard_stats: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Error in get_dashboard_stats: ' . $e->getMessage());
             // Fallback to basic stats
             return array_merge(array(
                 'total_posts' => 0,
@@ -1497,54 +1431,16 @@ class Admin
         }
     }
 
-    private function validate_database_schema()
-    {
-        /** @var \wpdb $wpdb */
-        global $wpdb;
-
-        $required_tables = array(
-            'smo_scheduled_posts',
-            'smo_platform_tokens',
-            'smo_analytics',
-            'smo_content_variants',
-            'smo_activity_logs',
-            'smo_content_templates',
-            'smo_queue',
-            'smo_post_platforms'
-        );
-
-        $missing_tables = array();
-
-        foreach ($required_tables as $table) {
-            $full_table_name = $wpdb->prefix . $table;
-            $table_exists = $wpdb->get_var("SHOW TABLES LIKE '" . \esc_sql($full_table_name) . "'");
-
-            if (empty($table_exists)) {
-                error_log("SMO Social: Database validation failed - table $table does not exist");
-                $missing_tables[] = $table;
-            }
-        }
-
-        if (!empty($missing_tables)) {
-            error_log('SMO Social: Missing tables: ' . implode(', ', $missing_tables));
-            return false;
-        }
-
-        error_log('SMO Social: Database validation passed - all required tables exist');
-        return true;
-    }
-
     private function log_component_initialization($component)
     {
         static $initialized_components = array();
 
         if (in_array($component, $initialized_components)) {
-            error_log("SMO Social: WARNING - Component $component is being initialized multiple times!");
+            \SMOSocial\Core\Logger::error("SMO Social: WARNING - Component $component is being initialized multiple times!");
             return;
         }
 
         $initialized_components[] = $component;
-        error_log("SMO Social: Initialized component: $component");
     }
 
     private function log_activity($action, $resource_type = null, $resource_id = null, $details = array())
@@ -1553,9 +1449,9 @@ class Admin
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_activity_logs';
-        $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
+        $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
 
-        $wpdb->insert(
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'user_id' => get_current_user_id(),
@@ -1576,7 +1472,7 @@ class Admin
 
         foreach ($ip_keys as $key) {
             if (isset($_SERVER) && array_key_exists($key, $_SERVER) === true) {
-                foreach (array_map('trim', explode(',', $_SERVER[$key])) as $ip) {
+                foreach (array_map('trim', explode(',', sanitize_text_field(wp_unslash($_SERVER[$key])))) as $ip) {
                     if (\filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false) {
                         return $ip;
                     }
@@ -1584,7 +1480,7 @@ class Admin
             }
         }
 
-        return (isset($_SERVER) && isset($_SERVER['REMOTE_ADDR'])) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+        return (isset($_SERVER) && isset($_SERVER['REMOTE_ADDR'])) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '0.0.0.0';
     }
 
     /**
@@ -1599,69 +1495,40 @@ class Admin
 
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
-        // Get posts count for the last 30 days
-        $last_30_days = $wpdb->get_results(
-            "SELECT DATE(created_at) as date, COUNT(*) as count 
-             FROM $posts_table 
-             WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) 
-             GROUP BY DATE(created_at) 
-             ORDER BY date DESC",
-            ARRAY_A
+        $today = current_datetime()->setTime(0, 0);
+        $daily = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
+            "SELECT DATE(created_at) AS day, COUNT(*) AS total, SUM(status <> 'draft') AS posts
+             FROM {{id}} WHERE created_at >= %s AND created_at < %s
+             GROUP BY DATE(created_at) ORDER BY day DESC", [$wpdb->prefix . 'smo_scheduled_posts'],
+            $today->modify('-29 days')->format('Y-m-d'), $today->modify('+1 day')->format('Y-m-d')
         );
-
-        // Get posts count for today
-        $today_count = $wpdb->get_var(
-            "SELECT COUNT(*) FROM $posts_table 
-             WHERE DATE(created_at) = CURDATE() AND status != 'draft'"
-        );
-
-        // Get posts count for yesterday
-        $yesterday_count = $wpdb->get_var(
-            "SELECT COUNT(*) FROM $posts_table 
-             WHERE DATE(created_at) = DATE_SUB(CURDATE(), INTERVAL 1 DAY) AND status != 'draft'"
-        );
-
-        // Get average posts per day (last 7 days)
-        $avg_7_days = $wpdb->get_var(
-            "SELECT AVG(daily_count) FROM (
-                 SELECT COUNT(*) as daily_count 
-                 FROM $posts_table 
-                 WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) 
-                 AND status != 'draft'
-                 GROUP BY DATE(created_at)
-             ) as daily_counts"
-        );
-
-        // Get average posts per day (last 30 days)
-        $avg_30_days = $wpdb->get_var(
-            "SELECT AVG(daily_count) FROM (
-                 SELECT COUNT(*) as daily_count 
-                 FROM $posts_table 
-                 WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) 
-                 AND status != 'draft'
-                 GROUP BY DATE(created_at)
-             ) as daily_counts"
-        );
-
-        // Get peak posting day (most posts in a single day)
-        $peak_day = $wpdb->get_row(
-            "SELECT DATE(created_at) as date, COUNT(*) as count 
-             FROM $posts_table 
-             WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) 
-             AND status != 'draft'
-             GROUP BY DATE(created_at) 
-             ORDER BY count DESC 
-             LIMIT 1",
-            ARRAY_A
-        );
+        $last_30_days = [];
+        $counts = [];
+        $week = 0;
+        $peak_day = null;
+        $week_start = $today->modify('-6 days')->format('Y-m-d');
+        foreach ($daily as $day) {
+            $last_30_days[] = ['date' => $day->day, 'count' => (int) $day->total];
+            $counts[$day->day] = (int) $day->posts;
+            if ($day->day >= $week_start) {
+                $week += (int) $day->posts;
+            }
+            if ($day->posts > ($peak_day['count'] ?? 0)) {
+                $peak_day = ['date' => $day->day, 'count' => (int) $day->posts];
+            }
+        }
+        $today_count = $counts[$today->format('Y-m-d')] ?? 0;
+        $yesterday_count = $counts[$today->modify('-1 day')->format('Y-m-d')] ?? 0;
+        $avg_7_days = $week / 7;
+        $avg_30_days = array_sum($counts) / 30;
 
         // Get platform distribution for today
-        $platform_today = $wpdb->get_results(
-            "SELECT platform_slug, COUNT(*) as count 
-             FROM {$wpdb->prefix}smo_post_platforms ppp
-             INNER JOIN {$wpdb->prefix}smo_scheduled_posts sp ON ppp.post_id = sp.id
+        $platform_today = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT platform_slug, COUNT(*) as count 
+             FROM {{id}} ppp
+             INNER JOIN {{id}} sp ON ppp.post_id = sp.id
              WHERE DATE(sp.created_at) = CURDATE() 
-             GROUP BY platform_slug",
+             GROUP BY platform_slug", [$wpdb->prefix . 'smo_post_platforms', $wpdb->prefix . 'smo_scheduled_posts']),
             ARRAY_A
         );
 
@@ -1691,35 +1558,35 @@ class Admin
         $analytics_table = $wpdb->prefix . 'smo_analytics';
 
         // Basic metrics
-        $total_posts = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $posts_table WHERE created_at BETWEEN %s AND %s",
+        $total_posts = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE created_at BETWEEN %s AND %s", [$posts_table],
             $start_date . ' 00:00:00',
             $end_date . ' 23:59:59'
-        ));
+        );
 
         // Previous period for comparison
-        $prev_start = date('Y-m-d', strtotime($start_date . ' -30 days'));
-        $prev_end = date('Y-m-d', strtotime($end_date . ' -30 days'));
+        $prev_start = gmdate('Y-m-d', strtotime($start_date . ' -30 days'));
+        $prev_end = gmdate('Y-m-d', strtotime($end_date . ' -30 days'));
 
-        $prev_posts = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $posts_table WHERE created_at BETWEEN %s AND %s",
+        $prev_posts = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE created_at BETWEEN %s AND %s", [$posts_table],
             $prev_start . ' 00:00:00',
             $prev_end . ' 23:59:59'
-        ));
+        );
 
         $posts_change = $prev_posts > 0 ? (($total_posts - $prev_posts) / $prev_posts) * 100 : 0;
 
         // Success rate
-        $successful_posts = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $posts_table WHERE status = 'published' AND created_at BETWEEN %s AND %s",
+        $successful_posts = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE status = 'published' AND created_at BETWEEN %s AND %s", [$posts_table],
             $start_date . ' 00:00:00',
             $end_date . ' 23:59:59'
-        ));
+        );
 
         $success_rate = $total_posts > 0 ? ($successful_posts / $total_posts) * 100 : 0;
 
         // Engagement and reach data (real zeros unless DemoData is explicitly enabled)
-        $demo = \SMO_Social\Core\DemoData::enabled();
+        $demo = \SMOSocial\Core\DemoData::enabled();
         $engagement_rate = $demo ? 5.2 : 0;
         $engagement_change = $demo ? 2.1 : 0;
         $success_change = $demo ? 1.5 : 0;
@@ -1733,14 +1600,14 @@ class Admin
             array(
                 'content' => 'Check out our new product launch!',
                 'platform' => 'Twitter',
-                'published_at' => date('Y-m-d H:i:s'),
+                'published_at' => gmdate('Y-m-d H:i:s'),
                 'engagement' => 1250,
                 'reach' => 5000
             ),
             array(
                 'content' => 'Amazing customer testimonial',
                 'platform' => 'Facebook',
-                'published_at' => date('Y-m-d H:i:s', strtotime('-1 day')),
+                'published_at' => gmdate('Y-m-d H:i:s', strtotime('-1 day')),
                 'engagement' => 890,
                 'reach' => 3200
             )
@@ -1818,12 +1685,12 @@ class Admin
         global $wpdb;
 
         $start_date = sprintf('%04d-%02d-01 00:00:00', $year, $month);
-        $end_date = date('Y-m-t 23:59:59', strtotime($start_date));
+        $end_date = gmdate('Y-m-t 23:59:59', strtotime($start_date));
 
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
-        $posts = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $posts_table WHERE scheduled_time BETWEEN %s AND %s ORDER BY scheduled_time ASC",
+        $posts = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE scheduled_time BETWEEN %s AND %s ORDER BY scheduled_time ASC", [$posts_table],
             $start_date,
             $end_date
         ), ARRAY_A);
@@ -1831,7 +1698,7 @@ class Admin
         $calendar_posts = array();
         if ($posts) {
             foreach ($posts as $post) {
-                $day = date('j', strtotime($post['scheduled_time']));
+                $day = gmdate('j', strtotime($post['scheduled_time']));
                 if (!isset($calendar_posts[$day])) {
                     $calendar_posts[$day] = array();
                 }
@@ -1844,9 +1711,9 @@ class Admin
 
     private function render_calendar_grid($month, $year, $posts)
     {
-        $days_in_month = date('t', mktime(0, 0, 0, $month, 1, $year));
-        $first_day_of_week = date('w', mktime(0, 0, 0, $month, 1, $year));
-        $today = date('j');
+        $days_in_month = gmdate('t', mktime(0, 0, 0, $month, 1, $year));
+        $first_day_of_week = gmdate('w', mktime(0, 0, 0, $month, 1, $year));
+        $today = gmdate('j');
 
         $html = '<div class="smo-calendar-grid">';
 
@@ -1871,7 +1738,7 @@ class Admin
             $prev_month = 12;
             $prev_year--;
         }
-        $days_in_prev_month = date('t', mktime(0, 0, 0, $prev_month, 1, $prev_year));
+        $days_in_prev_month = gmdate('t', mktime(0, 0, 0, $prev_month, 1, $prev_year));
 
         for ($i = $first_day_of_week - 1; $i >= 0; $i--) {
             $day = $days_in_prev_month - $i;
@@ -1880,7 +1747,7 @@ class Admin
 
         // Current month days
         for ($day = 1; $day <= $days_in_month; $day++) {
-            $is_today = ($day == $today && $month == date('n') && $year == date('Y'));
+            $is_today = ($day == $today && $month == gmdate('n') && $year == gmdate('Y'));
             $class = $is_today ? 'smo-calendar-day today' : 'smo-calendar-day';
 
             $html .= '<div class="' . $class . '">';
@@ -1982,9 +1849,9 @@ class Admin
     private function generate_random_number($min, $max)
     {
         if (function_exists('mt_rand')) {
-            return mt_rand($min, $max);
+            return wp_rand($min, $max);
         } elseif (function_exists('rand')) {
-            return rand($min, $max);
+            return wp_rand($min, $max);
         } else {
             // Fallback to a less random but available method if both are truly undefined
             return $min + (abs(crc32(uniqid())) % ($max - $min + 1));
@@ -2003,10 +1870,10 @@ class Admin
         global $wpdb;
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
-        $count = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $posts_table WHERE created_by = %d AND MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())",
+        $count = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE created_by = %d AND MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())", [$posts_table],
             $user_id
-        ));
+        );
 
         return (int) $count;
     }
@@ -2015,18 +1882,20 @@ class Admin
     {
         $last_login = function_exists('get_user_meta') ? get_user_meta((int) $user_id, 'smo_last_active', true) : '';
         if (!empty($last_login) && is_numeric($last_login)) {
-            return sprintf(__('%s ago', 'smo-social'), human_time_diff((int) $last_login, time()));
+            return sprintf(/* translators: %s: Elapsed time. */
+                __('%s ago', 'smo-social'), human_time_diff((int) $last_login, time()));
         }
-        if (!\SMO_Social\Core\DemoData::enabled()) {
+        if (!\SMOSocial\Core\DemoData::enabled()) {
             return __('N/A', 'smo-social');
         }
-        $days_ago = \SMO_Social\Core\DemoData::rand(0, 30);
+        $days_ago = \SMOSocial\Core\DemoData::rand(0, 30);
         if ($days_ago === 0) {
             return __('Today', 'smo-social');
         } elseif ($days_ago === 1) {
             return __('Yesterday', 'smo-social');
         }
-        return sprintf(__('%d days ago', 'smo-social'), $days_ago);
+        return sprintf(/* translators: %d: Elapsed days. */
+            __('%d days ago', 'smo-social'), $days_ago);
     }
 
     private function get_notifications()
@@ -2035,7 +1904,7 @@ class Admin
         if (is_array($stored) && !empty($stored)) {
             return $stored;
         }
-        if (!\SMO_Social\Core\DemoData::enabled()) {
+        if (!\SMOSocial\Core\DemoData::enabled()) {
             return array();
         }
         return array(
@@ -2057,7 +1926,7 @@ class Admin
         if (is_array($stored) && !empty($stored)) {
             return $stored;
         }
-        if (!\SMO_Social\Core\DemoData::enabled()) {
+        if (!\SMOSocial\Core\DemoData::enabled()) {
             return array();
         }
         return array(
@@ -2078,7 +1947,7 @@ class Admin
         if (is_array($stored) && !empty($stored)) {
             return $stored;
         }
-        if (!\SMO_Social\Core\DemoData::enabled()) {
+        if (!\SMOSocial\Core\DemoData::enabled()) {
             return array();
         }
         return array(
@@ -2095,9 +1964,9 @@ class Admin
     {
         global $wpdb;
         $db_size = '0 MB';
-        $table_rows = $wpdb->get_results(
-            $wpdb->prepare(
-                "SELECT (DATA_LENGTH + INDEX_LENGTH) AS bytes FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE %s",
+        $table_rows = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind(
+                "SELECT (DATA_LENGTH + INDEX_LENGTH) AS bytes FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE %s", [],
                 $wpdb->esc_like($wpdb->prefix . 'smo_') . '%'
             ),
             ARRAY_A
@@ -2182,27 +2051,7 @@ class Admin
      */
     public function get_available_templates()
     {
-        // Mock data - in real implementation, this would fetch from database
-        return array(
-            array(
-                'id' => 1,
-                'name' => __('Product Launch', 'smo-social'),
-                'content_template' => __('🚀 Exciting news! We\'re launching our new product...', 'smo-social'),
-                'platforms' => array('twitter', 'facebook', 'linkedin')
-            ),
-            array(
-                'id' => 2,
-                'name' => __('Blog Promotion', 'smo-social'),
-                'content_template' => __('📝 Check out our latest blog post about...', 'smo-social'),
-                'platforms' => array('twitter', 'linkedin')
-            ),
-            array(
-                'id' => 3,
-                'name' => __('Behind the Scenes', 'smo-social'),
-                'content_template' => __('👥 Take a look behind the scenes at our office...', 'smo-social'),
-                'platforms' => array('instagram', 'facebook')
-            )
-        );
+        return Workspace::templates();
     }
 
     /**
@@ -2275,13 +2124,11 @@ class Admin
      */
     public function display_enhanced_create_post_page()
     {
-        error_log('SMO Social: Starting enhanced create post page display');
 
         try {
             include_once $this->plugin_path . 'includes/Admin/Views/EnhancedCreatePost.php';
-            error_log('SMO Social: Enhanced create post page included successfully');
         } catch (\Exception $e) {
-            error_log('SMO Social: Error loading enhanced create post page: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Error loading enhanced create post page: ' . $e->getMessage());
             echo '<div class="wrap"><p>Error loading enhanced create post page: ' . esc_html($e->getMessage()) . '</p></div>';
         }
     }
@@ -2292,14 +2139,14 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $content = \sanitize_textarea_field($_POST['content'] ?? '');
-        $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
+        $content = \sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
+        $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
 
         if (empty($content) || empty($platforms)) {
-            wp_send_json_error(__('Content and platforms are required'));
+            wp_send_json_error(__('Content and platforms are required', 'smo-social'));
         }
 
         try {
@@ -2311,7 +2158,7 @@ class Admin
             if (isset($results['success']) && !empty($results['success'])) {
                 wp_send_json_success($results['success']);
             } else {
-                wp_send_json_error(__('AI processing failed: ') . ($results['errors'][0] ?? 'Unknown error'));
+                wp_send_json_error(__('AI processing failed: ', 'smo-social') . ($results['errors'][0] ?? 'Unknown error'));
             }
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -2323,14 +2170,14 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $content = \sanitize_textarea_field($_POST['content'] ?? '');
-        $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
+        $content = \sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
+        $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
 
         if (empty($content)) {
-            wp_send_json_error(__('Content is required'));
+            wp_send_json_error(__('Content is required', 'smo-social'));
         }
 
         try {
@@ -2348,13 +2195,13 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $content = \sanitize_textarea_field($_POST['content'] ?? '');
+        $content = \sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
 
         if (empty($content)) {
-            wp_send_json_error(__('Content is required'));
+            wp_send_json_error(__('Content is required', 'smo-social'));
         }
 
         try {
@@ -2372,13 +2219,13 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $media_ids = array_map('intval', $_POST['media_ids'] ?? array());
 
         if (empty($media_ids)) {
-            wp_send_json_error(__('Media IDs are required'));
+            wp_send_json_error(__('Media IDs are required', 'smo-social'));
         }
 
         try {
@@ -2404,14 +2251,14 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $content = \sanitize_textarea_field($_POST['content'] ?? '');
-        $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
+        $content = \sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
+        $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
 
         if (empty($content) || empty($platforms)) {
-            wp_send_json_error(__('Content and platforms are required'));
+            wp_send_json_error(__('Content and platforms are required', 'smo-social'));
         }
 
         try {
@@ -2429,13 +2276,13 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
+        $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
 
         if (empty($platforms)) {
-            wp_send_json_error(__('Platforms are required'));
+            wp_send_json_error(__('Platforms are required', 'smo-social'));
         }
 
         try {
@@ -2467,7 +2314,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $enabled = isset($_POST['enabled']) ? (bool) $_POST['enabled'] : false;
@@ -2485,12 +2332,12 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
             // Trigger queue processing
-            do_action('smo_process_queue_now');
+            do_action('smosocial_process_queue_now');
 
             wp_send_json_success(__('Queue processing started successfully', 'smo-social'));
         } catch (\Exception $e) {
@@ -2503,15 +2350,15 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $platform = sanitize_text_field($_POST['platform'] ?? '');
-        $time = sanitize_text_field($_POST['time'] ?? '');
-        $days = array_map('sanitize_text_field', $_POST['days'] ?? array());
+        $platform = sanitize_text_field(wp_unslash($_POST['platform'] ?? ''));
+        $time = sanitize_text_field(wp_unslash($_POST['time'] ?? ''));
+        $days = array_map('sanitize_text_field', wp_unslash($_POST['days'] ?? array()));
 
         if (empty($platform) || empty($time) || empty($days)) {
-            wp_send_json_error(__('Platform, time, and days are required'));
+            wp_send_json_error(__('Platform, time, and days are required', 'smo-social'));
         }
 
         $settings = get_option('smo_advanced_scheduling', array());
@@ -2539,20 +2386,20 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $slot_id = sanitize_text_field($_POST['slot_id'] ?? '');
+        $slot_id = sanitize_text_field(wp_unslash($_POST['slot_id'] ?? ''));
 
         if (empty($slot_id)) {
-            wp_send_json_error(__('Slot ID is required'));
+            wp_send_json_error(__('Slot ID is required', 'smo-social'));
         }
 
         $settings = get_option('smo_advanced_scheduling', array());
 
         // Validate that default_slots exists and is an array
         if (!isset($settings['default_slots']) || !is_array($settings['default_slots'])) {
-            wp_send_json_error(__('Invalid scheduling settings'));
+            wp_send_json_error(__('Invalid scheduling settings', 'smo-social'));
             return;
         }
 
@@ -2581,7 +2428,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         /** @var \wpdb $wpdb */
@@ -2590,10 +2437,10 @@ class Admin
         $queue_table = $wpdb->prefix . 'smo_queue';
 
         // Get queue statistics
-        $total = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table");
-        $processing = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'processing'");
-        $failed = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'failed'");
-        $completed = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'completed' AND DATE(created_at) = CURDATE()");
+        $total = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$queue_table]);
+        $processing = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'processing'", [$queue_table]);
+        $failed = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'failed'", [$queue_table]);
+        $completed = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'completed' AND DATE(created_at) = CURDATE()", [$queue_table]);
 
         wp_send_json_success(array(
             'total' => intval($total),
@@ -2608,7 +2455,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         /** @var \wpdb $wpdb */
@@ -2617,8 +2464,8 @@ class Admin
         $queue_table = $wpdb->prefix . 'smo_queue';
 
         // Get recent queue activity
-        $activities = $wpdb->get_results(
-            "SELECT action, status, created_at FROM $queue_table ORDER BY created_at DESC LIMIT 10",
+        $activities = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT action, status, created_at FROM {{id}} ORDER BY created_at DESC LIMIT 10", [$queue_table]),
             ARRAY_A
         );
 
@@ -2637,7 +2484,7 @@ class Admin
                                     <?php echo esc_html(ucfirst($activity['status'])); ?>
                                 </span>
                                 <span
-                                    class="smo-activity-time"><?php echo esc_html(date('M j, g:i A', strtotime($activity['created_at']))); ?></span>
+                                    class="smo-activity-time"><?php echo esc_html(gmdate('M j, g:i A', strtotime($activity['created_at']))); ?></span>
                             </div>
                     <?php endforeach; ?>
                 </div>
@@ -2701,7 +2548,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $limit = isset($_POST['limit']) ? absint($_POST['limit']) : 5;
@@ -2713,16 +2560,16 @@ class Admin
         $platforms_table = $wpdb->prefix . 'smo_post_platforms';
 
         // Get recent posts with their platforms
-        $posts = $wpdb->get_results(
-            $wpdb->prepare("
+        $posts = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("
                 SELECT sp.*, GROUP_CONCAT(spp.platform_slug) as platform_slugs
-                FROM $posts_table sp
-                LEFT JOIN $platforms_table spp ON sp.id = spp.post_id
+                FROM {{id}} sp
+                LEFT JOIN {{id}} spp ON sp.id = spp.post_id
                 WHERE sp.status != 'draft'
                 GROUP BY sp.id
                 ORDER BY sp.created_at DESC
                 LIMIT %d
-            ", $limit),
+            ", [$posts_table, $platforms_table], $limit),
             ARRAY_A
         );
 
@@ -2766,7 +2613,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         /** @var \wpdb $wpdb */
@@ -2775,10 +2622,10 @@ class Admin
         $queue_table = $wpdb->prefix . 'smo_queue';
 
         // Get queue statistics
-        $pending = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'pending'");
-        $processing = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'processing'");
-        $failed = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'failed'");
-        $completed_today = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'completed' AND DATE(created_at) = CURDATE()");
+        $pending = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'pending'", [$queue_table]);
+        $processing = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'processing'", [$queue_table]);
+        $failed = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'failed'", [$queue_table]);
+        $completed_today = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'completed' AND DATE(created_at) = CURDATE()", [$queue_table]);
 
         $data = array(
             'pending' => intval($pending),
@@ -2798,7 +2645,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         /** @var \wpdb $wpdb */
@@ -2807,22 +2654,22 @@ class Admin
         $analytics_table = $wpdb->prefix . 'smo_analytics';
 
         // Get analytics data for the last 30 days
-        $analytics = $wpdb->get_row(
-            "SELECT 
+        $analytics = \SMOSocial\Core\QueryStore::on($wpdb)->row(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT 
                 SUM(reach) as total_reach,
                 SUM.engagement) as total_engagement,
                 AVG.engagement_rate) as avg_engagement_rate
-             FROM $analytics_table 
-             WHERE DATE(created_at) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)",
+             FROM {{id}} 
+             WHERE DATE(created_at) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)", [$analytics_table]),
             ARRAY_A
         );
 
         // No analytics yet: zeros (demo numbers only when explicitly enabled)
         if (!$analytics || is_null($analytics['total_reach'])) {
             $data = array(
-                'total_reach' => \SMO_Social\Core\DemoData::rand(5000, 15000),
-                'total_engagement' => \SMO_Social\Core\DemoData::rand(200, 800),
-                'avg_engagement_rate' => \SMO_Social\Core\DemoData::enabled() ? round(random_int(20, 80) / 10, 1) : 0
+                'total_reach' => \SMOSocial\Core\DemoData::rand(5000, 15000),
+                'total_engagement' => \SMOSocial\Core\DemoData::rand(200, 800),
+                'avg_engagement_rate' => \SMOSocial\Core\DemoData::enabled() ? round(random_int(20, 80) / 10, 1) : 0
             );
         } else {
             $data = array(
@@ -2843,17 +2690,17 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['post_id'])) {
-            wp_send_json_error(__('Post ID not provided'));
+            wp_send_json_error(__('Post ID not provided', 'smo-social'));
         }
 
         $post_id = absint($_POST['post_id']);
 
         if ($post_id <= 0) {
-            wp_send_json_error(__('Invalid post ID'));
+            wp_send_json_error(__('Invalid post ID', 'smo-social'));
         }
 
         /** @var \wpdb $wpdb */
@@ -2862,17 +2709,17 @@ class Admin
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
         // Check if post exists and belongs to current user
-        $post = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $posts_table WHERE id = %d",
+        $post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$posts_table],
             $post_id
-        ));
+        );
 
         if (!$post) {
-            wp_send_json_error(__('Post not found'));
+            wp_send_json_error(__('Post not found', 'smo-social'));
         }
 
         // Update post status to cancelled
-        $updated = $wpdb->update(
+        $updated = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $posts_table,
             array('status' => 'cancelled'),
             array('id' => $post_id),
@@ -2881,7 +2728,7 @@ class Admin
         );
 
         if ($updated === false) {
-            wp_send_json_error(__('Failed to cancel post'));
+            wp_send_json_error(__('Failed to cancel post', 'smo-social'));
         }
 
         // Log the cancellation
@@ -2890,7 +2737,7 @@ class Admin
             'cancelled_by' => get_current_user_id()
         ));
 
-        wp_send_json_success(__('Post cancelled successfully'));
+        wp_send_json_success(__('Post cancelled successfully', 'smo-social'));
     }
 
     /**
@@ -2901,17 +2748,17 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['post_id'])) {
-            wp_send_json_error(__('Post ID not provided'));
+            wp_send_json_error(__('Post ID not provided', 'smo-social'));
         }
 
         $post_id = absint($_POST['post_id']);
 
         if ($post_id <= 0) {
-            wp_send_json_error(__('Invalid post ID'));
+            wp_send_json_error(__('Invalid post ID', 'smo-social'));
         }
 
         /** @var \wpdb $wpdb */
@@ -2920,17 +2767,17 @@ class Admin
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
         // Check if post exists and is in failed status
-        $post = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $posts_table WHERE id = %d AND status = 'failed'",
+        $post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d AND status = 'failed'", [$posts_table],
             $post_id
-        ));
+        );
 
         if (!$post) {
-            wp_send_json_error(__('Post not found or not in failed status'));
+            wp_send_json_error(__('Post not found or not in failed status', 'smo-social'));
         }
 
         // Update post status to scheduled for retry
-        $updated = $wpdb->update(
+        $updated = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $posts_table,
             array(
                 'status' => 'scheduled',
@@ -2943,7 +2790,7 @@ class Admin
         );
 
         if ($updated === false) {
-            wp_send_json_error(__('Failed to retry post'));
+            wp_send_json_error(__('Failed to retry post', 'smo-social'));
         }
 
         // Log the retry attempt
@@ -2952,7 +2799,7 @@ class Admin
             'retry_by' => get_current_user_id()
         ));
 
-        wp_send_json_success(__('Post retry initiated successfully'));
+        wp_send_json_success(__('Post retry initiated successfully', 'smo-social'));
     }
 
     /**
@@ -2963,7 +2810,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -2977,7 +2824,7 @@ class Admin
 
             wp_send_json_success($data);
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error getting system status: ') . $e->getMessage());
+            wp_send_json_error(__('Error getting system status: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -2989,7 +2836,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3006,13 +2853,13 @@ class Admin
 
             foreach ($tables as $table) {
                 $full_table_name = $wpdb->prefix . $table;
-                $table_exists = $wpdb->get_var($wpdb->prepare(
-                    "SHOW TABLES LIKE %s",
+                $table_exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                    "SHOW TABLES LIKE %s", [],
                     $wpdb->esc_like($wpdb->prefix) . $table
-                ));
+                );
 
                 if ($table_exists) {
-                    $count = $wpdb->get_var("SELECT COUNT(*) FROM $full_table_name");
+                    $count = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$full_table_name]);
                     $data[$table] = intval($count);
                 } else {
                     $data[$table] = null;
@@ -3021,7 +2868,7 @@ class Admin
 
             wp_send_json_success($data);
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error getting database info: ') . $e->getMessage());
+            wp_send_json_error(__('Error getting database info: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -3033,21 +2880,21 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
             /** @var \wpdb $wpdb */
             global $wpdb;
 
-            $filter = sanitize_text_field($_POST['filter'] ?? '');
+            $filter = sanitize_text_field(wp_unslash($_POST['filter'] ?? ''));
             $activity_table = $wpdb->prefix . 'smo_activity_logs';
 
             // Check if table exists
-            $table_exists = $wpdb->get_var($wpdb->prepare(
-                "SHOW TABLES LIKE %s",
+            $table_exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                "SHOW TABLES LIKE %s", [],
                 $wpdb->esc_like($wpdb->prefix) . 'smo_activity_logs'
-            ));
+            );
 
             if (empty($table_exists)) {
                 wp_send_json_success(array());
@@ -3081,7 +2928,7 @@ class Admin
 
             $query .= " ORDER BY created_at DESC LIMIT 50";
 
-            $logs = $wpdb->get_results($query, ARRAY_A);
+            $logs = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
 
             // Enhance logs with user information
             foreach ($logs as &$log) {
@@ -3094,13 +2941,13 @@ class Admin
 
                 // Format timestamp
                 if (!empty($log['created_at'])) {
-                    $log['created_at'] = date('Y-m-d H:i:s', strtotime($log['created_at']));
+                    $log['created_at'] = gmdate('Y-m-d H:i:s', strtotime($log['created_at']));
                 }
             }
 
             wp_send_json_success($logs);
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error getting activity logs: ') . $e->getMessage());
+            wp_send_json_error(__('Error getting activity logs: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -3112,11 +2959,11 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
-            $data_type = sanitize_text_field($_POST['data_type'] ?? 'all');
+            $data_type = sanitize_text_field(wp_unslash($_POST['data_type'] ?? 'all'));
 
             switch ($data_type) {
                 case 'posts':
@@ -3133,7 +2980,7 @@ class Admin
 
             wp_send_json_success($data);
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error exporting data: ') . $e->getMessage());
+            wp_send_json_error(__('Error exporting data: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -3145,26 +2992,26 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
-            $data = json_decode(stripslashes($_POST['data'] ?? ''), true);
+            $data = \SMOSocial\Core\Request::json('data');
 
             if (json_last_error() !== JSON_ERROR_NONE) {
-                wp_send_json_error(__('Invalid JSON data'));
+                wp_send_json_error(__('Invalid JSON data', 'smo-social'));
                 return;
             }
 
             $result = $this->import_data_from_array($data);
 
             if ($result['success']) {
-                wp_send_json_success(__('Data imported successfully'));
+                wp_send_json_success(__('Data imported successfully', 'smo-social'));
             } else {
-                wp_send_json_error(__('Import failed: ') . implode(', ', $result['errors']));
+                wp_send_json_error(__('Import failed: ', 'smo-social') . implode(', ', $result['errors']));
             }
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error importing data: ') . $e->getMessage());
+            wp_send_json_error(__('Error importing data: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -3176,7 +3023,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3188,9 +3035,9 @@ class Admin
             // Log the action
             $this->log_activity('CACHE_CLEARED', 'cache', 'object_cache');
 
-            wp_send_json_success(__('Object cache cleared successfully'));
+            wp_send_json_success(__('Object cache cleared successfully', 'smo-social'));
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error clearing object cache: ') . $e->getMessage());
+            wp_send_json_error(__('Error clearing object cache: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -3202,7 +3049,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3210,11 +3057,9 @@ class Admin
             global $wpdb;
 
             // Clear expired transients
-            $transient_timeout = $wpdb->get_results(
-                "SELECT option_name FROM $wpdb->options " .
+            $transient_timeout = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound("SELECT option_name FROM {{id}} " .
                 "WHERE option_name LIKE '_transient_timeout_%' " .
-                "AND option_value < UNIX_TIMESTAMP()"
-            );
+                "AND option_value < UNIX_TIMESTAMP()", [$wpdb->options]);
 
             foreach ($transient_timeout as $transient) {
                 delete_transient(str_replace('_transient_timeout_', '', $transient->option_name));
@@ -3223,9 +3068,9 @@ class Admin
             // Log the action
             $this->log_activity('CACHE_CLEARED', 'cache', 'transients');
 
-            wp_send_json_success(__('Transients cleared successfully'));
+            wp_send_json_success(__('Transients cleared successfully', 'smo-social'));
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error clearing transients: ') . $e->getMessage());
+            wp_send_json_error(__('Error clearing transients: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -3237,7 +3082,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3248,7 +3093,7 @@ class Admin
                 $files = glob($cache_dir . '*');
                 foreach ($files as $file) {
                     if (is_file($file)) {
-                        unlink($file);
+                        wp_delete_file($file);
                     }
                 }
             }
@@ -3256,9 +3101,9 @@ class Admin
             // Log the action
             $this->log_activity('CACHE_CLEARED', 'cache', 'file_cache');
 
-            wp_send_json_success(__('File cache cleared successfully'));
+            wp_send_json_success(__('File cache cleared successfully', 'smo-social'));
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error clearing file cache: ') . $e->getMessage());
+            wp_send_json_error(__('Error clearing file cache: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -3270,7 +3115,7 @@ class Admin
         try {
             /** @var \wpdb $wpdb */
             global $wpdb;
-            $wpdb->get_results('SELECT 1');
+            \SMOSocial\Core\QueryStore::on($wpdb)->rows('SELECT 1');
             return true;
         } catch (\Exception $e) {
             return false;
@@ -3294,7 +3139,7 @@ class Admin
         global $wpdb;
 
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
-        $posts = $wpdb->get_results("SELECT * FROM $posts_table ORDER BY created_at DESC", ARRAY_A);
+        $posts = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC", [$posts_table]), ARRAY_A);
 
         return array(
             'posts' => $posts,
@@ -3312,7 +3157,7 @@ class Admin
         global $wpdb;
 
         $analytics_table = $wpdb->prefix . 'smo_analytics';
-        $analytics = $wpdb->get_results("SELECT * FROM $analytics_table ORDER BY created_at DESC", ARRAY_A);
+        $analytics = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC", [$analytics_table]), ARRAY_A);
 
         return array(
             'analytics' => $analytics,
@@ -3365,7 +3210,7 @@ class Admin
         check_ajax_referer('smo_users_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3375,10 +3220,10 @@ class Admin
             $activity_table = $wpdb->prefix . 'smo_activity_logs';
 
             // Check if table exists
-            $table_exists = $wpdb->get_var($wpdb->prepare(
-                "SHOW TABLES LIKE %s",
+            $table_exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                "SHOW TABLES LIKE %s", [],
                 $wpdb->esc_like($wpdb->prefix) . 'smo_activity_logs'
-            ));
+            );
 
             if (empty($table_exists)) {
                 $html = '<p>' . __('No recent activity to display.', 'smo-social') . '</p>';
@@ -3386,11 +3231,11 @@ class Admin
                 return;
             }
 
-            $activities = $wpdb->get_results(
-                "SELECT action, resource_type, resource_id, details, created_at 
-                 FROM $activity_table 
+            $activities = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+                \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT action, resource_type, resource_id, details, created_at 
+                 FROM {{id}} 
                  ORDER BY created_at DESC 
-                 LIMIT 20",
+                 LIMIT 20", [$activity_table]),
                 ARRAY_A
             );
 
@@ -3471,7 +3316,7 @@ class Admin
                         wp_send_json_success($html);
 
         } catch (\Exception $e) {
-            error_log('SMO Social: Error getting activity feed: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Error getting activity feed: ' . $e->getMessage());
             wp_send_json_error(__('Unable to load activity feed.', 'smo-social'));
         }
     }
@@ -3484,34 +3329,34 @@ class Admin
         check_ajax_referer('smo_users_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['user_id']) || !isset($_POST['role'])) {
-            wp_send_json_error(__('User ID and role are required'));
+            wp_send_json_error(__('User ID and role are required', 'smo-social'));
         }
 
         $user_id = absint($_POST['user_id']);
-        $new_role = sanitize_text_field($_POST['role']);
+        $new_role = sanitize_text_field(wp_unslash($_POST['role']));
 
         if ($user_id <= 0) {
-            wp_send_json_error(__('Invalid user ID'));
+            wp_send_json_error(__('Invalid user ID', 'smo-social'));
         }
 
         // Validate role
         $valid_roles = array('administrator', 'editor', 'author', 'contributor');
         if (!in_array($new_role, $valid_roles)) {
-            wp_send_json_error(__('Invalid role'));
+            wp_send_json_error(__('Invalid role', 'smo-social'));
         }
 
         $user = get_userdata($user_id);
         if (!$user) {
-            wp_send_json_error(__('User not found'));
+            wp_send_json_error(__('User not found', 'smo-social'));
         }
 
         // Prevent changing own role
         if ($user_id == get_current_user_id()) {
-            wp_send_json_error(__('Cannot change your own role'));
+            wp_send_json_error(__('Cannot change your own role', 'smo-social'));
         }
 
         // Update user role
@@ -3519,7 +3364,7 @@ class Admin
             wp_update_user(array('ID' => $user_id, 'role' => $new_role));
         } else {
             // Fallback for standalone mode
-            error_log('SMO Social: Role change simulated for user ' . $user_id);
+            \SMOSocial\Core\Logger::error('SMO Social: Role change simulated for user ' . $user_id);
         }
 
         // Log the action
@@ -3539,30 +3384,30 @@ class Admin
         check_ajax_referer('smo_users_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['email'])) {
-            wp_send_json_error(__('Email is required'));
+            wp_send_json_error(__('Email is required', 'smo-social'));
         }
 
-        $email = sanitize_email($_POST['email']);
-        $role = sanitize_text_field($_POST['role'] ?? 'contributor');
-        $message = sanitize_textarea_field($_POST['message'] ?? '');
+        $email = sanitize_email(wp_unslash($_POST['email']));
+        $role = sanitize_text_field(wp_unslash($_POST['role'] ?? 'contributor'));
+        $message = sanitize_textarea_field(wp_unslash($_POST['message'] ?? ''));
 
         if (empty($email) || !is_email($email)) {
-            wp_send_json_error(__('Valid email address is required'));
+            wp_send_json_error(__('Valid email address is required', 'smo-social'));
         }
 
         // Check if user already exists
         if (function_exists('get_user_by')) {
             $existing_user = get_user_by('email', $email);
             if ($existing_user) {
-                wp_send_json_error(__('A user with this email already exists'));
+                wp_send_json_error(__('A user with this email already exists', 'smo-social'));
             }
         } else {
             // Fallback for standalone mode - simulate email check
-            error_log('SMO Social: Email existence check simulated for: ' . $email);
+            \SMOSocial\Core\Logger::error('SMO Social: Email existence check simulated for: ' . $email);
         }
 
         // Generate invitation token
@@ -3573,7 +3418,7 @@ class Admin
             'message' => $message,
             'token' => $token,
             'created_at' => current_time('mysql'),
-            'expires_at' => date('Y-m-d H:i:s', strtotime('+7 days'))
+            'expires_at' => gmdate('Y-m-d H:i:s', strtotime('+7 days'))
         );
 
         // Store invitation (would normally be in a database table)
@@ -3598,27 +3443,27 @@ class Admin
         check_ajax_referer('smo_users_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['user_id'])) {
-            wp_send_json_error(__('User ID is required'));
+            wp_send_json_error(__('User ID is required', 'smo-social'));
         }
 
         $user_id = absint($_POST['user_id']);
 
         if ($user_id <= 0) {
-            wp_send_json_error(__('Invalid user ID'));
+            wp_send_json_error(__('Invalid user ID', 'smo-social'));
         }
 
         // Prevent deleting self
         if ($user_id == get_current_user_id()) {
-            wp_send_json_error(__('Cannot delete your own account'));
+            wp_send_json_error(__('Cannot delete your own account', 'smo-social'));
         }
 
         $user = get_userdata($user_id);
         if (!$user) {
-            wp_send_json_error(__('User not found'));
+            wp_send_json_error(__('User not found', 'smo-social'));
         }
 
         // Remove user (for demo purposes, we'll just log it instead of actually deleting)
@@ -3641,7 +3486,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3651,26 +3496,26 @@ class Admin
             $analytics_table = $wpdb->prefix . 'smo_calendar_performance_metrics';
 
             // Get average engagement rate for last 30 days
-            $avg_engagement = $wpdb->get_var($wpdb->prepare(
-                "SELECT AVG(engagement_score) FROM $analytics_table
-                 WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)",
+            $avg_engagement = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT AVG(engagement_score) FROM {{id}}
+                 WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)", [$analytics_table],
                 get_current_user_id()
-            ));
+            );
 
             // Get average reach for last 30 days
-            $avg_reach = $wpdb->get_var($wpdb->prepare(
-                "SELECT AVG(reach_score) FROM $analytics_table
-                 WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)",
+            $avg_reach = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT AVG(reach_score) FROM {{id}}
+                 WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)", [$analytics_table],
                 get_current_user_id()
-            ));
+            );
 
             // Get optimal posting time
-            $optimal_time = $wpdb->get_row($wpdb->prepare(
-                "SELECT TIME_FORMAT(SEC_TO_TIME(AVG(TIME_TO_SEC(scheduled_time))), '%H:%i') as optimal_time
-                 FROM {$wpdb->prefix}smo_enhanced_calendar
-                 WHERE user_id = %d AND status = 'published'",
+            $optimal_time = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+                "SELECT TIME_FORMAT(SEC_TO_TIME(AVG(TIME_TO_SEC(scheduled_time))), '%%H:%%i') as optimal_time
+                 FROM {{id}}
+                 WHERE user_id = %d AND status = 'published'", [$wpdb->prefix . 'smo_enhanced_calendar'],
                 get_current_user_id()
-            ));
+            );
 
             $data = array(
                 'avg_engagement_rate' => $avg_engagement ? round($avg_engagement, 1) : 0,
@@ -3692,7 +3537,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3702,23 +3547,23 @@ class Admin
             $analytics_table = $wpdb->prefix . 'smo_calendar_performance_metrics';
 
             // Get engagement trends for last 30 days
-            $engagement_trends = $wpdb->get_results($wpdb->prepare(
-                "SELECT DATE_FORMAT(calendar_date, '%Y-%m-%d') as date,
+            $engagement_trends = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+                "SELECT DATE_FORMAT(calendar_date, '%%Y-%%m-%%d') as date,
                         AVG(engagement_score) as engagement,
                         AVG(reach_score) as reach
-                 FROM $analytics_table
+                 FROM {{id}}
                  WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
                  GROUP BY calendar_date
-                 ORDER BY calendar_date ASC",
+                 ORDER BY calendar_date ASC", [$analytics_table],
                 get_current_user_id()
             ), ARRAY_A);
 
             // Get platform performance
-            $platform_performance = $wpdb->get_results($wpdb->prepare(
+            $platform_performance = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
                 "SELECT platform, AVG(engagement_score) as engagement, COUNT(*) as posts
-                 FROM $analytics_table
+                 FROM {{id}}
                  WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
-                 GROUP BY platform",
+                 GROUP BY platform", [$analytics_table],
                 get_current_user_id()
             ), ARRAY_A);
 
@@ -3748,7 +3593,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3757,11 +3602,11 @@ class Admin
 
             $insights_table = $wpdb->prefix . 'smo_calendar_insights';
 
-            $insights = $wpdb->get_results($wpdb->prepare(
-                "SELECT * FROM $insights_table
+            $insights = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+                "SELECT * FROM {{id}}
                  WHERE user_id = %d
                  ORDER BY confidence_score DESC, created_at DESC
-                 LIMIT 10",
+                 LIMIT 10", [$insights_table],
                 get_current_user_id()
             ), ARRAY_A);
 
@@ -3791,7 +3636,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $period = intval($_POST['period'] ?? 30);
@@ -3802,11 +3647,11 @@ class Admin
 
             $forecasting_table = $wpdb->prefix . 'smo_calendar_forecasting';
 
-            $forecast = $wpdb->get_row($wpdb->prepare(
-                "SELECT * FROM $forecasting_table
+            $forecast = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+                "SELECT * FROM {{id}}
                  WHERE user_id = %d AND forecast_period_end >= CURDATE()
                  ORDER BY created_at DESC
-                 LIMIT 1",
+                 LIMIT 1", [$forecasting_table],
                 get_current_user_id()
             ), ARRAY_A);
 
@@ -3828,12 +3673,12 @@ class Admin
                 );
             } else {
                 // Zero forecast unless demo mode is explicitly enabled
-                $demo = \SMO_Social\Core\DemoData::enabled();
+                $demo = \SMOSocial\Core\DemoData::enabled();
                 $labels = array();
                 $forecast_values = array();
                 for ($i = 0; $i < $period; $i++) {
-                    $labels[] = date('M j', strtotime("+$i days"));
-                    $forecast_values[] = \SMO_Social\Core\DemoData::rand(50, 150);
+                    $labels[] = gmdate('M j', strtotime("+$i days"));
+                    $forecast_values[] = \SMOSocial\Core\DemoData::rand(50, 150);
                 }
 
                 $data = array(
@@ -3865,7 +3710,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3875,31 +3720,31 @@ class Admin
             $analytics_table = $wpdb->prefix . 'smo_calendar_performance_metrics';
 
             // Get best performing day
-            $best_day_result = $wpdb->get_row($wpdb->prepare(
+            $best_day_result = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
                 "SELECT DAYNAME(calendar_date) as day_name, AVG(engagement_score) as avg_engagement
-                 FROM $analytics_table
+                 FROM {{id}}
                  WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
                  GROUP BY DAYOFWEEK(calendar_date)
                  ORDER BY avg_engagement DESC
-                 LIMIT 1",
+                 LIMIT 1", [$analytics_table],
                 get_current_user_id()
             ), ARRAY_A);
 
             // Get optimal frequency (posts per week)
-            $frequency_result = $wpdb->get_row($wpdb->prepare(
+            $frequency_result = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
                 "SELECT AVG(weekly_posts) as optimal_frequency
                  FROM (
                      SELECT COUNT(*) as weekly_posts
-                     FROM $analytics_table
+                     FROM {{id}}
                      WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 12 WEEK)
                      GROUP BY YEARWEEK(calendar_date)
-                 ) as weekly_stats",
+                 ) as weekly_stats", [$analytics_table],
                 get_current_user_id()
             ), ARRAY_A);
 
             // Get content mix balance and ROI score (zero unless demo mode is enabled)
-            $content_mix = \SMO_Social\Core\DemoData::enabled() ? 'Good balance' : '-';
-            $roi_score = \SMO_Social\Core\DemoData::rand(65, 95);
+            $content_mix = \SMOSocial\Core\DemoData::enabled() ? 'Good balance' : '-';
+            $roi_score = \SMOSocial\Core\DemoData::rand(65, 95);
 
             $data = array(
                 'best_day' => $best_day_result ? $best_day_result['day_name'] : 'Monday',
@@ -3942,14 +3787,14 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $post_id = intval($_POST['post_id'] ?? 0);
-        $new_date = sanitize_text_field($_POST['new_date'] ?? '');
+        $new_date = sanitize_text_field(wp_unslash($_POST['new_date'] ?? ''));
 
         if (!$post_id || !$new_date) {
-            wp_send_json_error(__('Invalid post ID or date'));
+            wp_send_json_error(__('Invalid post ID or date', 'smo-social'));
         }
 
         try {
@@ -3958,7 +3803,7 @@ class Admin
 
             $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
-            $updated = $wpdb->update(
+            $updated = \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $posts_table,
                 array('scheduled_time' => $new_date . ' 09:00:00'), // Default to 9 AM
                 array('id' => $post_id),
@@ -3967,9 +3812,9 @@ class Admin
             );
 
             if ($updated !== false) {
-                wp_send_json_success(__('Post rescheduled successfully'));
+                wp_send_json_success(__('Post rescheduled successfully', 'smo-social'));
             } else {
-                wp_send_json_error(__('Failed to reschedule post'));
+                wp_send_json_error(__('Failed to reschedule post', 'smo-social'));
             }
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -3984,14 +3829,14 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $post_id = intval($_POST['post_id'] ?? 0);
-        $action = sanitize_text_field($_POST['action_type'] ?? '');
+        $action = sanitize_text_field(wp_unslash($_POST['action_type'] ?? ''));
 
         if (!$post_id || !$action) {
-            wp_send_json_error(__('Invalid post ID or action'));
+            wp_send_json_error(__('Invalid post ID or action', 'smo-social'));
         }
 
         try {
@@ -4007,10 +3852,10 @@ class Admin
             );
 
             if (!isset($status_map[$action])) {
-                wp_send_json_error(__('Invalid action'));
+                wp_send_json_error(__('Invalid action', 'smo-social'));
             }
 
-            $updated = $wpdb->update(
+            $updated = \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $posts_table,
                 array('status' => $status_map[$action]),
                 array('id' => $post_id),
@@ -4019,9 +3864,9 @@ class Admin
             );
 
             if ($updated !== false) {
-                wp_send_json_success(__('Action executed successfully'));
+                wp_send_json_success(__('Action executed successfully', 'smo-social'));
             } else {
-                wp_send_json_error(__('Failed to execute action'));
+                wp_send_json_error(__('Failed to execute action', 'smo-social'));
             }
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -4036,7 +3881,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -4056,11 +3901,11 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $month = intval($_POST['month'] ?? date('n'));
-        $year = intval($_POST['year'] ?? date('Y'));
+        $month = intval($_POST['month'] ?? gmdate('n'));
+        $year = intval($_POST['year'] ?? gmdate('Y'));
 
         try {
             /** @var \wpdb $wpdb */
@@ -4069,14 +3914,14 @@ class Admin
             $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
             $start_date = sprintf('%04d-%02d-01 00:00:00', $year, $month);
-            $end_date = date('Y-m-t 23:59:59', strtotime($start_date));
+            $end_date = gmdate('Y-m-t 23:59:59', strtotime($start_date));
 
-            $team_posts = $wpdb->get_results($wpdb->prepare(
+            $team_posts = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
                 "SELECT sp.*, u.display_name as author_name
-                 FROM $posts_table sp
-                 LEFT JOIN {$wpdb->users} u ON sp.created_by = u.ID
+                 FROM {{id}} sp
+                 LEFT JOIN {{id}} u ON sp.created_by = u.ID
                  WHERE sp.scheduled_time BETWEEN %s AND %s
-                 ORDER BY sp.scheduled_time ASC",
+                 ORDER BY sp.scheduled_time ASC", [$posts_table, $wpdb->users],
                 $start_date,
                 $end_date
             ), ARRAY_A);
@@ -4095,7 +3940,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -4141,7 +3986,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -4161,7 +4006,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -4209,7 +4054,7 @@ class Admin
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
-        $settings = isset($_POST['settings']) ? $_POST['settings'] : array();
+        $settings = isset($_POST['settings']) ? map_deep((array) wp_unslash($_POST['settings']), 'sanitize_text_field') : array();
 
         // Sanitize settings
         $sanitized_settings = array(
@@ -4237,7 +4082,7 @@ class Admin
             wp_send_json_error(__('Insufficient permissions', 'smo-social'), 403);
         }
 
-        $raw_url = isset($_POST['url']) ? wp_unslash($_POST['url']) : '';
+        $raw_url = isset($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
         $url = esc_url_raw($raw_url, array('http', 'https'));
 
         if (empty($url) || (function_exists('wp_http_validate_url') && !wp_http_validate_url($url))) {
@@ -4264,7 +4109,7 @@ class Admin
             'title' => '',
             'description' => '',
             'image' => '',
-            'domain' => parse_url($url, PHP_URL_HOST)
+            'domain' => wp_parse_url($url, PHP_URL_HOST)
         );
 
         // Extract og:title
@@ -4302,11 +4147,11 @@ class Admin
 
         global $wpdb;
 
-        $url = isset($_POST['url']) ? esc_url_raw($_POST['url']) : '';
-        $caption = isset($_POST['caption']) ? sanitize_textarea_field($_POST['caption']) : '';
-        $platforms = isset($_POST['platforms']) ? array_map('sanitize_text_field', $_POST['platforms']) : array();
-        $schedule_type = isset($_POST['schedule_type']) ? sanitize_text_field($_POST['schedule_type']) : 'now';
-        $scheduled_time = isset($_POST['scheduled_time']) ? sanitize_text_field($_POST['scheduled_time']) : '';
+        $url = isset($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
+        $caption = isset($_POST['caption']) ? sanitize_textarea_field(wp_unslash($_POST['caption'])) : '';
+        $platforms = isset($_POST['platforms']) ? array_map('sanitize_text_field', wp_unslash($_POST['platforms'])) : array();
+        $schedule_type = isset($_POST['schedule_type']) ? sanitize_text_field(wp_unslash($_POST['schedule_type'])) : 'now';
+        $scheduled_time = isset($_POST['scheduled_time']) ? sanitize_text_field(wp_unslash($_POST['scheduled_time'])) : '';
         $auto_hashtags = isset($_POST['auto_hashtags']) ? (bool) $_POST['auto_hashtags'] : false;
         $optimize_content = isset($_POST['optimize_content']) ? (bool) $_POST['optimize_content'] : false;
 
@@ -4320,7 +4165,7 @@ class Admin
             $status = 'pending';
         } else {
             // Convert datetime-local format to MySQL format
-            $publish_time = date('Y-m-d H:i:s', strtotime($scheduled_time));
+            $publish_time = gmdate('Y-m-d H:i:s', strtotime($scheduled_time));
             $status = 'scheduled';
         }
 
@@ -4341,7 +4186,7 @@ class Admin
             'updated_at' => current_time('mysql')
         );
 
-        $result = $wpdb->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $wpdb->prefix . 'smo_scheduled_posts',
             $post_data
         );
@@ -4366,13 +4211,13 @@ class Admin
 
         global $wpdb;
 
-        $post_id = isset($_POST['post_id']) ? intval($_POST['post_id']) : 0;
+        $post_id = isset($_POST['post_id']) ? intval($_POST['post_id'] ?? 0) : 0;
 
         if (!$post_id) {
             wp_send_json_error(__('Invalid post ID', 'smo-social'));
         }
 
-        $result = $wpdb->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $wpdb->prefix . 'smo_scheduled_posts',
             array('id' => $post_id),
             array('%d')
@@ -4404,7 +4249,7 @@ class Admin
         global $wpdb;
         $table = $wpdb->prefix . 'smo_channel_access';
         
-        $permissions = $wpdb->get_results("SELECT * FROM $table", ARRAY_A);
+        $permissions = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}}", [$table]), ARRAY_A);
         
         wp_send_json_success(['permissions' => $permissions]);
     }
@@ -4419,7 +4264,7 @@ class Admin
             wp_send_json_error(['message' => __('Permission denied', 'smo-social')]);
         }
         
-        $permissions = $_POST['permissions'] ?? [];
+        $permissions = map_deep((array) wp_unslash($_POST['permissions'] ?? []), 'sanitize_text_field');
         if (empty($permissions)) {
             wp_send_json_success(['message' => __('No changes to save', 'smo-social')]);
         }
@@ -4433,19 +4278,19 @@ class Admin
             $access_level = sanitize_text_field($perm['access_level']);
             
             // Check if exists
-            $exists = $wpdb->get_var($wpdb->prepare(
-                "SELECT id FROM $table WHERE user_id = %d AND platform_id = %d",
+            $exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT id FROM {{id}} WHERE user_id = %d AND platform_id = %d", [$table],
                 $user_id, $platform_id
-            ));
+            );
             
             if ($exists) {
-                $wpdb->update(
+                \SMOSocial\Core\QueryStore::on($wpdb)->update(
                     $table,
                     ['access_level' => $access_level, 'updated_at' => current_time('mysql')],
                     ['id' => $exists]
                 );
             } else {
-                $wpdb->insert(
+                \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                     $table,
                     [
                         'user_id' => $user_id,
@@ -4466,13 +4311,13 @@ class Admin
      */
     public function display_integrations_page() {
         if (!current_user_can('manage_options')) {
-            wp_die(__('You do not have sufficient permissions to access this page.', 'smo-social'));
+            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'smo-social'));
         }
         
         // Include the Integrations view
         if (file_exists($this->plugin_path . 'includes/Admin/Views/Integrations.php')) {
             require_once $this->plugin_path . 'includes/Admin/Views/Integrations.php';
-            \SMO_Social\Admin\Views\Integrations::render();
+            \SMOSocial\Admin\Views\Integrations::render();
         } else {
             echo '<div class="wrap"><h1>' . \esc_html__('Integrations', 'smo-social') . '</h1>';
             echo '<p>' . \esc_html__('Integrations view file not found.', 'smo-social') . '</p></div>';
@@ -4502,9 +4347,9 @@ class Admin
         
         $data = [
             'user_id' => intval($_POST['user_id'] ?? 0),
-            'name' => sanitize_text_field($_POST['name'] ?? ''),
-            'email' => sanitize_email($_POST['email'] ?? ''),
-            'role' => sanitize_text_field($_POST['role'] ?? 'member')
+            'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+            'email' => sanitize_email(wp_unslash($_POST['email'] ?? '')),
+            'role' => sanitize_text_field(wp_unslash($_POST['role'] ?? 'member'))
         ];
         
         if (empty($data['name']) || empty($data['email'])) {
@@ -4528,7 +4373,7 @@ class Admin
             }
         }
         
-        $result = \SMO_Social\Team\TeamManager::add_team_member($data);
+        $result = \SMOSocial\Team\TeamManager::add_team_member($data);
         
         if ($result) {
             wp_send_json_success(['message' => __('Team member added successfully', 'smo-social')]);
@@ -4553,11 +4398,11 @@ class Admin
         
         $member_id = intval($_POST['member_id'] ?? 0);
         $data = [
-            'role' => sanitize_text_field($_POST['role'] ?? ''),
-            'status' => sanitize_text_field($_POST['status'] ?? 'active')
+            'role' => sanitize_text_field(wp_unslash($_POST['role'] ?? '')),
+            'status' => sanitize_text_field(wp_unslash($_POST['status'] ?? 'active'))
         ];
         
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             $data,
             ['id' => $member_id],
@@ -4589,7 +4434,7 @@ class Admin
         $member_id = intval($_POST['member_id'] ?? 0);
         
         // Soft delete - set status to inactive
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             ['status' => 'inactive'],
             ['id' => $member_id],
@@ -4618,20 +4463,20 @@ class Admin
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
         
         $data = [
-            'name' => sanitize_text_field($_POST['name'] ?? ''),
+            'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
             'user_id' => intval($_POST['user_id'] ?? 0),
-            'type' => sanitize_text_field($_POST['type'] ?? 'platform'),
+            'type' => sanitize_text_field(wp_unslash($_POST['type'] ?? 'platform')),
             'resource_id' => intval($_POST['resource_id'] ?? 0),
-            'platforms' => isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)$_POST['platforms']) : [],
-            'url_params' => isset($_POST['url_params']) ? array_map('sanitize_text_field', (array)$_POST['url_params']) : [],
-            'access_level' => sanitize_text_field($_POST['access_level'] ?? 'view')
+            'platforms' => isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)wp_unslash($_POST['platforms'])) : [],
+            'url_params' => isset($_POST['url_params']) ? array_map('sanitize_text_field', (array)wp_unslash($_POST['url_params'])) : [],
+            'access_level' => sanitize_text_field(wp_unslash($_POST['access_level'] ?? 'view'))
         ];
         
         if (empty($data['name']) || empty($data['user_id'])) {
             wp_send_json_error(__('Name and user are required', 'smo-social'));
         }
         
-        $result = \SMO_Social\Team\TeamManager::create_assignment($data);
+        $result = \SMOSocial\Team\TeamManager::create_assignment($data);
         
         if ($result) {
             wp_send_json_success(['message' => __('Assignment created successfully', 'smo-social')]);
@@ -4656,12 +4501,12 @@ class Admin
         
         $assignment_id = intval($_POST['assignment_id'] ?? 0);
         $data = [
-            'assignment_name' => sanitize_text_field($_POST['name'] ?? ''),
-            'platforms' => json_encode(isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)$_POST['platforms']) : []),
-            'access_level' => sanitize_text_field($_POST['access_level'] ?? 'view')
+            'assignment_name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+            'platforms' => json_encode(isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)wp_unslash($_POST['platforms'])) : []),
+            'access_level' => sanitize_text_field(wp_unslash($_POST['access_level'] ?? 'view'))
         ];
         
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             $data,
             ['id' => $assignment_id],
@@ -4692,7 +4537,7 @@ class Admin
         
         $assignment_id = intval($_POST['assignment_id'] ?? 0);
         
-        $result = $wpdb->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $table_name,
             ['id' => $assignment_id],
             ['%d']
@@ -4719,14 +4564,14 @@ class Admin
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
         
         $user_id = intval($_POST['user_id'] ?? 0);
-        $permission_key = sanitize_text_field($_POST['permission'] ?? '');
+        $permission_key = sanitize_text_field(wp_unslash($_POST['permission'] ?? ''));
         $value = isset($_POST['value']) && $_POST['value'] === 'true';
         
         if (empty($user_id) || empty($permission_key)) {
             wp_send_json_error(__('User ID and permission key are required', 'smo-social'));
         }
         
-        $result = \SMO_Social\Team\TeamManager::update_permission($user_id, $permission_key, $value);
+        $result = \SMOSocial\Team\TeamManager::update_permission($user_id, $permission_key, $value);
         
         if ($result) {
             wp_send_json_success(['message' => __('Permission updated successfully', 'smo-social')]);
@@ -4749,19 +4594,19 @@ class Admin
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
         
         $data = [
-            'name' => sanitize_text_field($_POST['name'] ?? ''),
-            'description' => sanitize_textarea_field($_POST['description'] ?? ''),
-            'platforms' => isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)$_POST['platforms']) : [],
+            'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+            'description' => sanitize_textarea_field(wp_unslash($_POST['description'] ?? '')),
+            'platforms' => isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)wp_unslash($_POST['platforms'])) : [],
             'members' => isset($_POST['members']) ? array_map('intval', (array)$_POST['members']) : [],
-            'color' => sanitize_text_field($_POST['color'] ?? '#3b82f6'),
-            'icon' => sanitize_text_field($_POST['icon'] ?? 'users')
+            'color' => sanitize_text_field(wp_unslash($_POST['color'] ?? '#3b82f6')),
+            'icon' => sanitize_text_field(wp_unslash($_POST['icon'] ?? 'users'))
         ];
         
         if (empty($data['name'])) {
             wp_send_json_error(__('Group name is required', 'smo-social'));
         }
         
-        $result = \SMO_Social\Team\TeamManager::create_network_group($data);
+        $result = \SMOSocial\Team\TeamManager::create_network_group($data);
         
         if ($result) {
             wp_send_json_success(['message' => __('Network group created successfully', 'smo-social')]);
@@ -4786,13 +4631,13 @@ class Admin
         
         $group_id = intval($_POST['group_id'] ?? 0);
         $data = [
-            'name' => sanitize_text_field($_POST['name'] ?? ''),
-            'description' => sanitize_textarea_field($_POST['description'] ?? ''),
-            'platforms' => json_encode(isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)$_POST['platforms']) : []),
+            'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+            'description' => sanitize_textarea_field(wp_unslash($_POST['description'] ?? '')),
+            'platforms' => json_encode(isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)wp_unslash($_POST['platforms'])) : []),
             'members' => json_encode(isset($_POST['members']) ? array_map('intval', (array)$_POST['members']) : [])
         ];
         
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             $data,
             ['id' => $group_id],
@@ -4823,7 +4668,7 @@ class Admin
         
         $group_id = intval($_POST['group_id'] ?? 0);
         
-        $result = $wpdb->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $table_name,
             ['id' => $group_id],
             ['%d']
@@ -4849,8 +4694,8 @@ class Admin
         
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
         
-        $calendar_data = \SMO_Social\Team\TeamManager::get_team_calendar_data();
-        $html = \SMO_Social\Team\TeamManager::render_team_calendar($calendar_data);
+        $calendar_data = \SMOSocial\Team\TeamManager::get_team_calendar_data();
+        $html = \SMOSocial\Team\TeamManager::render_team_calendar($calendar_data);
         
         wp_send_json_success([
             'html' => $html,
@@ -4876,13 +4721,13 @@ class Admin
         
         $user_id = intval($_POST['user_id'] ?? 0);
         $site_id = intval($_POST['site_id'] ?? 0);
-        $access_level = sanitize_text_field($_POST['access_level'] ?? 'view');
+        $access_level = sanitize_text_field(wp_unslash($_POST['access_level'] ?? 'view'));
         
         if (empty($user_id) || empty($site_id)) {
             wp_send_json_error(__('User ID and site ID are required', 'smo-social'));
         }
         
-        $result = \SMO_Social\Team\TeamManager::grant_multisite_access($user_id, $site_id, $access_level);
+        $result = \SMOSocial\Team\TeamManager::grant_multisite_access($user_id, $site_id, $access_level);
         
         if ($result) {
             wp_send_json_success(['message' => __('Multisite access granted successfully', 'smo-social')]);
@@ -5010,8 +4855,8 @@ class Admin
      */
     public function clear_ai_cache_on_update($option, $old_value, $value)
     {
-        if (strpos($option, 'smo_social_') === 0 && class_exists('\\SMO_Social\\AI\\CacheHelper')) {
-            \SMO_Social\AI\CacheHelper::clear_all();
+        if (strpos($option, 'smo_social_') === 0 && class_exists('\\SMOSocial\\AI\\CacheHelper')) {
+            \SMOSocial\AI\CacheHelper::clear_all();
         }
     }
 
@@ -5044,18 +4889,18 @@ class Admin
         check_ajax_referer('smo_wizard_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['config'])) {
-            wp_send_json_error(__('Configuration data not provided'));
+            wp_send_json_error(__('Configuration data not provided', 'smo-social'));
         }
 
         try {
-            $config_data = json_decode(stripslashes($_POST['config']), true);
+            $config_data = \SMOSocial\Core\Request::json('config');
             
             if (json_last_error() !== JSON_ERROR_NONE) {
-                wp_send_json_error(__('Invalid configuration data'));
+                wp_send_json_error(__('Invalid configuration data', 'smo-social'));
             }
 
             $saved_count = 0;
@@ -5145,14 +4990,15 @@ class Admin
             }
 
             wp_send_json_success(array(
-                'message' => sprintf(__('Configuration saved successfully (%d settings)', 'smo-social'), $saved_count),
+                'message' => sprintf(/* translators: %d: Saved settings count. */
+                    __('Configuration saved successfully (%d settings)', 'smo-social'), $saved_count),
                 'saved_count' => $saved_count,
                 'wizard_completed' => true
             ));
 
         } catch (\Exception $e) {
-            error_log('SMO Social Wizard Save Error: ' . $e->getMessage());
-            wp_send_json_error(__('Failed to save configuration: ') . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Wizard Save Error: ' . $e->getMessage());
+            wp_send_json_error(__('Failed to save configuration: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -5166,7 +5012,7 @@ class Admin
         check_ajax_referer('smo_wizard_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
         $wizard_completed = get_option('smo_social_wizard_completed', false);
@@ -5196,15 +5042,13 @@ class Admin
         check_ajax_referer('smo_wizard_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
         // Delete all wizard-related options
         global $wpdb;
         
-        $wpdb->query(
-            "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'smo_social_wizard_%'"
-        );
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}} WHERE option_name LIKE 'smo_social_wizard_%'", [$wpdb->options]);
 
         // Log wizard reset
         $this->log_activity('WIZARD_RESET', 'wizard', 'reset', array(
@@ -5226,8 +5070,8 @@ class Admin
     {
         global $wpdb;
         
-        $options = $wpdb->get_results(
-            "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE 'smo_social_wizard_%' AND option_name NOT IN ('smo_social_wizard_completed', 'smo_social_wizard_completed_date', 'smo_social_wizard_version')",
+        $options = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT option_name, option_value FROM {{id}} WHERE option_name LIKE 'smo_social_wizard_%' AND option_name NOT IN ('smo_social_wizard_completed', 'smo_social_wizard_completed_date', 'smo_social_wizard_version')", [$wpdb->options]),
             ARRAY_A
         );
 
@@ -5304,22 +5148,22 @@ class Admin
         check_ajax_referer('smo_wizard_analytics_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
         try {
-            $event_type = sanitize_text_field($_POST['event_type'] ?? '');
-            $step = isset($_POST['step']) ? intval($_POST['step']) : null;
-            $time_spent = isset($_POST['time_spent']) ? intval($_POST['time_spent']) : null;
-            $total_time = isset($_POST['total_time']) ? intval($_POST['total_time']) : null;
-            $final_step = isset($_POST['final_step']) ? intval($_POST['final_step']) : null;
-            $timestamp = sanitize_text_field($_POST['timestamp'] ?? '');
-            $user_agent = sanitize_text_field($_POST['user_agent'] ?? '');
-            $screen_resolution = sanitize_text_field($_POST['screen_resolution'] ?? '');
+            $event_type = sanitize_text_field(wp_unslash($_POST['event_type'] ?? ''));
+            $step = isset($_POST['step']) ? intval($_POST['step'] ?? 0) : null;
+            $time_spent = isset($_POST['time_spent']) ? intval($_POST['time_spent'] ?? 0) : null;
+            $total_time = isset($_POST['total_time']) ? intval($_POST['total_time'] ?? 0) : null;
+            $final_step = isset($_POST['final_step']) ? intval($_POST['final_step'] ?? 0) : null;
+            $timestamp = sanitize_text_field(wp_unslash($_POST['timestamp'] ?? ''));
+            $user_agent = sanitize_text_field(wp_unslash($_POST['user_agent'] ?? ''));
+            $screen_resolution = sanitize_text_field(wp_unslash($_POST['screen_resolution'] ?? ''));
 
             // Validate required fields
             if (empty($event_type)) {
-                wp_send_json_error(__('Event type is required'));
+                wp_send_json_error(__('Event type is required', 'smo-social'));
             }
 
             // Validate event types
@@ -5329,7 +5173,7 @@ class Admin
             );
 
             if (!in_array($event_type, $valid_events)) {
-                wp_send_json_error(__('Invalid event type'));
+                wp_send_json_error(__('Invalid event type', 'smo-social'));
             }
 
             // Prepare analytics data
@@ -5350,7 +5194,7 @@ class Admin
 
             // Store analytics data (you might want to create a dedicated analytics table)
             // For now, we'll use a simple options-based approach
-            $analytics_key = 'smo_wizard_analytics_' . date('Y_m_d');
+            $analytics_key = 'smo_wizard_analytics_' . gmdate('Y_m_d');
             $existing_data = get_option($analytics_key, array());
 
             if (!is_array($existing_data)) {
@@ -5370,13 +5214,13 @@ class Admin
             $this->update_wizard_analytics_summary($event_type, $analytics_data);
 
             wp_send_json_success(array(
-                'message' => __('Analytics data tracked successfully'),
+                'message' => __('Analytics data tracked successfully', 'smo-social'),
                 'event_type' => $event_type
             ));
 
         } catch (\Exception $e) {
-            error_log('SMO Social Wizard Analytics Error: ' . $e->getMessage());
-            wp_send_json_error(__('Failed to track analytics: ') . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Wizard Analytics Error: ' . $e->getMessage());
+            wp_send_json_error(__('Failed to track analytics: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -5444,8 +5288,8 @@ class Admin
             Logger::debug('Magic Wizard view included successfully');
 
             // Instantiate and render the wizard
-            if (class_exists('\SMO_Social\Admin\Views\MagicWizard')) {
-                $wizard = new \SMO_Social\Admin\Views\MagicWizard();
+            if (class_exists('\SMOSocial\Admin\Views\MagicWizard')) {
+                $wizard = new \SMOSocial\Admin\Views\MagicWizard();
                 $wizard->render();
                 Logger::debug('Magic Wizard rendered successfully');
             } else {
@@ -5466,7 +5310,7 @@ class Admin
      * @param mixed $new_value New value
      */
     private function handle_provider_setting_change($provider_key, $option, $new_value) {
-        error_log("SMO_AI_SETTINGS: Handling setting change for provider: {$provider_key}");
+        \SMOSocial\Core\Logger::error("SMO_AI_SETTINGS: Handling setting change for provider: {$provider_key}");
 
         try {
             // Get current provider configuration
@@ -5475,7 +5319,6 @@ class Admin
                 $provider = ProvidersConfig::get_provider($provider_key);
                 if ($provider) {
                     $current_config = $provider;
-                    error_log("SMO_AI_SETTINGS: Current provider config: " . print_r($current_config, true));
                 }
             }
 
@@ -5483,13 +5326,12 @@ class Admin
             $field_name = str_replace('smo_social_' . $provider_key . '_', '', $option);
             $current_config[$field_name] = $new_value;
 
-            error_log("SMO_AI_SETTINGS: Updated config with new value: " . print_r($current_config, true));
 
             // Sync to both storage layers
             $this->sync_provider_configuration($provider_key, $current_config);
 
         } catch (\Exception $e) {
-            error_log("SMO_AI_SETTINGS_ERROR: Failed to handle provider setting change: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO_AI_SETTINGS_ERROR: Failed to handle provider setting change: " . $e->getMessage());
         }
     }
 
@@ -5500,24 +5342,24 @@ class Admin
      * @param array $config Provider configuration
      */
     private function sync_provider_configuration($provider_key, $config) {
-        error_log("SMO_AI_SETTINGS: Syncing provider configuration for: {$provider_key}");
+        \SMOSocial\Core\Logger::error("SMO_AI_SETTINGS: Syncing provider configuration for: {$provider_key}");
 
         try {
             // Sync to ExternalAIConfigurator (options layer)
-            if (class_exists('\SMO_Social\AI\ExternalAIConfigurator')) {
-                $configurator = new \SMO_Social\AI\ExternalAIConfigurator();
+            if (class_exists('\SMOSocial\AI\ExternalAIConfigurator')) {
+                $configurator = new \SMOSocial\AI\ExternalAIConfigurator();
                 $result = $configurator->configure_provider($provider_key, $config);
-                error_log("SMO_AI_SETTINGS: ExternalAIConfigurator sync result: " . print_r($result, true));
+                
             }
 
             // Sync to DatabaseProviderLoader (database layer)
-            if (class_exists('\SMO_Social\AI\DatabaseProviderLoader')) {
-                $db_result = \SMO_Social\AI\DatabaseProviderLoader::save_provider_to_database($provider_key, $config);
-                error_log("SMO_AI_SETTINGS: DatabaseProviderLoader sync result: " . ($db_result ? 'success' : 'failed'));
+            if (class_exists('\SMOSocial\AI\DatabaseProviderLoader')) {
+                $db_result = \SMOSocial\AI\DatabaseProviderLoader::save_provider_to_database($provider_key, $config);
+                \SMOSocial\Core\Logger::error("SMO_AI_SETTINGS: DatabaseProviderLoader sync result: " . ($db_result ? 'success' : 'failed'));
             }
 
         } catch (\Exception $e) {
-            error_log("SMO_AI_SETTINGS_ERROR: Provider configuration sync failed: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO_AI_SETTINGS_ERROR: Provider configuration sync failed: " . $e->getMessage());
         }
     }
 
@@ -5584,7 +5426,8 @@ class Admin
                 } else {
                     $current_value = get_option($key);
                     if ($current_value != $sanitized_value) {
-                        $errors[] = sprintf(__('Failed to save %s', 'smo-social'), $key);
+                        $errors[] = sprintf(/* translators: %s: Setting key. */
+                            __('Failed to save %s', 'smo-social'), $key);
                     }
                 }
             }
@@ -5602,14 +5445,15 @@ class Admin
                 ));
             } else {
                 wp_send_json_success(array(
-                    'message' => sprintf(__('Settings saved with %d warnings', 'smo-social'), count($errors)),
+                    'message' => sprintf(/* translators: %d: Warning count. */
+                        __('Settings saved with %d warnings', 'smo-social'), count($errors)),
                     'saved_count' => count($saved_options),
                     'warnings' => $errors
                 ));
             }
 
         } catch (\Exception $e) {
-            error_log('SMO Social Settings Save Error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Settings Save Error: ' . $e->getMessage());
             wp_send_json_error(__('Failed to save settings: ', 'smo-social') . $e->getMessage());
         }
     }

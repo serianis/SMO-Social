@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 /**
  * OAuth Testing Framework
  */
-class SMOOAuthTester {
+class SMOSocialOAuthTester {
     
     /**
      * OAuth2 services configuration
@@ -390,38 +390,38 @@ class SMOOAuthTester {
 }
 
 // AJAX handler for OAuth tests
-add_action('wp_ajax_smo_run_oauth_tests', 'smo_handle_oauth_tests');
+add_action('wp_ajax_smo_run_oauth_tests', 'smosocial_handle_oauth_tests');
 
-function smo_handle_oauth_tests() {
+function smosocial_handle_oauth_tests() {
     check_ajax_referer('smo_oauth_tests', 'nonce');
     
     if (!current_user_can('manage_options')) {
         wp_send_json_error(['message' => 'Insufficient permissions']);
     }
 
-    $test_results = SMOOAuthTester::run_oauth_tests();
+    $test_results = SMOSocialOAuthTester::run_oauth_tests();
     wp_send_json_success($test_results);
 }
 
 /**
  * Add OAuth testing admin page
  */
-function smo_add_oauth_test_admin_page() {
+function smosocial_add_oauth_test_admin_page() {
     add_submenu_page(
         'smo-social',
         'OAuth Testing',
         '🧪 OAuth Tests',
         'manage_options',
         'smo-oauth-tests',
-        'smo_render_oauth_test_page'
+        'smosocial_render_oauth_test_page'
     );
 }
-add_action('admin_menu', 'smo_add_oauth_test_admin_page');
+add_action('admin_menu', 'smosocial_add_oauth_test_admin_page');
 
 /**
  * Render OAuth testing page
  */
-function smo_render_oauth_test_page() {
+function smosocial_render_oauth_test_page() {
     ?>
     <div class="wrap">
         <h1>🧪 SMO Social - OAuth Flow Testing</h1>
@@ -456,7 +456,7 @@ function smo_render_oauth_test_page() {
             type: 'POST',
             data: {
                 action: 'smo_run_oauth_tests',
-                nonce: '<?php echo wp_create_nonce('smo_oauth_tests'); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce('smo_oauth_tests')); ?>'
             },
             success: function(response) {
                 if (response.success) {

@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Integrations;
+namespace SMOSocial\Integrations;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -81,7 +81,7 @@ class GoogleDriveIntegration extends BaseIntegration {
             case 'search':
                 return $this->search_files($params['query'] ?? '');
             default:
-                throw new \Exception(__('Invalid action', 'smo-social'));
+                throw new \Exception(esc_html__('Invalid action', 'smo-social'));
         }
     }
     
@@ -156,7 +156,7 @@ class GoogleDriveIntegration extends BaseIntegration {
             $attachment_id = \media_handle_sideload($file_array, 0);
             
             if (\is_wp_error($attachment_id)) {
-                @unlink($temp_file);
+                @wp_delete_file($temp_file);
                 throw new \Exception($attachment_id->get_error_message());
             }
             

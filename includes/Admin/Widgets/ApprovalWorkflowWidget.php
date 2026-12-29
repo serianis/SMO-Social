@@ -5,7 +5,7 @@
  * Displays pending approvals and workflow status
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class ApprovalWorkflowWidget extends BaseWidget {
     /**

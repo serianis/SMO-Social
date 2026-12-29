@@ -1,9 +1,9 @@
 <?php
-namespace SMO_Social\Chat;
+namespace SMOSocial\Chat;
 
-use SMO_Social\AI\Manager as AIManager;
-use SMO_Social\Chat\DatabaseSchema;
-use SMO_Social\Core\CacheManager;
+use SMOSocial\AI\Manager as AIManager;
+use SMOSocial\Chat\DatabaseSchema;
+use SMOSocial\Core\CacheManager;
 
 /**
  * Class ChatMessage
@@ -41,14 +41,14 @@ class ChatMessage {
         $this->cache_manager = new CacheManager();
 
         // Initialize audit logger if available, otherwise use a placeholder
-        if (class_exists('\SMO_Social\Chat\ChatAuditLogger')) {
-            $this->audit_logger = new \SMO_Social\Chat\ChatAuditLogger();
+        if (class_exists('\SMOSocial\Chat\ChatAuditLogger')) {
+            $this->audit_logger = new \SMOSocial\Chat\ChatAuditLogger();
         } else {
             // Simple fallback logger
             $this->audit_logger = new class {
                 public function log($user_id, $action, $entity_type, $entity_id, $details = []) {
                     // Log to error log for now
-                    error_log("SMO Audit: User $user_id performed $action on $entity_type $entity_id");
+                    \SMOSocial\Core\Logger::error("SMO Audit: User $user_id performed $action on $entity_type $entity_id");
                 }
             };
         }
@@ -147,7 +147,7 @@ class ChatMessage {
         );
 
         if ($result === false) {
-            throw new \Exception('Failed to create message: ' . $this->db->last_error);
+            throw new \Exception('Failed to create message: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
 
         return $this->db->insert_id;
@@ -312,7 +312,7 @@ class ChatMessage {
             'stream' => false
         ], json_decode($session['default_params'] ?? '{}', true));
 
-        error_log('SMO Debug: Sending to AI Provider (' . $session['provider_id'] . '): ' . json_encode($request_params));
+        \SMOSocial\Core\Logger::error('SMO Debug: Sending to AI Provider (' . $session['provider_id'] . '): ' . json_encode($request_params));
 
         // Call AI provider through existing AI Manager
         try {
@@ -328,7 +328,7 @@ class ChatMessage {
             ];
 
         } catch (\Exception $e) {
-            error_log('SMO Social Chat AI Error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Chat AI Error: ' . $e->getMessage());
 
             return [
                 'content' => 'I apologize, but I encountered an error processing your request. Please try again.',
@@ -353,19 +353,19 @@ class ChatMessage {
         $provider_name = $this->get_provider_name($provider_id);
 
         if (!$provider_name) {
-            error_log('SMO Social Chat: Invalid provider ID: ' . $provider_id);
+            \SMOSocial\Core\Logger::error('SMO Social Chat: Invalid provider ID: ' . $provider_id);
             // Try to get the primary provider as fallback
             $primary_provider = $this->ai_manager->get_primary_provider_id();
             if ($primary_provider) {
-                error_log('SMO Social Chat: Falling back to primary provider: ' . $primary_provider);
+                \SMOSocial\Core\Logger::error('SMO Social Chat: Falling back to primary provider: ' . $primary_provider);
                 $options['provider_id'] = $primary_provider;
                 return $this->ai_manager->chat($messages, $options);
             } else {
-                throw new \Exception('Invalid provider ID: ' . $provider_id);
+                throw new \Exception('Invalid provider ID: ' . esc_html($provider_id));
             }
         }
 
-        error_log('SMO Social Chat: Using provider: ' . $provider_name . ' (ID: ' . $provider_id . ')');
+        \SMOSocial\Core\Logger::error('SMO Social Chat: Using provider: ' . $provider_name . ' (ID: ' . $provider_id . ')');
         $options['provider_id'] = strtolower($provider_name);
 
         // Remove messages from options to avoid duplication
@@ -380,7 +380,7 @@ class ChatMessage {
      */
     private function get_provider_name($numeric_provider_id) {
         if (empty($numeric_provider_id)) {
-            error_log('SMO Social Chat: Empty provider ID provided');
+            \SMOSocial\Core\Logger::error('SMO Social Chat: Empty provider ID provided');
             return null;
         }
 
@@ -390,12 +390,12 @@ class ChatMessage {
         // Try to get cached provider name
         $cached_provider_name = $this->cache_manager->get_ai_provider_cache($numeric_provider_id);
         if ($cached_provider_name !== false) {
-            error_log('SMO Social Chat: Using cached provider name: ' . $cached_provider_name);
+            \SMOSocial\Core\Logger::error('SMO Social Chat: Using cached provider name: ' . $cached_provider_name);
             return $cached_provider_name;
         }
 
         // Enhanced debug logging
-        error_log('SMO Social Chat: Looking up provider name for numeric ID: ' . $numeric_provider_id);
+        \SMOSocial\Core\Logger::error('SMO Social Chat: Looking up provider name for numeric ID: ' . $numeric_provider_id);
 
         // Query the database for the provider name
         $provider = $this->db->get_row($this->db->prepare(
@@ -404,17 +404,17 @@ class ChatMessage {
         ", $numeric_provider_id), ARRAY_A);
 
         if ($provider) {
-            error_log('SMO Social Chat: Found provider name: ' . $provider['name'] . ' for ID: ' . $numeric_provider_id);
+            \SMOSocial\Core\Logger::error('SMO Social Chat: Found provider name: ' . $provider['name'] . ' for ID: ' . $numeric_provider_id);
 
             // Cache the provider name for future lookups
             $this->cache_manager->set_ai_provider_cache($numeric_provider_id, $provider['name']);
 
             return $provider['name'];
         } else {
-            error_log('SMO Social Chat: Provider not found for ID: ' . $numeric_provider_id);
+            \SMOSocial\Core\Logger::error('SMO Social Chat: Provider not found for ID: ' . $numeric_provider_id);
             // Additional debug: check what providers exist in database
             $all_providers = $this->db->get_results("SELECT id, name FROM {$this->get_table_name('providers')}", ARRAY_A);
-            error_log('SMO Social Chat: Available providers in database: ' . print_r($all_providers, true));
+            
 
             // Try to find provider by name if the ID is actually a string (legacy support)
             if (is_numeric($numeric_provider_id)) {
@@ -425,7 +425,7 @@ class ChatMessage {
                 ", $numeric_provider_id), ARRAY_A);
 
                 if ($provider_by_name) {
-                    error_log('SMO Social Chat: Found provider by name match: ' . $provider_by_name['name']);
+                    \SMOSocial\Core\Logger::error('SMO Social Chat: Found provider by name match: ' . $provider_by_name['name']);
 
                     // Cache the provider name for future lookups
                     $this->cache_manager->set_ai_provider_cache($numeric_provider_id, $provider_by_name['name']);
@@ -456,7 +456,7 @@ class ChatMessage {
         // Try to get cached moderation result
         $cached_moderation = $this->cache_manager->get_moderation_cache($content_hash);
         if ($cached_moderation !== false) {
-            error_log("SMO Social: Using cached moderation result for content hash: {$content_hash}");
+            \SMOSocial\Core\Logger::error("SMO Social: Using cached moderation result for content hash: {$content_hash}");
             return $cached_moderation;
         }
 
@@ -530,7 +530,7 @@ class ChatMessage {
         // Invalidate moderation cache if it exists
         $this->cache_manager->delete("moderation:{$message_id}");
 
-        error_log("SMO Social: Invalidated caches for message {$message_id} in session {$session_id}");
+        \SMOSocial\Core\Logger::error("SMO Social: Invalidated caches for message {$message_id} in session {$session_id}");
     }
 
     /**
@@ -579,7 +579,7 @@ class ChatMessage {
     private function get_client_info() {
         return [
             'ip' => $this->get_client_ip(),
-            'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '',
+            'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '',
             'timestamp' => time()
         ];
     }
@@ -634,11 +634,11 @@ class ChatMessage {
             $cache_stats = $this->cache_manager->get_stats();
             $test_results['cache_hit_rate'] = $cache_stats['hit_rate'] ?? 0;
 
-            error_log("SMO Social Cache Test Results: " . print_r($test_results, true));
+            
 
         } catch (\Exception $e) {
             $test_results['errors'][] = $e->getMessage();
-            error_log("SMO Social Cache Test Error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social Cache Test Error: " . $e->getMessage());
         }
 
         return $test_results;

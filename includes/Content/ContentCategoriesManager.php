@@ -8,7 +8,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -139,10 +139,10 @@ class ContentCategoriesManager {
             'is_default' => $data['is_default'] ? 1 : 0
         );
         
-        $result = $wpdb->insert($table_name, $insert_data);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, $insert_data);
         
         if ($result === false) {
-            throw new \Exception(__('Failed to create category', 'smo-social'));
+            throw new \Exception(esc_html__('Failed to create category', 'smo-social'));
         }
         
         return $wpdb->insert_id;
@@ -180,14 +180,14 @@ class ContentCategoriesManager {
             $update_data['is_active'] = (bool)$data['is_active'];
         }
         
-        $result = $wpdb->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             $update_data,
             array('id' => $category_id, 'user_id' => get_current_user_id())
         );
         
         if ($result === false) {
-            throw new \Exception(__('Failed to update category', 'smo-social'));
+            throw new \Exception(esc_html__('Failed to update category', 'smo-social'));
         }
         
         return true;
@@ -203,16 +203,16 @@ class ContentCategoriesManager {
         
         // First, remove all post assignments
         $assignments_table = $wpdb->prefix . 'smo_post_category_assignments';
-        $wpdb->delete($assignments_table, array('category_id' => $category_id));
+        \SMOSocial\Core\QueryStore::on($wpdb)->delete($assignments_table, array('category_id' => $category_id));
         
         // Then delete the category
-        $result = $wpdb->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $table_name,
             array('id' => $category_id, 'user_id' => get_current_user_id())
         );
         
         if ($result === false) {
-            throw new \Exception(__('Failed to delete category', 'smo-social'));
+            throw new \Exception(esc_html__('Failed to delete category', 'smo-social'));
         }
         
         return true;
@@ -250,10 +250,10 @@ class ContentCategoriesManager {
         $query = "SELECT * FROM $table_name WHERE $where_clause ORDER BY $order_by";
         
         if (!empty($values)) {
-            $query = $wpdb->prepare($query, $values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $values);
         }
         
-        $categories = $wpdb->get_results($query, ARRAY_A);
+        $categories = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
         
         // Update post counts
         foreach ($categories as &$category) {
@@ -271,10 +271,10 @@ class ContentCategoriesManager {
         
         $assignments_table = $wpdb->prefix . 'smo_post_category_assignments';
         
-        $count = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $assignments_table WHERE category_id = %d",
+        $count = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE category_id = %d", [$assignments_table],
             $category_id
-        ));
+        );
         
         return intval($count);
     }
@@ -287,14 +287,14 @@ class ContentCategoriesManager {
         
         $table_name = $wpdb->prefix . 'smo_post_category_assignments';
         
-        $result = $wpdb->replace($table_name, array(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->replace($table_name, array(
             'post_id' => intval($post_id),
             'category_id' => intval($category_id),
             'user_id' => get_current_user_id()
         ));
         
         if ($result === false) {
-            throw new \Exception(__('Failed to assign post to category', 'smo-social'));
+            throw new \Exception(esc_html__('Failed to assign post to category', 'smo-social'));
         }
         
         return true;
@@ -308,7 +308,7 @@ class ContentCategoriesManager {
         
         $table_name = $wpdb->prefix . 'smo_post_category_assignments';
         
-        $result = $wpdb->delete($table_name, array(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete($table_name, array(
             'post_id' => intval($post_id),
             'category_id' => intval($category_id)
         ));
@@ -325,19 +325,19 @@ class ContentCategoriesManager {
         $assignments_table = $wpdb->prefix . 'smo_post_category_assignments';
         $posts_table = $wpdb->prefix . 'smo_posts';
         
-        $query = $wpdb->prepare(
-            "SELECT p.* FROM $posts_table p
-             INNER JOIN $assignments_table a ON p.id = a.post_id
+        $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT p.* FROM {{id}} p
+             INNER JOIN {{id}} a ON p.id = a.post_id
              WHERE a.category_id = %d AND a.user_id = %d
              ORDER BY p.created_at DESC
-             LIMIT %d OFFSET %d",
+             LIMIT %d OFFSET %d", [$posts_table, $assignments_table],
             $category_id,
             get_current_user_id(),
             $limit,
             $offset
         );
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -362,17 +362,17 @@ class ContentCategoriesManager {
         $analytics['total_posts'] = $this->get_category_post_count($category_id);
         
         // Get posts by status
-        $status_query = $wpdb->prepare(
+        $status_query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT p.status, COUNT(*) as count
-             FROM $posts_table p
-             INNER JOIN $assignments_table a ON p.id = a.post_id
+             FROM {{id}} p
+             INNER JOIN {{id}} a ON p.id = a.post_id
              WHERE a.category_id = %d AND a.user_id = %d
-             GROUP BY p.status",
+             GROUP BY p.status", [$posts_table, $assignments_table],
             $category_id,
             get_current_user_id()
         );
         
-        $status_results = $wpdb->get_results($status_query, ARRAY_A);
+        $status_results = \SMOSocial\Core\QueryStore::on($wpdb)->rows($status_query, ARRAY_A);
         
         foreach ($status_results as $row) {
             if ($row['status'] === 'scheduled') {
@@ -385,19 +385,19 @@ class ContentCategoriesManager {
         }
         
         // Get upcoming posts (next 7 days)
-        $upcoming_query = $wpdb->prepare(
-            "SELECT p.* FROM $posts_table p
-             INNER JOIN $assignments_table a ON p.id = a.post_id
+        $upcoming_query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT p.* FROM {{id}} p
+             INNER JOIN {{id}} a ON p.id = a.post_id
              WHERE a.category_id = %d AND a.user_id = %d
              AND p.status = 'scheduled'
              AND p.scheduled_time BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL 7 DAY)
              ORDER BY p.scheduled_time ASC
-             LIMIT 10",
+             LIMIT 10", [$posts_table, $assignments_table],
             $category_id,
             get_current_user_id()
         );
         
-        $analytics['upcoming_posts'] = $wpdb->get_results($upcoming_query, ARRAY_A);
+        $analytics['upcoming_posts'] = \SMOSocial\Core\QueryStore::on($wpdb)->rows($upcoming_query, ARRAY_A);
         
         return $analytics;
     }
@@ -414,11 +414,11 @@ class ContentCategoriesManager {
         
         try {
             $data = array(
-                'name' => sanitize_text_field($_POST['name'] ?? ''),
-                'description' => sanitize_textarea_field($_POST['description'] ?? ''),
-                'color_code' => sanitize_hex_color($_POST['color_code'] ?? '#007cba'),
-                'icon' => sanitize_text_field($_POST['icon'] ?? 'dashicons-category'),
-                'parent_id' => isset($_POST['parent_id']) ? intval($_POST['parent_id']) : null,
+                'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+                'description' => sanitize_textarea_field(wp_unslash($_POST['description'] ?? '')),
+                'color_code' => sanitize_hex_color(wp_unslash($_POST['color_code'] ?? '#007cba')),
+                'icon' => sanitize_text_field(wp_unslash($_POST['icon'] ?? 'dashicons-category')),
+                'parent_id' => isset($_POST['parent_id']) ? intval($_POST['parent_id'] ?? 0) : null,
                 'sort_order' => intval($_POST['sort_order'] ?? 0)
             );
             
@@ -453,19 +453,19 @@ class ContentCategoriesManager {
             
             $data = array();
             if (isset($_POST['name'])) {
-                $data['name'] = sanitize_text_field($_POST['name']);
+                $data['name'] = sanitize_text_field(wp_unslash($_POST['name']));
             }
             if (isset($_POST['description'])) {
-                $data['description'] = sanitize_textarea_field($_POST['description']);
+                $data['description'] = sanitize_textarea_field(wp_unslash($_POST['description']));
             }
             if (isset($_POST['color_code'])) {
-                $data['color_code'] = sanitize_hex_color($_POST['color_code']);
+                $data['color_code'] = sanitize_hex_color(wp_unslash($_POST['color_code']));
             }
             if (isset($_POST['icon'])) {
-                $data['icon'] = sanitize_text_field($_POST['icon']);
+                $data['icon'] = sanitize_text_field(wp_unslash($_POST['icon']));
             }
             if (isset($_POST['sort_order'])) {
-                $data['sort_order'] = intval($_POST['sort_order']);
+                $data['sort_order'] = intval($_POST['sort_order'] ?? 0);
             }
             
             $this->update_category($category_id, $data);
@@ -521,7 +521,7 @@ class ContentCategoriesManager {
             $filters = array();
             
             if (isset($_POST['parent_id'])) {
-                $filters['parent_id'] = $_POST['parent_id'] === 'null' ? null : intval($_POST['parent_id']);
+                $filters['parent_id'] = $_POST['parent_id'] === 'null' ? null : intval($_POST['parent_id'] ?? 0);
             }
             
             $categories = $this->get_categories($filters);
@@ -625,10 +625,10 @@ class ContentCategoriesManager {
         $table_name = $wpdb->prefix . 'smo_content_categories';
         $user_id = get_current_user_id();
 
-        return intval($wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $table_name WHERE user_id = %d",
+        return intval(\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE user_id = %d", [$table_name],
             $user_id
-        )));
+        ));
     }
 
     /**

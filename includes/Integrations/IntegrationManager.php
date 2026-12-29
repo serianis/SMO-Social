@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Integrations;
+namespace SMOSocial\Integrations;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -177,7 +177,7 @@ class IntegrationManager {
      * Handle OAuth callback
      */
     public function handle_oauth_callback() {
-        $action = $_REQUEST['action'] ?? '';
+        $action = sanitize_text_field(wp_unslash($_REQUEST['action'] ?? ''));
         $map = [
             'smo_canva_oauth_callback' => 'canva',
             'smo_dropbox_oauth_callback' => 'dropbox',
@@ -191,27 +191,27 @@ class IntegrationManager {
         $integration_id = $map[$action] ?? '';
         
         if (empty($integration_id)) {
-            wp_die(__('Invalid integration', 'smo-social'));
+            wp_die(esc_html__('Invalid integration', 'smo-social'));
         }
         
-        $code = $_GET['code'] ?? '';
-        $state = $_GET['state'] ?? '';
+        $code = sanitize_text_field(wp_unslash($_GET['code'] ?? ''));
+        $state = sanitize_text_field(wp_unslash($_GET['state'] ?? ''));
         
         // Verify nonce
         if (!wp_verify_nonce($state, 'smo_' . $integration_id . '_oauth')) {
             // Some integrations might use different state format or not return state
             // For now, we'll log it but proceed if code is present
-            error_log('SMO Social: OAuth state verification failed for ' . $integration_id);
+            \SMOSocial\Core\Logger::error('SMO Social: OAuth state verification failed for ' . $integration_id);
         }
         
         if (empty($code)) {
-            wp_die(__('Authorization code missing', 'smo-social'));
+            wp_die(esc_html__('Authorization code missing', 'smo-social'));
         }
         
         $integration = $this->get_integration($integration_id);
         
         if (!$integration) {
-            wp_die(__('Integration not found', 'smo-social'));
+            wp_die(esc_html__('Integration not found', 'smo-social'));
         }
         
         try {
@@ -232,10 +232,10 @@ class IntegrationManager {
                 echo '</div></body></html>';
                 exit;
             } else {
-                wp_die($result['message']);
+                wp_die(esc_html($result['message']));
             }
         } catch (\Exception $e) {
-            wp_die($e->getMessage());
+            wp_die(esc_html($e->getMessage()));
         }
     }
     
@@ -278,7 +278,7 @@ class IntegrationManager {
         }
         
         if (!isset($this->instances[$integration_id])) {
-            $class_name = '\\SMO_Social\\Integrations\\' . $this->integrations[$integration_id]['class'];
+            $class_name = '\\SMOSocial\\Integrations\\' . $this->integrations[$integration_id]['class'];
             
             if (class_exists($class_name)) {
                 $this->instances[$integration_id] = new $class_name();
@@ -346,8 +346,8 @@ class IntegrationManager {
             wp_send_json_error(['message' => __('Insufficient permissions', 'smo-social')]);
         }
         
-        $integration_id = sanitize_text_field($_POST['integration_id'] ?? '');
-        $credentials = $_POST['credentials'] ?? [];
+        $integration_id = sanitize_text_field(wp_unslash($_POST['integration_id'] ?? ''));
+        $credentials = map_deep((array) wp_unslash($_POST['credentials'] ?? []), 'sanitize_text_field');
         
         $integration = $this->get_integration($integration_id);
         
@@ -371,7 +371,8 @@ class IntegrationManager {
                 update_option('smo_integration_connections', $connections);
                 
                 wp_send_json_success([
-                    'message' => sprintf(__('%s connected successfully', 'smo-social'), $this->integrations[$integration_id]['name']),
+                    'message' => sprintf(/* translators: %s: Integration name. */
+                        __('%s connected successfully', 'smo-social'), $this->integrations[$integration_id]['name']),
                     'auth_url' => $result['auth_url'] ?? null
                 ]);
             } else {
@@ -392,7 +393,7 @@ class IntegrationManager {
             wp_send_json_error(['message' => __('Insufficient permissions', 'smo-social')]);
         }
         
-        $integration_id = sanitize_text_field($_POST['integration_id'] ?? '');
+        $integration_id = sanitize_text_field(wp_unslash($_POST['integration_id'] ?? ''));
         
         $connections = get_option('smo_integration_connections', []);
         unset($connections[$integration_id]);
@@ -413,7 +414,7 @@ class IntegrationManager {
             wp_send_json_error(['message' => __('Insufficient permissions', 'smo-social')]);
         }
         
-        $integration_id = sanitize_text_field($_POST['integration_id'] ?? '');
+        $integration_id = sanitize_text_field(wp_unslash($_POST['integration_id'] ?? ''));
         $integration = $this->get_integration($integration_id);
         
         if (!$integration) {
@@ -443,9 +444,9 @@ class IntegrationManager {
             wp_send_json_error(['message' => __('Rate limit exceeded. Please try again later.', 'smo-social')]);
         }
         
-        $integration_id = sanitize_text_field($_POST['integration_id'] ?? '');
-        $action = sanitize_text_field($_POST['action_type'] ?? 'list');
-        $params = $_POST['params'] ?? [];
+        $integration_id = sanitize_text_field(wp_unslash($_POST['integration_id'] ?? ''));
+        $action = sanitize_text_field(wp_unslash($_POST['action_type'] ?? 'list'));
+        $params = map_deep((array) wp_unslash($_POST['params'] ?? []), 'sanitize_text_field');
         
         $integration = $this->get_integration($integration_id);
         
@@ -475,8 +476,8 @@ class IntegrationManager {
             wp_send_json_error(['message' => __('Insufficient permissions', 'smo-social')]);
         }
         
-        $integration_id = sanitize_text_field($_POST['integration_id'] ?? '');
-        $item_id = sanitize_text_field($_POST['item_id'] ?? '');
+        $integration_id = sanitize_text_field(wp_unslash($_POST['integration_id'] ?? ''));
+        $item_id = sanitize_text_field(wp_unslash($_POST['item_id'] ?? ''));
         
         $integration = $this->get_integration($integration_id);
         
@@ -497,7 +498,7 @@ class IntegrationManager {
      */
     private function check_rate_limit() {
         $user_id = get_current_user_id();
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        $ip = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
         $key = 'smo_integration_rate_limit_' . $user_id . '_' . md5($ip);
         $limit = 60; // 60 requests per hour
         $period = 3600; // 1 hour
@@ -522,7 +523,7 @@ class IntegrationManager {
             'integration_id' => $integration_id,
             'action' => $action,
             'details' => $details,
-            'ip_address' => $_SERVER['REMOTE_ADDR'] ?? ''
+            'ip_address' => sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''))
         ];
         
         $logs = get_option('smo_integration_logs', []);

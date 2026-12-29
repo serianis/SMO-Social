@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI\Optimization;
+namespace SMOSocial\AI\Optimization;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * AI-powered optimal posting time prediction
@@ -44,7 +44,7 @@ class TimePredictor {
             return $times;
             
         } catch (\Exception $e) {
-            error_log("SMO Social TimePredictor Error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social TimePredictor Error: " . $e->getMessage());
             return $this->generate_default_times($platform, $content_type);
         }
     }

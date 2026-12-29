@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
 /**
  * Smart Content Repurposer - Advanced AI-powered content transformation
@@ -67,7 +67,7 @@ class SmartContentRepurposer {
             return $result;
             
         } catch (\Exception $e) {
-            error_log('SMO Social SmartContentRepurposer: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social SmartContentRepurposer: ' . $e->getMessage());
             return $this->generate_fallback_repurposing($original_content, $target_platforms);
         }
     }
@@ -101,7 +101,7 @@ class SmartContentRepurposer {
             ];
             
         } catch (\Exception $e) {
-            error_log('SMO Social SmartContentRepurposer series: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social SmartContentRepurposer series: ' . $e->getMessage());
             return $this->generate_fallback_series($original_content, $series_config);
         }
     }
@@ -134,7 +134,7 @@ class SmartContentRepurposer {
             ];
             
         } catch (\Exception $e) {
-            error_log('SMO Social SmartContentRepurposer evergreen: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social SmartContentRepurposer evergreen: ' . $e->getMessage());
             return $this->generate_fallback_evergreen($content);
         }
     }
@@ -159,7 +159,7 @@ class SmartContentRepurposer {
             ];
             
         } catch (\Exception $e) {
-            error_log('SMO Social SmartContentRepurposer trends: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social SmartContentRepurposer trends: ' . $e->getMessage());
             return $this->generate_fallback_trend_adaptation($content, $trend_data);
         }
     }
@@ -215,7 +215,7 @@ class SmartContentRepurposer {
      * Analyze series potential
      */
     private function analyze_series_potential($content) {
-        $word_count = str_word_count(strip_tags($content));
+        $word_count = str_word_count(wp_strip_all_tags($content));
         
         return [
             'has_series_potential' => $word_count > 300,
@@ -243,7 +243,7 @@ class SmartContentRepurposer {
      */
     private function create_series_pieces($content, $series_potential, $series_config) {
         $num_pieces = $series_potential['suggested_parts'];
-        $content_clean = strip_tags($content);
+        $content_clean = wp_strip_all_tags($content);
         $piece_length = ceil(strlen($content_clean) / $num_pieces);
         
         $series_content = [];
@@ -281,7 +281,7 @@ class SmartContentRepurposer {
         for ($i = 0; $i < $num_pieces; $i++) {
             $schedule[] = [
                 'piece' => $i + 1,
-                'suggested_date' => date('Y-m-d H:i:s', $base_time + ($i * 86400)) // One day apart
+                'suggested_date' => gmdate('Y-m-d H:i:s', $base_time + ($i * 86400)) // One day apart
             ];
         }
         
@@ -539,9 +539,9 @@ class SmartContentRepurposer {
      */
     private function calculate_refresh_schedule($optimized_content) {
         return [
-            'first_refresh' => date('Y-m-d', strtotime('+3 months')),
-            'second_refresh' => date('Y-m-d', strtotime('+6 months')),
-            'annual_refresh' => date('Y-m-d', strtotime('+1 year')),
+            'first_refresh' => gmdate('Y-m-d', strtotime('+3 months')),
+            'second_refresh' => gmdate('Y-m-d', strtotime('+6 months')),
+            'annual_refresh' => gmdate('Y-m-d', strtotime('+1 year')),
             'refresh_reminders' => true
         ];
     }
@@ -582,7 +582,7 @@ class SmartContentRepurposer {
      * Create basic platform-specific content
      */
     private function create_basic_platform_content($original_content, $platform) {
-        $content = substr(strip_tags($original_content), 0, 280);
+        $content = substr(wp_strip_all_tags($original_content), 0, 280);
         
         switch ($platform) {
             case 'twitter':

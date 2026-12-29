@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI\Content;
+namespace SMOSocial\AI\Content;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * AI-powered hashtag optimization for social media posts
@@ -50,7 +50,7 @@ class HashtagOptimizer {
             return $hashtags;
             
         } catch (\Exception $e) {
-            error_log("SMO Social HashtagOptimizer Error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social HashtagOptimizer Error: " . $e->getMessage());
             return $this->generate_fallback_hashtags($content);
         }
     }
@@ -67,7 +67,7 @@ class HashtagOptimizer {
         }
         
         if (isset($result['error'])) {
-            throw new \Exception($result['error']);
+            throw new \Exception(esc_html($result['error']));
         }
         
         return [];

@@ -53,24 +53,11 @@ class FileDeduplicator implements DeduplicatorInterface {
     }
 
     private function saveState(): void {
-        $dir = dirname($this->stateFile);
-        if (!is_dir($dir)) {
-            // Χρήση 0755 αντί για 0777 για λόγους ασφαλείας
-            if (!mkdir($dir, 0755, true) && !is_dir($dir)) {
-                throw new \RuntimeException(sprintf('Directory "%s" was not created', $dir));
-            }
-        }
-        
-        // Atomic write: write to temp file with flock, then rename
-        $tmpFile = $this->stateFile . '.' . uniqid('tmp', true);
-        $result = file_put_contents($tmpFile, json_encode($this->state, JSON_PRETTY_PRINT), LOCK_EX);
-        if ($result === false) {
-            throw new \RuntimeException("Failed to write temporary state file");
-        }
-        if (!rename($tmpFile, $this->stateFile)) {
-            unlink($tmpFile);
-            throw new \RuntimeException("Failed to atomically rename temporary state file to {$this->stateFile}");
-        }
+        // dumpFile creates parent directories and replaces the file atomically.
+        (new \Symfony\Component\Filesystem\Filesystem())->dumpFile(
+            $this->stateFile,
+            json_encode($this->state, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)
+        );
     }
 
     public function isPublished(string $postId, string $platform): bool {
@@ -110,7 +97,7 @@ class MockAdapter implements PlatformAdapterInterface {
     public function post(array $payload): bool {
         $this->callCount++;
         if ($this->shouldFail) {
-            throw new \RuntimeException("5xx Server Error from {$this->name} API");
+            throw new \RuntimeException("5xx Server Error from platform API");
         }
         return true;
     }

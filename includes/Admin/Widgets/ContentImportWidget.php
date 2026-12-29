@@ -5,7 +5,7 @@
  * Displays content import options and status
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class ContentImportWidget extends BaseWidget {
     /**
@@ -69,8 +69,8 @@ class ContentImportWidget extends BaseWidget {
 
         return $this->get_cached_data($cache_key, 300, function() {
             return array(
-                'imported_today' => \SMO_Social\Core\DemoData::rand(0, 10),
-                'total_imported' => \SMO_Social\Core\DemoData::rand(50, 200)
+                'imported_today' => \SMOSocial\Core\DemoData::rand(0, 10),
+                'total_imported' => \SMOSocial\Core\DemoData::rand(50, 200)
             );
         });
     }

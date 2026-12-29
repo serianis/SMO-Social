@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
 /**
  * AI Provider Marketplace for User Configuration
@@ -29,7 +29,7 @@ class ProviderMarketplace {
                         <span>Pre-built Providers</span>
                     </div>
                     <div class="stat">
-                        <strong><?php echo $this->count_total_models(); ?></strong>
+                        <strong><?php echo esc_html($this->count_total_models()); ?></strong>
                         <span>Available Models</span>
                     </div>
                     <div class="stat">
@@ -50,15 +50,15 @@ class ProviderMarketplace {
             
             <div class="providers-grid">
                 <?php foreach ($this->get_prebuilt_providers() as $key => $provider): ?>
-                <div class="provider-card" data-provider="<?php echo $key; ?>" 
-                     data-category="<?php echo $this->get_provider_category($key); ?>">
+                <div class="provider-card" data-provider="<?php echo esc_attr($key); ?>" 
+                     data-category="<?php echo esc_attr($this->get_provider_category($key)); ?>">
                     <div class="provider-header">
                         <div class="provider-logo">
-                            <?php echo $this->get_provider_icon($key); ?>
+                            <?php echo wp_kses_post($this->get_provider_icon($key)); ?>
                         </div>
                         <div class="provider-info">
-                            <h3><?php echo $provider['name']; ?></h3>
-                            <p class="provider-description"><?php echo $provider['description']; ?></p>
+                            <h3><?php echo esc_html($provider['name']); ?></h3>
+                            <p class="provider-description"><?php echo esc_html($provider['description']); ?></p>
                         </div>
                         <div class="provider-status">
                             <?php if ($this->is_provider_configured($key)): ?>
@@ -76,7 +76,7 @@ class ProviderMarketplace {
                     </div>
                     
                     <div class="provider-models">
-                        <h4>Popular Models (<?php echo $this->get_model_count($key); ?>)</h4>
+                        <h4>Popular Models (<?php echo esc_html($this->get_model_count($key)); ?>)</h4>
                         <div class="models-list">
                             <?php 
                             $popular_models = $this->get_popular_models($key);
@@ -84,7 +84,7 @@ class ProviderMarketplace {
                             <span class="model-tag"><?php echo esc_html($model_name); ?></span>
                             <?php endforeach; ?>
                             <?php if ($this->get_model_count($key) > 3): ?>
-                            <span class="more-models">+<?php echo $this->get_model_count($key) - 3; ?> more</span>
+                            <span class="more-models">+<?php echo esc_html($this->get_model_count($key)) - 3; ?> more</span>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -92,23 +92,23 @@ class ProviderMarketplace {
                     <div class="provider-actions">
                         <?php if ($this->is_provider_configured($key)): ?>
                             <button class="button button-primary test-provider" 
-                                    data-provider="<?php echo $key; ?>">
+                                    data-provider="<?php echo esc_attr($key); ?>">
                                 Test Connection
                             </button>
                             <button class="button edit-provider" 
-                                    data-provider="<?php echo $key; ?>">
+                                    data-provider="<?php echo esc_attr($key); ?>">
                                 Edit
                             </button>
-                            <a href="<?php echo $provider['pricing_url']; ?>" 
+                            <a href="<?php echo esc_url($provider['pricing_url']); ?>" 
                                target="_blank" class="button-link">
                                 Pricing
                             </a>
                         <?php else: ?>
                             <button class="button button-primary configure-provider" 
-                                    data-provider="<?php echo $key; ?>">
+                                    data-provider="<?php echo esc_attr($key); ?>">
                                 Configure Provider
                             </button>
-                            <a href="<?php echo $provider['signup_url']; ?>" 
+                            <a href="<?php echo esc_url($provider['signup_url']); ?>" 
                                target="_blank" class="button-link">
                                 Get API Key
                             </a>
@@ -486,11 +486,11 @@ class ProviderMarketplace {
             // Provider actions
             $('.configure-provider').click(function() {
                 const provider = $(this).data('provider');
-                window.location.href = '<?php echo admin_url('options-general.php?page=smo-ai-settings&tab=configure&provider='); ?>' + provider;
+                window.location.href = '<?php echo esc_js(admin_url('options-general.php?page=smo-ai-settings&tab=configure&provider=')); ?>' + provider;
             });
             
             $('.configure-custom-provider').click(function() {
-                window.location.href = '<?php echo admin_url('options-general.php?page=smo-ai-settings&tab=configure&provider=custom'); ?>';
+                window.location.href = '<?php echo esc_js(admin_url('options-general.php?page=smo-ai-settings&tab=configure&provider=custom')); ?>';
             });
             
             $('.test-provider').click(function() {
@@ -500,7 +500,7 @@ class ProviderMarketplace {
             
             $('.edit-provider').click(function() {
                 const provider = $(this).data('provider');
-                window.location.href = '<?php echo admin_url('options-general.php?page=smo-ai-settings&tab=configure&provider='); ?>' + provider;
+                window.location.href = '<?php echo esc_js(admin_url('options-general.php?page=smo-ai-settings&tab=configure&provider=')); ?>' + provider;
             });
         });
         

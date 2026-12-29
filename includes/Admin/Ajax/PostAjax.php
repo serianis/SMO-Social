@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Admin\Ajax;
+namespace SMOSocial\Admin\Ajax;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -29,7 +29,7 @@ class PostAjax extends BaseAjaxHandler {
     /**
      * Verify post composer / management nonce across SMO views.
      */
-    private function check_post_permissions() {
+    private function verified_post_data(): ?array {
         $nonce = isset($_REQUEST['nonce']) ? sanitize_text_field(wp_unslash($_REQUEST['nonce'])) : '';
         $valid = wp_verify_nonce($nonce, 'smo_social_nonce')
             || wp_verify_nonce($nonce, 'smo_posts_nonce')
@@ -37,54 +37,48 @@ class PostAjax extends BaseAjaxHandler {
 
         if (!$valid) {
             wp_send_json_error(['message' => __('Security check failed. Please refresh the page.', 'smo-social')], 403);
-            return false;
+            return null;
         }
 
         if (!current_user_can('edit_smo_posts') && !current_user_can('edit_posts') && !current_user_can('manage_options')) {
             wp_send_json_error(['message' => __('Insufficient permissions.', 'smo-social')], 403);
-            return false;
+            return null;
         }
 
-        return true;
+        return map_deep(wp_unslash($_POST), 'wp_kses_post');
     }
 
     /**
      * Save post as draft, scheduled, or immediate queue item.
      */
     public function save_post() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
         global $wpdb;
 
         // Ensure schema is up-to-date (nullable scheduled_time & columns)
-        if (class_exists('\SMO_Social\Core\Activator')) {
-            \SMO_Social\Core\Activator::maybe_upgrade();
+        if (class_exists('\SMOSocial\Core\Activator')) {
+            \SMOSocial\Core\Activator::maybe_upgrade();
         }
 
-        $post_id = isset($_POST['post_id']) ? absint($_POST['post_id']) : 0;
-        $raw_mode = $_POST['save_mode'] ?? ($_POST['status'] ?? 'schedule');
-        $save_mode = sanitize_key(wp_unslash($raw_mode));
-        $raw_title = $_POST['title'] ?? ($_POST['post_title'] ?? '');
-        $title = sanitize_text_field(wp_unslash($raw_title));
-        $raw_content = $_POST['content'] ?? ($_POST['post_content'] ?? '');
-        $content = sanitize_textarea_field(wp_unslash($raw_content));
-        $post_type = isset($_POST['post_type']) ? sanitize_key(wp_unslash($_POST['post_type'])) : 'text';
-        $raw_hashtags = $_POST['hashtags'] ?? ($_POST['post_hashtags'] ?? '');
-        $hashtags = sanitize_text_field(wp_unslash($raw_hashtags));
-        $raw_mentions = $_POST['mentions'] ?? ($_POST['post_mentions'] ?? '');
-        $mentions = sanitize_text_field(wp_unslash($raw_mentions));
-        $schedule_type = isset($_POST['schedule_type']) ? sanitize_key(wp_unslash($_POST['schedule_type'])) : 'now';
-        $raw_scheduled_time = isset($_POST['scheduled_time']) ? sanitize_text_field(wp_unslash($_POST['scheduled_time'])) : '';
-        $raw_priority = $_POST['priority'] ?? ($_POST['post_priority'] ?? 'normal');
-        $priority = sanitize_key(wp_unslash($raw_priority));
+        $post_id = isset($fields['post_id']) ? absint($fields['post_id']) : 0;
+        $save_mode = sanitize_key($fields['save_mode'] ?? ($fields['status'] ?? 'schedule'));
+        $title = sanitize_text_field($fields['title'] ?? ($fields['post_title'] ?? ''));
+        $content = sanitize_textarea_field($fields['content'] ?? ($fields['post_content'] ?? ''));
+        $post_type = isset($fields['post_type']) ? sanitize_key($fields['post_type']) : 'text';
+        $hashtags = sanitize_text_field($fields['hashtags'] ?? ($fields['post_hashtags'] ?? ''));
+        $mentions = sanitize_text_field($fields['mentions'] ?? ($fields['post_mentions'] ?? ''));
+        $schedule_type = isset($fields['schedule_type']) ? sanitize_key($fields['schedule_type']) : 'now';
+        $raw_scheduled_time = isset($fields['scheduled_time']) ? sanitize_text_field($fields['scheduled_time']) : '';
+        $priority = sanitize_key($fields['priority'] ?? ($fields['post_priority'] ?? 'normal'));
         if (!in_array($priority, ['low', 'normal', 'high', 'urgent'], true)) {
             $priority = 'normal';
         }
 
-        $raw_platforms_input = $_POST['platforms'] ?? ($_POST['post_platforms'] ?? []);
-        $raw_platforms = is_array($raw_platforms_input) ? wp_unslash($raw_platforms_input) : [];
+        $raw_platforms_input = map_deep($fields['platforms'] ?? ($fields['post_platforms'] ?? []), 'sanitize_key');
+        $raw_platforms = is_array($raw_platforms_input) ? $raw_platforms_input : [];
         $platforms = array_values(array_filter(array_map('sanitize_key', $raw_platforms)));
 
         if (trim($content) === '' && trim($title) === '') {
@@ -124,11 +118,11 @@ class PostAjax extends BaseAjaxHandler {
             $status = 'scheduled';
             if ($schedule_type === 'scheduled' && $raw_scheduled_time !== '') {
                 $ts = strtotime($raw_scheduled_time);
-                $scheduled_time = $ts ? date('Y-m-d H:i:s', $ts) : current_time('mysql');
+                $scheduled_time = $ts ? gmdate('Y-m-d H:i:s', $ts) : current_time('mysql');
             } elseif ($schedule_type === 'best_time') {
                 // Default to next optimal window (+2 hours) when best_time is selected without explicit timestamp
                 $ts = $raw_scheduled_time !== '' ? strtotime($raw_scheduled_time) : (current_time('timestamp') + 7200);
-                $scheduled_time = date('Y-m-d H:i:s', $ts ?: (time() + 7200));
+                $scheduled_time = gmdate('Y-m-d H:i:s', $ts ?: (time() + 7200));
             } else {
                 // Post Now -> queue immediately with current timestamp
                 $scheduled_time = current_time('mysql');
@@ -137,8 +131,8 @@ class PostAjax extends BaseAjaxHandler {
 
         // Collect media & links metadata
         $media_payload = [];
-        if (!empty($_POST['media_ids']) && is_array($_POST['media_ids'])) {
-            foreach ($_POST['media_ids'] as $mid) {
+        if (!empty($fields['media_ids']) && is_array($fields['media_ids'])) {
+            foreach ($fields['media_ids'] as $mid) {
                 $mid = absint($mid);
                 if ($mid > 0) {
                     $url = wp_get_attachment_url($mid);
@@ -146,16 +140,16 @@ class PostAjax extends BaseAjaxHandler {
                 }
             }
         }
-        if (!empty($_POST['links']) && is_array($_POST['links'])) {
-            foreach ($_POST['links'] as $lnk) {
-                $clean_lnk = esc_url_raw(wp_unslash($lnk));
+        if (!empty($fields['links']) && is_array($fields['links'])) {
+            foreach ($fields['links'] as $lnk) {
+                $clean_lnk = esc_url_raw($lnk);
                 if ($clean_lnk !== '') {
                     $media_payload[] = ['type' => 'link', 'url' => $clean_lnk];
                 }
             }
         }
-        if (!empty($_POST['video_url'])) {
-            $vurl = esc_url_raw(wp_unslash($_POST['video_url']));
+        if (!empty($fields['video_url'])) {
+            $vurl = esc_url_raw($fields['video_url']);
             if ($vurl !== '') {
                 $media_payload[] = ['type' => 'video', 'url' => $vurl];
             }
@@ -180,11 +174,11 @@ class PostAjax extends BaseAjaxHandler {
         ];
 
         if ($post_id > 0) {
-            $existing = $wpdb->get_var($wpdb->prepare("SELECT id FROM {$table} WHERE id = %d", $post_id));
+            $existing = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT id FROM {{id}} WHERE id = %d", [$table], $post_id);
             if ($existing) {
-                $updated = $wpdb->update($table, $row_data, ['id' => $post_id]);
+                $updated = \SMOSocial\Core\QueryStore::on($wpdb)->update($table, $row_data, ['id' => $post_id]);
                 if ($updated === false) {
-                    wp_send_json_error(['message' => __('Database error while updating post: ', 'smo-social') . $wpdb->last_error], 500);
+                    wp_send_json_error(['message' => __('Could not update the post.', 'smo-social')], 500);
                     return;
                 }
             } else {
@@ -195,9 +189,9 @@ class PostAjax extends BaseAjaxHandler {
         if ($post_id === 0) {
             $row_data['created_by'] = $user_id;
             $row_data['created_at'] = $now;
-            $inserted = $wpdb->insert($table, $row_data);
+            $inserted = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table, $row_data);
             if ($inserted === false) {
-                wp_send_json_error(['message' => __('Database error while saving post: ', 'smo-social') . $wpdb->last_error], 500);
+                wp_send_json_error(['message' => __('Could not save the post.', 'smo-social')], 500);
                 return;
             }
             $post_id = (int) $wpdb->insert_id;
@@ -205,10 +199,10 @@ class PostAjax extends BaseAjaxHandler {
 
         // Sync smo_post_platforms table if present
         $post_platforms_table = $wpdb->prefix . 'smo_post_platforms';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $post_platforms_table)) === $post_platforms_table) {
-            $wpdb->delete($post_platforms_table, ['post_id' => $post_id], ['%d']);
+        if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $post_platforms_table) === $post_platforms_table) {
+            \SMOSocial\Core\QueryStore::on($wpdb)->delete($post_platforms_table, ['post_id' => $post_id], ['%d']);
             foreach ($platforms as $slug) {
-                $wpdb->insert($post_platforms_table, [
+                \SMOSocial\Core\QueryStore::on($wpdb)->insert($post_platforms_table, [
                     'post_id'       => $post_id,
                     'platform_slug' => $slug,
                     'status'        => 'pending',
@@ -223,8 +217,8 @@ class PostAjax extends BaseAjaxHandler {
 
         // Log activity
         $activity_table = $wpdb->prefix . 'smo_activity_logs';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $activity_table)) === $activity_table) {
-            $wpdb->insert($activity_table, [
+        if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $activity_table) === $activity_table) {
+            \SMOSocial\Core\QueryStore::on($wpdb)->insert($activity_table, [
                 'user_id'       => $user_id,
                 'action'        => $status === 'draft' ? 'DRAFT_SAVED' : 'POST_SCHEDULED',
                 'resource_type' => 'post',
@@ -257,12 +251,12 @@ class PostAjax extends BaseAjaxHandler {
      * Delete a post from smo_scheduled_posts (and smo_posts if legacy ID exists).
      */
     public function delete_post() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
         global $wpdb;
-        $post_id = isset($_POST['post_id']) ? absint($_POST['post_id']) : 0;
+        $post_id = isset($fields['post_id']) ? absint($fields['post_id']) : 0;
         if ($post_id <= 0) {
             wp_send_json_error(['message' => __('Invalid post ID.', 'smo-social')], 400);
             return;
@@ -271,8 +265,8 @@ class PostAjax extends BaseAjaxHandler {
         $deleted = false;
         foreach (['smo_scheduled_posts', 'smo_posts'] as $suffix) {
             $table = $wpdb->prefix . $suffix;
-            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) === $table) {
-                $res = $wpdb->delete($table, ['id' => $post_id], ['%d']);
+            if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $table) === $table) {
+                $res = \SMOSocial\Core\QueryStore::on($wpdb)->delete($table, ['id' => $post_id], ['%d']);
                 if ($res) {
                     $deleted = true;
                 }
@@ -280,8 +274,8 @@ class PostAjax extends BaseAjaxHandler {
         }
 
         $platforms_table = $wpdb->prefix . 'smo_post_platforms';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $platforms_table)) === $platforms_table) {
-            $wpdb->delete($platforms_table, ['post_id' => $post_id], ['%d']);
+        if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $platforms_table) === $platforms_table) {
+            \SMOSocial\Core\QueryStore::on($wpdb)->delete($platforms_table, ['post_id' => $post_id], ['%d']);
         }
 
         delete_transient('smo_dashboard_stats_' . get_current_user_id());
@@ -298,13 +292,13 @@ class PostAjax extends BaseAjaxHandler {
      * Bulk actions on All Posts (delete, mark draft).
      */
     public function bulk_posts_action() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
         global $wpdb;
-        $bulk_action = isset($_POST['bulk_action']) ? sanitize_key(wp_unslash($_POST['bulk_action'])) : '';
-        $raw_ids = isset($_POST['post_ids']) && is_array($_POST['post_ids']) ? $_POST['post_ids'] : [];
+        $bulk_action = isset($fields['bulk_action']) ? sanitize_key($fields['bulk_action']) : '';
+        $raw_ids = isset($fields['post_ids']) && is_array($fields['post_ids']) ? $fields['post_ids'] : [];
         $post_ids = array_values(array_filter(array_map('absint', $raw_ids)));
 
         if (empty($post_ids) || !in_array($bulk_action, ['delete', 'draft'], true)) {
@@ -317,9 +311,9 @@ class PostAjax extends BaseAjaxHandler {
 
         foreach ($post_ids as $pid) {
             if ($bulk_action === 'delete') {
-                $affected += (int) $wpdb->delete($table, ['id' => $pid], ['%d']);
+                $affected += (int) \SMOSocial\Core\QueryStore::on($wpdb)->delete($table, ['id' => $pid], ['%d']);
             } elseif ($bulk_action === 'draft') {
-                $affected += (int) $wpdb->update($table, ['status' => 'draft', 'updated_at' => current_time('mysql')], ['id' => $pid]);
+                $affected += (int) \SMOSocial\Core\QueryStore::on($wpdb)->update($table, ['status' => 'draft', 'updated_at' => current_time('mysql')], ['id' => $pid]);
             }
         }
 
@@ -327,7 +321,8 @@ class PostAjax extends BaseAjaxHandler {
 
         wp_send_json_success([
             'affected' => $affected,
-            'message'  => sprintf(__('Updated %d post(s).', 'smo-social'), $affected),
+            'message'  => sprintf(/* translators: %d: Updated post count. */
+                __('Updated %d post(s).', 'smo-social'), $affected),
         ]);
     }
 
@@ -335,11 +330,11 @@ class PostAjax extends BaseAjaxHandler {
      * Render clean HTML preview for Create Post modal.
      */
     public function preview_post() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
-        $data = isset($_POST['data']) && is_array($_POST['data']) ? wp_unslash($_POST['data']) : [];
+        $data = isset($fields['data']) && is_array($fields['data']) ? $fields['data'] : [];
         $title = sanitize_text_field($data['title'] ?? '');
         $content = sanitize_textarea_field($data['content'] ?? '');
         $hashtags = sanitize_text_field($data['hashtags'] ?? '');
@@ -375,11 +370,11 @@ class PostAjax extends BaseAjaxHandler {
      * Fetch OpenGraph / title metadata for a link in Create Post.
      */
     public function get_link_preview() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
-        $url = isset($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
+        $url = isset($fields['url']) ? esc_url_raw($fields['url']) : '';
         if ($url === '' || !wp_http_validate_url($url)) {
             wp_send_json_error(['message' => __('Please enter a valid public URL.', 'smo-social')], 400);
             return;
@@ -413,12 +408,12 @@ class PostAjax extends BaseAjaxHandler {
      * Return recommended posting windows per platform (based on published post history or industry baseline).
      */
     public function get_best_posting_times() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
-        $platforms = isset($_POST['platforms']) && is_array($_POST['platforms'])
-            ? array_map('sanitize_key', wp_unslash($_POST['platforms']))
+        $platforms = isset($fields['platforms']) && is_array($fields['platforms'])
+            ? array_map('sanitize_key', $fields['platforms'])
             : [];
 
         $defaults = [
@@ -451,12 +446,12 @@ class PostAjax extends BaseAjaxHandler {
      * Load a saved post template.
      */
     public function load_template() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
         global $wpdb;
-        $template_id = isset($_POST['template_id']) ? absint($_POST['template_id']) : 0;
+        $template_id = isset($fields['template_id']) ? absint($fields['template_id']) : 0;
         if ($template_id <= 0) {
             wp_send_json_error(['message' => __('Invalid template ID.', 'smo-social')], 400);
             return;
@@ -464,14 +459,14 @@ class PostAjax extends BaseAjaxHandler {
 
         $table = $wpdb->prefix . 'smo_post_templates';
         $row = null;
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) === $table) {
-            $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE id = %d", $template_id), ARRAY_A);
+        if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $table) === $table) {
+            $row = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE id = %d", [$table], $template_id), ARRAY_A);
         }
 
         if (!$row) {
             $legacy_table = $wpdb->prefix . 'smo_content_templates';
-            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $legacy_table)) === $legacy_table) {
-                $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$legacy_table} WHERE id = %d", $template_id), ARRAY_A);
+            if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $legacy_table) === $legacy_table) {
+                $row = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE id = %d", [$legacy_table], $template_id), ARRAY_A);
             }
         }
 
@@ -491,15 +486,15 @@ class PostAjax extends BaseAjaxHandler {
      * Save a new reusable post template.
      */
     public function save_template() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
         global $wpdb;
-        $name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
-        $content = isset($_POST['content']) ? sanitize_textarea_field(wp_unslash($_POST['content'])) : '';
-        $platforms = isset($_POST['platforms']) && is_array($_POST['platforms'])
-            ? array_map('sanitize_key', wp_unslash($_POST['platforms']))
+        $name = isset($fields['name']) ? sanitize_text_field($fields['name']) : '';
+        $content = isset($fields['content']) ? sanitize_textarea_field($fields['content']) : '';
+        $platforms = isset($fields['platforms']) && is_array($fields['platforms'])
+            ? array_map('sanitize_key', $fields['platforms'])
             : [];
 
         if ($name === '' || $content === '') {
@@ -508,7 +503,7 @@ class PostAjax extends BaseAjaxHandler {
         }
 
         $table = $wpdb->prefix . 'smo_post_templates';
-        $inserted = $wpdb->insert($table, [
+        $inserted = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table, [
             'name'       => $name,
             'content'    => $content,
             'platform'   => implode(',', $platforms),
@@ -536,13 +531,13 @@ class PostAjax extends BaseAjaxHandler {
      * Optimize post content using the configured AI provider (with smart local fallback if unconfigured).
      */
     public function ai_optimize_content() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
-        $content = isset($_POST['content']) ? sanitize_textarea_field(wp_unslash($_POST['content'])) : '';
-        $platforms = isset($_POST['platforms']) && is_array($_POST['platforms'])
-            ? array_map('sanitize_key', wp_unslash($_POST['platforms']))
+        $content = isset($fields['content']) ? sanitize_textarea_field($fields['content']) : '';
+        $platforms = isset($fields['platforms']) && is_array($fields['platforms'])
+            ? array_map('sanitize_key', $fields['platforms'])
             : [];
 
         if (trim($content) === '') {
@@ -580,11 +575,11 @@ class PostAjax extends BaseAjaxHandler {
      * Generate relevant hashtags from post content.
      */
     public function ai_generate_hashtags() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
-        $content = isset($_POST['content']) ? sanitize_textarea_field(wp_unslash($_POST['content'])) : '';
+        $content = isset($fields['content']) ? sanitize_textarea_field($fields['content']) : '';
         if (trim($content) === '') {
             wp_send_json_error(['message' => __('Please enter content first.', 'smo-social')], 400);
             return;
@@ -625,14 +620,14 @@ class PostAjax extends BaseAjaxHandler {
      * AI Assistant quick tools (Generate Content, Improve Content, Translate).
      */
     public function ai_assistant_tool() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
-        $tool = isset($_POST['tool']) ? sanitize_key(wp_unslash($_POST['tool'])) : 'improve';
-        $content = isset($_POST['content']) ? sanitize_textarea_field(wp_unslash($_POST['content'])) : '';
-        $topic = isset($_POST['topic']) ? sanitize_text_field(wp_unslash($_POST['topic'])) : '';
-        $language = isset($_POST['language']) ? sanitize_text_field(wp_unslash($_POST['language'])) : 'English';
+        $tool = isset($fields['tool']) ? sanitize_key($fields['tool']) : 'improve';
+        $content = isset($fields['content']) ? sanitize_textarea_field($fields['content']) : '';
+        $topic = isset($fields['topic']) ? sanitize_text_field($fields['topic']) : '';
+        $language = isset($fields['language']) ? sanitize_text_field($fields['language']) : 'English';
 
         if ($tool === 'generate') {
             $seed = $topic !== '' ? $topic : $content;
@@ -674,7 +669,7 @@ class PostAjax extends BaseAjaxHandler {
     private function run_configured_ai_prompt($prompt) {
         try {
             $provider_id = get_option('smo_social_primary_provider', 'huggingface');
-            $manager = new \SMO_Social\AI\Models\UniversalManager($provider_id);
+            $manager = new \SMOSocial\AI\Models\UniversalManager($provider_id);
             if (!$manager->is_configured()) {
                 return null;
             }
@@ -687,7 +682,7 @@ class PostAjax extends BaseAjaxHandler {
             $text = trim((string) ($res['content'] ?? ''));
             return $text !== '' ? $text : null;
         } catch (\Exception $e) {
-            error_log('SMO Social PostAjax AI call error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social PostAjax AI call error: ' . $e->getMessage());
             return null;
         }
     }

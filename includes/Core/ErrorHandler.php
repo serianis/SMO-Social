@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
@@ -157,7 +157,7 @@ class ErrorHandler {
         // Log to appropriate handler
         if (function_exists('error_log')) {
             $formatted_message = self::formatLogMessage($log_entry);
-            error_log($formatted_message);
+            \SMOSocial\Core\Logger::error($formatted_message);
         }
         
         // WordPress specific logging
@@ -166,7 +166,7 @@ class ErrorHandler {
         }
         
         // Custom logging hooks
-        do_action('smo_social_error_log', $log_entry);
+        do_action('smosocial_error_log', $log_entry);
     }
     
     /**
@@ -440,7 +440,7 @@ class ErrorHandler {
                 $message .= ' | ' . json_encode($log_entry['context']);
             }
             
-            error_log($message);
+            \SMOSocial\Core\Logger::error($message);
         }
     }
     
@@ -453,9 +453,9 @@ class ErrorHandler {
         static $request_id = null;
         
         if ($request_id === null) {
-            $request_id = $_SERVER['HTTP_X_REQUEST_ID'] ?? 
-                         $_SERVER['HTTP_X_REQUESTID'] ?? 
-                         uniqid('req_', true);
+            $request_id = sanitize_text_field(wp_unslash($_SERVER['HTTP_X_REQUEST_ID'] ?? '')) ?:
+                         sanitize_text_field(wp_unslash($_SERVER['HTTP_X_REQUESTID'] ?? 
+                         uniqid('req_', true)));
         }
         
         return $request_id;
@@ -499,7 +499,7 @@ class ErrorHandler {
         self::log(self::LEVEL_CRITICAL, $message, $context, self::CATEGORY_SYSTEM);
         
         // Trigger emergency procedures
-        do_action('smo_social_critical_error', $message, $context);
+        do_action('smosocial_critical_error', $message, $context);
         
         // In production, you might want to:
         // - Send alerts to administrators

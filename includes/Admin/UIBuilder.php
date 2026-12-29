@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -55,7 +55,7 @@ class UIBuilder {
         $status_class = $enabled ? 'enabled' : 'disabled';
         $status_text = $enabled ? __('Enabled', 'smo-social') : __('Disabled', 'smo-social');
         
-        echo '<div class="smo-platform-card ' . $status_class . '" data-platform="' . esc_attr($this->platform_slug) . '">';
+        echo '<div class="smo-platform-card ' . esc_html($status_class) . '" data-platform="' . esc_attr($this->platform_slug) . '">';
         echo '<div class="smo-platform-header">';
         echo '<h3><img src="' . esc_url($this->get_platform_icon()) . '" alt="' . esc_attr($driver_json['name']) . '"> ' . esc_html($driver_json['name']) . '</h3>';
         echo '<span class="smo-platform-status">' . esc_html($status_text) . '</span>';
@@ -67,9 +67,9 @@ class UIBuilder {
         
         echo '<div class="smo-platform-actions">';
         if ($enabled) {
-            echo '<button type="button" class="button button-secondary smo-edit-platform" data-platform="' . esc_attr($this->platform_slug) . '">' . __('Configure', 'smo-social') . '</button>';
+            echo '<button type="button" class="button button-secondary smo-edit-platform" data-platform="' . esc_attr($this->platform_slug) . '">' . esc_html__('Configure', 'smo-social') . '</button>';
         } else {
-            echo '<button type="button" class="button button-primary smo-enable-platform" data-platform="' . esc_attr($this->platform_slug) . '">' . __('Enable', 'smo-social') . '</button>';
+            echo '<button type="button" class="button button-primary smo-enable-platform" data-platform="' . esc_attr($this->platform_slug) . '">' . esc_html__('Enable', 'smo-social') . '</button>';
         }
         echo '</div>';
         echo '</div>';
@@ -84,7 +84,7 @@ class UIBuilder {
         // Platform icon and name
         echo '<div class="smo-platform-title">';
         echo '<img src="' . esc_url($this->get_platform_icon()) . '" alt="' . esc_attr($this->driver_config['name']) . '" class="smo-platform-icon">';
-        echo '<h3>' . esc_html($this->driver_config['name']) . ' ' . __('Settings', 'smo-social') . '</h3>';
+        echo '<h3>' . esc_html($this->driver_config['name']) . ' ' . esc_html__('Settings', 'smo-social') . '</h3>';
         echo '</div>';
         
         // Platform description
@@ -107,29 +107,29 @@ class UIBuilder {
         }
         
         echo '<div class="smo-capabilities">';
-        echo '<h4>' . __('Platform Capabilities', 'smo-social') . '</h4>';
+        echo '<h4>' . esc_html__('Platform Capabilities', 'smo-social') . '</h4>';
         echo '<div class="smo-capability-list">';
         
         $capabilities = $this->driver_config['capabilities'];
         
         if (isset($capabilities['posting']) && $capabilities['posting']) {
-            echo '<span class="smo-capability posting">' . __('Posting', 'smo-social') . '</span>';
+            echo '<span class="smo-capability posting">' . esc_html__('Posting', 'smo-social') . '</span>';
         }
         
         if (isset($capabilities['analytics']) && $capabilities['analytics']) {
-            echo '<span class="smo-capability analytics">' . __('Analytics', 'smo-social') . '</span>';
+            echo '<span class="smo-capability analytics">' . esc_html__('Analytics', 'smo-social') . '</span>';
         }
         
         if (isset($capabilities['media']) && $capabilities['media']) {
-            echo '<span class="smo-capability media">' . __('Media', 'smo-social') . '</span>';
+            echo '<span class="smo-capability media">' . esc_html__('Media', 'smo-social') . '</span>';
         }
         
         if (isset($capabilities['groups']) && $capabilities['groups']) {
-            echo '<span class="smo-capability groups">' . __('Groups', 'smo-social') . '</span>';
+            echo '<span class="smo-capability groups">' . esc_html__('Groups', 'smo-social') . '</span>';
         }
         
         if (isset($capabilities['stories']) && $capabilities['stories']) {
-            echo '<span class="smo-capability stories">' . __('Stories', 'smo-social') . '</span>';
+            echo '<span class="smo-capability stories">' . esc_html__('Stories', 'smo-social') . '</span>';
         }
         
         echo '</div>';
@@ -187,7 +187,7 @@ class UIBuilder {
         
         echo '<div class="smo-field-wrapper">';
         echo '<label for="' . esc_attr($field_id) . '" class="smo-field-label">';
-        echo esc_html($field['label']) . $required;
+        echo esc_html($field['label']) . esc_html($required);
         echo '</label>';
         
         // Render field based on type
@@ -217,19 +217,19 @@ class UIBuilder {
             case 'text':
             case 'url':
             case 'email':
-                echo '<input type="' . esc_attr($field['type']) . '" id="' . esc_attr($field_id) . '" name="' . esc_attr($field_name) . '" value="' . esc_attr($field_value) . '" class="' . esc_attr($class) . '" placeholder="' . $placeholder . '">';
+                echo '<input type="' . esc_attr($field['type']) . '" id="' . esc_attr($field_id) . '" name="' . esc_attr($field_name) . '" value="' . esc_attr($field_value) . '" class="' . esc_attr($class) . '" placeholder="' . esc_html($placeholder) . '">';
                 break;
                 
             case 'password':
                 // For encrypted fields, show masked value or placeholder
                 $display_value = (isset($field['encrypt']) && $field['encrypt']) ? '' : $field_value;
                 $placeholder = (isset($field['encrypt']) && $field['encrypt']) ? __('Saved (Leave empty to keep)', 'smo-social') : $placeholder;
-                echo '<input type="password" id="' . esc_attr($field_id) . '" name="' . esc_attr($field_name) . '" value="' . esc_attr($display_value) . '" class="' . esc_attr($class) . '" placeholder="' . $placeholder . '" autocomplete="new-password">';
+                echo '<input type="password" id="' . esc_attr($field_id) . '" name="' . esc_attr($field_name) . '" value="' . esc_attr($display_value) . '" class="' . esc_attr($class) . '" placeholder="' . esc_html($placeholder) . '" autocomplete="new-password">';
                 break;
                 
             case 'textarea':
                 $rows = isset($field['rows']) ? $field['rows'] : 4;
-                echo '<textarea id="' . esc_attr($field_id) . '" name="' . esc_attr($field_name) . '" rows="' . esc_attr($rows) . '" class="large-text" placeholder="' . $placeholder . '">' . esc_textarea($field_value) . '</textarea>';
+                echo '<textarea id="' . esc_attr($field_id) . '" name="' . esc_attr($field_name) . '" rows="' . esc_attr($rows) . '" class="large-text" placeholder="' . esc_html($placeholder) . '">' . esc_textarea($field_value) . '</textarea>';
                 break;
                 
             case 'checkbox':
@@ -257,7 +257,7 @@ class UIBuilder {
                 break;
                 
             default:
-                echo '<input type="text" id="' . esc_attr($field_id) . '" name="' . esc_attr($field_name) . '" value="' . esc_attr($field_value) . '" class="' . esc_attr($class) . '" placeholder="' . $placeholder . '">';
+                echo '<input type="text" id="' . esc_attr($field_id) . '" name="' . esc_attr($field_name) . '" value="' . esc_attr($field_value) . '" class="' . esc_attr($class) . '" placeholder="' . esc_html($placeholder) . '">';
         }
     }
 
@@ -270,26 +270,26 @@ class UIBuilder {
         }
         
         echo '<div class="smo-validation-info">';
-        echo '<h4>' . __('Platform Requirements', 'smo-social') . '</h4>';
+        echo '<h4>' . esc_html__('Platform Requirements', 'smo-social') . '</h4>';
         
         // Character limits
         if (isset($this->driver_config['capabilities']['max_chars'])) {
             echo '<div class="smo-requirement">';
-            echo '<strong>' . __('Maximum Characters:', 'smo-social') . '</strong> ' . number_format($this->driver_config['capabilities']['max_chars']);
+            echo '<strong>' . esc_html__('Maximum Characters:', 'smo-social') . '</strong> ' . number_format($this->driver_config['capabilities']['max_chars']);
             echo '</div>';
         }
         
         // Image requirements
         if (isset($this->driver_config['posting_specs']['image_formats'])) {
             echo '<div class="smo-requirement">';
-            echo '<strong>' . __('Supported Image Formats:', 'smo-social') . '</strong> ' . implode(', ', $this->driver_config['posting_specs']['image_formats']);
+            echo '<strong>' . esc_html__('Supported Image Formats:', 'smo-social') . '</strong> ' . esc_html(implode(', ', $this->driver_config['posting_specs']['image_formats']));
             echo '</div>';
         }
         
         // Platform notes
         if (isset($this->driver_config['notes'])) {
             echo '<div class="smo-platform-notes">';
-            echo '<strong>' . __('Notes:', 'smo-social') . '</strong> ' . esc_html($this->driver_config['notes']);
+            echo '<strong>' . esc_html__('Notes:', 'smo-social') . '</strong> ' . esc_html($this->driver_config['notes']);
             echo '</div>';
         }
         
@@ -301,9 +301,9 @@ class UIBuilder {
      */
     private function render_test_connection() {
         echo '<div class="smo-test-connection">';
-        echo '<h4>' . __('Connection Test', 'smo-social') . '</h4>';
-        echo '<p class="description">' . __('Test your connection to ensure the credentials are working correctly.', 'smo-social') . '</p>';
-        echo '<button type="button" class="button secondary smo-test-connection-btn" data-platform="' . esc_attr($this->platform_slug) . '">' . __('Test Connection', 'smo-social') . '</button>';
+        echo '<h4>' . esc_html__('Connection Test', 'smo-social') . '</h4>';
+        echo '<p class="description">' . esc_html__('Test your connection to ensure the credentials are working correctly.', 'smo-social') . '</p>';
+        echo '<button type="button" class="button secondary smo-test-connection-btn" data-platform="' . esc_attr($this->platform_slug) . '">' . esc_html__('Test Connection', 'smo-social') . '</button>';
         echo '<div class="smo-test-result" style="margin-top: 10px;"></div>';
         echo '</div>';
     }
@@ -316,16 +316,16 @@ class UIBuilder {
         $post_count = get_option('smo_post_count_' . $this->platform_slug, 0);
         
         echo '<div class="smo-platform-status">';
-        echo '<h4>' . __('Platform Status', 'smo-social') . '</h4>';
+        echo '<h4>' . esc_html__('Platform Status', 'smo-social') . '</h4>';
         
         if ($last_post) {
             echo '<div class="smo-status-item">';
-            echo '<strong>' . __('Last Post:', 'smo-social') . '</strong> ' . \human_time_diff(strtotime($last_post), \current_time('timestamp')) . ' ' . __('ago', 'smo-social');
+            echo '<strong>' . esc_html__('Last Post:', 'smo-social') . '</strong> ' . esc_html(\human_time_diff(strtotime($last_post), \current_time('timestamp'))) . ' ' . esc_html__('ago', 'smo-social');
             echo '</div>';
         }
         
         echo '<div class="smo-status-item">';
-        echo '<strong>' . __('Total Posts:', 'smo-social') . '</strong> ' . number_format($post_count);
+        echo '<strong>' . esc_html__('Total Posts:', 'smo-social') . '</strong> ' . number_format($post_count);
         echo '</div>';
         
         // Connection status
@@ -334,7 +334,7 @@ class UIBuilder {
             $status_class = $connection_status['success'] ? 'success' : 'error';
             $status_text = $connection_status['success'] ? __('Connected', 'smo-social') : __('Failed', 'smo-social');
             echo '<div class="smo-status-item">';
-            echo '<strong>' . __('Connection:', 'smo-social') . '</strong> <span class="smo-status-' . $status_class . '">' . $status_text . '</span>';
+            echo '<strong>' . esc_html__('Connection:', 'smo-social') . '</strong> <span class="smo-status-' . esc_html($status_class) . '">' . esc_html($status_text) . '</span>';
             echo '</div>';
         }
         
@@ -386,11 +386,11 @@ class UIBuilder {
      */
     public function process_form_submission($submitted_data) {
         // Enhanced CSRF validation using new security component
-        if (class_exists('\\SMO_Social\\Security\\CSRFManager')) {
+        if (class_exists('\\SMOSocial\\Security\\CSRFManager')) {
             $csrf_token = $submitted_data['csrf_token'] ?? '';
             $action = 'platform_settings_' . ($submitted_data['smo_current_platform'] ?? 'unknown');
             
-            if (!\SMO_Social\Security\CSRFManager::validateToken($csrf_token, $action)) {
+            if (!\SMOSocial\Security\CSRFManager::validateToken($csrf_token, $action)) {
                 return new \WP_Error('invalid_csrf', __('CSRF validation failed', 'smo-social'));
             }
         } else {
@@ -449,12 +449,12 @@ class UIBuilder {
      * @return array Validation result
      */
     private function validate_platform_data($data, $driver_config) {
-        if (!class_exists('\\SMO_Social\\Security\\InputValidator')) {
+        if (!class_exists('\\SMOSocial\\Security\\InputValidator')) {
             // Fallback validation
             return $this->basic_validation($data, $driver_config);
         }
         
-        $validator = new \SMO_Social\Security\InputValidator();
+        $validator = new \SMOSocial\Security\InputValidator();
         $validation_rules = array();
         
         // Build validation rules from driver config
@@ -526,7 +526,8 @@ class UIBuilder {
                 
                 // Required field validation
                 if (isset($field['required']) && $field['required'] && empty($field_value)) {
-                    $errors[] = sprintf(__('Field %s is required', 'smo-social'), $field['label']);
+                    $errors[] = sprintf(/* translators: %s: Field label. */
+                        __('Field %s is required', 'smo-social'), $field['label']);
                     continue;
                 }
                 

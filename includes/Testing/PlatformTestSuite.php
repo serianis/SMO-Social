@@ -1,10 +1,10 @@
 <?php
-namespace SMO_Social\Testing;
+namespace SMOSocial\Testing;
 
-use SMO_Social\Platforms\Manager;
-use SMO_Social\Platforms\Platform;
-use SMO_Social\Security\TokenStorage;
-use SMO_Social\Resilience\FallbackManager;
+use SMOSocial\Platforms\Manager;
+use SMOSocial\Platforms\Platform;
+use SMOSocial\Security\TokenStorage;
+use SMOSocial\Resilience\FallbackManager;
 
 /**
  * Comprehensive Platform Testing Suite
@@ -278,7 +278,7 @@ class PlatformTestSuite {
         $test_token = array(
             'access_token' => 'test_token_' . time(),
             'refresh_token' => 'test_refresh_' . time(),
-            'expires' => date('Y-m-d H:i:s', strtotime('+1 hour')),
+            'expires' => gmdate('Y-m-d H:i:s', strtotime('+1 hour')),
             'extra_data' => array('test' => true)
         );
         
@@ -447,10 +447,10 @@ class PlatformTestSuite {
         
         foreach ($required_tables as $table) {
             $full_table_name = $wpdb->prefix . $table;
-            $table_exists = $wpdb->get_var("SHOW TABLES LIKE '$full_table_name'") === $full_table_name;
+            $table_exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($full_table_name)) === $full_table_name;
             $results['tables'][$table] = array(
                 'exists' => $table_exists,
-                'record_count' => $table_exists ? $wpdb->get_var("SELECT COUNT(*) FROM $full_table_name") : 0
+                'record_count' => $table_exists ? \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$full_table_name]) : 0
             );
         }
         
@@ -606,14 +606,14 @@ class PlatformTestSuite {
         );
         
         foreach ($tables as $table_name => $sql) {
-            $wpdb->query($sql);
+            \SMOSocial\Core\QueryStore::on($wpdb)->execute($sql);
         }
     }
     
     private function set_test_configuration() {
         // Set test-specific configuration
-        define('SMO_TEST_MODE', true);
-        define('SMO_MOCK_API_RESPONSES', true);
+        define('SMOSOCIAL_TEST_MODE', true);
+        define('SMOSOCIAL_MOCK_API_RESPONSES', true);
     }
     
     private function create_test_image() {

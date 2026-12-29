@@ -11,7 +11,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -150,45 +150,45 @@ class MemoryMonitor {
      */
     private function integrate_with_existing_systems() {
         // Integrate with ObjectPoolMonitor
-        if (class_exists('\SMO_Social\Core\ObjectPoolMonitor')) {
+        if (class_exists('\SMOSocial\Core\ObjectPoolMonitor')) {
             $this->integrated_systems['object_pool_monitor'] = ObjectPoolMonitor::get_instance();
         }
 
         // Integrate with MemoryEfficientConfig
-        if (class_exists('\SMO_Social\Core\MemoryEfficientConfig')) {
+        if (class_exists('\SMOSocial\Core\MemoryEfficientConfig')) {
             $this->integrated_systems['memory_efficient_config'] = new MemoryEfficientConfig();
         }
 
         // Integrate with CacheManager
-        if (class_exists('\SMO_Social\Core\CacheManager')) {
+        if (class_exists('\SMOSocial\Core\CacheManager')) {
             $this->integrated_systems['cache_manager'] = 'available';
         }
 
         // Integrate with EnhancedCacheManager
-        if (class_exists('\SMO_Social\Core\EnhancedCacheManager')) {
+        if (class_exists('\SMOSocial\Core\EnhancedCacheManager')) {
             $this->integrated_systems['enhanced_cache_manager'] = 'available';
         }
 
         // Integrate with BoundedCacheManager
-        if (class_exists('\SMO_Social\AI\BoundedCacheManager')) {
+        if (class_exists('\SMOSocial\AI\BoundedCacheManager')) {
             $this->integrated_systems['bounded_cache_manager'] = 'available';
         }
 
         // Integrate with ResourceCleanupManager
-        if (class_exists('\SMO_Social\Core\ResourceCleanupManager')) {
+        if (class_exists('\SMOSocial\Core\ResourceCleanupManager')) {
             $this->integrated_systems['resource_cleanup_manager'] = 'available';
         }
 
         // Integrate with individual pool systems
-        if (class_exists('\SMO_Social\Core\DatabaseConnectionPool')) {
+        if (class_exists('\SMOSocial\Core\DatabaseConnectionPool')) {
             $this->integrated_systems['database_pool'] = 'available';
         }
 
-        if (class_exists('\SMO_Social\Core\CacheObjectPool')) {
+        if (class_exists('\SMOSocial\Core\CacheObjectPool')) {
             $this->integrated_systems['cache_pool'] = 'available';
         }
 
-        if (class_exists('\SMO_Social\WebSocket\WebSocketConnectionPool')) {
+        if (class_exists('\SMOSocial\WebSocket\WebSocketConnectionPool')) {
             $this->integrated_systems['websocket_pool'] = 'available';
         }
     }
@@ -234,7 +234,7 @@ class MemoryMonitor {
                 ]);
 
                 // Attempt to trigger alert for monitoring failure
-                if (class_exists('\SMO_Social\Core\MemoryAlertSystem')) {
+                if (class_exists('\SMOSocial\Core\MemoryAlertSystem')) {
                     try {
                         $alert_system = MemoryAlertSystem::get_instance();
                         $alert_system->trigger_alert(
@@ -367,7 +367,7 @@ class MemoryMonitor {
             // Collect from CacheManager if available
             if (isset($this->integrated_systems['cache_manager']) && $this->integrated_systems['cache_manager'] === 'available') {
                 try {
-                    $cache_manager = new \SMO_Social\Core\CacheManager();
+                    $cache_manager = new \SMOSocial\Core\CacheManager();
                     $cache_stats = $cache_manager->get_stats();
                     if (isset($cache_stats['memory_usage'])) {
                         $systems_memory['cache_manager'] = [
@@ -385,7 +385,7 @@ class MemoryMonitor {
             // Collect from EnhancedCacheManager if available
             if (isset($this->integrated_systems['enhanced_cache_manager']) && $this->integrated_systems['enhanced_cache_manager'] === 'available') {
                 try {
-                    $enhanced_cache = new \SMO_Social\Core\EnhancedCacheManager();
+                    $enhanced_cache = new \SMOSocial\Core\EnhancedCacheManager();
                     $cache_stats = $enhanced_cache->getStats();
                     if (isset($cache_stats['file_cache_size'])) {
                         $systems_memory['enhanced_cache_manager'] = [
@@ -403,7 +403,7 @@ class MemoryMonitor {
             // Collect from BoundedCacheManager if available
             if (isset($this->integrated_systems['bounded_cache_manager']) && $this->integrated_systems['bounded_cache_manager'] === 'available') {
                 try {
-                    $bounded_cache = new \SMO_Social\AI\BoundedCacheManager();
+                    $bounded_cache = new \SMOSocial\AI\BoundedCacheManager();
                     $cache_stats = $bounded_cache->get_stats();
                     if (isset($cache_stats['total_size'])) {
                         $systems_memory['bounded_cache_manager'] = [
@@ -421,7 +421,7 @@ class MemoryMonitor {
             // Collect from ResourceCleanupManager if available
             if (isset($this->integrated_systems['resource_cleanup_manager']) && $this->integrated_systems['resource_cleanup_manager'] === 'available') {
                 try {
-                    $cleanup_manager = new \SMO_Social\Core\ResourceCleanupManager();
+                    $cleanup_manager = new \SMOSocial\Core\ResourceCleanupManager();
                     $cleanup_stats = $cleanup_manager->get_cleanup_statistics();
                     if (isset($cleanup_stats['memory_usage_history']) && !empty($cleanup_stats['memory_usage_history'])) {
                         $latest_memory = end($cleanup_stats['memory_usage_history']);
@@ -439,8 +439,8 @@ class MemoryMonitor {
 
             // Collect from individual pool systems
             $pool_systems = [
-                'database_pool' => '\SMO_Social\Core\DatabaseConnectionPool',
-                'websocket_pool' => '\SMO_Social\WebSocket\WebSocketConnectionPool'
+                'database_pool' => '\SMOSocial\Core\DatabaseConnectionPool',
+                'websocket_pool' => '\SMOSocial\WebSocket\WebSocketConnectionPool'
             ];
 
             foreach ($pool_systems as $pool_key => $pool_class) {
@@ -749,12 +749,12 @@ class MemoryMonitor {
         $table_name = $wpdb->prefix . 'smo_memory_monitoring';
 
         // Check if table exists, create if not
-        if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") != $table_name) {
+        if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($table_name)) != $table_name) {
             $this->create_memory_monitoring_table();
         }
 
         // Insert memory data
-        $wpdb->insert($table_name, [
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, [
             'timestamp' => current_time('mysql'),
             'memory_usage' => $memory_data['total_usage'],
             'usage_percentage' => $memory_data['usage_percentage'],
@@ -968,7 +968,7 @@ class MemoryMonitor {
             'php_version' => PHP_VERSION,
             'memory_limit' => ini_get('memory_limit'),
             'max_execution_time' => ini_get('max_execution_time'),
-            'server_software' => $_SERVER['SERVER_SOFTWARE'] ?? 'Unknown',
+            'server_software' => sanitize_text_field(wp_unslash($_SERVER['SERVER_SOFTWARE'] ?? 'Unknown')),
             'operating_system' => PHP_OS,
             'wordpress_version' => get_bloginfo('version') ?? 'Unknown',
             'active_plugins' => count(get_option('active_plugins', [])),
@@ -1041,9 +1041,9 @@ class MemoryMonitor {
 
         $trend_analysis = $this->calculate_linear_trend($timestamps, $usages);
 
-        $wpdb->insert($table_name, [
-            'analysis_period_start' => date('Y-m-d H:i:s', $start_time),
-            'analysis_period_end' => date('Y-m-d H:i:s', $end_time),
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, [
+            'analysis_period_start' => gmdate('Y-m-d H:i:s', $start_time),
+            'analysis_period_end' => gmdate('Y-m-d H:i:s', $end_time),
             'trend_type' => 'memory_usage_24h',
             'trend_direction' => $trend_analysis['direction'],
             'trend_slope' => $trend_analysis['slope'],
@@ -1177,7 +1177,7 @@ class MemoryMonitor {
         $leak_indicators = $this->analyze_leak_indicators($recent_data);
 
         if ($leak_indicators['is_leak_detected']) {
-            $wpdb->insert($table_name, [
+            \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, [
                 'detection_timestamp' => current_time('mysql'),
                 'leak_type' => $leak_indicators['leak_type'],
                 'severity_level' => $leak_indicators['severity'],
@@ -1356,14 +1356,14 @@ class MemoryMonitor {
      */
     private function update_usage_patterns($memory_data) {
         // Update hourly and daily patterns
-        $current_hour = (int)date('H', $memory_data['timestamp']);
+        $current_hour = (int)gmdate('H', $memory_data['timestamp']);
         $this->update_hourly_pattern($current_hour, $memory_data);
 
-        $current_day = (int)date('N', $memory_data['timestamp']); // 1 = Monday, 7 = Sunday
+        $current_day = (int)gmdate('N', $memory_data['timestamp']); // 1 = Monday, 7 = Sunday
         $this->update_daily_pattern($current_day, $memory_data);
 
         // Update pattern analysis in database periodically
-        if (rand(1, 100) <= 5) { // 5% chance to update patterns
+        if (wp_rand(1, 100) <= 5) { // 5% chance to update patterns
             $this->update_pattern_analysis();
         }
     }
@@ -1420,7 +1420,7 @@ class MemoryMonitor {
                 if ($pattern['count'] > 0) {
                     $avg_usage = $pattern['total_usage'] / $pattern['count'];
 
-                    $wpdb->replace($table_name, [
+                    \SMOSocial\Core\QueryStore::on($wpdb)->replace($table_name, [
                         'pattern_name' => "hourly_pattern_{$hour}",
                         'pattern_type' => 'hourly',
                         'time_period' => $hour,
@@ -1432,7 +1432,7 @@ class MemoryMonitor {
                         'predictive_power' => $this->calculate_pattern_predictive_power($pattern),
                         'confidence_score' => min(1.0, $pattern['count'] / 100),
                         'last_analyzed' => current_time('mysql'),
-                        'next_analysis_due' => date('Y-m-d H:i:s', time() + (24 * 60 * 60)),
+                        'next_analysis_due' => gmdate('Y-m-d H:i:s', time() + (24 * 60 * 60)),
                         'is_active' => 1
                     ]);
                 }
@@ -1446,7 +1446,7 @@ class MemoryMonitor {
                     $day_names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
                     $day_name = $day_names[$day - 1];
 
-                    $wpdb->replace($table_name, [
+                    \SMOSocial\Core\QueryStore::on($wpdb)->replace($table_name, [
                         'pattern_name' => "daily_pattern_{$day_name}",
                         'pattern_type' => 'daily',
                         'time_period' => $day,
@@ -1458,7 +1458,7 @@ class MemoryMonitor {
                         'predictive_power' => $this->calculate_pattern_predictive_power($pattern),
                         'confidence_score' => min(1.0, $pattern['count'] / 30),
                         'last_analyzed' => current_time('mysql'),
-                        'next_analysis_due' => date('Y-m-d H:i:s', time() + (7 * 24 * 60 * 60)),
+                        'next_analysis_due' => gmdate('Y-m-d H:i:s', time() + (7 * 24 * 60 * 60)),
                         'is_active' => 1
                     ]);
                 }
@@ -1511,7 +1511,7 @@ class MemoryMonitor {
         $enhanced_data = $this->calculate_enhanced_metrics($memory_data);
 
         // Store in enhanced metrics table
-        $wpdb->insert($table_name, [
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, [
             'timestamp' => current_time('mysql'),
             'memory_usage' => $memory_data['total_usage'],
             'usage_percentage' => $memory_data['usage_percentage'],
@@ -1563,11 +1563,11 @@ class MemoryMonitor {
      * @param array $memory_data Memory usage data
      */
     private function check_memory_alerts($memory_data) {
-        if (!class_exists('\SMO_Social\Core\MemoryAlertSystem')) {
+        if (!class_exists('\SMOSocial\Core\MemoryAlertSystem')) {
             return; // Skip alerts if system not available
         }
 
-        $alert_system = \SMO_Social\Core\MemoryAlertSystem::get_instance();
+        $alert_system = \SMOSocial\Core\MemoryAlertSystem::get_instance();
 
         if ($memory_data['status'] === 'critical') {
             $alert_system->trigger_alert(
@@ -1629,8 +1629,8 @@ class MemoryMonitor {
             $increase_percentage = ($usage_increase / $recent_history[0]['total_usage']) * 100;
 
             if ($increase_percentage > 5) { // More than 5% increase over 5 monitoring cycles
-                if (class_exists('\SMO_Social\Core\MemoryAlertSystem')) {
-                    $alert_system = \SMO_Social\Core\MemoryAlertSystem::get_instance();
+                if (class_exists('\SMOSocial\Core\MemoryAlertSystem')) {
+                    $alert_system = \SMOSocial\Core\MemoryAlertSystem::get_instance();
                     $alert_system->trigger_alert(
                         'memory_leak_detected',
                         'Potential Memory Leak Detected',
@@ -1752,7 +1752,7 @@ class MemoryMonitor {
             $query .= " LIMIT " . intval($limit);
         }
 
-        $results = $wpdb->get_results($query, ARRAY_A);
+        $results = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
 
         // Decode memory_data field
         foreach ($results as &$result) {
@@ -1836,7 +1836,8 @@ class MemoryMonitor {
 
         $current_stats = $this->get_current_stats();
         $memory_info = sprintf(
-            __('Memory: %s / %s (%.1f%%)', 'smo-social'),
+            /* translators: 1: Memory used, 2: memory limit, 3: usage percentage. */
+            __('Memory: %1$s / %2$s (%3$.1f%%)', 'smo-social'),
             $current_stats['total_usage_formatted'] ?? 'N/A',
             $current_stats['system']['memory_limit_formatted'] ?? 'N/A',
             $current_stats['usage_percentage'] ?? 0
@@ -1893,7 +1894,7 @@ class MemoryMonitor {
             wp_send_json_error('Unauthorized', 403);
         }
 
-        $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 50;
+        $limit = isset($_POST['limit']) ? intval($_POST['limit'] ?? 0) : 50;
         $history = $this->get_memory_history($limit);
 
         wp_send_json_success($history);
@@ -1911,7 +1912,7 @@ class MemoryMonitor {
         $table_name = $wpdb->prefix . 'smo_memory_monitoring';
 
         // Optionally truncate table instead of dropping
-        $wpdb->query("TRUNCATE TABLE $table_name");
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("TRUNCATE TABLE {{id}}", [$table_name]);
     }
 
     /**
@@ -2052,9 +2053,9 @@ class MemoryMonitor {
      */
     private function get_active_alerts_count() {
         // This would integrate with MemoryAlertSystem
-        if (class_exists('\SMO_Social\Core\MemoryAlertSystem')) {
+        if (class_exists('\SMOSocial\Core\MemoryAlertSystem')) {
             try {
-                $alert_system = \SMO_Social\Core\MemoryAlertSystem::get_instance();
+                $alert_system = \SMOSocial\Core\MemoryAlertSystem::get_instance();
                 $active_alerts = $alert_system->get_active_alerts();
                 return count($active_alerts);
             } catch (\Exception $e) {
@@ -2308,7 +2309,7 @@ class MemoryMonitor {
             $params[] = $limit;
         }
 
-        $results = $wpdb->get_results($wpdb->prepare($query, $params), \ARRAY_A);
+        $results = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $params), \ARRAY_A);
 
         // Decode JSON fields
         foreach ($results as &$result) {
@@ -2329,10 +2330,10 @@ class MemoryMonitor {
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_memory_trends';
-        $cutoff_time = date('Y-m-d H:i:s', time() - ($hours * 60 * 60));
+        $cutoff_time = gmdate('Y-m-d H:i:s', time() - ($hours * 60 * 60));
 
-        $results = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$table_name} WHERE analysis_period_end >= %s ORDER BY analysis_period_end DESC",
+        $results = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE analysis_period_end >= %s ORDER BY analysis_period_end DESC", [$table_name],
             $cutoff_time
         ), ARRAY_A);
 
@@ -2349,10 +2350,10 @@ class MemoryMonitor {
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_memory_leak_patterns';
-        $cutoff_time = date('Y-m-d H:i:s', time() - ($hours * 60 * 60));
+        $cutoff_time = gmdate('Y-m-d H:i:s', time() - ($hours * 60 * 60));
 
-        $results = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$table_name} WHERE detection_timestamp >= %s ORDER BY detection_timestamp DESC",
+        $results = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE detection_timestamp >= %s ORDER BY detection_timestamp DESC", [$table_name],
             $cutoff_time
         ), ARRAY_A);
 
@@ -2387,7 +2388,7 @@ class MemoryMonitor {
 
         $query .= " ORDER BY predictive_power DESC, confidence_score DESC";
 
-        $results = $wpdb->get_results($wpdb->prepare($query, $params), ARRAY_A);
+        $results = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $params), ARRAY_A);
 
         // Decode JSON fields
         foreach ($results as &$result) {
@@ -2419,7 +2420,7 @@ class MemoryMonitor {
         try {
             // Get recent historical data
             $historical_data = $this->get_historical_metrics(100, [
-                'start_date' => date('Y-m-d H:i:s', time() - (7 * 24 * 60 * 60)) // Last 7 days
+                'start_date' => gmdate('Y-m-d H:i:s', time() - (7 * 24 * 60 * 60)) // Last 7 days
             ]);
 
             if (count($historical_data) < 10) {
@@ -2449,7 +2450,7 @@ class MemoryMonitor {
                 $predicted_usage = max(0, min(100, $predicted_usage)); // Clamp to 0-100%
 
                 $forecast['predictions'][] = [
-                    'timestamp' => date('Y-m-d H:i:s', $future_time),
+                    'timestamp' => gmdate('Y-m-d H:i:s', $future_time),
                     'predicted_usage_percentage' => round($predicted_usage, 2),
                     'confidence_level' => $trend['confidence']
                 ];
@@ -2589,7 +2590,7 @@ class MemoryMonitor {
         $table_name = $wpdb->prefix . 'smo_memory_optimization_recommendations';
 
         foreach ($recommendations as $rec) {
-            $wpdb->replace($table_name, [
+            \SMOSocial\Core\QueryStore::on($wpdb)->replace($table_name, [
                 'recommendation_type' => $rec['type'],
                 'priority_level' => $rec['priority'],
                 'title' => $rec['title'],

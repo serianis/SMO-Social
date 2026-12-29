@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Community;
+namespace SMOSocial\Community;
 
 /**
  * ReputationManager - Manages reputation system for community drivers and templates
@@ -216,7 +216,7 @@ class ReputationManager {
             'item_id' => $item_id,
             'timestamp' => current_time('mysql'),
             'error' => $error_message,
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown',
+            'user_agent' => sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? 'Unknown')),
             'ip_address' => $this->get_client_ip()
         );
         
@@ -263,7 +263,7 @@ class ReputationManager {
         
         foreach ($ip_keys as $key) {
             if (!empty($_SERVER[$key])) {
-                $ip = $_SERVER[$key];
+                $ip = sanitize_text_field(wp_unslash($_SERVER[$key]));
                 if (strpos($ip, ',') !== false) {
                     $ip = trim(explode(',', $ip)[0]);
                 }
@@ -273,7 +273,7 @@ class ReputationManager {
             }
         }
         
-        return $_SERVER['REMOTE_ADDR'] ?? 'Unknown';
+        return sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? 'Unknown'));
     }
     
     /**
