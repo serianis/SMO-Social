@@ -520,9 +520,11 @@ jobs:
         if: matrix.db == 'mysql:8.0' && matrix.php-version == '8.4'
         run: |
           wp plugin install plugin-check --activate --path=/tmp/wp --allow-root
-          wp plugin check smo-social --categories=plugin_repo --format=table --path=/tmp/wp --allow-root > plugin-check.txt || test -s plugin-check.txt
-          python3 tests/plugin-check.py plugin-check.txt
+          status=0
+          wp plugin check smo-social --categories=plugin_repo --format=table --path=/tmp/wp --allow-root > plugin-check.txt || status=$?
           wp plugin deactivate plugin-check --path=/tmp/wp --allow-root
+          python3 tests/plugin-check.py plugin-check.txt
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always() && matrix.db == 'mysql:8.0' && matrix.php-version == '8.4'
         with:

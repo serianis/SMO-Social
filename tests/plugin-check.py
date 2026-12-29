@@ -1,4 +1,4 @@
-"""Summarize the full Plugin Check report and reject errors in the new components."""
+"""Fail closed on any Plugin Check diagnostic in the production ZIP."""
 from collections import Counter
 import os
 from pathlib import Path
@@ -6,9 +6,7 @@ import sys
 
 report = Path(sys.argv[1]).read_text()
 counts = Counter()
-errors = []
-files = {'AutoShare.php', 'Workspace.php', 'Importer.php', 'TokenStore.php',
-         'Templates.php', 'Reports.php', 'Calendar.php', 'ContentImport.php'}
+rules = Counter()
 current = ''
 for line in report.splitlines():
     if line.startswith('FILE: '):
@@ -16,13 +14,15 @@ for line in report.splitlines():
     fields = line.split('\t')
     if len(fields) >= 5 and fields[2] in ('ERROR', 'WARNING'):
         counts[fields[2]] += 1
-        if fields[2] == 'ERROR' and Path(current).name in files:
-            errors.append(f'{current}:{fields[0]} {fields[3]} {fields[4]}')
-if not counts and 'Success:' not in report:
+        rules[fields[3]] += 1
+        print('PCP', current, *fields[:5], sep='\t')
+if not counts and not report.strip().startswith('Success:'):
     sys.exit('Unrecognized Plugin Check output. See the attached report.')
-summary = f"Plugin Check found {counts['ERROR']} errors and {counts['WARNING']} warnings, including {len(errors)} errors in the new components."
+summary = f"Plugin Check found {counts['ERROR']} errors and {counts['WARNING']} warnings in the distribution."
 print(summary)
 with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
     print(summary, file=out)
-if errors:
-    sys.exit('\n'.join(errors))
+    for rule, total in rules.most_common():
+        print(f'- {rule} ({total})', file=out)
+if counts:
+    sys.exit(1)
