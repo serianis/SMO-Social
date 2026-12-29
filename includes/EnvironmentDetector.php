@@ -339,7 +339,7 @@ class EnvironmentDetector {
         
         // Output to stdout only in standalone CLI mode, never in WordPress HTTP/AJAX/activation requests
         if (!self::isWordPress() && PHP_SAPI === 'cli') {
-            echo $log_entry . PHP_EOL;
+            echo esc_html($log_entry) . PHP_EOL;
         }
     }
     

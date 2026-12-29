@@ -64,27 +64,21 @@ class PostAjax extends BaseAjaxHandler {
         }
 
         $post_id = isset($_POST['post_id']) ? absint($_POST['post_id']) : 0;
-        $raw_mode = $_POST['save_mode'] ?? ($_POST['status'] ?? 'schedule');
-        $save_mode = sanitize_key(wp_unslash($raw_mode));
-        $raw_title = $_POST['title'] ?? ($_POST['post_title'] ?? '');
-        $title = sanitize_text_field(wp_unslash($raw_title));
-        $raw_content = $_POST['content'] ?? ($_POST['post_content'] ?? '');
-        $content = sanitize_textarea_field(wp_unslash($raw_content));
+        $save_mode = sanitize_key(wp_unslash($_POST['save_mode'] ?? ($_POST['status'] ?? 'schedule')));
+        $title = sanitize_text_field(wp_unslash($_POST['title'] ?? ($_POST['post_title'] ?? '')));
+        $content = sanitize_textarea_field(wp_unslash($_POST['content'] ?? ($_POST['post_content'] ?? '')));
         $post_type = isset($_POST['post_type']) ? sanitize_key(wp_unslash($_POST['post_type'])) : 'text';
-        $raw_hashtags = $_POST['hashtags'] ?? ($_POST['post_hashtags'] ?? '');
-        $hashtags = sanitize_text_field(wp_unslash($raw_hashtags));
-        $raw_mentions = $_POST['mentions'] ?? ($_POST['post_mentions'] ?? '');
-        $mentions = sanitize_text_field(wp_unslash($raw_mentions));
+        $hashtags = sanitize_text_field(wp_unslash($_POST['hashtags'] ?? ($_POST['post_hashtags'] ?? '')));
+        $mentions = sanitize_text_field(wp_unslash($_POST['mentions'] ?? ($_POST['post_mentions'] ?? '')));
         $schedule_type = isset($_POST['schedule_type']) ? sanitize_key(wp_unslash($_POST['schedule_type'])) : 'now';
         $raw_scheduled_time = isset($_POST['scheduled_time']) ? sanitize_text_field(wp_unslash($_POST['scheduled_time'])) : '';
-        $raw_priority = $_POST['priority'] ?? ($_POST['post_priority'] ?? 'normal');
-        $priority = sanitize_key(wp_unslash($raw_priority));
+        $priority = sanitize_key(wp_unslash($_POST['priority'] ?? ($_POST['post_priority'] ?? 'normal')));
         if (!in_array($priority, ['low', 'normal', 'high', 'urgent'], true)) {
             $priority = 'normal';
         }
 
-        $raw_platforms_input = $_POST['platforms'] ?? ($_POST['post_platforms'] ?? []);
-        $raw_platforms = is_array($raw_platforms_input) ? wp_unslash($raw_platforms_input) : [];
+        $raw_platforms_input = map_deep(wp_unslash($_POST['platforms'] ?? ($_POST['post_platforms'] ?? [])), 'sanitize_key');
+        $raw_platforms = is_array($raw_platforms_input) ? $raw_platforms_input : [];
         $platforms = array_values(array_filter(array_map('sanitize_key', $raw_platforms)));
 
         if (trim($content) === '' && trim($title) === '') {
@@ -138,7 +132,7 @@ class PostAjax extends BaseAjaxHandler {
         // Collect media & links metadata
         $media_payload = [];
         if (!empty($_POST['media_ids']) && is_array($_POST['media_ids'])) {
-            foreach ($_POST['media_ids'] as $mid) {
+            foreach (sanitize_text_field(wp_unslash($_POST['media_ids'])) as $mid) {
                 $mid = absint($mid);
                 if ($mid > 0) {
                     $url = wp_get_attachment_url($mid);
@@ -147,7 +141,7 @@ class PostAjax extends BaseAjaxHandler {
             }
         }
         if (!empty($_POST['links']) && is_array($_POST['links'])) {
-            foreach ($_POST['links'] as $lnk) {
+            foreach (sanitize_text_field(wp_unslash($_POST['links'])) as $lnk) {
                 $clean_lnk = esc_url_raw(wp_unslash($lnk));
                 if ($clean_lnk !== '') {
                     $media_payload[] = ['type' => 'link', 'url' => $clean_lnk];

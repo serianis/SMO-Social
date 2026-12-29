@@ -314,12 +314,12 @@ class Scheduler {
         foreach ($platforms as $platform_slug) {
             $platform = $this->platform_manager->get_platform($platform_slug);
             if (!$platform) {
-                throw new \InvalidArgumentException('Invalid platform: ' . $platform_slug);
+                throw new \InvalidArgumentException('Invalid platform: ' . esc_html($platform_slug));
             }
             
             // Check rate limits
             if (!$this->check_platform_rate_limit($platform)) {
-                throw new \Exception('Rate limit exceeded for platform: ' . $platform->get_name());
+                throw new \Exception('Rate limit exceeded for platform: ' . esc_html($platform->get_name()));
             }
             
             $valid_platforms[] = $platform_slug;

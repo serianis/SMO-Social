@@ -94,7 +94,7 @@ class ZapierIntegration extends BaseIntegration {
             case 'get_actions':
                 return $this->get_available_actions();
             default:
-                throw new \Exception(__('Invalid action', 'smo-social'));
+                throw new \Exception(esc_html__('Invalid action', 'smo-social'));
         }
     }
     
@@ -204,7 +204,7 @@ class ZapierIntegration extends BaseIntegration {
      */
     public static function handle_incoming_webhook_secure() {
         $payload = file_get_contents('php://input');
-        $signature = $_SERVER['HTTP_X_ZAPIER_SIGNATURE'] ?? '';
+        $signature = sanitize_text_field(wp_unslash($_SERVER['HTTP_X_ZAPIER_SIGNATURE'] ?? ''));
         $secret = get_option('smo_zapier_webhook_secret', '');
         
         // Validate signature

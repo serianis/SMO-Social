@@ -168,7 +168,7 @@ class PlatformAjax extends BaseAjaxHandler {
         if (!$this->verify_request()) return;
 
         $platform_slug = $this->get_text('platform');
-        $settings = $_POST['settings'] ?? []; // Need raw input for array
+        $settings = map_deep((array) wp_unslash($_POST['settings'] ?? []), 'sanitize_text_field'); // Need raw input for array
 
         if (!$platform_slug || empty($settings)) {
             $this->send_error(__('Missing required data', 'smo-social'));
@@ -253,7 +253,7 @@ class PlatformAjax extends BaseAjaxHandler {
         ?>
         <div class="smo-health-details">
             <h4><?php printf(/* translators: %s: Platform. */
-                __('Health History for %s', 'smo-social'), esc_html($platform_slug)); ?></h4>
+                esc_html__('Health History for %s', 'smo-social'), esc_html($platform_slug)); ?></h4>
             
             <?php if (empty($health_logs)): ?>
                 <p><?php esc_html_e('No health check history available.', 'smo-social'); ?></p>
@@ -262,9 +262,9 @@ class PlatformAjax extends BaseAjaxHandler {
                     <?php foreach ($health_logs as $log): ?>
                         <div class="smo-health-entry status-<?php echo esc_attr($log->overall_status); ?>">
                             <div class="smo-health-entry-header">
-                                <span class="smo-status-badge"><?php echo ucfirst($log->overall_status); ?></span>
-                                <span class="smo-timestamp"><?php echo human_time_diff(strtotime($log->check_timestamp)); ?> ago</span>
-                                <span class="smo-response-time"><?php echo $log->response_time; ?>ms</span>
+                                <span class="smo-status-badge"><?php echo esc_html(ucfirst($log->overall_status)); ?></span>
+                                <span class="smo-timestamp"><?php echo esc_html(human_time_diff(strtotime($log->check_timestamp))); ?> ago</span>
+                                <span class="smo-response-time"><?php echo esc_html($log->response_time); ?>ms</span>
                             </div>
                             <?php if (!empty($log->critical_issues)): ?>
                                 <div class="smo-issues">

@@ -102,9 +102,9 @@ class MemoryMonitoring {
                     </h2>
                     <div class="smo-card-actions">
                         <span class="smo-status-indicator status-<?php echo esc_attr($data['current_stats']['status'] ?? 'normal'); ?>">
-                            <?php echo $this->get_status_icon($data['current_stats']['status'] ?? 'normal'); ?>
+                            <?php echo wp_kses_post($this->get_status_icon($data['current_stats']['status'] ?? 'normal')); ?>
                         </span>
-                        <span class="smo-last-update"><?php esc_html_e('Updated:', 'smo-social'); ?> <span id="last-update-time"><?php echo gmdate('H:i:s'); ?></span></span>
+                        <span class="smo-last-update"><?php esc_html_e('Updated:', 'smo-social'); ?> <span id="last-update-time"><?php echo esc_html(gmdate('H:i:s')); ?></span></span>
                     </div>
                 </div>
                 <div class="smo-card-body">
@@ -114,8 +114,8 @@ class MemoryMonitoring {
                                 <svg class="smo-memory-gauge-svg" viewBox="0 0 120 120">
                                     <circle cx="60" cy="60" r="50" fill="none" stroke="#e1e5e9" stroke-width="8"/>
                                     <circle cx="60" cy="60" r="50" fill="none" stroke="#007cba" stroke-width="8"
-                                            stroke-dasharray="<?php echo 2 * M_PI * 50; ?>"
-                                            stroke-dashoffset="<?php echo 2 * M_PI * 50 * (1 - ($data['current_stats']['usage_percentage'] ?? 0) / 100); ?>"
+                                            stroke-dasharray="<?php echo esc_attr(2 * M_PI * 50); ?>"
+                                            stroke-dashoffset="<?php echo esc_attr(2 * M_PI * 50 * (1 - ($data['current_stats']['usage_percentage'] ?? 0) / 100)); ?>"
                                             transform="rotate(-90 60 60)"/>
                                 </svg>
                                 <div class="smo-gauge-text">
@@ -152,7 +152,7 @@ class MemoryMonitoring {
                                 <div class="smo-component-item">
                                     <div class="smo-component-name"><?php echo esc_html($usage['name']); ?></div>
                                     <div class="smo-component-bar">
-                                        <div class="smo-component-fill" data-width="<?php echo min(100, $usage['percentage']); ?>%"></div>
+                                        <div class="smo-component-fill" data-width="<?php echo esc_attr(min(100, $usage['percentage'])); ?>%"></div>
                                     </div>
                                     <div class="smo-component-value"><?php echo esc_html($usage['usage_formatted']); ?> (<?php echo number_format($usage['percentage'], 1); ?>%)</div>
                                 </div>
@@ -179,7 +179,7 @@ class MemoryMonitoring {
                             <?php foreach ($data['active_alerts'] as $alert): ?>
                                 <div class="smo-alert-item alert-<?php echo esc_attr($alert['severity'] ?? 'warning'); ?>">
                                     <div class="smo-alert-icon">
-                                        <?php echo $this->get_alert_icon($alert['severity'] ?? 'warning'); ?>
+                                        <?php echo esc_html($this->get_alert_icon($alert['severity'] ?? 'warning')); ?>
                                     </div>
                                     <div class="smo-alert-content">
                                         <h4><?php echo esc_html($alert['title'] ?? 'Alert'); ?></h4>
@@ -220,23 +220,23 @@ class MemoryMonitoring {
                     <div class="smo-config-overview">
                         <div class="smo-config-item">
                             <span class="smo-config-label"><?php esc_html_e('Monitoring:', 'smo-social'); ?></span>
-                            <span class="smo-config-value"><?php echo $data['config']['monitoring_enabled'] ? __('Enabled', 'smo-social') : __('Disabled', 'smo-social'); ?></span>
+                            <span class="smo-config-value"><?php echo $data['config']['monitoring_enabled'] ? esc_html__('Enabled', 'smo-social') : esc_html__('Disabled', 'smo-social'); ?></span>
                         </div>
                         <div class="smo-config-item">
                             <span class="smo-config-label"><?php esc_html_e('Real-time:', 'smo-social'); ?></span>
-                            <span class="smo-config-value"><?php echo $data['config']['enable_real_time_monitoring'] ? __('Enabled', 'smo-social') : __('Disabled', 'smo-social'); ?></span>
+                            <span class="smo-config-value"><?php echo $data['config']['enable_real_time_monitoring'] ? esc_html__('Enabled', 'smo-social') : esc_html__('Disabled', 'smo-social'); ?></span>
                         </div>
                         <div class="smo-config-item">
                             <span class="smo-config-label"><?php esc_html_e('Interval:', 'smo-social'); ?></span>
-                            <span class="smo-config-value"><?php echo $data['config']['monitoring_interval']; ?> <?php esc_html_e('seconds', 'smo-social'); ?></span>
+                            <span class="smo-config-value"><?php echo esc_html($data['config']['monitoring_interval']); ?> <?php esc_html_e('seconds', 'smo-social'); ?></span>
                         </div>
                         <div class="smo-config-item">
                             <span class="smo-config-label"><?php esc_html_e('Warning Threshold:', 'smo-social'); ?></span>
-                            <span class="smo-config-value"><?php echo $data['config']['warning_threshold']; ?>%</span>
+                            <span class="smo-config-value"><?php echo esc_html($data['config']['warning_threshold']); ?>%</span>
                         </div>
                         <div class="smo-config-item">
                             <span class="smo-config-label"><?php esc_html_e('Critical Threshold:', 'smo-social'); ?></span>
-                            <span class="smo-config-value"><?php echo $data['config']['critical_threshold']; ?>%</span>
+                            <span class="smo-config-value"><?php echo esc_html($data['config']['critical_threshold']); ?>%</span>
                         </div>
                     </div>
 
@@ -600,7 +600,7 @@ class MemoryMonitoring {
                     type: 'POST',
                     data: {
                         action: 'smo_get_memory_stats',
-                        nonce: '<?php echo wp_create_nonce("smo_memory_nonce"); ?>'
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_memory_nonce")); ?>'
                     },
                     success: function(response) {
                         if (response.success) {
@@ -668,7 +668,7 @@ class MemoryMonitoring {
                     data: {
                         action: 'smo_get_memory_history',
                         hours: hours,
-                        nonce: '<?php echo wp_create_nonce("smo_memory_nonce"); ?>'
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_memory_nonce")); ?>'
                     },
                     success: function(response) {
                         if (response.success && memoryChart) {
@@ -704,7 +704,7 @@ class MemoryMonitoring {
                     type: 'POST',
                     data: {
                         action: 'smo_force_memory_monitoring',
-                        nonce: '<?php echo wp_create_nonce("smo_memory_nonce"); ?>'
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_memory_nonce")); ?>'
                     },
                     success: function(response) {
                         if (response.success) {
@@ -734,7 +734,7 @@ class MemoryMonitoring {
 
                 const formData = new FormData(this);
                 formData.append('action', 'smo_update_memory_config');
-                formData.append('nonce', '<?php echo wp_create_nonce("smo_memory_config_nonce"); ?>');
+                formData.append('nonce', '<?php echo esc_js(wp_create_nonce("smo_memory_config_nonce")); ?>');
 
                 $.ajax({
                     url: ajaxurl,
@@ -762,13 +762,13 @@ class MemoryMonitoring {
             });
 
             $('#smo-reset-config').on('click', function() {
-                if (confirm('<?php _e("Are you sure you want to reset configuration to defaults?", "smo-social"); ?>')) {
+                if (confirm('<?php echo esc_js(__("Are you sure you want to reset configuration to defaults?", "smo-social")); ?>')) {
                     $.ajax({
                         url: ajaxurl,
                         type: 'POST',
                         data: {
                             action: 'smo_reset_memory_config',
-                            nonce: '<?php echo wp_create_nonce("smo_memory_config_nonce"); ?>'
+                            nonce: '<?php echo esc_js(wp_create_nonce("smo_memory_config_nonce")); ?>'
                         },
                         success: function(response) {
                             if (response.success) {
@@ -801,7 +801,7 @@ class MemoryMonitoring {
                     data: {
                         action: 'smo_apply_memory_preset',
                         preset: preset,
-                        nonce: '<?php echo wp_create_nonce("smo_memory_config_nonce"); ?>'
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_memory_config_nonce")); ?>'
                     },
                     success: function(response) {
                         if (response.success) {

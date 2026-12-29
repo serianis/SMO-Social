@@ -40,6 +40,6 @@ class LegacyPlatformAdapter implements PlatformAdapterInterface {
             ? (is_array($response['error']) ? ($response['error']['message'] ?? json_encode($response['error'])) : $response['error'])
             : 'Unknown API error';
             
-        throw new RuntimeException("Failed to post to {$this->platformName}: {$errorMsg}");
+        throw new RuntimeException(htmlspecialchars("Failed to post to {$this->platformName}: {$errorMsg}"));
     }
 }

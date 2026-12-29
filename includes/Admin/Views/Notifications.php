@@ -225,7 +225,7 @@ class Notifications
 
             // Clear all notifications
             $('#smo-clear-notifications').on('click', function() {
-                if (confirm('<?php _e("Are you sure you want to clear all notifications?", "smo-social"); ?>')) {
+                if (confirm('<?php echo esc_js(__("Are you sure you want to clear all notifications?", "smo-social")); ?>')) {
                     clearAllNotifications();
                 }
             });
@@ -275,7 +275,7 @@ class Notifications
                     data: {
                         action: 'smo_mark_notification_read',
                         notification_id: id,
-                        nonce: '<?php echo wp_create_nonce("smo_notifications_nonce"); ?>'
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_notifications_nonce")); ?>'
                     },
                     success: function(response) {
                         if (response.success) {
@@ -293,7 +293,7 @@ class Notifications
                     data: {
                         action: 'smo_dismiss_notification',
                         notification_id: id,
-                        nonce: '<?php echo wp_create_nonce("smo_notifications_nonce"); ?>'
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_notifications_nonce")); ?>'
                     },
                     success: function(response) {
                         if (response.success) {
@@ -316,7 +316,7 @@ class Notifications
                     type: 'POST',
                     data: {
                         action: 'smo_clear_notifications',
-                        nonce: '<?php echo wp_create_nonce("smo_notifications_nonce"); ?>'
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_notifications_nonce")); ?>'
                     },
                     success: function(response) {
                         if (response.success) {

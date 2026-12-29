@@ -776,7 +776,7 @@ function smo_render_content_import_test_page() {
             type: 'POST',
             data: {
                 action: 'smo_test_content_imports',
-                nonce: '<?php echo wp_create_nonce('smo_content_import_tests'); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce('smo_content_import_tests')); ?>'
             },
             success: function(response) {
                 if (response.success) {

@@ -626,7 +626,7 @@ class Posts
                                         </td>
                                         <td>
                                             <span class="smo-status-badge <?php echo esc_attr($status_class); ?>">
-                                                <?php echo $status_icon; ?> <?php echo esc_html(ucfirst($status)); ?>
+                                                <?php echo wp_kses_post($status_icon); ?> <?php echo esc_html(ucfirst($status)); ?>
                                             </span>
                                         </td>
                                         <td><?php echo $scheduled_time ? esc_html($sanitizer::format_timestamp($scheduled_time, 'Y-m-d H:i')) : '-'; ?></td>
@@ -645,7 +645,7 @@ class Posts
                                 <tr>
                                     <td colspan="7" class="smo-empty-state">
                                         <p><?php esc_html_e('No posts found. Create your first post to get started!', 'smo-social'); ?></p>
-                                        <a href="<?php echo admin_url('admin.php?page=smo-social-create'); ?>" class="smo-btn smo-btn-primary">
+                                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-create')); ?>" class="smo-btn smo-btn-primary">
                                             <span class="dashicons dashicons-plus"></span>
                                             <?php esc_html_e('Create Post', 'smo-social'); ?>
                                         </a>
@@ -778,7 +778,7 @@ class Posts
         
         <?php
         $content = ob_get_clean();
-        echo $content;
+        echo esc_html($content);
 
         if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             \SMO_Social\Admin\Views\Common\AppLayout::render_end();

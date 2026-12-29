@@ -586,7 +586,7 @@ class ChatAPIController
             \SMO_Social\Core\Logger::error('SMO Debug: Error details: ' . json_encode($errors->get_error_data('rest_cookie_invalid_nonce')));
 
             // Try to verify the nonce manually
-            $nonce = $_SERVER['HTTP_X_WP_NONCE'] ?? '';
+            $nonce = sanitize_text_field(wp_unslash($_SERVER['HTTP_X_WP_NONCE'] ?? ''));
             if ($nonce) {
                 $verify_rest = wp_verify_nonce($nonce, 'wp_rest');
                 $verify_smo = wp_verify_nonce($nonce, 'smo_social_nonce');

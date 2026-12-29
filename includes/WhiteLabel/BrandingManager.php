@@ -490,14 +490,14 @@ class BrandingManager {
             return;
         }
 
-        if (!\wp_verify_nonce($_POST['branding_nonce'], 'smo_branding_nonce') || !\current_user_can('manage_options')) {
+        if (!\wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['branding_nonce'])), 'smo_branding_nonce') || !\current_user_can('manage_options')) {
             \wp_die('Security check failed');
         }
 
         // Save all settings
         foreach ($this->default_settings as $key => $default_value) {
             if (isset($_POST[$key])) {
-                $value = $_POST[$key];
+                $value = sanitize_text_field(wp_unslash($_POST[$key]));
                 
                 // Sanitize based on field type
                 switch ($key) {
@@ -527,7 +527,7 @@ class BrandingManager {
         }
 
         \add_action('admin_notices', function() {
-            echo '<div class="notice notice-success"><p>' . \__('Branding settings saved successfully!', 'smo-social') . '</p></div>';
+            echo '<div class="notice notice-success"><p>' . esc_html__('Branding settings saved successfully!', 'smo-social') . '</p></div>';
         });
     }
 
@@ -580,7 +580,7 @@ class BrandingManager {
             height: 60px;
         }
         <?php if (!empty($custom_css)): ?>
-        <?php echo $custom_css; ?>
+        <?php echo esc_html($custom_css); ?>
         <?php endif; ?>
         </style>
         <?php
@@ -594,7 +594,7 @@ class BrandingManager {
         $custom_css = $settings['custom_css'];
         
         if (!empty($custom_css)) {
-            echo '<style type="text/css">' . $custom_css . '</style>';
+            echo '<style type="text/css">' . esc_html($custom_css) . '</style>';
         }
     }
 
@@ -637,7 +637,7 @@ class BrandingManager {
             \wp_send_json_error('Insufficient permissions');
         }
 
-        $settings = $_POST['settings'] ?? array();
+        $settings = map_deep((array) wp_unslash($_POST['settings'] ?? array()), 'sanitize_text_field');
         
         foreach ($settings as $key => $value) {
             if (array_key_exists($key, $this->default_settings)) {
@@ -682,7 +682,7 @@ class BrandingManager {
     public function ajax_preview_color_scheme() {
         \check_ajax_referer('smo_branding_nonce', 'nonce');
 
-        $colors = $_POST['colors'] ?? array();
+        $colors = map_deep((array) wp_unslash($_POST['colors'] ?? array()), 'sanitize_text_field');
         
         echo '<style>';
         echo '.preview-button { background-color: ' . \esc_attr($colors['primary'] ?? '#0073aa') . '; }';

@@ -65,7 +65,7 @@ class CanvaIntegration {
         $response = wp_remote_request($url, $args);
         
         if (is_wp_error($response)) {
-            throw new \Exception('API request failed: ' . $response->get_error_message());
+            throw new \Exception('API request failed: ' . esc_html($response->get_error_message()));
         }
         
         $response_code = wp_remote_retrieve_response_code($response);
@@ -75,7 +75,7 @@ class CanvaIntegration {
             $error_data = SafeArray::json_decode($response_body, true, array());
             $error_message = SafeArray::get($error_data, 'error.message', 'Unknown API error');
             \SMO_Social\Core\Logger::error('SMO Canva: API error ' . $response_code . ': ' . $error_message);
-            throw new \Exception('Canva API error: ' . $error_message);
+            throw new \Exception('Canva API error: ' . esc_html($error_message));
         }
         
         if (empty($response_body)) {
@@ -159,13 +159,13 @@ class CanvaIntegration {
         ));
         
         if (is_wp_error($response)) {
-            throw new \Exception('Download failed: ' . $response->get_error_message());
+            throw new \Exception('Download failed: ' . esc_html($response->get_error_message()));
         }
         
         $response_code = wp_remote_retrieve_response_code($response);
         
         if ($response_code >= 400) {
-            throw new \Exception('Export download error: HTTP ' . $response_code);
+            throw new \Exception('Export download error: HTTP ' . esc_html($response_code));
         }
         
         $content = wp_remote_retrieve_body($response);
@@ -256,8 +256,8 @@ class CanvaIntegration {
             wp_send_json_error(__('Not connected to Canva', 'smo-social'));
         }
         
-        $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 20;
-        $offset = isset($_POST['offset']) ? intval($_POST['offset']) : 0;
+        $limit = isset($_POST['limit']) ? intval($_POST['limit'] ?? 0) : 20;
+        $offset = isset($_POST['offset']) ? intval($_POST['offset'] ?? 0) : 0;
         
         try {
             $result = $this->list_designs($limit, $offset);
@@ -283,8 +283,8 @@ class CanvaIntegration {
             wp_send_json_error(__('Not connected to Canva', 'smo-social'));
         }
         
-        $design_id = sanitize_text_field($_POST['design_id']);
-        $format = isset($_POST['format']) ? sanitize_text_field($_POST['format']) : 'png';
+        $design_id = sanitize_text_field(wp_unslash($_POST['design_id'] ?? ''));
+        $format = isset($_POST['format']) ? sanitize_text_field(wp_unslash($_POST['format'])) : 'png';
         
         try {
             // Start export job
@@ -346,8 +346,8 @@ class CanvaIntegration {
             wp_send_json_error(__('Not connected to Canva', 'smo-social'));
         }
         
-        $query = sanitize_text_field($_POST['query']);
-        $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 20;
+        $query = sanitize_text_field(wp_unslash($_POST['query'] ?? ''));
+        $limit = isset($_POST['limit']) ? intval($_POST['limit'] ?? 0) : 20;
         
         try {
             $result = $this->search_templates($query, $limit);

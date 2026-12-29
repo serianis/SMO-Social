@@ -55,7 +55,7 @@ class SessionSecurity {
             session_regenerate_id(true);
             $_SESSION['initiated'] = true;
             $_SESSION['ip_address'] = $this->get_client_ip();
-            $_SESSION['user_agent'] = $_SERVER['HTTP_USER_AGENT'] ?? '';
+            $_SESSION['user_agent'] = sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? ''));
             $_SESSION['created_at'] = time();
             $_SESSION['last_activity'] = time();
         } else {
@@ -82,15 +82,15 @@ class SessionSecurity {
         }
         
         // Check user agent consistency
-        $current_ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
-        if ($_SESSION['user_agent'] !== $current_ua) {
+        $current_ua = sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? ''));
+        if (($_SESSION['user_agent'] ?? '') !== $current_ua) {
             $this->destroy_session();
             return false;
         }
         
         // Check session timeout
         $current_time = time();
-        if ($current_time - $_SESSION['last_activity'] > $this->session_timeout) {
+        if ($current_time - ($_SESSION['last_activity'] ?? 0) > $this->session_timeout) {
             $this->destroy_session();
             return false;
         }
@@ -204,7 +204,7 @@ class SessionSecurity {
         $user_sessions[$current_session] = array(
             'timestamp' => $current_time,
             'ip_address' => $this->get_client_ip(),
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? ''
+            'user_agent' => sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? ''))
         );
         
         // Update session data
@@ -286,7 +286,7 @@ class SessionSecurity {
             'event_type' => $event_type,
             'session_id' => session_id(),
             'ip_address' => $this->get_client_ip(),
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? '',
+            'user_agent' => sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? '')),
             'timestamp' => gmdate('Y-m-d H:i:s'),
             'details' => $details
         );
@@ -311,7 +311,7 @@ class SessionSecurity {
         
         foreach ($ip_keys as $key) {
             if (!empty($_SERVER[$key])) {
-                $ips = explode(',', $_SERVER[$key]);
+                $ips = explode(',', sanitize_text_field(wp_unslash($_SERVER[$key])));
                 $ip = trim($ips[0]);
                 if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
                     return $ip;
@@ -319,7 +319,7 @@ class SessionSecurity {
             }
         }
         
-        return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        return sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
     }
     
     public function get_session_info() {

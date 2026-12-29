@@ -288,7 +288,7 @@ class CommentManagementModal {
                 
                 $.post(ajaxurl, {
                     action: 'smo_get_comment_management_data',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     filters: currentFilters
                 }, function(response) {
                     if (response.success) {
@@ -392,7 +392,7 @@ class CommentManagementModal {
                 
                 $.post(ajaxurl, {
                     action: 'smo_reply_to_comment',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     comment_id: commentId,
                     reply_content: replyText
                 }, function(response) {
@@ -423,7 +423,7 @@ class CommentManagementModal {
             function loadScores() {
                 $.post(ajaxurl, {
                     action: 'smo_get_comment_scores_modal',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
                 }, function(response) {
                     if (response.success) {
                         renderScores(response.data);
@@ -501,7 +501,7 @@ class CommentManagementModal {
             function syncComments() {
                 $.post(ajaxurl, {
                     action: 'smo_sync_comments',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
                 }, function(response) {
                     if (response.success) {
                         loadComments();
@@ -538,7 +538,7 @@ class CommentManagementModal {
                 if (sentiment && ['positive', 'neutral', 'negative'].includes(sentiment)) {
                     $.post(ajaxurl, {
                         action: 'smo_update_comment_sentiment',
-                        nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                        nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                         comment_id: commentId,
                         sentiment: sentiment
                     }, function(response) {
@@ -607,7 +607,7 @@ class CommentManagementModal {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
-        $filters = $_POST['filters'] ?? array();
+        $filters = map_deep((array) wp_unslash($_POST['filters'] ?? array()), 'sanitize_text_field');
         
         try {
             $comments = $this->comment_manager->get_comments($filters);
@@ -648,7 +648,7 @@ class CommentManagementModal {
         }
         
         $comment_ids = array_map('intval', $_POST['comment_ids'] ?? array());
-        $reply_content = wp_kses_post($_POST['reply_content']);
+        $reply_content = wp_kses_post(wp_unslash($_POST['reply_content'] ?? ''));
         
         if (empty($comment_ids) || empty($reply_content)) {
             wp_send_json_error(__('Comment IDs and reply content are required', 'smo-social'));
@@ -683,7 +683,7 @@ class CommentManagementModal {
         }
         
         $comment_ids = array_map('intval', $_POST['comment_ids'] ?? array());
-        $sentiment = sanitize_text_field($_POST['sentiment']);
+        $sentiment = sanitize_text_field(wp_unslash($_POST['sentiment'] ?? ''));
         
         if (empty($comment_ids) || !in_array($sentiment, array('positive', 'neutral', 'negative'))) {
             wp_send_json_error(__('Valid comment IDs and sentiment are required', 'smo-social'));
@@ -748,7 +748,7 @@ class CommentManagementModal {
         }
         
         $comment_id = intval($_POST['comment_id'] ?? 0);
-        $reply_content = wp_kses_post($_POST['reply_content'] ?? '');
+        $reply_content = wp_kses_post(wp_unslash($_POST['reply_content'] ?? ''));
         
         if (empty($comment_id) || empty($reply_content)) {
             wp_send_json_error(__('Comment ID and reply content are required', 'smo-social'));
@@ -793,7 +793,7 @@ class CommentManagementModal {
         }
         
         $comment_id = intval($_POST['comment_id'] ?? 0);
-        $sentiment = sanitize_text_field($_POST['sentiment']);
+        $sentiment = sanitize_text_field(wp_unslash($_POST['sentiment'] ?? ''));
         
         if (empty($comment_id) || !in_array($sentiment, array('positive', 'neutral', 'negative'))) {
             wp_send_json_error(__('Valid comment ID and sentiment are required', 'smo-social'));

@@ -116,7 +116,7 @@ class ApprovalWorkflowsManager {
         }
         
         if ($result === false) {
-            throw new \Exception('Failed to assign reviewer: ' . $wpdb->last_error);
+            throw new \Exception('Failed to assign reviewer: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         // Update post status to indicate it needs approval
@@ -180,7 +180,7 @@ class ApprovalWorkflowsManager {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to update approval status: ' . $wpdb->last_error);
+            throw new \Exception('Failed to update approval status: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         // Update post approval status
@@ -557,8 +557,8 @@ class ApprovalWorkflowsManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $post_id = intval($_POST['post_id']);
-        $reviewer_id = intval($_POST['reviewer_id']);
+        $post_id = intval($_POST['post_id'] ?? 0);
+        $reviewer_id = intval($_POST['reviewer_id'] ?? 0);
         
         try {
             $this->assign_reviewer($post_id, $reviewer_id);
@@ -577,9 +577,9 @@ class ApprovalWorkflowsManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $post_id = intval($_POST['post_id']);
-        $status = sanitize_text_field($_POST['status']);
-        $comments = wp_kses_post($_POST['comments'] ?? '');
+        $post_id = intval($_POST['post_id'] ?? 0);
+        $status = sanitize_text_field(wp_unslash($_POST['status'] ?? ''));
+        $comments = wp_kses_post(wp_unslash($_POST['comments'] ?? ''));
         
         try {
             $this->update_approval_status($post_id, $status, $comments);
@@ -598,9 +598,9 @@ class ApprovalWorkflowsManager {
         
         $filters = array(
             'assigned_to' => intval($_POST['assigned_to'] ?? 0),
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
-            'status' => sanitize_text_field($_POST['status'] ?? ''),
-            'priority' => sanitize_text_field($_POST['priority'] ?? '')
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
+            'status' => sanitize_text_field(wp_unslash($_POST['status'] ?? '')),
+            'priority' => sanitize_text_field(wp_unslash($_POST['priority'] ?? ''))
         );
         
         $queue = $this->get_approval_queue($filters);
@@ -617,7 +617,7 @@ class ApprovalWorkflowsManager {
         $filters = array(
             'post_id' => intval($_POST['post_id'] ?? 0),
             'reviewed_by' => intval($_POST['reviewed_by'] ?? 0),
-            'status' => sanitize_text_field($_POST['status'] ?? ''),
+            'status' => sanitize_text_field(wp_unslash($_POST['status'] ?? '')),
             'limit' => intval($_POST['limit'] ?? 50)
         );
         
@@ -635,7 +635,7 @@ class ApprovalWorkflowsManager {
         }
         
         $post_ids = array_map('intval', $_POST['post_ids'] ?? array());
-        $reviewer_id = intval($_POST['reviewer_id']);
+        $reviewer_id = intval($_POST['reviewer_id'] ?? 0);
         
         $assigned_count = 0;
         foreach ($post_ids as $post_id) {

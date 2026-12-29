@@ -200,7 +200,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <?php if (empty($platforms)): ?>
                     <div class="smo-empty-state">
                         <p><?php esc_html_e('No platforms connected. Connect platforms first to manage access.', 'smo-social'); ?></p>
-                        <a href="<?php echo admin_url('admin.php?page=smo-social-platforms'); ?>" class="smo-btn smo-btn-primary"><?php esc_html_e('Connect Platforms', 'smo-social'); ?></a>
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-platforms')); ?>" class="smo-btn smo-btn-primary"><?php esc_html_e('Connect Platforms', 'smo-social'); ?></a>
                     </div>
                 <?php else: ?>
                     <div class="smo-channel-access-container">
@@ -398,11 +398,11 @@ jQuery(document).ready(function($) {
             data: {
                 action: 'smo_save_channel_access',
                 permissions: permissions,
-                nonce: '<?php echo wp_create_nonce("smo_users_nonce"); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce("smo_users_nonce")); ?>'
             },
             success: function(response) {
                 if (response.success) {
-                    alert('<?php _e("Permissions saved successfully!", "smo-social"); ?>');
+                    alert('<?php echo esc_js(__("Permissions saved successfully!", "smo-social")); ?>');
                 }
             }
         });
@@ -416,7 +416,7 @@ jQuery(document).ready(function($) {
         $.ajax({
             url: ajaxurl,
             type: 'POST',
-            data: formData + '&action=smo_save_workflow&nonce=<?php echo wp_create_nonce("smo_users_nonce"); ?>',
+            data: formData + '&action=smo_save_workflow&nonce=<?php echo esc_js(wp_create_nonce("smo_users_nonce")); ?>',
             success: function(response) {
                 if (response.success) {
                     $('#smo-workflow-modal').hide();
@@ -434,7 +434,7 @@ jQuery(document).ready(function($) {
             type: 'POST',
             data: {
                 action: 'smo_get_workflows',
-                nonce: '<?php echo wp_create_nonce("smo_users_nonce"); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce("smo_users_nonce")); ?>'
             },
             success: function(response) {
                 if (response.success) {
@@ -446,20 +446,20 @@ jQuery(document).ready(function($) {
 
     function renderWorkflows(workflows) {
         if (workflows.length === 0) {
-            $('#smo-workflows-list').html('<div class="smo-empty-state"><p><?php _e("No workflows found.", "smo-social"); ?></p></div>');
+            $('#smo-workflows-list').html('<div class="smo-empty-state"><p><?php echo esc_js(__("No workflows found.", "smo-social")); ?></p></div>');
             return;
         }
 
-        let html = '<table class="wp-list-table widefat fixed striped"><thead><tr><th><?php _e("Name", "smo-social"); ?></th><th><?php _e("Approvers", "smo-social"); ?></th><th><?php _e("Required", "smo-social"); ?></th><th><?php _e("Actions", "smo-social"); ?></th></tr></thead><tbody>';
+        let html = '<table class="wp-list-table widefat fixed striped"><thead><tr><th><?php echo esc_js(__("Name", "smo-social")); ?></th><th><?php echo esc_js(__("Approvers", "smo-social")); ?></th><th><?php echo esc_js(__("Required", "smo-social")); ?></th><th><?php echo esc_js(__("Actions", "smo-social")); ?></th></tr></thead><tbody>';
         
         workflows.forEach(function(workflow) {
             html += `<tr>
                 <td><strong>${workflow.name}</strong><br><small>${workflow.description || ''}</small></td>
-                <td>${workflow.approvers_count} <?php _e("Approvers", "smo-social"); ?></td>
+                <td>${workflow.approvers_count} <?php echo esc_js(__("Approvers", "smo-social")); ?></td>
                 <td>${workflow.required_approvals}</td>
                 <td>
-                    <button class="button button-small smo-edit-workflow" data-id="${workflow.id}"><?php _e("Edit", "smo-social"); ?></button>
-                    <button class="button button-small button-link-delete smo-delete-workflow" data-id="${workflow.id}"><?php _e("Delete", "smo-social"); ?></button>
+                    <button class="button button-small smo-edit-workflow" data-id="${workflow.id}"><?php echo esc_js(__("Edit", "smo-social")); ?></button>
+                    <button class="button button-small button-link-delete smo-delete-workflow" data-id="${workflow.id}"><?php echo esc_js(__("Delete", "smo-social")); ?></button>
                 </td>
             </tr>`;
         });
@@ -475,7 +475,7 @@ jQuery(document).ready(function($) {
             type: 'POST',
             data: {
                 action: 'smo_get_channel_access',
-                nonce: '<?php echo wp_create_nonce("smo_users_nonce"); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce("smo_users_nonce")); ?>'
             },
             success: function(response) {
                 if (response.success && response.data.permissions) {
@@ -489,7 +489,7 @@ jQuery(document).ready(function($) {
     
     // Delete Workflow
     $(document).on('click', '.smo-delete-workflow', function() {
-        if(!confirm('<?php _e("Are you sure?", "smo-social"); ?>')) return;
+        if(!confirm('<?php echo esc_js(__("Are you sure?", "smo-social")); ?>')) return;
         
         const id = $(this).data('id');
         $.ajax({
@@ -498,7 +498,7 @@ jQuery(document).ready(function($) {
             data: {
                 action: 'smo_delete_workflow',
                 id: id,
-                nonce: '<?php echo wp_create_nonce("smo_users_nonce"); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce("smo_users_nonce")); ?>'
             },
             success: function(response) {
                 if (response.success) loadWorkflows();

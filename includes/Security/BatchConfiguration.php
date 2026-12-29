@@ -199,7 +199,7 @@ class SMOBatchConfigurator {
      * Handle form submission
      */
     public static function handle_form_submission() {
-        if (!isset($_POST['smo_batch_nonce']) || !wp_verify_nonce($_POST['smo_batch_nonce'], 'smo_batch_config')) {
+        if (!isset($_POST['smo_batch_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['smo_batch_nonce'])), 'smo_batch_config')) {
             return ['success' => false, 'error' => 'Invalid nonce'];
         }
 
@@ -207,7 +207,7 @@ class SMOBatchConfigurator {
             return ['success' => false, 'error' => 'Insufficient permissions'];
         }
 
-        $config_data = $_POST['config'] ?? [];
+        $config_data = map_deep((array) wp_unslash($_POST['config'] ?? []), 'sanitize_text_field');
         
         if (empty($config_data)) {
             return ['success' => false, 'error' => 'No configuration data provided'];
@@ -363,7 +363,7 @@ function smo_render_batch_config_page() {
         </div>
         
         <div class="smo-batch-form-container">
-            <?php echo SMOBatchConfigurator::generate_config_form(); ?>
+            <?php echo esc_html(SMOBatchConfigurator::generate_config_form()); ?>
         </div>
     </div>
     
@@ -421,7 +421,7 @@ function smo_render_batch_config_page() {
             type: 'POST',
             data: {
                 action: 'smo_validate_batch_config',
-                nonce: '<?php echo wp_create_nonce('smo_batch_validation'); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce('smo_batch_validation')); ?>'
             },
             success: function(response) {
                 if (response.success) {
@@ -462,7 +462,7 @@ function smo_render_batch_config_page() {
             type: 'POST',
             data: {
                 action: 'smo_validate_batch_config',
-                nonce: '<?php echo wp_create_nonce('smo_batch_validation'); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce('smo_batch_validation')); ?>'
             },
             success: function(response) {
                 if (response.success) {
@@ -479,7 +479,7 @@ function smo_render_batch_config_page() {
             type: 'POST',
             data: {
                 action: 'smo_clear_batch_config',
-                nonce: '<?php echo wp_create_nonce('smo_batch_clear'); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce('smo_batch_clear')); ?>'
             },
             success: function(response) {
                 if (response.success) {

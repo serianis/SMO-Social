@@ -641,7 +641,7 @@ class Manager {
             }
         }
         
-        throw new \Exception("AI Provider not available: " . $provider_id);
+        throw new \Exception("AI Provider not available: " . esc_html($provider_id));
     }
 
     // Fallback and utility methods

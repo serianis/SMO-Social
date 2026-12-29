@@ -72,8 +72,8 @@ class CSRFProtection {
             );
         }
         
-        $token = $_POST['smo_csrf_token'];
-        $action = $_POST['smo_csrf_action'];
+        $token = sanitize_text_field(wp_unslash($_POST['smo_csrf_token']));
+        $action = sanitize_text_field(wp_unslash($_POST['smo_csrf_action']));
         
         if (!$this->validate_token($token, $action)) {
             return array(
@@ -154,7 +154,7 @@ class CSRFProtection {
             'event_type' => $event_type,
             'details' => $details,
             'timestamp' => current_time('mysql'),
-            'ip' => $_SERVER['REMOTE_ADDR'] ?? 'unknown'
+            'ip' => sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? 'unknown'))
         );
         
         // Store in database if available

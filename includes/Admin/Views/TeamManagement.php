@@ -164,11 +164,11 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <div class="smo-member-stats">
                         <div class="smo-member-stat">
                             <span class="smo-stat-label"><?php esc_html_e('Posts Scheduled', 'smo-social'); ?></span>
-                            <span class="smo-stat-value"><?php echo $member['scheduled_posts']; ?></span>
+                            <span class="smo-stat-value"><?php echo esc_html($member['scheduled_posts']); ?></span>
                         </div>
                         <div class="smo-member-stat">
                             <span class="smo-stat-label"><?php esc_html_e('Published', 'smo-social'); ?></span>
-                            <span class="smo-stat-value"><?php echo $member['published_posts']; ?></span>
+                            <span class="smo-stat-value"><?php echo esc_html($member['published_posts']); ?></span>
                         </div>
                     </div>
                     
@@ -222,7 +222,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         
                         <div class="smo-assignment-url-tracking">
                             <strong><?php esc_html_e('URL Tracking:', 'smo-social'); ?></strong>
-                            <?php echo $assignment['url_tracking'] ? __('Enabled', 'smo-social') : __('Disabled', 'smo-social'); ?>
+                            <?php echo $assignment['url_tracking'] ? esc_html__('Enabled', 'smo-social') : esc_html__('Disabled', 'smo-social'); ?>
                         </div>
                     </div>
                     
@@ -264,15 +264,20 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($team_members as $member): ?>
+                        <?php
+                    $checkbox_markup = ['input' => array_fill_keys(
+                        ['type', 'class', 'data-user-id', 'data-permission', 'checked'], true
+                    )];
+                    ?>
+                    <?php foreach ($team_members as $member): ?>
                         <tr>
                             <td><?php echo esc_html($member['name']); ?></td>
-                            <td><?php echo $this->get_permission_checkbox($member['id'], 'create_posts'); ?></td>
-                            <td><?php echo $this->get_permission_checkbox($member['id'], 'edit_posts'); ?></td>
-                            <td><?php echo $this->get_permission_checkbox($member['id'], 'delete_posts'); ?></td>
-                            <td><?php echo $this->get_permission_checkbox($member['id'], 'manage_networks'); ?></td>
-                            <td><?php echo $this->get_permission_checkbox($member['id'], 'view_analytics'); ?></td>
-                            <td><?php echo $this->get_permission_checkbox($member['id'], 'team_settings'); ?></td>
+                            <td><?php echo wp_kses($this->get_permission_checkbox($member['id'], 'create_posts'), $checkbox_markup); ?></td>
+                            <td><?php echo wp_kses($this->get_permission_checkbox($member['id'], 'edit_posts'), $checkbox_markup); ?></td>
+                            <td><?php echo wp_kses($this->get_permission_checkbox($member['id'], 'delete_posts'), $checkbox_markup); ?></td>
+                            <td><?php echo wp_kses($this->get_permission_checkbox($member['id'], 'manage_networks'), $checkbox_markup); ?></td>
+                            <td><?php echo wp_kses($this->get_permission_checkbox($member['id'], 'view_analytics'), $checkbox_markup); ?></td>
+                            <td><?php echo wp_kses($this->get_permission_checkbox($member['id'], 'team_settings'), $checkbox_markup); ?></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -303,7 +308,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             </div>
 
             <div class="smo-team-calendar-container">
-                <?php echo $this->render_team_calendar($team_calendar_data); ?>
+                <?php echo wp_kses_post($this->render_team_calendar($team_calendar_data)); ?>
             </div>
         </div>
 
@@ -331,9 +336,9 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         <h3><?php echo esc_html($group['name']); ?></h3>
                         <div class="smo-group-stats">
                             <span class="smo-member-count"><?php printf(/* translators: %d: Member count. */
-                                __('%d members', 'smo-social'), count($group['members'])); ?></span>
+                                esc_html__('%d members', 'smo-social'), count($group['members'])); ?></span>
                             <span class="smo-platform-count"><?php printf(/* translators: %d: Platform count. */
-                                __('%d platforms', 'smo-social'), count($group['platforms'])); ?></span>
+                                esc_html__('%d platforms', 'smo-social'), count($group['platforms'])); ?></span>
                         </div>
                     </div>
                     
@@ -345,7 +350,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     
                     <div class="smo-group-members">
                         <strong><?php esc_html_e('Members:', 'smo-social'); ?></strong>
-                        <?php echo implode(', ', array_column($group['members'], 'name')); ?>
+                        <?php echo implode(', ', esc_html(array_column($group['members'], 'name'))); ?>
                     </div>
                     
                     <div class="smo-group-actions">
@@ -554,7 +559,7 @@ const SMOTeamManagement = {
             name: $('#member_name').val(),
             email: $('#member_email').val(),
             role: $('#member_role').val(),
-            nonce: '<?php echo wp_create_nonce("smo_team_nonce"); ?>'
+            nonce: '<?php echo esc_js(wp_create_nonce("smo_team_nonce")); ?>'
         };
 
         jQuery.post(ajaxurl, formData, function(response) {
@@ -589,7 +594,7 @@ const SMOTeamManagement = {
 
         jQuery.post(ajaxurl, {
             action: 'smo_refresh_team_calendar',
-            nonce: '<?php echo wp_create_nonce("smo_team_nonce"); ?>'
+            nonce: '<?php echo esc_js(wp_create_nonce("smo_team_nonce")); ?>'
         }, function(response) {
             if (response.success) {
                 location.reload();

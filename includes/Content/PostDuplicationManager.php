@@ -315,7 +315,7 @@ class PostDuplicationManager {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to create post template: ' . $wpdb->last_error);
+            throw new \Exception('Failed to create post template: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $wpdb->insert_id;
@@ -503,10 +503,10 @@ class PostDuplicationManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $post_id = intval($_POST['post_id']);
+        $post_id = intval($_POST['post_id'] ?? 0);
         $options = array(
-            'platforms' => array_map('sanitize_text_field', $_POST['platforms'] ?? array()),
-            'title_suffix' => sanitize_text_field($_POST['title_suffix'] ?? ' (Copy)'),
+            'platforms' => array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array())),
+            'title_suffix' => sanitize_text_field(wp_unslash($_POST['title_suffix'] ?? ' (Copy)')),
             'schedule_immediately' => !empty($_POST['schedule_immediately']),
             'time_adjustment_hours' => intval($_POST['time_adjustment_hours'] ?? 24)
         );
@@ -533,14 +533,14 @@ class PostDuplicationManager {
         }
         
         $template_data = array(
-            'name' => sanitize_text_field($_POST['name']),
-            'title_template' => sanitize_text_field($_POST['title_template']),
-            'content_template' => wp_kses_post($_POST['content_template']),
-            'platforms' => array_map('sanitize_text_field', $_POST['platforms'] ?? array()),
-            'default_media' => sanitize_text_field($_POST['default_media'] ?? ''),
-            'tags' => sanitize_text_field($_POST['tags'] ?? ''),
-            'category' => sanitize_text_field($_POST['category'] ?? ''),
-            'variables' => $_POST['variables'] ?? array()
+            'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+            'title_template' => sanitize_text_field(wp_unslash($_POST['title_template'] ?? '')),
+            'content_template' => wp_kses_post(wp_unslash($_POST['content_template'] ?? '')),
+            'platforms' => array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array())),
+            'default_media' => sanitize_text_field(wp_unslash($_POST['default_media'] ?? '')),
+            'tags' => sanitize_text_field(wp_unslash($_POST['tags'] ?? '')),
+            'category' => sanitize_text_field(wp_unslash($_POST['category'] ?? '')),
+            'variables' => map_deep((array) wp_unslash($_POST['variables'] ?? array()), 'sanitize_text_field')
         );
         
         try {
@@ -559,7 +559,7 @@ class PostDuplicationManager {
         }
         
         $filters = array(
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
             'created_by' => intval($_POST['created_by'] ?? 0)
         );
         
@@ -576,8 +576,8 @@ class PostDuplicationManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $template_id = intval($_POST['template_id']);
-        $variables = $_POST['variables'] ?? array();
+        $template_id = intval($_POST['template_id'] ?? 0);
+        $variables = map_deep((array) wp_unslash($_POST['variables'] ?? array()), 'sanitize_text_field');
         
         try {
             $post_data = $this->use_post_template($template_id, $variables);
@@ -596,8 +596,8 @@ class PostDuplicationManager {
         
         $post_ids = array_map('intval', $_POST['post_ids'] ?? array());
         $options = array(
-            'platforms' => array_map('sanitize_text_field', $_POST['platforms'] ?? array()),
-            'title_suffix' => sanitize_text_field($_POST['title_suffix'] ?? ' (Copy)'),
+            'platforms' => array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array())),
+            'title_suffix' => sanitize_text_field(wp_unslash($_POST['title_suffix'] ?? ' (Copy)')),
             'schedule_immediately' => !empty($_POST['schedule_immediately']),
             'time_adjustment_hours' => intval($_POST['time_adjustment_hours'] ?? 24)
         );

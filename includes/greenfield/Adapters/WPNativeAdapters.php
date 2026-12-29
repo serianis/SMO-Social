@@ -92,8 +92,7 @@ class WPFailureAlertAdapter implements FailureAlertInterface {
     }
 
     public function triggerWebhook(string $webhookUrl, array $payload): bool {
-        $scheme = wp_parse_url($webhookUrl, PHP_URL_SCHEME);
-        if (!filter_var($webhookUrl, FILTER_VALIDATE_URL) || !in_array($scheme, ['https', 'http'], true)) {
+        if (!filter_var($webhookUrl, FILTER_VALIDATE_URL) || !preg_match('~^https?://~i', $webhookUrl)) {
             return false;
         }
         $poster = function_exists('wp_safe_remote_post') ? 'wp_safe_remote_post' : (function_exists('wp_remote_post') ? 'wp_remote_post' : null);

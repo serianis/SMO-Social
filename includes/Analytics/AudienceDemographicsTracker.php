@@ -593,12 +593,12 @@ class AudienceDemographicsTracker {
         }
         
         $filters = array(
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
-            'age_range' => sanitize_text_field($_POST['age_range'] ?? ''),
-            'gender' => sanitize_text_field($_POST['gender'] ?? ''),
-            'location_country' => sanitize_text_field($_POST['location_country'] ?? ''),
-            'date_from' => sanitize_text_field($_POST['date_from'] ?? ''),
-            'date_to' => sanitize_text_field($_POST['date_to'] ?? '')
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
+            'age_range' => sanitize_text_field(wp_unslash($_POST['age_range'] ?? '')),
+            'gender' => sanitize_text_field(wp_unslash($_POST['gender'] ?? '')),
+            'location_country' => sanitize_text_field(wp_unslash($_POST['location_country'] ?? '')),
+            'date_from' => sanitize_text_field(wp_unslash($_POST['date_from'] ?? '')),
+            'date_to' => sanitize_text_field(wp_unslash($_POST['date_to'] ?? ''))
         );
         
         $demographics = $this->get_demographics($filters);
@@ -612,7 +612,7 @@ class AudienceDemographicsTracker {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $platform = sanitize_text_field($_POST['platform'] ?? '');
+        $platform = sanitize_text_field(wp_unslash($_POST['platform'] ?? ''));
         
         try {
             if ($platform) {
@@ -636,10 +636,10 @@ class AudienceDemographicsTracker {
         }
         
         $filters = array(
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
-            'metric' => sanitize_text_field($_POST['metric'] ?? ''),
-            'date_from' => sanitize_text_field($_POST['date_from'] ?? ''),
-            'date_to' => sanitize_text_field($_POST['date_to'] ?? '')
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
+            'metric' => sanitize_text_field(wp_unslash($_POST['metric'] ?? '')),
+            'date_from' => sanitize_text_field(wp_unslash($_POST['date_from'] ?? '')),
+            'date_to' => sanitize_text_field(wp_unslash($_POST['date_to'] ?? ''))
         );
         
         $trends = $this->get_demographic_trends($filters);
@@ -654,9 +654,9 @@ class AudienceDemographicsTracker {
         }
         
         $filters = array(
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
-            'date_from' => sanitize_text_field($_POST['date_from'] ?? ''),
-            'date_to' => sanitize_text_field($_POST['date_to'] ?? '')
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
+            'date_from' => sanitize_text_field(wp_unslash($_POST['date_from'] ?? '')),
+            'date_to' => sanitize_text_field(wp_unslash($_POST['date_to'] ?? ''))
         );
         
         $insights = $this->get_demographic_insights($filters);
@@ -671,12 +671,12 @@ class AudienceDemographicsTracker {
         }
         
         $filters = array(
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
-            'date_from' => sanitize_text_field($_POST['date_from'] ?? ''),
-            'date_to' => sanitize_text_field($_POST['date_to'] ?? '')
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
+            'date_from' => sanitize_text_field(wp_unslash($_POST['date_from'] ?? '')),
+            'date_to' => sanitize_text_field(wp_unslash($_POST['date_to'] ?? ''))
         );
         
-        $format = sanitize_text_field($_POST['format'] ?? 'csv');
+        $format = sanitize_text_field(wp_unslash($_POST['format'] ?? 'csv'));
         
         try {
             $export_data = $this->export_demographics($filters, $format);

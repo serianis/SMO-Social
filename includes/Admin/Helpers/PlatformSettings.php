@@ -62,7 +62,7 @@ class PlatformSettings {
                                    class="regular-text" 
                                    required>
                             <p class="description">
-                                <?php echo self::get_client_id_help_text($platform_slug); ?>
+                                <?php echo wp_kses_post(self::get_client_id_help_text($platform_slug)); ?>
                             </p>
                         </td>
                     </tr>
@@ -106,7 +106,7 @@ class PlatformSettings {
                 
                 <div class="smo-setup-instructions">
                     <h4><?php esc_html_e('Setup Instructions', 'smo-social'); ?></h4>
-                    <?php echo self::get_setup_instructions($platform_slug); ?>
+                    <?php echo wp_kses_post(self::get_setup_instructions($platform_slug)); ?>
                 </div>
                 
                 <p class="submit">

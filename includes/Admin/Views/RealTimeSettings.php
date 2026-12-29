@@ -131,17 +131,17 @@ $statistics = $real_time_manager ? $real_time_manager->get_statistics() : null;
             <tr>
                 <td><?php esc_html_e('Data Manager', 'smo-social'); ?></td>
                 <td>
-                    <div><?php esc_html_e('Total Messages', 'smo-social'); ?>: <?php echo $statistics['data_manager']['total_messages']; ?></div>
-                    <div><?php esc_html_e('Total Channels', 'smo-social'); ?>: <?php echo $statistics['data_manager']['total_channels']; ?></div>
-                    <div><?php esc_html_e('Total Subscribers', 'smo-social'); ?>: <?php echo $statistics['data_manager']['total_subscribers']; ?></div>
+                    <div><?php esc_html_e('Total Messages', 'smo-social'); ?>: <?php echo esc_html($statistics['data_manager']['total_messages']); ?></div>
+                    <div><?php esc_html_e('Total Channels', 'smo-social'); ?>: <?php echo esc_html($statistics['data_manager']['total_channels']); ?></div>
+                    <div><?php esc_html_e('Total Subscribers', 'smo-social'); ?>: <?php echo esc_html($statistics['data_manager']['total_subscribers']); ?></div>
                 </td>
             </tr>
             <tr>
                 <td><?php esc_html_e('Polling Manager', 'smo-social'); ?></td>
                 <td>
-                    <div><?php esc_html_e('Total Sessions', 'smo-social'); ?>: <?php echo $statistics['polling_manager']['total_sessions']; ?></div>
-                    <div><?php esc_html_e('Active Sessions', 'smo-social'); ?>: <?php echo $statistics['polling_manager']['active_sessions']; ?></div>
-                    <div><?php esc_html_e('Total Requests', 'smo-social'); ?>: <?php echo $statistics['polling_manager']['total_requests']; ?></div>
+                    <div><?php esc_html_e('Total Sessions', 'smo-social'); ?>: <?php echo esc_html($statistics['polling_manager']['total_sessions']); ?></div>
+                    <div><?php esc_html_e('Active Sessions', 'smo-social'); ?>: <?php echo esc_html($statistics['polling_manager']['active_sessions']); ?></div>
+                    <div><?php esc_html_e('Total Requests', 'smo-social'); ?>: <?php echo esc_html($statistics['polling_manager']['total_requests']); ?></div>
                 </td>
             </tr>
         </table>

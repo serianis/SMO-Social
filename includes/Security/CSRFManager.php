@@ -173,7 +173,7 @@ class CSRFManager
         
         foreach ($ip_keys as $key) {
             if (isset($_SERVER[$key]) && !empty($_SERVER[$key])) {
-                $ips = explode(',', $_SERVER[$key]);
+                $ips = explode(',', sanitize_text_field(wp_unslash($_SERVER[$key])));
                 $ip = trim($ips[0]);
                 if (filter_var($ip, FILTER_VALIDATE_IP)) {
                     return $ip;
@@ -181,7 +181,7 @@ class CSRFManager
             }
         }
         
-        return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        return sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
     }
     
     /**
@@ -191,7 +191,7 @@ class CSRFManager
      */
     private static function getUserAgent(): string
     {
-        return $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+        return sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? 'unknown'));
     }
     
     /**
@@ -314,8 +314,8 @@ class CSRFManager
             ];
         }
         
-        $token = $_POST['smo_csrf_token'];
-        $token_action = $_POST['smo_csrf_action'];
+        $token = sanitize_text_field(wp_unslash($_POST['smo_csrf_token']));
+        $token_action = sanitize_text_field(wp_unslash($_POST['smo_csrf_action']));
         
         // Verify action matches
         if ($token_action !== $action) {

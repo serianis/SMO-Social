@@ -26,16 +26,15 @@ class PerformanceMonitoringDashboard {
      * Display the performance monitoring dashboard
      */
     public static function display_dashboard() {
-        echo self::get_dashboard_html();
+        self::render_dashboard_html();
     }
     
     /**
      * Get dashboard HTML
      */
-    private static function get_dashboard_html() {
+    private static function render_dashboard_html() {
         $performance_data = self::collect_performance_data();
         
-        ob_start();
         ?>
         <!DOCTYPE html>
         <html>
@@ -118,95 +117,95 @@ class PerformanceMonitoringDashboard {
             <div class="dashboard-container">
                 <div class="dashboard-header">
                     <h1>SMO Social Performance Dashboard</h1>
-                    <p>Last updated: <?php echo gmdate('Y-m-d H:i:s'); ?></p>
+                    <p>Last updated: <?php echo esc_html(gmdate('Y-m-d H:i:s')); ?></p>
                 </div>
                 
                 <div class="dashboard-grid">
                     <!-- Database Performance -->
                     <div class="metric-card">
                         <div class="metric-title">Database Performance</div>
-                        <div class="metric-value"><?php echo $performance_data['database']['avg_query_time']; ?>ms</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['database']['avg_query_time']); ?>ms</div>
                         <div class="metric-subtitle">Average Query Response Time</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['database']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Optimizations: <?php echo ucfirst($performance_data['database']['status']); ?></span>
+                            <span>Optimizations: <?php echo esc_html(ucfirst($performance_data['database']['status'])); ?></span>
                         </div>
                     </div>
                     
                     <!-- AI Performance -->
                     <div class="metric-card">
                         <div class="metric-title">AI Processing Performance</div>
-                        <div class="metric-value"><?php echo $performance_data['ai']['avg_processing_time']; ?>ms</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['ai']['avg_processing_time']); ?>ms</div>
                         <div class="metric-subtitle">Average Processing Time</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['ai']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Parallel Processing: <?php echo ucfirst($performance_data['ai']['status']); ?></span>
+                            <span>Parallel Processing: <?php echo esc_html(ucfirst($performance_data['ai']['status'])); ?></span>
                         </div>
                     </div>
                     
                     <!-- Platform Performance -->
                     <div class="metric-card">
                         <div class="metric-title">Platform Performance</div>
-                        <div class="metric-value"><?php echo $performance_data['platforms']['avg_response_time']; ?>ms</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['platforms']['avg_response_time']); ?>ms</div>
                         <div class="metric-subtitle">Average Response Time</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['platforms']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Batch Processing: <?php echo ucfirst($performance_data['platforms']['status']); ?></span>
+                            <span>Batch Processing: <?php echo esc_html(ucfirst($performance_data['platforms']['status'])); ?></span>
                         </div>
                     </div>
                     
                     <!-- Cache Performance -->
                     <div class="metric-card">
                         <div class="metric-title">Cache Performance</div>
-                        <div class="metric-value"><?php echo $performance_data['cache']['hit_rate']; ?>%</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['cache']['hit_rate']); ?>%</div>
                         <div class="metric-subtitle">Cache Hit Rate</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['cache']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Cache Optimization: <?php echo ucfirst($performance_data['cache']['status']); ?></span>
+                            <span>Cache Optimization: <?php echo esc_html(ucfirst($performance_data['cache']['status'])); ?></span>
                         </div>
                     </div>
 
                     <!-- Lazy Loading Performance -->
                     <div class="metric-card">
                         <div class="metric-title">Lazy Loading Performance</div>
-                        <div class="metric-value"><?php echo $performance_data['lazy_loading']['avg_load_time']; ?>ms</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['lazy_loading']['avg_load_time']); ?>ms</div>
                         <div class="metric-subtitle">Average Load Time</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['lazy_loading']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Lazy Loading: <?php echo ucfirst($performance_data['lazy_loading']['status']); ?></span>
+                            <span>Lazy Loading: <?php echo esc_html(ucfirst($performance_data['lazy_loading']['status'])); ?></span>
                         </div>
                     </div>
 
                     <!-- Media Processing Performance -->
                     <div class="metric-card">
                         <div class="metric-title">Media Processing</div>
-                        <div class="metric-value"><?php echo $performance_data['media']['compression_ratio']; ?>%</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['media']['compression_ratio']); ?>%</div>
                         <div class="metric-subtitle">Avg Compression Ratio</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['media']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Media Optimization: <?php echo ucfirst($performance_data['media']['status']); ?></span>
+                            <span>Media Optimization: <?php echo esc_html(ucfirst($performance_data['media']['status'])); ?></span>
                         </div>
                     </div>
                     
                     <!-- System Health -->
                     <div class="metric-card">
                         <div class="metric-title">System Health</div>
-                        <div class="metric-value"><?php echo $performance_data['system']['memory_usage']; ?>MB</div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['system']['memory_usage']); ?>MB</div>
                         <div class="metric-subtitle">Memory Usage</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['system']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Overall Status: <?php echo ucfirst($performance_data['system']['status']); ?></span>
+                            <span>Overall Status: <?php echo esc_html(ucfirst($performance_data['system']['status'])); ?></span>
                         </div>
                     </div>
                     
                     <!-- Optimization Summary -->
                     <div class="metric-card">
                         <div class="metric-title">Optimization Summary</div>
-                        <div class="metric-value"><?php echo $performance_data['summary']['optimizations_enabled']; ?></div>
+                        <div class="metric-value"><?php echo esc_html($performance_data['summary']['optimizations_enabled']); ?></div>
                         <div class="metric-subtitle">Active Optimizations</div>
                         <div class="optimization-status">
                             <span class="status-indicator <?php echo $performance_data['summary']['status'] === 'good' ? 'active' : 'inactive'; ?>"></span>
-                            <span>Implementation: <?php echo ucfirst($performance_data['summary']['status']); ?></span>
+                            <span>Implementation: <?php echo esc_html(ucfirst($performance_data['summary']['status'])); ?></span>
                         </div>
                     </div>
                 </div>
@@ -240,7 +239,6 @@ class PerformanceMonitoringDashboard {
         </html>
         <?php
         
-        return ob_get_clean();
     }
     
     /**
@@ -629,7 +627,7 @@ class PerformanceMonitoringDashboard {
 }
 
 // Handle direct access to the monitoring dashboard
-if (basename(__FILE__) == basename($_SERVER['PHP_SELF'])) {
+if (basename(__FILE__) == basename(sanitize_text_field(wp_unslash($_SERVER['PHP_SELF'] ?? '')))) {
     // Check if WordPress is loaded
     if (!defined('ABSPATH')) {
         die('This script must be run within WordPress environment.');

@@ -662,7 +662,7 @@ class WebSocketServerManager {
      */
     public function get_client_js() {
         $protocol = $this->config['ssl'] ? 'wss' : 'ws';
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $host = sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'] ?? 'localhost'));
         $port = $this->config['port'];
 
         return "

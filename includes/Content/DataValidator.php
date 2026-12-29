@@ -93,7 +93,7 @@ class DataValidator {
         
         // Ensure name is not empty
         if (empty($data['name'])) {
-            throw new \InvalidArgumentException(__('Category name is required', 'smo-social'));
+            throw new \InvalidArgumentException(esc_html__('Category name is required', 'smo-social'));
         }
 
         $data['description'] = sanitize_textarea_field($data['description']);
@@ -131,7 +131,7 @@ class DataValidator {
 
         $data['post_id'] = absint($data['post_id']);
         if (empty($data['post_id'])) {
-            throw new \InvalidArgumentException(__('Post ID is required', 'smo-social'));
+            throw new \InvalidArgumentException(esc_html__('Post ID is required', 'smo-social'));
         }
 
         $data['content'] = sanitize_textarea_field($data['content']);

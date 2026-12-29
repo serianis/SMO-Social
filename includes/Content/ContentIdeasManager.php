@@ -77,7 +77,7 @@ class ContentIdeasManager {
         
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
-            throw new \Exception('Failed to add content idea: ' . $wpdb->last_error);
+            throw new \Exception('Failed to add content idea: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $wpdb->insert_id;
@@ -322,7 +322,7 @@ class ContentIdeasManager {
         
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
-            throw new \Exception('Failed to update content idea: ' . $wpdb->last_error);
+            throw new \Exception('Failed to update content idea: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $result;
@@ -342,7 +342,7 @@ class ContentIdeasManager {
         
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
-            throw new \Exception('Failed to delete content idea: ' . $wpdb->last_error);
+            throw new \Exception('Failed to delete content idea: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $result;
@@ -386,7 +386,7 @@ class ContentIdeasManager {
         
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
-            throw new \Exception('Failed to create post from idea: ' . $wpdb->last_error);
+            throw new \Exception('Failed to create post from idea: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         $post_id = $wpdb->insert_id;
@@ -429,7 +429,7 @@ class ContentIdeasManager {
         
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
-            throw new \Exception('Failed to duplicate content idea: ' . $wpdb->last_error);
+            throw new \Exception('Failed to duplicate content idea: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $wpdb->insert_id;
@@ -539,13 +539,13 @@ class ContentIdeasManager {
         }
         
         $data = array(
-            'title' => sanitize_text_field($_POST['title']),
-            'description' => wp_kses_post($_POST['description']),
-            'content_type' => sanitize_text_field($_POST['content_type']),
-            'target_platforms' => array_map('sanitize_text_field', $_POST['target_platforms'] ?? array()),
-            'tags' => array_map('sanitize_text_field', $_POST['tags'] ?? array()),
-            'category' => sanitize_text_field($_POST['category']),
-            'priority' => sanitize_text_field($_POST['priority']),
+            'title' => sanitize_text_field(wp_unslash($_POST['title'] ?? '')),
+            'description' => wp_kses_post(wp_unslash($_POST['description'] ?? '')),
+            'content_type' => sanitize_text_field(wp_unslash($_POST['content_type'] ?? '')),
+            'target_platforms' => array_map('sanitize_text_field', wp_unslash($_POST['target_platforms'] ?? array())),
+            'tags' => array_map('sanitize_text_field', wp_unslash($_POST['tags'] ?? array())),
+            'category' => sanitize_text_field(wp_unslash($_POST['category'] ?? '')),
+            'priority' => sanitize_text_field(wp_unslash($_POST['priority'] ?? '')),
             'status' => 'idea'
         );
         
@@ -571,7 +571,7 @@ class ContentIdeasManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $idea_id = intval($_POST['idea_id']);
+        $idea_id = intval($_POST['idea_id'] ?? 0);
         $data = $_POST;
         unset($data['action'], $data['nonce'], $data['idea_id']);
         
@@ -597,7 +597,7 @@ class ContentIdeasManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $idea_id = intval($_POST['idea_id']);
+        $idea_id = intval($_POST['idea_id'] ?? 0);
         
         try {
             $this->delete_content_idea($idea_id);
@@ -622,11 +622,11 @@ class ContentIdeasManager {
         }
         
         $filters = array(
-            'status' => sanitize_text_field($_POST['status'] ?? ''),
-            'category' => sanitize_text_field($_POST['category'] ?? ''),
-            'priority' => sanitize_text_field($_POST['priority'] ?? ''),
-            'content_type' => sanitize_text_field($_POST['content_type'] ?? ''),
-            'search' => sanitize_text_field($_POST['search'] ?? ''),
+            'status' => sanitize_text_field(wp_unslash($_POST['status'] ?? '')),
+            'category' => sanitize_text_field(wp_unslash($_POST['category'] ?? '')),
+            'priority' => sanitize_text_field(wp_unslash($_POST['priority'] ?? '')),
+            'content_type' => sanitize_text_field(wp_unslash($_POST['content_type'] ?? '')),
+            'search' => sanitize_text_field(wp_unslash($_POST['search'] ?? '')),
             'limit' => intval($_POST['limit'] ?? 20),
             'offset' => intval($_POST['offset'] ?? 0)
         );
@@ -649,9 +649,9 @@ class ContentIdeasManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $idea_id = intval($_POST['idea_id']);
+        $idea_id = intval($_POST['idea_id'] ?? 0);
         $post_data = array(
-            'scheduled_time' => sanitize_text_field($_POST['scheduled_time'] ?? '')
+            'scheduled_time' => sanitize_text_field(wp_unslash($_POST['scheduled_time'] ?? ''))
         );
         
         try {
@@ -676,7 +676,7 @@ class ContentIdeasManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $idea_id = intval($_POST['idea_id']);
+        $idea_id = intval($_POST['idea_id'] ?? 0);
         
         try {
             $new_idea_id = $this->duplicate_idea($idea_id);
@@ -700,8 +700,8 @@ class ContentIdeasManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $idea_ids = array_map('intval', $_POST['idea_ids']);
-        $action = sanitize_text_field($_POST['bulk_action']);
+        $idea_ids = array_map('intval', (array) ($_POST['idea_ids'] ?? []));
+        $action = sanitize_text_field(wp_unslash($_POST['bulk_action'] ?? ''));
         $updated_count = 0;
         
         try {
@@ -714,7 +714,7 @@ class ContentIdeasManager {
                     break;
                     
                 case 'status':
-                    $new_status = sanitize_text_field($_POST['new_status']);
+                    $new_status = sanitize_text_field(wp_unslash($_POST['new_status'] ?? ''));
                     foreach ($idea_ids as $idea_id) {
                         $this->update_content_idea($idea_id, array('status' => $new_status));
                         $updated_count++;
@@ -722,7 +722,7 @@ class ContentIdeasManager {
                     break;
                     
                 case 'priority':
-                    $new_priority = sanitize_text_field($_POST['new_priority']);
+                    $new_priority = sanitize_text_field(wp_unslash($_POST['new_priority'] ?? ''));
                     foreach ($idea_ids as $idea_id) {
                         $this->update_content_idea($idea_id, array('priority' => $new_priority));
                         $updated_count++;

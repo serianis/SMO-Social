@@ -67,7 +67,7 @@ class HashtagOptimizer {
         }
         
         if (isset($result['error'])) {
-            throw new \Exception($result['error']);
+            throw new \Exception(esc_html($result['error']));
         }
         
         return [];

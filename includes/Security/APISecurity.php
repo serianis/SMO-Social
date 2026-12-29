@@ -186,7 +186,7 @@ class APISecurity {
     public function log_api_request($request_data) {
         $log_data = array(
             'ip' => $this->get_client_ip(),
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? '',
+            'user_agent' => sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? '')),
             'endpoint' => $request_data['endpoint'] ?? '',
             'method' => $request_data['method'] ?? '',
             'response_code' => $request_data['response_code'] ?? 200,
@@ -228,7 +228,7 @@ class APISecurity {
     private function get_server_var($key) {
         $_SERVER = $_SERVER ?? array();
         
-        return isset($_SERVER[$key]) ? $_SERVER[$key] : null;
+        return isset($_SERVER[$key]) ? sanitize_text_field(wp_unslash($_SERVER[$key])) : null;
     }
     
     public function add_ip_to_whitelist($ip) {

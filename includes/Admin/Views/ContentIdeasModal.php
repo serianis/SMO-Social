@@ -277,7 +277,7 @@ class ContentIdeasModal {
             
             // Add new idea
             $('#smo-add-new-idea').on('click', function() {
-                $('#smo-form-title').text('<?php _e("Add New Idea", "smo-social"); ?>');
+                $('#smo-form-title').text('<?php echo esc_js(__("Add New Idea", "smo-social")); ?>');
                 $('#smo-idea-form')[0].reset();
                 $('#smo-idea-id').val('');
                 $('#smo-modal-idea-form').show();
@@ -305,11 +305,11 @@ class ContentIdeasModal {
             });
             
             function loadIdeas() {
-                $('#smo-ideas-container').html('<div class="smo-loading-indicator"><div class="smo-spinner"></div><p><?php _e("Loading content ideas...", "smo-social"); ?></p></div>');
+                $('#smo-ideas-container').html('<div class="smo-loading-indicator"><div class="smo-spinner"></div><p><?php echo esc_js(__("Loading content ideas...", "smo-social")); ?></p></div>');
                 
                 $.post(ajaxurl, {
                     action: 'smo_get_content_ideas_modal',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     page: currentPage,
                     status: $('#smo-filter-status').val(),
                     priority: $('#smo-filter-priority').val(),
@@ -320,14 +320,14 @@ class ContentIdeasModal {
                         renderIdeas(response.data.ideas);
                         renderPagination(response.data.pagination);
                     } else {
-                        $('#smo-ideas-container').html('<p><?php _e("Error loading ideas", "smo-social"); ?></p>');
+                        $('#smo-ideas-container').html('<p><?php echo esc_js(__("Error loading ideas", "smo-social")); ?></p>');
                     }
                 });
             }
             
             function renderIdeas(ideas) {
                 if (!ideas || ideas.length === 0) {
-                    $('#smo-ideas-container').html('<p><?php _e("No ideas found", "smo-social"); ?></p>');
+                    $('#smo-ideas-container').html('<p><?php echo esc_js(__("No ideas found", "smo-social")); ?></p>');
                     return;
                 }
                 
@@ -348,15 +348,15 @@ class ContentIdeasModal {
                         <div class="smo-idea-header">
                             <h4 class="smo-idea-title">${escapeHtml(idea.title)}</h4>
                             <div class="smo-idea-actions">
-                                <button type="button" class="button button-small smo-edit-idea" data-id="${idea.id}"><?php _e("Edit", "smo-social"); ?></button>
-                                <button type="button" class="button button-small smo-delete-idea" data-id="${idea.id}"><?php _e("Delete", "smo-social"); ?></button>
+                                <button type="button" class="button button-small smo-edit-idea" data-id="${idea.id}"><?php echo esc_js(__("Edit", "smo-social")); ?></button>
+                                <button type="button" class="button button-small smo-delete-idea" data-id="${idea.id}"><?php echo esc_js(__("Delete", "smo-social")); ?></button>
                             </div>
                         </div>
                         <div class="smo-idea-meta">
-                            <span class="smo-status-${idea.status}"><?php _e("Status:", "smo-social"); ?> ${idea.status}</span>
-                            <span class="smo-priority-${idea.priority}"><?php _e("Priority:", "smo-social"); ?> ${idea.priority}</span>
-                            <span><?php _e("Type:", "smo-social"); ?> ${idea.content_type}</span>
-                            <span><?php _e("Created:", "smo-social"); ?> ${formatDate(idea.created_at)}</span>
+                            <span class="smo-status-${idea.status}"><?php echo esc_js(__("Status:", "smo-social")); ?> ${idea.status}</span>
+                            <span class="smo-priority-${idea.priority}"><?php echo esc_js(__("Priority:", "smo-social")); ?> ${idea.priority}</span>
+                            <span><?php echo esc_js(__("Type:", "smo-social")); ?> ${idea.content_type}</span>
+                            <span><?php echo esc_js(__("Created:", "smo-social")); ?> ${formatDate(idea.created_at)}</span>
                         </div>
                         <div class="smo-idea-description">${escapeHtml(idea.description)}</div>
                         <div class="smo-idea-platforms">
@@ -382,12 +382,12 @@ class ContentIdeasModal {
                 // Find idea data from current view or make AJAX call
                 $.post(ajaxurl, {
                     action: 'smo_get_content_idea',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     id: id
                 }, function(response) {
                     if (response.success) {
                         const idea = response.data;
-                        $('#smo-form-title').text('<?php _e("Edit Idea", "smo-social"); ?>');
+                        $('#smo-form-title').text('<?php echo esc_js(__("Edit Idea", "smo-social")); ?>');
                         $('#smo-idea-id').val(idea.id);
                         $('#smo-idea-title').val(idea.title);
                         $('#smo-idea-description').val(idea.description);
@@ -429,13 +429,13 @@ class ContentIdeasModal {
                 
                 $.post(ajaxurl, {
                     action: action,
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     data: formData
                 }, function(response) {
                     if (response.success) {
                         $('#smo-modal-idea-form').hide();
                         loadIdeas();
-                        showNotification('<?php _e("Idea saved successfully", "smo-social"); ?>', 'success');
+                        showNotification('<?php echo esc_js(__("Idea saved successfully", "smo-social")); ?>', 'success');
                     } else {
                         showNotification(response.data, 'error');
                     }
@@ -443,18 +443,18 @@ class ContentIdeasModal {
             }
             
             function deleteIdea(id) {
-                if (!confirm('<?php _e("Are you sure you want to delete this idea?", "smo-social"); ?>')) {
+                if (!confirm('<?php echo esc_js(__("Are you sure you want to delete this idea?", "smo-social")); ?>')) {
                     return;
                 }
                 
                 $.post(ajaxurl, {
                     action: 'smo_delete_content_idea',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     id: id
                 }, function(response) {
                     if (response.success) {
                         loadIdeas();
-                        showNotification('<?php _e("Idea deleted successfully", "smo-social"); ?>', 'success');
+                        showNotification('<?php echo esc_js(__("Idea deleted successfully", "smo-social")); ?>', 'success');
                     } else {
                         showNotification(response.data, 'error');
                     }
@@ -502,10 +502,10 @@ class ContentIdeasModal {
         
         // Build filters
         $filters = array(
-            'status' => sanitize_text_field($_POST['status'] ?? ''),
-            'priority' => sanitize_text_field($_POST['priority'] ?? ''),
-            'content_type' => sanitize_text_field($_POST['type'] ?? ''),
-            'search' => sanitize_text_field($_POST['search'] ?? ''),
+            'status' => sanitize_text_field(wp_unslash($_POST['status'] ?? '')),
+            'priority' => sanitize_text_field(wp_unslash($_POST['priority'] ?? '')),
+            'content_type' => sanitize_text_field(wp_unslash($_POST['type'] ?? '')),
+            'search' => sanitize_text_field(wp_unslash($_POST['search'] ?? '')),
             'limit' => $per_page,
             'offset' => $offset
         );
@@ -555,7 +555,7 @@ class ContentIdeasModal {
      */
     public function ajax_create_idea() {
         // Enhanced CSRF validation
-        if (!\SMO_Social\Security\CSRFManager::validateToken($_POST['csrf_token'] ?? '', 'content_idea_create')) {
+        if (!\SMO_Social\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_create')) {
             wp_send_json_error('Security validation failed', 403);
         }
         
@@ -569,14 +569,14 @@ class ContentIdeasModal {
         }
         
         $data = array(
-            'title' => sanitize_text_field($_POST['data']['title'] ?? ''),
-            'description' => sanitize_textarea_field($_POST['data']['description'] ?? ''),
-            'content_type' => sanitize_text_field($_POST['data']['content_type'] ?? ''),
-            'priority' => sanitize_text_field($_POST['data']['priority'] ?? ''),
-            'status' => sanitize_text_field($_POST['data']['status'] ?? ''),
-            'target_platforms' => array_map('sanitize_text_field', $_POST['data']['target_platforms'] ?? array()),
-            'tags' => sanitize_text_field($_POST['data']['tags'] ?? ''),
-            'scheduled_date' => sanitize_text_field($_POST['data']['scheduled_date'] ?? '')
+            'title' => sanitize_text_field(wp_unslash($_POST['data']['title'] ?? '')),
+            'description' => sanitize_textarea_field(wp_unslash($_POST['data']['description'] ?? '')),
+            'content_type' => sanitize_text_field(wp_unslash($_POST['data']['content_type'] ?? '')),
+            'priority' => sanitize_text_field(wp_unslash($_POST['data']['priority'] ?? '')),
+            'status' => sanitize_text_field(wp_unslash($_POST['data']['status'] ?? '')),
+            'target_platforms' => array_map('sanitize_text_field', wp_unslash($_POST['data']['target_platforms'] ?? array())),
+            'tags' => sanitize_text_field(wp_unslash($_POST['data']['tags'] ?? '')),
+            'scheduled_date' => sanitize_text_field(wp_unslash($_POST['data']['scheduled_date'] ?? ''))
         );
         
         try {
@@ -600,7 +600,7 @@ class ContentIdeasModal {
      */
     public function ajax_update_idea() {
         // Enhanced CSRF validation
-        if (!\SMO_Social\Security\CSRFManager::validateToken($_POST['csrf_token'] ?? '', 'content_idea_update')) {
+        if (!\SMO_Social\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_update')) {
             wp_send_json_error('Security validation failed', 403);
         }
         
@@ -619,14 +619,14 @@ class ContentIdeasModal {
         }
         
         $data = array(
-            'title' => sanitize_text_field($_POST['data']['title'] ?? ''),
-            'description' => sanitize_textarea_field($_POST['data']['description'] ?? ''),
-            'content_type' => sanitize_text_field($_POST['data']['content_type'] ?? ''),
-            'priority' => sanitize_text_field($_POST['data']['priority'] ?? ''),
-            'status' => sanitize_text_field($_POST['data']['status'] ?? ''),
-            'target_platforms' => array_map('sanitize_text_field', $_POST['data']['target_platforms'] ?? array()),
-            'tags' => sanitize_text_field($_POST['data']['tags'] ?? ''),
-            'scheduled_date' => sanitize_text_field($_POST['data']['scheduled_date'] ?? '')
+            'title' => sanitize_text_field(wp_unslash($_POST['data']['title'] ?? '')),
+            'description' => sanitize_textarea_field(wp_unslash($_POST['data']['description'] ?? '')),
+            'content_type' => sanitize_text_field(wp_unslash($_POST['data']['content_type'] ?? '')),
+            'priority' => sanitize_text_field(wp_unslash($_POST['data']['priority'] ?? '')),
+            'status' => sanitize_text_field(wp_unslash($_POST['data']['status'] ?? '')),
+            'target_platforms' => array_map('sanitize_text_field', wp_unslash($_POST['data']['target_platforms'] ?? array())),
+            'tags' => sanitize_text_field(wp_unslash($_POST['data']['tags'] ?? '')),
+            'scheduled_date' => sanitize_text_field(wp_unslash($_POST['data']['scheduled_date'] ?? ''))
         );
         
         try {
@@ -647,7 +647,7 @@ class ContentIdeasModal {
      */
     public function ajax_delete_idea() {
         // Enhanced CSRF validation
-        if (!\SMO_Social\Security\CSRFManager::validateToken($_POST['csrf_token'] ?? '', 'content_idea_delete')) {
+        if (!\SMO_Social\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_delete')) {
             wp_send_json_error('Security validation failed', 403);
         }
         
@@ -678,7 +678,7 @@ class ContentIdeasModal {
      */
     public function ajax_bulk_action() {
         // Enhanced CSRF validation
-        if (!\SMO_Social\Security\CSRFManager::validateToken($_POST['csrf_token'] ?? '', 'content_idea_bulk')) {
+        if (!\SMO_Social\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_bulk')) {
             wp_send_json_error('Security validation failed', 403);
         }
         
@@ -686,7 +686,7 @@ class ContentIdeasModal {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
-        $action = sanitize_text_field($_POST['action'] ?? '');
+        $action = sanitize_text_field(wp_unslash($_POST['action'] ?? ''));
         if (empty($action)) {
             wp_send_json_error(__('No action specified', 'smo-social'));
         }
@@ -708,7 +708,7 @@ class ContentIdeasModal {
                     break;
                     
                 case 'change_status':
-                    $status = sanitize_text_field($_POST['value'] ?? '');
+                    $status = sanitize_text_field(wp_unslash($_POST['value'] ?? ''));
                     if (empty($status)) {
                         wp_send_json_error(__('No status value provided', 'smo-social'));
                     }
@@ -718,7 +718,7 @@ class ContentIdeasModal {
                     break;
                     
                 case 'change_priority':
-                    $priority = sanitize_text_field($_POST['value'] ?? '');
+                    $priority = sanitize_text_field(wp_unslash($_POST['value'] ?? ''));
                     if (empty($priority)) {
                         wp_send_json_error(__('No priority value provided', 'smo-social'));
                     }

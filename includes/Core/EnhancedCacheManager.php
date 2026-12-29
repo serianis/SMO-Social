@@ -211,7 +211,7 @@ class EnhancedCacheManager
         $file_key = $this->getFileKey($cache_key);
         if (file_exists($file_key)) {
             wp_delete_file($file_key);
-            if (!file_exists($file_key)) {
+            if (file_exists($file_key)) {
                 $success = false;
             }
         }

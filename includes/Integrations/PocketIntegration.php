@@ -123,7 +123,7 @@ class PocketIntegration extends BaseIntegration {
         ]);
         
         if (is_wp_error($response)) {
-            throw new \Exception($response->get_error_message());
+            throw new \Exception(esc_html($response->get_error_message()));
         }
         
         $status_code = wp_remote_retrieve_response_code($response);
@@ -133,7 +133,7 @@ class PocketIntegration extends BaseIntegration {
         if ($status_code >= 400) {
             $error_message = SafeArray::get_string($result, 'error', 'API request failed');
             \SMO_Social\Core\Logger::error('SMO Pocket: API error ' . $status_code . ': ' . $error_message);
-            throw new \Exception($error_message);
+            throw new \Exception(esc_html($error_message));
         }
         
         return $result;
@@ -146,7 +146,7 @@ class PocketIntegration extends BaseIntegration {
             case 'search':
                 return $this->search_items($params['query'] ?? '');
             default:
-                throw new \Exception(__('Invalid action', 'smo-social'));
+                throw new \Exception(esc_html__('Invalid action', 'smo-social'));
         }
     }
     

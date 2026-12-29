@@ -665,7 +665,7 @@ class Dashboard {
             return true; // Skip rate limiting if no cache available
         }
         
-        $identifier = md5($_SERVER['REMOTE_ADDR'] ?? '' . $action);
+        $identifier = md5(sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? '' . $action)));
         $current_time = time();
         $window_start = $current_time - $window_seconds;
         

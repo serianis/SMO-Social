@@ -493,7 +493,7 @@ class ActionScheduler {
     private function send_admin_notification($message, $type = 'info') {
         // Add to WordPress admin notices
         add_action('admin_notices', function() use ($message, $type) {
-            echo '<div class="notice notice-' . $type . ' is-dismissible">';
+            echo '<div class="notice notice-' . esc_html($type) . ' is-dismissible">';
             echo '<p>' . esc_html($message) . '</p>';
             echo '</div>';
         });

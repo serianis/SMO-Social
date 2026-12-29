@@ -699,12 +699,12 @@ class MediaLibraryManager
 
         try {
             $filters = array(
-                'search' => sanitize_text_field($_POST['search'] ?? ''),
-                'date_range' => sanitize_text_field($_POST['date_range'] ?? ''),
-                'file_types' => array_map('sanitize_text_field', $_POST['file_types'] ?? array()),
-                'file_size' => sanitize_text_field($_POST['file_size'] ?? ''),
-                'dimensions' => array_map('sanitize_text_field', $_POST['dimensions'] ?? array()),
-                'sort_by' => sanitize_text_field($_POST['sort_by'] ?? 'date'),
+                'search' => sanitize_text_field(wp_unslash($_POST['search'] ?? '')),
+                'date_range' => sanitize_text_field(wp_unslash($_POST['date_range'] ?? '')),
+                'file_types' => array_map('sanitize_text_field', wp_unslash($_POST['file_types'] ?? array())),
+                'file_size' => sanitize_text_field(wp_unslash($_POST['file_size'] ?? '')),
+                'dimensions' => array_map('sanitize_text_field', wp_unslash($_POST['dimensions'] ?? array())),
+                'sort_by' => sanitize_text_field(wp_unslash($_POST['sort_by'] ?? 'date')),
                 'per_page' => intval($_POST['per_page'] ?? 24)
             );
 
@@ -736,14 +736,14 @@ class MediaLibraryManager
         try {
             $image_ids = array_map('intval', $_POST['image_ids'] ?? array());
             $sharing_options = array(
-                'content' => sanitize_textarea_field($_POST['content'] ?? ''),
-                'hashtags' => sanitize_text_field($_POST['hashtags'] ?? ''),
-                'platforms' => array_map('sanitize_text_field', $_POST['platforms'] ?? array()),
-                'sharing_method' => sanitize_text_field($_POST['sharing_method'] ?? 'individual'),
-                'schedule_type' => sanitize_text_field($_POST['schedule_type'] ?? 'now'),
-                'scheduled_time' => sanitize_text_field($_POST['scheduled_time'] ?? ''),
+                'content' => sanitize_textarea_field(wp_unslash($_POST['content'] ?? '')),
+                'hashtags' => sanitize_text_field(wp_unslash($_POST['hashtags'] ?? '')),
+                'platforms' => array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array())),
+                'sharing_method' => sanitize_text_field(wp_unslash($_POST['sharing_method'] ?? 'individual')),
+                'schedule_type' => sanitize_text_field(wp_unslash($_POST['schedule_type'] ?? 'now')),
+                'scheduled_time' => sanitize_text_field(wp_unslash($_POST['scheduled_time'] ?? '')),
                 'template_id' => intval($_POST['template_id'] ?? 0) ?: null,
-                'priority' => sanitize_text_field($_POST['priority'] ?? 'normal')
+                'priority' => sanitize_text_field(wp_unslash($_POST['priority'] ?? 'normal'))
             );
 
             $results = $this->share_selected_images($image_ids, $sharing_options);
@@ -767,10 +767,10 @@ class MediaLibraryManager
         }
 
         try {
-            $image_url = esc_url_raw($_POST['image_url'] ?? '');
-            $content = sanitize_textarea_field($_POST['content'] ?? '');
-            $hashtags = sanitize_text_field($_POST['hashtags'] ?? '');
-            $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
+            $image_url = esc_url_raw(wp_unslash($_POST['image_url'] ?? ''));
+            $content = sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
+            $hashtags = sanitize_text_field(wp_unslash($_POST['hashtags'] ?? ''));
+            $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
 
             $preview_content = $this->generate_preview($image_url, $content, $hashtags, $platforms);
 
@@ -793,7 +793,7 @@ class MediaLibraryManager
         }
 
         try {
-            $content = sanitize_textarea_field($_POST['content'] ?? '');
+            $content = sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
 
             if (empty($content)) {
                 wp_send_json_error('Content is required for hashtag generation');
@@ -852,8 +852,8 @@ class MediaLibraryManager
 
         try {
             $image_id = intval($_POST['image_id'] ?? 0);
-            $image_data = $_POST['image_data'] ?? '';
-            $filename = sanitize_file_name($_POST['filename'] ?? 'edited-image.jpg');
+            $image_data = sanitize_text_field(wp_unslash($_POST['image_data'] ?? ''));
+            $filename = sanitize_file_name(wp_unslash($_POST['filename'] ?? 'edited-image.jpg'));
 
             if (empty($image_data)) {
                 wp_send_json_error('No image data received');

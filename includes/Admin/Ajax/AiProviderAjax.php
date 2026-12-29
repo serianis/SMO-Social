@@ -102,7 +102,7 @@ class AiProviderAjax extends BaseAjaxHandler {
             return;
         }
 
-        $config = isset($_POST['config']) ? $_POST['config'] : [];
+        $config = isset($_POST['config']) ? map_deep((array) wp_unslash($_POST['config']), 'sanitize_text_field') : [];
         if (empty($config)) {
              $this->send_error(__('Configuration data is missing', 'smo-social'));
              return;

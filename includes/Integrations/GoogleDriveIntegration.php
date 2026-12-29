@@ -81,7 +81,7 @@ class GoogleDriveIntegration extends BaseIntegration {
             case 'search':
                 return $this->search_files($params['query'] ?? '');
             default:
-                throw new \Exception(__('Invalid action', 'smo-social'));
+                throw new \Exception(esc_html__('Invalid action', 'smo-social'));
         }
     }
     

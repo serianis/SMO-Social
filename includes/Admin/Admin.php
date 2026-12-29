@@ -457,7 +457,7 @@ class Admin
             // Instantiate and render the posts page
             if (class_exists('\SMO_Social\Admin\Views\Posts')) {
                 $posts = new \SMO_Social\Admin\Views\Posts();
-                echo $posts->render();
+                echo esc_html($posts->render());
                 Logger::debug('Posts page rendered successfully');
             } else {
                 Logger::error('Posts class not found');
@@ -635,7 +635,7 @@ class Admin
             // Instantiate and render the notifications
             if (class_exists('\SMO_Social\Admin\Views\Notifications')) {
                 $notifications = new \SMO_Social\Admin\Views\Notifications();
-                echo $notifications->render();
+                echo esc_html($notifications->render());
                 Logger::debug('Notifications rendered successfully');
             } else {
                 Logger::error('Notifications class not found');
@@ -772,11 +772,11 @@ class Admin
         // Don't verify nonce for OAuth callbacks - they come from external platforms
         // Instead, we'll verify the state parameter
         
-        $platform = sanitize_text_field($_GET['platform'] ?? '');
-        $code = sanitize_text_field($_GET['code'] ?? '');
-        $state = sanitize_text_field($_GET['state'] ?? '');
-        $error = sanitize_text_field($_GET['error'] ?? '');
-        $error_description = sanitize_text_field($_GET['error_description'] ?? '');
+        $platform = sanitize_text_field(wp_unslash($_GET['platform'] ?? ''));
+        $code = sanitize_text_field(wp_unslash($_GET['code'] ?? ''));
+        $state = sanitize_text_field(wp_unslash($_GET['state'] ?? ''));
+        $error = sanitize_text_field(wp_unslash($_GET['error'] ?? ''));
+        $error_description = sanitize_text_field(wp_unslash($_GET['error_description'] ?? ''));
 
         // Check if user denied authorization
         if (!empty($error)) {
@@ -914,7 +914,7 @@ class Admin
             wp_send_json_error(__('Post ID not provided', 'smo-social'));
         }
 
-        $post_id = intval($_POST['post_id']);
+        $post_id = intval($_POST['post_id'] ?? 0);
 
         /** @var \wpdb $wpdb */
         global $wpdb;
@@ -979,11 +979,11 @@ class Admin
                     </div>
 
                     <div class="smo-post-actions">
-                        <a href="<?php echo admin_url('admin.php?page=smo-social-create&edit=' . $post_id); ?>"
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-create&edit=' . $post_id)); ?>"
                             class="button button-primary">
                             <?php esc_html_e('Edit Post', 'smo-social'); ?>
                         </a>
-                        <button type="button" class="button smo-delete-post" data-post-id="<?php echo $post_id; ?>">
+                        <button type="button" class="button smo-delete-post" data-post-id="<?php echo esc_attr($post_id); ?>">
                             <?php esc_html_e('Delete Post', 'smo-social'); ?>
                         </button>
                     </div>
@@ -1144,7 +1144,7 @@ class Admin
             }
             
             echo '<p>';
-            echo '<a href="' . admin_url('admin.php?page=smo-social-wizard') . '" class="button button-secondary">';
+            echo '<a href="' . esc_url(admin_url('admin.php?page=smo-social-wizard')) . '" class="button button-secondary">';
             echo esc_html__('Re-run Setup', 'smo-social');
             echo '</a>';
             echo '</p>';
@@ -1168,7 +1168,7 @@ class Admin
             echo '</div>';
             
             echo '<p>';
-            echo '<a href="' . admin_url('admin.php?page=smo-social-wizard') . '" class="button button-primary button-large">';
+            echo '<a href="' . esc_url(admin_url('admin.php?page=smo-social-wizard')) . '" class="button button-primary button-large">';
             echo esc_html__('🪄 Start Setup Wizard', 'smo-social');
             echo '</a>';
             echo '</p>';
@@ -1453,7 +1453,7 @@ class Admin
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_activity_logs';
-        $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
+        $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
 
         $wpdb->insert(
             $table_name,
@@ -1476,7 +1476,7 @@ class Admin
 
         foreach ($ip_keys as $key) {
             if (isset($_SERVER) && array_key_exists($key, $_SERVER) === true) {
-                foreach (array_map('trim', explode(',', $_SERVER[$key])) as $ip) {
+                foreach (array_map('trim', explode(',', sanitize_text_field(wp_unslash($_SERVER[$key])))) as $ip) {
                     if (\filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false) {
                         return $ip;
                     }
@@ -1484,7 +1484,7 @@ class Admin
             }
         }
 
-        return (isset($_SERVER) && isset($_SERVER['REMOTE_ADDR'])) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+        return (isset($_SERVER) && isset($_SERVER['REMOTE_ADDR'])) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '0.0.0.0';
     }
 
     /**
@@ -2146,8 +2146,8 @@ class Admin
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $content = \sanitize_textarea_field($_POST['content'] ?? '');
-        $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
+        $content = \sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
+        $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
 
         if (empty($content) || empty($platforms)) {
             wp_send_json_error(__('Content and platforms are required', 'smo-social'));
@@ -2177,8 +2177,8 @@ class Admin
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $content = \sanitize_textarea_field($_POST['content'] ?? '');
-        $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
+        $content = \sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
+        $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
 
         if (empty($content)) {
             wp_send_json_error(__('Content is required', 'smo-social'));
@@ -2202,7 +2202,7 @@ class Admin
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $content = \sanitize_textarea_field($_POST['content'] ?? '');
+        $content = \sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
 
         if (empty($content)) {
             wp_send_json_error(__('Content is required', 'smo-social'));
@@ -2258,8 +2258,8 @@ class Admin
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $content = \sanitize_textarea_field($_POST['content'] ?? '');
-        $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
+        $content = \sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
+        $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
 
         if (empty($content) || empty($platforms)) {
             wp_send_json_error(__('Content and platforms are required', 'smo-social'));
@@ -2283,7 +2283,7 @@ class Admin
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
+        $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
 
         if (empty($platforms)) {
             wp_send_json_error(__('Platforms are required', 'smo-social'));
@@ -2357,9 +2357,9 @@ class Admin
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $platform = sanitize_text_field($_POST['platform'] ?? '');
-        $time = sanitize_text_field($_POST['time'] ?? '');
-        $days = array_map('sanitize_text_field', $_POST['days'] ?? array());
+        $platform = sanitize_text_field(wp_unslash($_POST['platform'] ?? ''));
+        $time = sanitize_text_field(wp_unslash($_POST['time'] ?? ''));
+        $days = array_map('sanitize_text_field', wp_unslash($_POST['days'] ?? array()));
 
         if (empty($platform) || empty($time) || empty($days)) {
             wp_send_json_error(__('Platform, time, and days are required', 'smo-social'));
@@ -2393,7 +2393,7 @@ class Admin
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $slot_id = sanitize_text_field($_POST['slot_id'] ?? '');
+        $slot_id = sanitize_text_field(wp_unslash($_POST['slot_id'] ?? ''));
 
         if (empty($slot_id)) {
             wp_send_json_error(__('Slot ID is required', 'smo-social'));
@@ -2891,7 +2891,7 @@ class Admin
             /** @var \wpdb $wpdb */
             global $wpdb;
 
-            $filter = sanitize_text_field($_POST['filter'] ?? '');
+            $filter = sanitize_text_field(wp_unslash($_POST['filter'] ?? ''));
             $activity_table = $wpdb->prefix . 'smo_activity_logs';
 
             // Check if table exists
@@ -2967,7 +2967,7 @@ class Admin
         }
 
         try {
-            $data_type = sanitize_text_field($_POST['data_type'] ?? 'all');
+            $data_type = sanitize_text_field(wp_unslash($_POST['data_type'] ?? 'all'));
 
             switch ($data_type) {
                 case 'posts':
@@ -3000,7 +3000,7 @@ class Admin
         }
 
         try {
-            $data = json_decode(stripslashes($_POST['data'] ?? ''), true);
+            $data = json_decode(wp_unslash($_POST['data'] ?? ''), true);
 
             if (json_last_error() !== JSON_ERROR_NONE) {
                 wp_send_json_error(__('Invalid JSON data', 'smo-social'));
@@ -3343,7 +3343,7 @@ class Admin
         }
 
         $user_id = absint($_POST['user_id']);
-        $new_role = sanitize_text_field($_POST['role']);
+        $new_role = sanitize_text_field(wp_unslash($_POST['role']));
 
         if ($user_id <= 0) {
             wp_send_json_error(__('Invalid user ID', 'smo-social'));
@@ -3397,9 +3397,9 @@ class Admin
             wp_send_json_error(__('Email is required', 'smo-social'));
         }
 
-        $email = sanitize_email($_POST['email']);
-        $role = sanitize_text_field($_POST['role'] ?? 'contributor');
-        $message = sanitize_textarea_field($_POST['message'] ?? '');
+        $email = sanitize_email(wp_unslash($_POST['email']));
+        $role = sanitize_text_field(wp_unslash($_POST['role'] ?? 'contributor'));
+        $message = sanitize_textarea_field(wp_unslash($_POST['message'] ?? ''));
 
         if (empty($email) || !is_email($email)) {
             wp_send_json_error(__('Valid email address is required', 'smo-social'));
@@ -3797,7 +3797,7 @@ class Admin
         }
 
         $post_id = intval($_POST['post_id'] ?? 0);
-        $new_date = sanitize_text_field($_POST['new_date'] ?? '');
+        $new_date = sanitize_text_field(wp_unslash($_POST['new_date'] ?? ''));
 
         if (!$post_id || !$new_date) {
             wp_send_json_error(__('Invalid post ID or date', 'smo-social'));
@@ -3839,7 +3839,7 @@ class Admin
         }
 
         $post_id = intval($_POST['post_id'] ?? 0);
-        $action = sanitize_text_field($_POST['action_type'] ?? '');
+        $action = sanitize_text_field(wp_unslash($_POST['action_type'] ?? ''));
 
         if (!$post_id || !$action) {
             wp_send_json_error(__('Invalid post ID or action', 'smo-social'));
@@ -4060,7 +4060,7 @@ class Admin
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
-        $settings = isset($_POST['settings']) ? $_POST['settings'] : array();
+        $settings = isset($_POST['settings']) ? map_deep((array) wp_unslash($_POST['settings']), 'sanitize_text_field') : array();
 
         // Sanitize settings
         $sanitized_settings = array(
@@ -4088,7 +4088,7 @@ class Admin
             wp_send_json_error(__('Insufficient permissions', 'smo-social'), 403);
         }
 
-        $raw_url = isset($_POST['url']) ? wp_unslash($_POST['url']) : '';
+        $raw_url = isset($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
         $url = esc_url_raw($raw_url, array('http', 'https'));
 
         if (empty($url) || (function_exists('wp_http_validate_url') && !wp_http_validate_url($url))) {
@@ -4153,11 +4153,11 @@ class Admin
 
         global $wpdb;
 
-        $url = isset($_POST['url']) ? esc_url_raw($_POST['url']) : '';
-        $caption = isset($_POST['caption']) ? sanitize_textarea_field($_POST['caption']) : '';
-        $platforms = isset($_POST['platforms']) ? array_map('sanitize_text_field', $_POST['platforms']) : array();
-        $schedule_type = isset($_POST['schedule_type']) ? sanitize_text_field($_POST['schedule_type']) : 'now';
-        $scheduled_time = isset($_POST['scheduled_time']) ? sanitize_text_field($_POST['scheduled_time']) : '';
+        $url = isset($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
+        $caption = isset($_POST['caption']) ? sanitize_textarea_field(wp_unslash($_POST['caption'])) : '';
+        $platforms = isset($_POST['platforms']) ? array_map('sanitize_text_field', wp_unslash($_POST['platforms'])) : array();
+        $schedule_type = isset($_POST['schedule_type']) ? sanitize_text_field(wp_unslash($_POST['schedule_type'])) : 'now';
+        $scheduled_time = isset($_POST['scheduled_time']) ? sanitize_text_field(wp_unslash($_POST['scheduled_time'])) : '';
         $auto_hashtags = isset($_POST['auto_hashtags']) ? (bool) $_POST['auto_hashtags'] : false;
         $optimize_content = isset($_POST['optimize_content']) ? (bool) $_POST['optimize_content'] : false;
 
@@ -4217,7 +4217,7 @@ class Admin
 
         global $wpdb;
 
-        $post_id = isset($_POST['post_id']) ? intval($_POST['post_id']) : 0;
+        $post_id = isset($_POST['post_id']) ? intval($_POST['post_id'] ?? 0) : 0;
 
         if (!$post_id) {
             wp_send_json_error(__('Invalid post ID', 'smo-social'));
@@ -4270,7 +4270,7 @@ class Admin
             wp_send_json_error(['message' => __('Permission denied', 'smo-social')]);
         }
         
-        $permissions = $_POST['permissions'] ?? [];
+        $permissions = map_deep((array) wp_unslash($_POST['permissions'] ?? []), 'sanitize_text_field');
         if (empty($permissions)) {
             wp_send_json_success(['message' => __('No changes to save', 'smo-social')]);
         }
@@ -4353,9 +4353,9 @@ class Admin
         
         $data = [
             'user_id' => intval($_POST['user_id'] ?? 0),
-            'name' => sanitize_text_field($_POST['name'] ?? ''),
-            'email' => sanitize_email($_POST['email'] ?? ''),
-            'role' => sanitize_text_field($_POST['role'] ?? 'member')
+            'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+            'email' => sanitize_email(wp_unslash($_POST['email'] ?? '')),
+            'role' => sanitize_text_field(wp_unslash($_POST['role'] ?? 'member'))
         ];
         
         if (empty($data['name']) || empty($data['email'])) {
@@ -4404,8 +4404,8 @@ class Admin
         
         $member_id = intval($_POST['member_id'] ?? 0);
         $data = [
-            'role' => sanitize_text_field($_POST['role'] ?? ''),
-            'status' => sanitize_text_field($_POST['status'] ?? 'active')
+            'role' => sanitize_text_field(wp_unslash($_POST['role'] ?? '')),
+            'status' => sanitize_text_field(wp_unslash($_POST['status'] ?? 'active'))
         ];
         
         $result = $wpdb->update(
@@ -4469,13 +4469,13 @@ class Admin
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
         
         $data = [
-            'name' => sanitize_text_field($_POST['name'] ?? ''),
+            'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
             'user_id' => intval($_POST['user_id'] ?? 0),
-            'type' => sanitize_text_field($_POST['type'] ?? 'platform'),
+            'type' => sanitize_text_field(wp_unslash($_POST['type'] ?? 'platform')),
             'resource_id' => intval($_POST['resource_id'] ?? 0),
-            'platforms' => isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)$_POST['platforms']) : [],
-            'url_params' => isset($_POST['url_params']) ? array_map('sanitize_text_field', (array)$_POST['url_params']) : [],
-            'access_level' => sanitize_text_field($_POST['access_level'] ?? 'view')
+            'platforms' => isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)wp_unslash($_POST['platforms'])) : [],
+            'url_params' => isset($_POST['url_params']) ? array_map('sanitize_text_field', (array)wp_unslash($_POST['url_params'])) : [],
+            'access_level' => sanitize_text_field(wp_unslash($_POST['access_level'] ?? 'view'))
         ];
         
         if (empty($data['name']) || empty($data['user_id'])) {
@@ -4507,9 +4507,9 @@ class Admin
         
         $assignment_id = intval($_POST['assignment_id'] ?? 0);
         $data = [
-            'assignment_name' => sanitize_text_field($_POST['name'] ?? ''),
-            'platforms' => json_encode(isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)$_POST['platforms']) : []),
-            'access_level' => sanitize_text_field($_POST['access_level'] ?? 'view')
+            'assignment_name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+            'platforms' => json_encode(isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)wp_unslash($_POST['platforms'])) : []),
+            'access_level' => sanitize_text_field(wp_unslash($_POST['access_level'] ?? 'view'))
         ];
         
         $result = $wpdb->update(
@@ -4570,7 +4570,7 @@ class Admin
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
         
         $user_id = intval($_POST['user_id'] ?? 0);
-        $permission_key = sanitize_text_field($_POST['permission'] ?? '');
+        $permission_key = sanitize_text_field(wp_unslash($_POST['permission'] ?? ''));
         $value = isset($_POST['value']) && $_POST['value'] === 'true';
         
         if (empty($user_id) || empty($permission_key)) {
@@ -4600,12 +4600,12 @@ class Admin
         require_once $this->plugin_path . 'includes/Team/TeamManager.php';
         
         $data = [
-            'name' => sanitize_text_field($_POST['name'] ?? ''),
-            'description' => sanitize_textarea_field($_POST['description'] ?? ''),
-            'platforms' => isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)$_POST['platforms']) : [],
+            'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+            'description' => sanitize_textarea_field(wp_unslash($_POST['description'] ?? '')),
+            'platforms' => isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)wp_unslash($_POST['platforms'])) : [],
             'members' => isset($_POST['members']) ? array_map('intval', (array)$_POST['members']) : [],
-            'color' => sanitize_text_field($_POST['color'] ?? '#3b82f6'),
-            'icon' => sanitize_text_field($_POST['icon'] ?? 'users')
+            'color' => sanitize_text_field(wp_unslash($_POST['color'] ?? '#3b82f6')),
+            'icon' => sanitize_text_field(wp_unslash($_POST['icon'] ?? 'users'))
         ];
         
         if (empty($data['name'])) {
@@ -4637,9 +4637,9 @@ class Admin
         
         $group_id = intval($_POST['group_id'] ?? 0);
         $data = [
-            'name' => sanitize_text_field($_POST['name'] ?? ''),
-            'description' => sanitize_textarea_field($_POST['description'] ?? ''),
-            'platforms' => json_encode(isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)$_POST['platforms']) : []),
+            'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+            'description' => sanitize_textarea_field(wp_unslash($_POST['description'] ?? '')),
+            'platforms' => json_encode(isset($_POST['platforms']) ? array_map('sanitize_text_field', (array)wp_unslash($_POST['platforms'])) : []),
             'members' => json_encode(isset($_POST['members']) ? array_map('intval', (array)$_POST['members']) : [])
         ];
         
@@ -4727,7 +4727,7 @@ class Admin
         
         $user_id = intval($_POST['user_id'] ?? 0);
         $site_id = intval($_POST['site_id'] ?? 0);
-        $access_level = sanitize_text_field($_POST['access_level'] ?? 'view');
+        $access_level = sanitize_text_field(wp_unslash($_POST['access_level'] ?? 'view'));
         
         if (empty($user_id) || empty($site_id)) {
             wp_send_json_error(__('User ID and site ID are required', 'smo-social'));
@@ -4903,7 +4903,7 @@ class Admin
         }
 
         try {
-            $config_data = json_decode(stripslashes($_POST['config']), true);
+            $config_data = json_decode(wp_unslash($_POST['config']), true);
             
             if (json_last_error() !== JSON_ERROR_NONE) {
                 wp_send_json_error(__('Invalid configuration data', 'smo-social'));
@@ -5160,14 +5160,14 @@ class Admin
         }
 
         try {
-            $event_type = sanitize_text_field($_POST['event_type'] ?? '');
-            $step = isset($_POST['step']) ? intval($_POST['step']) : null;
-            $time_spent = isset($_POST['time_spent']) ? intval($_POST['time_spent']) : null;
-            $total_time = isset($_POST['total_time']) ? intval($_POST['total_time']) : null;
-            $final_step = isset($_POST['final_step']) ? intval($_POST['final_step']) : null;
-            $timestamp = sanitize_text_field($_POST['timestamp'] ?? '');
-            $user_agent = sanitize_text_field($_POST['user_agent'] ?? '');
-            $screen_resolution = sanitize_text_field($_POST['screen_resolution'] ?? '');
+            $event_type = sanitize_text_field(wp_unslash($_POST['event_type'] ?? ''));
+            $step = isset($_POST['step']) ? intval($_POST['step'] ?? 0) : null;
+            $time_spent = isset($_POST['time_spent']) ? intval($_POST['time_spent'] ?? 0) : null;
+            $total_time = isset($_POST['total_time']) ? intval($_POST['total_time'] ?? 0) : null;
+            $final_step = isset($_POST['final_step']) ? intval($_POST['final_step'] ?? 0) : null;
+            $timestamp = sanitize_text_field(wp_unslash($_POST['timestamp'] ?? ''));
+            $user_agent = sanitize_text_field(wp_unslash($_POST['user_agent'] ?? ''));
+            $screen_resolution = sanitize_text_field(wp_unslash($_POST['screen_resolution'] ?? ''));
 
             // Validate required fields
             if (empty($event_type)) {

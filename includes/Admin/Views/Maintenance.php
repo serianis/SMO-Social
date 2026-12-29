@@ -133,7 +133,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                             <h4 style="margin: 0;"><?php echo esc_html($task_title); ?></h4>
                             <span class="smo-task-status <?php echo esc_attr($task_status); ?>"
-                                style="padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; text-transform: uppercase; background: <?php echo $bg_color; ?>; color: <?php echo $text_color; ?>;">
+                                style="padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; text-transform: uppercase; background: <?php echo esc_attr($bg_color); ?>; color: <?php echo esc_attr($text_color); ?>;">
                                 <?php echo esc_html(ucfirst($task_status)); ?>
                             </span>
                         </div>
@@ -147,7 +147,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                             <?php if (!empty($task_last_run)): ?>
                                 <span class="smo-last-run"
                                     style="font-size: 12px; color: #646970;"><?php printf(/* translators: %s: Last run date and time. */
-                                        __('Last run: %s', 'smo-social'), esc_html($task_last_run)); ?></span>
+                                        esc_html__('Last run: %s', 'smo-social'), esc_html($task_last_run)); ?></span>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -237,7 +237,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         // Run all tasks
         $('#smo-run-all-tasks').on('click', function () {
             const button = $(this);
-            button.prop('disabled', true).text('<?php _e("Running All Tasks...", "smo-social"); ?>');
+            button.prop('disabled', true).text('<?php echo esc_js(__("Running All Tasks...", "smo-social")); ?>');
 
             // Trigger all run task buttons
             $('.smo-run-task').each(function() {
@@ -246,7 +246,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
             // Re-enable after a delay or when all are done
             setTimeout(function() {
-                button.prop('disabled', false).text('<?php _e("Run All Tasks", "smo-social"); ?>');
+                button.prop('disabled', false).text('<?php echo esc_js(__("Run All Tasks", "smo-social")); ?>');
             }, 1000);
         });
 
@@ -255,7 +255,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             const taskId = $(this).data('task');
             const button = $(this);
 
-            button.prop('disabled', true).text('<?php _e("Running...", "smo-social"); ?>');
+            button.prop('disabled', true).text('<?php echo esc_js(__("Running...", "smo-social")); ?>');
 
             $.ajax({
                 url: ajaxurl,
@@ -263,15 +263,15 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 data: {
                     action: 'smo_run_maintenance_task',
                     task_id: taskId,
-                    nonce: '<?php echo wp_create_nonce("smo_maintenance_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_maintenance_nonce")); ?>'
                 },
                 success: function (response) {
-                    button.prop('disabled', false).text('<?php _e("Run Now", "smo-social"); ?>');
+                    button.prop('disabled', false).text('<?php echo esc_js(__("Run Now", "smo-social")); ?>');
 
                     if (response.success) {
                         location.reload();
                     } else {
-                        alert('<?php _e("Task failed to run", "smo-social"); ?>');
+                        alert('<?php echo esc_js(__("Task failed to run", "smo-social")); ?>');
                     }
                 }
             });
@@ -279,7 +279,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
         // Database tools
         $('.smo-clean-logs').on('click', function () {
-            if (confirm('<?php _e("Are you sure you want to clean old logs?", "smo-social"); ?>')) {
+            if (confirm('<?php echo esc_js(__("Are you sure you want to clean old logs?", "smo-social")); ?>')) {
                 runDbTask('clean_logs');
             }
         });
@@ -300,13 +300,13 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         $('.smo-restore-backup').on('click', function () {
             const fileInput = $('#smo-backup-file')[0];
             if (!fileInput.files[0]) {
-                alert('<?php _e("Please select a backup file", "smo-social"); ?>');
+                alert('<?php echo esc_js(__("Please select a backup file", "smo-social")); ?>');
                 return;
             }
 
-            if (confirm('<?php _e("Are you sure you want to restore from this backup? This will overwrite existing data.", "smo-social"); ?>')) {
+            if (confirm('<?php echo esc_js(__("Are you sure you want to restore from this backup? This will overwrite existing data.", "smo-social")); ?>')) {
                 // Handle file upload and restore
-                alert('<?php _e("Backup restore functionality would be implemented here", "smo-social"); ?>');
+                alert('<?php echo esc_js(__("Backup restore functionality would be implemented here", "smo-social")); ?>');
             }
         });
 
@@ -317,13 +317,13 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 data: {
                     action: 'smo_run_db_task',
                     task: task,
-                    nonce: '<?php echo wp_create_nonce("smo_maintenance_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_maintenance_nonce")); ?>'
                 },
                 success: function (response) {
                     if (response.success) {
                         alert(response.data.message);
                     } else {
-                        alert('<?php _e("Task failed", "smo-social"); ?>');
+                        alert('<?php echo esc_js(__("Task failed", "smo-social")); ?>');
                     }
                 }
             });
@@ -336,7 +336,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 data: {
                     action: 'smo_run_backup_task',
                     task: task,
-                    nonce: '<?php echo wp_create_nonce("smo_maintenance_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_maintenance_nonce")); ?>'
                 },
                 success: function (response) {
                     if (response.success) {
@@ -351,7 +351,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         }
                         alert(response.data.message);
                     } else {
-                        alert('<?php _e("Task failed", "smo-social"); ?>');
+                        alert('<?php echo esc_js(__("Task failed", "smo-social")); ?>');
                     }
                 }
             });

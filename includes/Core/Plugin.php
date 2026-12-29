@@ -154,8 +154,8 @@ class Plugin {
      */
     public function ajax_get_websocket_config() {
         // Enhanced nonce validation with multiple fallback strategies
-        $nonce = isset($_POST['nonce']) ? sanitize_text_field($_POST['nonce']) : '';
-        $ajax_nonce = isset($_POST['nonce']) ? $_POST['nonce'] : '';
+        $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        $ajax_nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
         
         // Try different nonce validation strategies
         $nonce_valid = false;
@@ -211,7 +211,7 @@ class Plugin {
                 
                 if (!empty($status['config']['port']) && $status['running']) {
                     $protocol = !empty($status['config']['ssl']) ? 'wss' : 'ws';
-                    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+                    $host = sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'] ?? 'localhost'));
                     $port = $status['config']['port'];
                     
                     // Remove default ports from host if present
@@ -247,7 +247,7 @@ class Plugin {
                 $ws_config = get_option('smo_websocket_config');
                 if (!empty($ws_config) && !empty($ws_config['port'])) {
                     $protocol = !empty($ws_config['ssl_key_file']) && !empty($ws_config['ssl_cert_file']) ? 'wss' : 'ws';
-                    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+                    $host = sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'] ?? 'localhost'));
                     $port = $ws_config['port'];
                     
                     // Remove default ports from host if present

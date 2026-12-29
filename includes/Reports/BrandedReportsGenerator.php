@@ -149,7 +149,7 @@ class BrandedReportsGenerator {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to create branded report template: ' . $wpdb->last_error);
+            throw new \Exception('Failed to create branded report template: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $wpdb->insert_id;
@@ -736,7 +736,7 @@ class BrandedReportsGenerator {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to save report record: ' . $wpdb->last_error);
+            throw new \Exception('Failed to save report record: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         return $wpdb->insert_id;
@@ -768,19 +768,19 @@ class BrandedReportsGenerator {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $template_id = isset($_POST['template_id']) ? intval($_POST['template_id']) : 0;
+        $template_id = isset($_POST['template_id']) ? intval($_POST['template_id'] ?? 0) : 0;
         
         if (empty($template_id)) {
             wp_send_json_error(__('Template ID not provided', 'smo-social'));
         }
         
         $report_config = array(
-            'title' => isset($_POST['title']) ? sanitize_text_field($_POST['title']) : '',
-            'subtitle' => isset($_POST['subtitle']) ? sanitize_text_field($_POST['subtitle']) : '',
-            'date_from' => isset($_POST['date_from']) ? sanitize_text_field($_POST['date_from']) : '',
-            'date_to' => isset($_POST['date_to']) ? sanitize_text_field($_POST['date_to']) : '',
-            'platform' => isset($_POST['platform']) ? sanitize_text_field($_POST['platform']) : 'all',
-            'template' => isset($_POST['template']) ? sanitize_text_field($_POST['template']) : 'executive_summary'
+            'title' => isset($_POST['title']) ? sanitize_text_field(wp_unslash($_POST['title'])) : '',
+            'subtitle' => isset($_POST['subtitle']) ? sanitize_text_field(wp_unslash($_POST['subtitle'])) : '',
+            'date_from' => isset($_POST['date_from']) ? sanitize_text_field(wp_unslash($_POST['date_from'])) : '',
+            'date_to' => isset($_POST['date_to']) ? sanitize_text_field(wp_unslash($_POST['date_to'])) : '',
+            'platform' => isset($_POST['platform']) ? sanitize_text_field(wp_unslash($_POST['platform'])) : 'all',
+            'template' => isset($_POST['template']) ? sanitize_text_field(wp_unslash($_POST['template'])) : 'executive_summary'
         );
         
         try {
@@ -810,9 +810,9 @@ class BrandedReportsGenerator {
         }
         
         $config = array(
-            'date_from' => isset($_POST['date_from']) ? sanitize_text_field($_POST['date_from']) : '',
-            'date_to' => isset($_POST['date_to']) ? sanitize_text_field($_POST['date_to']) : '',
-            'platform' => isset($_POST['platform']) ? sanitize_text_field($_POST['platform']) : 'all'
+            'date_from' => isset($_POST['date_from']) ? sanitize_text_field(wp_unslash($_POST['date_from'])) : '',
+            'date_to' => isset($_POST['date_to']) ? sanitize_text_field(wp_unslash($_POST['date_to'])) : '',
+            'platform' => isset($_POST['platform']) ? sanitize_text_field(wp_unslash($_POST['platform'])) : 'all'
         );
         
         $data = $this->prepare_report_data($config);

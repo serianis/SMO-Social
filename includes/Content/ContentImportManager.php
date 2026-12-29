@@ -131,7 +131,7 @@ class ContentImportManager {
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
             \SMO_Social\Core\Logger::error('SMO Social: Failed to add content source - ' . $wpdb->last_error);
-            throw new \Exception('Failed to add content source: ' . $wpdb->last_error);
+            throw new \Exception('Failed to add content source: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         \SMO_Social\Core\Logger::error('SMO Social: Content source added successfully with ID ' . $wpdb->insert_id);
@@ -865,9 +865,9 @@ class ContentImportManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $name = sanitize_text_field($_POST['name'] ?? '');
-        $type = sanitize_text_field($_POST['type'] ?? '');
-        $config = $_POST['config'] ?? array();
+        $name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
+        $type = sanitize_text_field(wp_unslash($_POST['type'] ?? ''));
+        $config = map_deep((array) wp_unslash($_POST['config'] ?? array()), 'sanitize_text_field');
         
         if (empty($name) || empty($type)) {
             wp_send_json_error(__('Name and type are required', 'smo-social'));
@@ -975,7 +975,7 @@ class ContentImportManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $url = esc_url_raw($_POST['url'] ?? '');
+        $url = esc_url_raw(wp_unslash($_POST['url'] ?? ''));
         
         if (empty($url)) {
             wp_send_json_error(__('Valid URL is required', 'smo-social'));
@@ -1001,13 +1001,13 @@ class ContentImportManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $name = sanitize_text_field($_POST['name'] ?? '');
-        $type = sanitize_text_field($_POST['type'] ?? '');
+        $name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
+        $type = sanitize_text_field(wp_unslash($_POST['type'] ?? ''));
         $source_ids = array_map('intval', $_POST['source_ids'] ?? array());
-        $auto_share = (bool) ($_POST['auto_share'] ?? false);
-        $auto_process = (bool) ($_POST['auto_process'] ?? false);
-        $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
-        $scheduling_config = $_POST['scheduling_config'] ?? array();
+        $auto_share = (bool) (sanitize_text_field(wp_unslash($_POST['auto_share'] ?? false)));
+        $auto_process = (bool) (sanitize_text_field(wp_unslash($_POST['auto_process'] ?? false)));
+        $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
+        $scheduling_config = map_deep((array) wp_unslash($_POST['scheduling_config'] ?? array()), 'sanitize_text_field');
         
         $result = $this->create_automation_rule($name, $type, $source_ids, $auto_share, $auto_process, $platforms, $scheduling_config);
         
@@ -1043,7 +1043,7 @@ class ContentImportManager {
         }
         
         $rule_id = intval($_POST['rule_id'] ?? 0);
-        $updates = $_POST['updates'] ?? array();
+        $updates = map_deep((array) wp_unslash($_POST['updates'] ?? array()), 'sanitize_text_field');
         
         $result = $this->update_automation_rule($rule_id, $updates);
         
@@ -1106,7 +1106,7 @@ class ContentImportManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $platform = sanitize_text_field($_POST['platform'] ?? '');
+        $platform = sanitize_text_field(wp_unslash($_POST['platform'] ?? ''));
         $config = $this->get_auto_share_config($platform);
         wp_send_json_success($config);
     }
@@ -1121,8 +1121,8 @@ class ContentImportManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $platform = sanitize_text_field($_POST['platform'] ?? '');
-        $config = $_POST['config'] ?? array();
+        $platform = sanitize_text_field(wp_unslash($_POST['platform'] ?? ''));
+        $config = map_deep((array) wp_unslash($_POST['config'] ?? array()), 'sanitize_text_field');
         
         $result = $this->update_auto_share_config($platform, $config);
         
@@ -1143,10 +1143,10 @@ class ContentImportManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $name = sanitize_text_field($_POST['name'] ?? '');
-        $type = sanitize_text_field($_POST['type'] ?? '');
-        $description = sanitize_textarea_field($_POST['description'] ?? '');
-        $rules = $_POST['rules'] ?? array();
+        $name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
+        $type = sanitize_text_field(wp_unslash($_POST['type'] ?? ''));
+        $description = sanitize_textarea_field(wp_unslash($_POST['description'] ?? ''));
+        $rules = map_deep((array) wp_unslash($_POST['rules'] ?? array()), 'sanitize_text_field');
         
         $result = $this->create_transformation_template($name, $type, $description, $rules);
         

@@ -72,7 +72,7 @@ class DIContainer
             return $this->createInstance($abstract, $parameters);
         }
 
-        throw new \InvalidArgumentException("Cannot resolve abstract '{$abstract}': no binding found");
+        throw new \InvalidArgumentException(esc_html("Cannot resolve abstract '{$abstract}': no binding found"));
     }
 
     /**
@@ -103,7 +103,7 @@ class DIContainer
         $reflection = new \ReflectionClass($class);
         
         if (!$reflection->isInstantiable()) {
-            throw new \InvalidArgumentException("Cannot instantiate abstract class '{$class}'");
+            throw new \InvalidArgumentException(esc_html("Cannot instantiate abstract class '{$class}'"));
         }
 
         $constructor = $reflection->getConstructor();
@@ -145,7 +145,7 @@ class DIContainer
                     $resolved_parameters[] = $parameter->getDefaultValue();
                 } else {
                     throw new \InvalidArgumentException(
-                        "Cannot resolve parameter '\$parameter_name' of type '{$type_name}' for class '{$class}'"
+                        esc_html("Cannot resolve parameter '\$parameter_name' of type '{$type_name}' for class '{$class}'")
                     );
                 }
             } elseif (isset($parameters[$parameter_name])) {
@@ -154,7 +154,7 @@ class DIContainer
                 $resolved_parameters[] = $parameter->getDefaultValue();
             } else {
                 throw new \InvalidArgumentException(
-                    "Cannot resolve parameter '\$parameter_name' for class '{$class}'"
+                    esc_html("Cannot resolve parameter '\$parameter_name' for class '{$class}'")
                 );
             }
         }
@@ -183,7 +183,7 @@ class DIContainer
                 $this->singletons['SMO_Social\AI\Models\UniversalManager'] = $manager;
             } catch (\Exception $e) {
                 \SMO_Social\Core\Logger::error("DIContainer: Failed to create UniversalManager: " . $e->getMessage());
-                throw new \InvalidArgumentException("Cannot create UniversalManager: " . $e->getMessage());
+                throw new \InvalidArgumentException("Cannot create UniversalManager: " . esc_html($e->getMessage()));
             }
         }
 
@@ -201,7 +201,7 @@ class DIContainer
                 $this->singletons['SMO_Social\AI\CacheManager'] = $manager;
             } catch (\Exception $e) {
                 \SMO_Social\Core\Logger::error("DIContainer: Failed to create CacheManager: " . $e->getMessage());
-                throw new \InvalidArgumentException("Cannot create CacheManager: " . $e->getMessage());
+                throw new \InvalidArgumentException("Cannot create CacheManager: " . esc_html($e->getMessage()));
             }
         }
 

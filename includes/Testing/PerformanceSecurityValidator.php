@@ -719,7 +719,7 @@ function smo_render_performance_security_page() {
             type: 'POST',
             data: {
                 action: 'smo_validate_performance_security',
-                nonce: '<?php echo wp_create_nonce('smo_performance_security_validation'); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce('smo_performance_security_validation')); ?>'
             },
             success: function(response) {
                 if (response.success) {

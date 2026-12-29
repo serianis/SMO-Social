@@ -67,7 +67,7 @@ class ErrorHandlingImplementation {
 
         // For user errors, we might want to throw an exception
         if ($errno == E_USER_ERROR) {
-            throw new \ErrorException($errstr, 0, $errno, $errfile, $errline);
+            throw new \ErrorException(esc_html($errstr), 0, (int) $errno, esc_html($errfile), (int) $errline);
         }
 
         // Return false to let PHP's internal error handler continue

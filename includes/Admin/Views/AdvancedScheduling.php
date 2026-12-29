@@ -52,7 +52,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     </div>
     <div class="smo-header-actions">
         <button type="button" class="smo-btn smo-btn-secondary" id="smo-toggle-auto-publish">
-            <?php echo $settings['auto_publish_enabled'] ? __('Disable Auto-Publish', 'smo-social') : __('Enable Auto-Publish', 'smo-social'); ?>
+            <?php echo $settings['auto_publish_enabled'] ? esc_html__('Disable Auto-Publish', 'smo-social') : esc_html__('Enable Auto-Publish', 'smo-social'); ?>
         </button>
         <button type="button" class="smo-btn smo-btn-primary" id="smo-process-queue-now">
             <span class="dashicons dashicons-update"></span>
@@ -137,7 +137,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <h2><?php esc_html_e('Scheduling Status', 'smo-social'); ?></h2>
                 <div class="smo-scheduling-controls" style="display: flex; gap: 10px;">
                     <button type="button" class="button button-primary" id="smo-toggle-auto-publish">
-                        <?php echo $settings['auto_publish_enabled'] ? __('Disable Auto-Publish', 'smo-social') : __('Enable Auto-Publish', 'smo-social'); ?>
+                        <?php echo $settings['auto_publish_enabled'] ? esc_html__('Disable Auto-Publish', 'smo-social') : esc_html__('Enable Auto-Publish', 'smo-social'); ?>
                     </button>
                     <button type="button" class="button" id="smo-process-queue-now"><?php esc_html_e('Process Queue Now', 'smo-social'); ?></button>
                 </div>
@@ -147,7 +147,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <div class="smo-status-item">
                         <span class="smo-status-label" style="display: block; margin-bottom: 5px; color: #646970; font-size: 12px;"><?php esc_html_e('Auto-Publish', 'smo-social'); ?></span>
                         <span class="smo-status-badge <?php echo $settings['auto_publish_enabled'] ? 'active' : 'inactive'; ?>" style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; background: <?php echo $settings['auto_publish_enabled'] ? '#d1e7dd' : '#f8d7da'; ?>; color: <?php echo $settings['auto_publish_enabled'] ? '#0f5132' : '#721c24'; ?>;">
-                            <?php echo $settings['auto_publish_enabled'] ? __('Enabled', 'smo-social') : __('Disabled', 'smo-social'); ?>
+                            <?php echo $settings['auto_publish_enabled'] ? esc_html__('Enabled', 'smo-social') : esc_html__('Disabled', 'smo-social'); ?>
                         </span>
                     </div>
                     <div class="smo-status-item">
@@ -176,7 +176,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                             <div class="smo-platform-header" style="background: #f9fafb; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb;">
                                 <h3 style="margin: 0; font-size: 14px; font-weight: 600;"><?php echo esc_html($platform_info['name']); ?></h3>
                                 <span class="smo-platform-limit" style="font-size: 11px; color: #6b7280;"><?php printf(/* translators: %d: Maximum daily posts. */
-                                    __('Max %d posts/day', 'smo-social'), $platform_info['max_posts']); ?></span>
+                                    esc_html__('Max %d posts/day', 'smo-social'), esc_html($platform_info['max_posts'])); ?></span>
                             </div>
                         
                             <div class="smo-platform-slots" style="padding: 15px; min-height: 100px;">
@@ -374,7 +374,7 @@ jQuery(document).ready(function($) {
     // Toggle auto-publish
     $('#smo-toggle-auto-publish').click(function() {
         const button = $(this);
-        const enabled = button.text().includes('<?php _e('Disable', 'smo-social'); ?>');
+        const enabled = button.text().includes('<?php echo esc_js(__('Disable', 'smo-social')); ?>');
         
         $.post(ajaxurl, {
             action: 'smo_toggle_auto_publish',
@@ -392,17 +392,17 @@ jQuery(document).ready(function($) {
     // Process queue now
     $('#smo-process-queue-now').click(function() {
         const button = $(this);
-        button.prop('disabled', true).text('<?php _e('Processing...', 'smo-social'); ?>');
+        button.prop('disabled', true).text('<?php echo esc_js(__('Processing...', 'smo-social')); ?>');
         
         $.post(ajaxurl, {
             action: 'smo_process_queue_now',
             nonce: smo_social_ajax.nonce
         }, function(response) {
-            button.prop('disabled', false).text('<?php _e('Process Queue Now', 'smo-social'); ?>');
+            button.prop('disabled', false).text('<?php echo esc_js(__('Process Queue Now', 'smo-social')); ?>');
             if (response.success) {
                 loadQueueStats();
                 loadQueueActivity();
-                alert('<?php _e('Queue processed successfully!', 'smo-social'); ?>');
+                alert('<?php echo esc_js(__('Queue processed successfully!', 'smo-social')); ?>');
             } else {
                 alert('Error: ' + response.data);
             }
@@ -448,7 +448,7 @@ jQuery(document).ready(function($) {
     
     // Remove time slot
     $('.smo-remove-slot').click(function() {
-        if (confirm('<?php _e('Are you sure you want to remove this time slot?', 'smo-social'); ?>')) {
+        if (confirm('<?php echo esc_js(__('Are you sure you want to remove this time slot?', 'smo-social')); ?>')) {
             const slotId = $(this).data('slot-id');
             
             $.post(ajaxurl, {

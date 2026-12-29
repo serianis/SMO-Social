@@ -37,7 +37,7 @@ class UniversalManager {
             \SMO_Social\Core\Logger::error("UniversalManager: Static config found: " . ($this->provider_config ? 'YES' : 'NO'));
 
             if (!$this->provider_config) {
-                throw new \Exception("Unknown provider: {$provider_id}");
+                throw new \Exception(esc_html("Unknown provider: {$provider_id}"));
             }
         }
 
@@ -105,7 +105,7 @@ class UniversalManager {
     public function chat($messages, $options = []) {
         // Validate configuration
         if (!$this->is_configured()) {
-            throw new \Exception("Provider {$this->provider_id} is not properly configured");
+            throw new \Exception(esc_html("Provider {$this->provider_id} is not properly configured"));
         }
         
         // Check cache first
@@ -145,14 +145,14 @@ class UniversalManager {
         ]);
         
         if (is_wp_error($response)) {
-            throw new \Exception("API request failed: " . $response->get_error_message());
+            throw new \Exception("API request failed: " . esc_html($response->get_error_message()));
         }
         
         $status_code = wp_remote_retrieve_response_code($response);
         $body = wp_remote_retrieve_body($response);
         
         if ($status_code !== 200) {
-            throw new \Exception("API returned error {$status_code}: {$body}");
+            throw new \Exception(esc_html("API returned error {$status_code}: {$body}"));
         }
         
         $data = json_decode($body, true);

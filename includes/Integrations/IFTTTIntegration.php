@@ -76,7 +76,7 @@ class IFTTTIntegration extends BaseIntegration {
             case 'get_events':
                 return $this->get_available_events();
             default:
-                throw new \Exception(__('Invalid action', 'smo-social'));
+                throw new \Exception(esc_html__('Invalid action', 'smo-social'));
         }
     }
     
@@ -104,7 +104,7 @@ class IFTTTIntegration extends BaseIntegration {
      */
     public function trigger_event($event_name, $values = []) {
         if (empty($this->access_token)) {
-            throw new \Exception(__('IFTTT webhook key not configured', 'smo-social'));
+            throw new \Exception(esc_html__('IFTTT webhook key not configured', 'smo-social'));
         }
         
         $url = $this->api_base_url . $event_name . '/with/key/' . $this->access_token;
@@ -116,13 +116,13 @@ class IFTTTIntegration extends BaseIntegration {
         ]);
         
         if (is_wp_error($response)) {
-            throw new \Exception($response->get_error_message());
+            throw new \Exception(esc_html($response->get_error_message()));
         }
         
         $status_code = wp_remote_retrieve_response_code($response);
         
         if ($status_code >= 400) {
-            throw new \Exception(__('IFTTT webhook returned error', 'smo-social'));
+            throw new \Exception(esc_html__('IFTTT webhook returned error', 'smo-social'));
         }
         
         return true;
@@ -184,7 +184,7 @@ class IFTTTIntegration extends BaseIntegration {
      */
     public static function handle_incoming_webhook_secure() {
         $payload = file_get_contents('php://input');
-        $signature = $_SERVER['HTTP_X_IFTTT_SIGNATURE'] ?? '';
+        $signature = sanitize_text_field(wp_unslash($_SERVER['HTTP_X_IFTTT_SIGNATURE'] ?? ''));
         $secret = get_option('smo_ifttt_webhook_secret', '');
         
         // Validate signature

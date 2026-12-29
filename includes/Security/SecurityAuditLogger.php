@@ -481,7 +481,7 @@ class SecurityAuditLogger
         
         foreach ($ip_keys as $key) {
             if (isset($_SERVER[$key]) && !empty($_SERVER[$key])) {
-                $ips = explode(',', $_SERVER[$key]);
+                $ips = explode(',', sanitize_text_field(wp_unslash($_SERVER[$key])));
                 $ip = trim($ips[0]);
                 if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
                     return $ip;
@@ -489,7 +489,7 @@ class SecurityAuditLogger
             }
         }
         
-        return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        return sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
     }
     
     /**
@@ -497,7 +497,7 @@ class SecurityAuditLogger
      */
     private static function getUserAgent(): string
     {
-        return $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+        return sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? 'unknown'));
     }
     
     /**

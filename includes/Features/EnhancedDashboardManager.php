@@ -155,7 +155,7 @@ class EnhancedDashboardManager {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
-        $tag = sanitize_text_field($_POST['tag'] ?? '');
+        $tag = sanitize_text_field(wp_unslash($_POST['tag'] ?? ''));
         
         global $wpdb;
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
@@ -186,7 +186,7 @@ class EnhancedDashboardManager {
         }
         
         $post_id = intval($_POST['post_id'] ?? 0);
-        $tags = sanitize_text_field($_POST['tags'] ?? '');
+        $tags = sanitize_text_field(wp_unslash($_POST['tags'] ?? ''));
         
         if (!$post_id) {
             wp_send_json_error(__('Invalid post ID', 'smo-social'));

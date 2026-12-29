@@ -516,7 +516,7 @@ class TemplateManager {
             exit;
         }
 
-        $template_id = sanitize_text_field($_POST['template_id']);
+        $template_id = sanitize_text_field(wp_unslash($_POST['template_id']));
         $template_path = $this->templates_dir . "{$template_id}.json";
 
         \SMO_Social\Core\Logger::error("SMO Social: Installing template {$template_id} from path {$template_path}");
@@ -538,7 +538,7 @@ class TemplateManager {
             exit;
         }
         
-        $template_id = sanitize_text_field($_POST['template_id']);
+        $template_id = sanitize_text_field(wp_unslash($_POST['template_id']));
         $result = $this->uninstall_template($template_id);
         \wp_send_json($result);
     }
@@ -556,7 +556,7 @@ class TemplateManager {
             exit;
         }
         
-        $template_data = json_decode(stripslashes($_POST['template_data']), true);
+        $template_data = json_decode(wp_unslash($_POST['template_data']), true);
         $result = $this->validate_template($template_data);
         \wp_send_json($result);
     }
@@ -574,7 +574,7 @@ class TemplateManager {
             exit;
         }
         
-        $template_data = json_decode(stripslashes($_POST['template_data']), true);
+        $template_data = json_decode(wp_unslash($_POST['template_data']), true);
         $result = $this->create_template_file($template_data);
         \wp_send_json($result);
     }

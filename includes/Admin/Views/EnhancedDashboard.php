@@ -269,7 +269,7 @@ class EnhancedDashboard
                 <div class="smo-card">
                     <div class="smo-card-header">
                         <h3><?php \esc_html_e('Video Posts', 'smo-social'); ?></h3>
-                        <a href="<?php echo admin_url('admin.php?page=smo-social-create'); ?>" class="smo-btn smo-btn-secondary">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-create')); ?>" class="smo-btn smo-btn-secondary">
                             <?php \esc_html_e('Create Video', 'smo-social'); ?>
                         </a>
                     </div>
@@ -300,7 +300,7 @@ class EnhancedDashboard
                 <div class="smo-card">
                     <div class="smo-card-header">
                         <h3><?php \esc_html_e('Best Posting Times', 'smo-social'); ?></h3>
-                        <a href="<?php echo admin_url('admin.php?page=smo-social-calendar'); ?>" class="smo-btn smo-btn-secondary">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-calendar')); ?>" class="smo-btn smo-btn-secondary">
                             <?php \esc_html_e('View Calendar', 'smo-social'); ?>
                         </a>
                     </div>
@@ -331,7 +331,7 @@ class EnhancedDashboard
                 <div class="smo-card">
                     <div class="smo-card-header">
                         <h3><?php \esc_html_e('Content Templates', 'smo-social'); ?></h3>
-                        <a href="<?php echo admin_url('admin.php?page=smo-social-templates'); ?>" class="smo-btn smo-btn-secondary">
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-templates')); ?>" class="smo-btn smo-btn-secondary">
                             <?php \esc_html_e('Browse All', 'smo-social'); ?>
                         </a>
                     </div>
@@ -355,7 +355,7 @@ class EnhancedDashboard
                         </div>
                         <div class="smo-template-stats">
                             <span><?php printf(esc_html(/* translators: %d: Template count. */
-                                __('%d templates available', 'smo-social')), self::get_templates_count()); ?></span>
+                                __('%d templates available', 'smo-social')), esc_html(self::get_templates_count())); ?></span>
                         </div>
                     </div>
                 </div>
@@ -398,12 +398,12 @@ class EnhancedDashboard
                             $count++;
                         }
                     } else {
-                        echo '<p class="smo-time-coming-soon">' . __('Best time analysis coming soon...', 'smo-social') . '</p>';
+                        echo '<p class="smo-time-coming-soon">' . esc_html__('Best time analysis coming soon...', 'smo-social') . '</p>';
                     }
                     ?>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-social-calendar'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-calendar')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
                     <?php esc_html_e('View Calendar', 'smo-social'); ?>
                 </a>
             </div>
@@ -441,7 +441,7 @@ class EnhancedDashboard
                         foreach ($templates as $template) {
                             if ($shown >= 3) break;
                             ?>
-                            <div class="smo-template-preview-mini" onclick="window.location.href='<?php echo admin_url('admin.php?page=smo-social-create&template_id=' . $template['id']); ?>'">
+                            <div class="smo-template-preview-mini" onclick="window.location.href='<?php echo esc_url(admin_url('admin.php?page=smo-social-create&template_id=' . $template['id'])); ?>'">
                                 <h4><?php echo esc_html($template['name']); ?></h4>
                                 <p><?php echo esc_html($template['description']); ?></p>
                             </div>
@@ -452,7 +452,7 @@ class EnhancedDashboard
                     ?>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-social-templates'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-templates')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
                     <?php esc_html_e('Browse Templates', 'smo-social'); ?>
                 </a>
             </div>
@@ -505,7 +505,7 @@ class EnhancedDashboard
                     </div>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-social-settings&tab=url-shortener'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-settings&tab=url-shortener')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
                     <?php esc_html_e('Configure', 'smo-social'); ?>
                 </a>
             </div>
@@ -557,13 +557,13 @@ class EnhancedDashboard
                                 <?php
                             }
                         } else {
-                            echo '<p class="smo-no-groups">' . __('No groups created yet', 'smo-social') . '</p>';
+                            echo '<p class="smo-no-groups">' . esc_html__('No groups created yet', 'smo-social') . '</p>';
                         }
                     }
                     ?>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-social-settings&tab=network-groups'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-settings&tab=network-groups')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
                     <?php esc_html_e('Manage Groups', 'smo-social'); ?>
                 </a>
             </div>
@@ -595,7 +595,7 @@ class EnhancedDashboard
                     <?php } ?>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-branding'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; text-align: center;">
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-branding')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; text-align: center;">
                     <?php esc_html_e('Configure Branding', 'smo-social'); ?>
                 </a>
             </div>
@@ -642,16 +642,16 @@ class EnhancedDashboard
                     }
                     
                     if ($active_users > 5) {
-                        echo '<div class="smo-avatar-more">+' . ($active_users - 5) . '</div>';
+                        echo '<div class="smo-avatar-more">+' . (esc_html($active_users) - 5) . '</div>';
                     }
 
                     if ($active_users === 0) {
-                        echo '<p class="smo-no-members">' . __('No active team members', 'smo-social') . '</p>';
+                        echo '<p class="smo-no-members">' . esc_html__('No active team members', 'smo-social') . '</p>';
                     }
                     ?>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-social-users'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-users')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
                     <?php esc_html_e('Manage Team', 'smo-social'); ?>
                 </a>
             </div>
@@ -682,9 +682,9 @@ class EnhancedDashboard
                                     <div class="smo-note-content">
                                         <div class="smo-note-header">
                                             <span class="smo-note-author"><?php echo esc_html($note['user_name']); ?></span>
-                                            <span class="smo-note-time"><?php echo human_time_diff(strtotime($note['created_at']), current_time('timestamp')) . ' ago'; ?></span>
+                                            <span class="smo-note-time"><?php echo esc_html(human_time_diff(strtotime($note['created_at']), current_time('timestamp'))) . ' ago'; ?></span>
                                         </div>
-                                        <p class="smo-note-text"><?php echo wp_trim_words(esc_html($note['content']), 10); ?></p>
+                                        <p class="smo-note-text"><?php echo esc_html(wp_trim_words(esc_html($note['content']), 10)); ?></p>
                                     </div>
                                 </div>
                                 <?php
@@ -692,16 +692,16 @@ class EnhancedDashboard
                         } else {
                             echo '<div class="smo-no-notes">';
                             echo '<span class="dashicons dashicons-edit smo-no-notes-icon"></span>';
-                            echo '<p class="smo-no-notes-text">' . __('No recent notes', 'smo-social') . '</p>';
+                            echo '<p class="smo-no-notes-text">' . esc_html__('No recent notes', 'smo-social') . '</p>';
                             echo '</div>';
                         }
                     } else {
-                         echo '<p style="color: #666; font-size: 12px;">' . __('Notes module not loaded', 'smo-social') . '</p>';
+                         echo '<p style="color: #666; font-size: 12px;">' . esc_html__('Notes module not loaded', 'smo-social') . '</p>';
                     }
                     ?>
                 </div>
                 
-                <a href="<?php echo admin_url('admin.php?page=smo-social-posts'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; text-align: center;">
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-posts')); ?>" class="smo-btn smo-btn-primary" style="width: 100%; text-align: center;">
                     <?php esc_html_e('View All Notes', 'smo-social'); ?>
                 </a>
             </div>

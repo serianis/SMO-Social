@@ -15,7 +15,7 @@ namespace SMO_Social\Performance\Platforms;
 
 // Ensure direct file access is blocked
 if (!defined('ABSPATH')) {
-    wp_die(__('Access denied', 'smo-social'));
+    wp_die(esc_html__('Access denied', 'smo-social'));
 }
 
 /**
@@ -252,7 +252,7 @@ class PlatformOptimizations {
                 return $platform->get_metrics($data);
                 
             default:
-                throw new \Exception("Unknown operation: {$operation}");
+                throw new \Exception(esc_html("Unknown operation: {$operation}"));
         }
     }
     

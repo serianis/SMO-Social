@@ -297,22 +297,22 @@ class SettingsManager
     // Settings API Callbacks
     public function general_section_callback()
     {
-        echo '<p>' . __('Configure basic plugin settings.', 'smo-social') . '</p>';
+        echo '<p>' . esc_html__('Configure basic plugin settings.', 'smo-social') . '</p>';
     }
 
     public function queue_section_callback()
     {
-        echo '<p>' . __('Configure post queue processing settings.', 'smo-social') . '</p>';
+        echo '<p>' . esc_html__('Configure post queue processing settings.', 'smo-social') . '</p>';
     }
 
     public function ai_section_callback()
     {
-        echo '<p>' . __('Configure AI-powered content optimization features.', 'smo-social') . '</p>';
+        echo '<p>' . esc_html__('Configure AI-powered content optimization features.', 'smo-social') . '</p>';
     }
 
     public function privacy_section_callback()
     {
-        echo '<p>' . __('Configure data retention and privacy settings.', 'smo-social') . '</p>';
+        echo '<p>' . esc_html__('Configure data retention and privacy settings.', 'smo-social') . '</p>';
     }
 
     public function checkbox_field_callback($args)
@@ -358,7 +358,7 @@ class SettingsManager
             echo '<option value="' . \esc_attr($tz) . '"' . \selected($current_tz, $tz, false) . '>' . \esc_html($tz) . '</option>';
         }
         echo '</select>';
-        echo '<p class="description">' . __('Default timezone for scheduling posts', 'smo-social') . '</p>';
+        echo '<p class="description">' . esc_html__('Default timezone for scheduling posts', 'smo-social') . '</p>';
     }
 
     public function date_format_field_callback($args)

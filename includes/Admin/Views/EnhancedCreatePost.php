@@ -578,7 +578,7 @@ try {
                             <?php endforeach; ?>
                         <?php else: ?>
                             <p class="smo-no-groups"><?php esc_html_e('No network groups created yet.', 'smo-social'); ?></p>
-                            <a href="<?php echo admin_url('admin.php?page=smo-social-settings'); ?>"
+                            <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-settings')); ?>"
                                 class="button"><?php esc_html_e('Create Groups', 'smo-social'); ?></a>
                         <?php endif; ?>
                     </div>
@@ -606,7 +606,7 @@ try {
                                 <?php if (isset($best_times[$slug])): ?>
                                     <span
                                         class="smo-best-time"><?php printf(/* translators: %s: Best posting time. */
-                                            __('Best: %s', 'smo-social'), $best_times[$slug]); ?></span>
+                                            esc_html__('Best: %s', 'smo-social'), esc_html($best_times[$slug])); ?></span>
                                 <?php endif; ?>
                             </label>
                             <?php
@@ -689,7 +689,7 @@ try {
             <input type="submit" name="save_draft" id="save_draft" class="button"
                 value="<?php esc_attr_e('Save as Draft', 'smo-social'); ?>">
             <button type="button" class="button" id="smo-reset-form"><?php esc_html_e('Reset Form', 'smo-social'); ?></button>
-            <a href="<?php echo admin_url('admin.php?page=smo-social-posts'); ?>"
+            <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-posts')); ?>"
                 class="button"><?php esc_html_e('Cancel', 'smo-social'); ?></a>
         </div>
     </form>

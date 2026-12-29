@@ -329,7 +329,7 @@ class RealTimeCollaboration {
             $site_url = get_site_url();
         } else {
             // Fallback to basic URL construction
-            $site_url = isset($_SERVER['HTTP_HOST']) ? 'http://' . $_SERVER['HTTP_HOST'] : 'http://example.com';
+            $site_url = isset($_SERVER['HTTP_HOST']) ? 'http://' . sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : 'http://example.com';
         }
 
         return $site_url . "/collaborate/{$workspace_id}?token={$workspace_token}";
@@ -462,7 +462,7 @@ class RealTimeCollaboration {
 
         $config = $this->websocket_manager->get_status();
         $protocol = $config['config']['ssl'] ? 'wss' : 'ws';
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $host = sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'] ?? 'localhost'));
 
         return "{$protocol}://{$host}:{$config['config']['port']}";
     }

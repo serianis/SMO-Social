@@ -68,7 +68,7 @@ class WorkflowAjax extends BaseAjaxHandler {
         
         $id = $this->get_int('workflow_id');
         $name = $this->get_text('name');
-        $description = isset($_POST['description']) ? sanitize_textarea_field($_POST['description']) : '';
+        $description = isset($_POST['description']) ? sanitize_textarea_field(wp_unslash($_POST['description'])) : '';
         $required = $this->get_int('required_approvals', 1);
         $approvers = isset($_POST['approvers']) ? array_map('intval', $_POST['approvers']) : [];
         

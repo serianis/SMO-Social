@@ -24,7 +24,7 @@ if (!defined('WPINC')) { require_once __DIR__ . '/../../includes/type-stubs.php'
 
 // Ensure direct file access is blocked
 if (!defined('ABSPATH')) {
-    wp_die(__('Access denied', 'smo-social'));
+    wp_die(esc_html__('Access denied', 'smo-social'));
 }
 
 

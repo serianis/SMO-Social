@@ -79,7 +79,7 @@ class APIIntegrationsSettings {
                     <div class="smo-api-header">
                         <h3>Google Drive</h3>
                         <span class="smo-status-indicator <?php echo $google_drive->is_connected() ? 'status-connected' : 'status-disconnected'; ?>">
-                            <?php echo $google_drive->is_connected() ? __('Connected', 'smo-social') : __('Not Connected', 'smo-social'); ?>
+                            <?php echo $google_drive->is_connected() ? esc_html__('Connected', 'smo-social') : esc_html__('Not Connected', 'smo-social'); ?>
                         </span>
                     </div>
                     <div class="smo-api-content">
@@ -100,7 +100,7 @@ class APIIntegrationsSettings {
                     <div class="smo-api-header">
                         <h3>Dropbox</h3>
                         <span class="smo-status-indicator <?php echo $dropbox->is_connected() ? 'status-connected' : 'status-disconnected'; ?>">
-                            <?php echo $dropbox->is_connected() ? __('Connected', 'smo-social') : __('Not Connected', 'smo-social'); ?>
+                            <?php echo $dropbox->is_connected() ? esc_html__('Connected', 'smo-social') : esc_html__('Not Connected', 'smo-social'); ?>
                         </span>
                     </div>
                     <div class="smo-api-content">
@@ -121,7 +121,7 @@ class APIIntegrationsSettings {
                     <div class="smo-api-header">
                         <h3>Canva</h3>
                         <span class="smo-status-indicator <?php echo $canva->is_connected() ? 'status-connected' : 'status-disconnected'; ?>">
-                            <?php echo $canva->is_connected() ? __('Connected', 'smo-social') : __('Not Connected', 'smo-social'); ?>
+                            <?php echo $canva->is_connected() ? esc_html__('Connected', 'smo-social') : esc_html__('Not Connected', 'smo-social'); ?>
                         </span>
                     </div>
                     <div class="smo-api-content">
@@ -342,7 +342,7 @@ class APIIntegrationsSettings {
             $('#smo-gdrive-connect').on('click', function() {
                 $.post(ajaxurl, {
                     action: 'smo_google_drive_auth',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
                 }, function(response) {
                     if (response.success) {
                         window.location.href = response.data.auth_url;
@@ -356,7 +356,7 @@ class APIIntegrationsSettings {
             $('#smo-dropbox-connect').on('click', function() {
                 $.post(ajaxurl, {
                     action: 'smo_dropbox_auth',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
                 }, function(response) {
                     if (response.success) {
                         window.location.href = response.data.auth_url;
@@ -370,16 +370,16 @@ class APIIntegrationsSettings {
             $('#smo-canva-connect').on('click', function() {
                 var apiKey = $('#smo_canva_api_key').val();
                 if (!apiKey) {
-                    alert('<?php _e("Please enter your Canva API key first", "smo-social"); ?>');
+                    alert('<?php echo esc_js(__("Please enter your Canva API key first", "smo-social")); ?>');
                     return;
                 }
                 
                 $.post(ajaxurl, {
                     action: 'smo_canva_test_connection',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
                 }, function(response) {
                     if (response.success) {
-                        alert('<?php _e("Canva connected successfully!", "smo-social"); ?>');
+                        alert('<?php echo esc_js(__("Canva connected successfully!", "smo-social")); ?>');
                         location.reload();
                     } else {
                         alert('Error: ' + response.data);
@@ -390,17 +390,17 @@ class APIIntegrationsSettings {
             // Test connections
             $('#smo-gdrive-test, #smo-dropbox-test, #smo-canva-test').on('click', function() {
                 var button = $(this);
-                button.prop('disabled', true).text('<?php _e("Testing...", "smo-social"); ?>');
+                button.prop('disabled', true).text('<?php echo esc_js(__("Testing...", "smo-social")); ?>');
                 
                 setTimeout(function() {
-                    button.prop('disabled', false).text('<?php _e("Test Connection", "smo-social"); ?>');
-                    alert('<?php _e("Connection test completed", "smo-social"); ?>');
+                    button.prop('disabled', false).text('<?php echo esc_js(__("Test Connection", "smo-social")); ?>');
+                    alert('<?php echo esc_js(__("Connection test completed", "smo-social")); ?>');
                 }, 2000);
             });
             
             // Disconnect handlers
             $('#smo-gdrive-disconnect, #smo-dropbox-disconnect, #smo-canva-disconnect').on('click', function() {
-                if (confirm('<?php _e("Are you sure you want to disconnect this integration?", "smo-social"); ?>')) {
+                if (confirm('<?php echo esc_js(__("Are you sure you want to disconnect this integration?", "smo-social")); ?>')) {
                     location.reload();
                 }
             });

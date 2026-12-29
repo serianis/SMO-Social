@@ -80,7 +80,7 @@ class GoogleDriveIntegration {
             wp_die(esc_html__('Authorization code not received', 'smo-social'));
         }
         
-        $code = sanitize_text_field($_GET['code']);
+        $code = sanitize_text_field(wp_unslash($_GET['code']));
         
         try {
             $tokens = $this->exchange_code_for_tokens($code);
@@ -118,7 +118,7 @@ class GoogleDriveIntegration {
         ));
         
         if (is_wp_error($response)) {
-            throw new \Exception('Token exchange failed: ' . $response->get_error_message());
+            throw new \Exception('Token exchange failed: ' . esc_html($response->get_error_message()));
         }
         
         $body = wp_remote_retrieve_body($response);
@@ -152,7 +152,7 @@ class GoogleDriveIntegration {
         ));
         
         if (is_wp_error($response)) {
-            throw new \Exception('Token refresh failed: ' . $response->get_error_message());
+            throw new \Exception('Token refresh failed: ' . esc_html($response->get_error_message()));
         }
         
         $body = wp_remote_retrieve_body($response);
@@ -206,7 +206,7 @@ class GoogleDriveIntegration {
         $response = wp_remote_request('https://www.googleapis.com/drive/v3/' . $endpoint, $args);
         
         if (is_wp_error($response)) {
-            throw new \Exception('API request failed: ' . $response->get_error_message());
+            throw new \Exception('API request failed: ' . esc_html($response->get_error_message()));
         }
         
         $response_code = wp_remote_retrieve_response_code($response);
@@ -215,7 +215,7 @@ class GoogleDriveIntegration {
         if ($response_code >= 400) {
             $error_data = json_decode($response_body, true);
             $error_message = isset($error_data['error']['message']) ? $error_data['error']['message'] : 'Unknown API error';
-            throw new \Exception('Google Drive API error: ' . $error_message);
+            throw new \Exception('Google Drive API error: ' . esc_html($error_message));
         }
         
         return json_decode($response_body, true);
@@ -267,7 +267,7 @@ class GoogleDriveIntegration {
         $response = wp_remote_get($download_url, array('headers' => $headers));
         
         if (is_wp_error($response)) {
-            throw new \Exception('File download failed: ' . $response->get_error_message());
+            throw new \Exception('File download failed: ' . esc_html($response->get_error_message()));
         }
         
         $content = wp_remote_retrieve_body($response);
@@ -363,9 +363,9 @@ class GoogleDriveIntegration {
             wp_send_json_error(__('Not connected to Google Drive', 'smo-social'));
         }
         
-        $folder_id = isset($_POST['folder_id']) ? sanitize_text_field($_POST['folder_id']) : null;
-        $page_token = isset($_POST['page_token']) ? sanitize_text_field($_POST['page_token']) : null;
-        $search_query = isset($_POST['search']) ? sanitize_text_field($_POST['search']) : null;
+        $folder_id = isset($_POST['folder_id']) ? sanitize_text_field(wp_unslash($_POST['folder_id'])) : null;
+        $page_token = isset($_POST['page_token']) ? sanitize_text_field(wp_unslash($_POST['page_token'])) : null;
+        $search_query = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : null;
         
         try {
             if ($search_query) {
@@ -398,7 +398,7 @@ class GoogleDriveIntegration {
             wp_send_json_error(__('File ID not provided', 'smo-social'));
         }
         
-        $file_id = sanitize_text_field($_POST['file_id']);
+        $file_id = sanitize_text_field(wp_unslash($_POST['file_id']));
         
         if (empty($file_id)) {
             wp_send_json_error(__('Invalid file ID provided', 'smo-social'));

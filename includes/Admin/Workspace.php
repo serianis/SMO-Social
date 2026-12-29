@@ -172,7 +172,7 @@ final class Workspace {
 
     private static function export() {
         $rows = self::report(...self::range($_POST));
-        $json = ($_POST['format'] ?? '') === 'json';
+        $json = (sanitize_text_field(wp_unslash($_POST['format'] ?? ''))) === 'json';
         nocache_headers();
         header('Content-Type: ' . ($json ? 'application/json' : 'text/csv') . '; charset=UTF-8');
         header('Content-Disposition: attachment; filename="smo-report.' . ($json ? 'json' : 'csv') . '"');

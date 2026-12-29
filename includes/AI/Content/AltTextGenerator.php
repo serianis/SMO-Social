@@ -70,7 +70,7 @@ class AltTextGenerator {
         }
         
         if (isset($result['error'])) {
-            throw new \Exception($result['error']);
+            throw new \Exception(esc_html($result['error']));
         }
         
         return $this->generate_fallback_alt_text('', $context);

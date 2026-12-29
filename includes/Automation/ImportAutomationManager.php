@@ -764,8 +764,8 @@ class ImportAutomationManager {
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
-        $content = sanitize_textarea_field($_POST['content'] ?? '');
-        $rules = $_POST['rules'] ?? array();
+        $content = sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
+        $rules = map_deep((array) wp_unslash($_POST['rules'] ?? array()), 'sanitize_text_field');
         
         $test_content = array(
             'content' => $content,
@@ -788,8 +788,8 @@ class ImportAutomationManager {
         }
         
         $rule_ids = array_map('intval', $_POST['rule_ids'] ?? array());
-        $action = sanitize_text_field($_POST['action'] ?? '');
-        $value = $_POST['value'] ?? '';
+        $action = sanitize_text_field(wp_unslash($_POST['action'] ?? ''));
+        $value = sanitize_text_field(wp_unslash($_POST['value'] ?? ''));
         
         $results = array();
         global $wpdb;

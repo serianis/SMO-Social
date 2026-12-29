@@ -456,7 +456,7 @@ function smo_render_oauth_test_page() {
             type: 'POST',
             data: {
                 action: 'smo_run_oauth_tests',
-                nonce: '<?php echo wp_create_nonce('smo_oauth_tests'); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce('smo_oauth_tests')); ?>'
             },
             success: function(response) {
                 if (response.success) {

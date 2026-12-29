@@ -147,7 +147,7 @@ class ChatMessage {
         );
 
         if ($result === false) {
-            throw new \Exception('Failed to create message: ' . $this->db->last_error);
+            throw new \Exception('Failed to create message: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
 
         return $this->db->insert_id;
@@ -361,7 +361,7 @@ class ChatMessage {
                 $options['provider_id'] = $primary_provider;
                 return $this->ai_manager->chat($messages, $options);
             } else {
-                throw new \Exception('Invalid provider ID: ' . $provider_id);
+                throw new \Exception('Invalid provider ID: ' . esc_html($provider_id));
             }
         }
 
@@ -579,7 +579,7 @@ class ChatMessage {
     private function get_client_info() {
         return [
             'ip' => $this->get_client_ip(),
-            'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '',
+            'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '',
             'timestamp' => time()
         ];
     }

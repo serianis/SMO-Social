@@ -142,7 +142,7 @@ class ContentCategoriesManager {
         $result = $wpdb->insert($table_name, $insert_data);
         
         if ($result === false) {
-            throw new \Exception(__('Failed to create category', 'smo-social'));
+            throw new \Exception(esc_html__('Failed to create category', 'smo-social'));
         }
         
         return $wpdb->insert_id;
@@ -187,7 +187,7 @@ class ContentCategoriesManager {
         );
         
         if ($result === false) {
-            throw new \Exception(__('Failed to update category', 'smo-social'));
+            throw new \Exception(esc_html__('Failed to update category', 'smo-social'));
         }
         
         return true;
@@ -212,7 +212,7 @@ class ContentCategoriesManager {
         );
         
         if ($result === false) {
-            throw new \Exception(__('Failed to delete category', 'smo-social'));
+            throw new \Exception(esc_html__('Failed to delete category', 'smo-social'));
         }
         
         return true;
@@ -294,7 +294,7 @@ class ContentCategoriesManager {
         ));
         
         if ($result === false) {
-            throw new \Exception(__('Failed to assign post to category', 'smo-social'));
+            throw new \Exception(esc_html__('Failed to assign post to category', 'smo-social'));
         }
         
         return true;
@@ -414,11 +414,11 @@ class ContentCategoriesManager {
         
         try {
             $data = array(
-                'name' => sanitize_text_field($_POST['name'] ?? ''),
-                'description' => sanitize_textarea_field($_POST['description'] ?? ''),
-                'color_code' => sanitize_hex_color($_POST['color_code'] ?? '#007cba'),
-                'icon' => sanitize_text_field($_POST['icon'] ?? 'dashicons-category'),
-                'parent_id' => isset($_POST['parent_id']) ? intval($_POST['parent_id']) : null,
+                'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+                'description' => sanitize_textarea_field(wp_unslash($_POST['description'] ?? '')),
+                'color_code' => sanitize_hex_color(wp_unslash($_POST['color_code'] ?? '#007cba')),
+                'icon' => sanitize_text_field(wp_unslash($_POST['icon'] ?? 'dashicons-category')),
+                'parent_id' => isset($_POST['parent_id']) ? intval($_POST['parent_id'] ?? 0) : null,
                 'sort_order' => intval($_POST['sort_order'] ?? 0)
             );
             
@@ -453,19 +453,19 @@ class ContentCategoriesManager {
             
             $data = array();
             if (isset($_POST['name'])) {
-                $data['name'] = sanitize_text_field($_POST['name']);
+                $data['name'] = sanitize_text_field(wp_unslash($_POST['name']));
             }
             if (isset($_POST['description'])) {
-                $data['description'] = sanitize_textarea_field($_POST['description']);
+                $data['description'] = sanitize_textarea_field(wp_unslash($_POST['description']));
             }
             if (isset($_POST['color_code'])) {
-                $data['color_code'] = sanitize_hex_color($_POST['color_code']);
+                $data['color_code'] = sanitize_hex_color(wp_unslash($_POST['color_code']));
             }
             if (isset($_POST['icon'])) {
-                $data['icon'] = sanitize_text_field($_POST['icon']);
+                $data['icon'] = sanitize_text_field(wp_unslash($_POST['icon']));
             }
             if (isset($_POST['sort_order'])) {
-                $data['sort_order'] = intval($_POST['sort_order']);
+                $data['sort_order'] = intval($_POST['sort_order'] ?? 0);
             }
             
             $this->update_category($category_id, $data);
@@ -521,7 +521,7 @@ class ContentCategoriesManager {
             $filters = array();
             
             if (isset($_POST['parent_id'])) {
-                $filters['parent_id'] = $_POST['parent_id'] === 'null' ? null : intval($_POST['parent_id']);
+                $filters['parent_id'] = $_POST['parent_id'] === 'null' ? null : intval($_POST['parent_id'] ?? 0);
             }
             
             $categories = $this->get_categories($filters);

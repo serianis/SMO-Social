@@ -486,7 +486,7 @@ function smo_render_webhook_test_page() {
         <h1>⚡ SMO Social - Webhook Testing</h1>
         
         <div class="smo-webhook-instructions">
-            <?php echo SMOWebhookTester::generate_setup_instructions(); ?>
+            <?php echo esc_html(SMOWebhookTester::generate_setup_instructions()); ?>
         </div>
         
         <div class="smo-test-controls">
@@ -527,7 +527,7 @@ function smo_render_webhook_test_page() {
             type: 'POST',
             data: {
                 action: 'smo_test_webhooks',
-                nonce: '<?php echo wp_create_nonce('smo_webhook_tests'); ?>'
+                nonce: '<?php echo esc_js(wp_create_nonce('smo_webhook_tests')); ?>'
             },
             success: function(response) {
                 if (response.success) {

@@ -84,7 +84,7 @@ abstract class BaseAjaxHandler {
      * @return string Sanitized text
      */
     protected function get_text($key, $default = '') {
-        $value = $_REQUEST[$key] ?? $default;
+        $value = sanitize_text_field(wp_unslash($_REQUEST[$key] ?? $default));
         return WordPressCompatibilityHelper::sanitizeText($value);
     }
 
@@ -107,7 +107,7 @@ abstract class BaseAjaxHandler {
      * @return bool Boolean value
      */
     protected function get_bool($key, $default = false) {
-        $value = $_REQUEST[$key] ?? $default;
+        $value = sanitize_text_field(wp_unslash($_REQUEST[$key] ?? $default));
         return filter_var($value, FILTER_VALIDATE_BOOLEAN);
     }
 
@@ -119,7 +119,7 @@ abstract class BaseAjaxHandler {
      * @return array Array value
      */
     protected function get_array($key, $default = []) {
-        $value = $_REQUEST[$key] ?? null;
+        $value = sanitize_text_field(wp_unslash($_REQUEST[$key] ?? null));
         
         if ($value === null) {
             return $default;

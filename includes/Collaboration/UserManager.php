@@ -321,7 +321,7 @@ class UserManager {
                 'action' => $action,
                 'details' => is_array($details) ? json_encode($details) : $details,
                 'ip_address' => $this->get_user_ip(),
-                'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : ''
+                'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : ''
             ),
             array('%d', '%s', '%s', '%s', '%s')
         );
@@ -421,8 +421,8 @@ class UserManager {
         }
 
         /** @var array $_POST */
-        $user_id = intval($_POST['user_id']);
-        $new_role = sanitize_text_field($_POST['role']);
+        $user_id = intval($_POST['user_id'] ?? 0);
+        $new_role = sanitize_text_field(wp_unslash($_POST['role'] ?? ''));
 
         if (!$this->is_valid_role($new_role)) {
             wp_send_json_error('Invalid role');
@@ -459,7 +459,7 @@ class UserManager {
         }
 
         /** @var array $_POST */
-        $user_id = intval($_POST['user_id']);
+        $user_id = intval($_POST['user_id'] ?? 0);
 
         $result = $this->remove_user_from_smo($user_id);
         if ($result) {
@@ -490,8 +490,8 @@ class UserManager {
         /** @var array $_POST */
         check_ajax_referer('smo_collaboration_nonce', 'nonce');
 
-        $user_id = intval($_POST['user_id']);
-        $limit = intval($_POST['limit']) ?: 50;
+        $user_id = intval($_POST['user_id'] ?? 0);
+        $limit = intval($_POST['limit'] ?? 0) ?: 50;
 
         if (!current_user_can('manage_options') && get_current_user_id() !== $user_id) {
             wp_send_json_error('Insufficient permissions');
@@ -565,11 +565,11 @@ class UserManager {
     private function get_user_ip() {
         global $_SERVER;
         if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-            return $_SERVER['HTTP_CLIENT_IP'];
+            return sanitize_text_field(wp_unslash($_SERVER['HTTP_CLIENT_IP']));
         } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            return $_SERVER['HTTP_X_FORWARDED_FOR'];
+            return sanitize_text_field(wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR']));
         } else {
-            return $_SERVER['REMOTE_ADDR'];
+            return sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
         }
     }
 
@@ -608,9 +608,9 @@ class UserManager {
                 <td>
                     <select name="smo_role" id="smo_role">
                         <option value="">Not in SMO Team</option>
-                        <option value="<?php echo self::ROLE_ADMIN; ?>" <?php selected($role, self::ROLE_ADMIN); ?>>Admin</option>
-                        <option value="<?php echo self::ROLE_EDITOR; ?>" <?php selected($role, self::ROLE_EDITOR); ?>>Editor</option>
-                        <option value="<?php echo self::ROLE_VIEWER; ?>" <?php selected($role, self::ROLE_VIEWER); ?>>Viewer</option>
+                        <option value="<?php echo esc_attr(self::ROLE_ADMIN); ?>" <?php selected($role, self::ROLE_ADMIN); ?>>Admin</option>
+                        <option value="<?php echo esc_attr(self::ROLE_EDITOR); ?>" <?php selected($role, self::ROLE_EDITOR); ?>>Editor</option>
+                        <option value="<?php echo esc_attr(self::ROLE_VIEWER); ?>" <?php selected($role, self::ROLE_VIEWER); ?>>Viewer</option>
                     </select>
                     <br><span class="description">User's role in SMO Social collaboration</span>
                 </td>
@@ -628,7 +628,7 @@ class UserManager {
             return;
         }
 
-        $new_role = isset($_POST['smo_role']) ? sanitize_text_field($_POST['smo_role']) : '';
+        $new_role = isset($_POST['smo_role']) ? sanitize_text_field(wp_unslash($_POST['smo_role'])) : '';
         $current_role = $this->get_user_smo_role($user_id);
 
         if (empty($new_role)) {

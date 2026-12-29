@@ -410,7 +410,7 @@ class AudienceDemographicsModal {
                 
                 $.post(ajaxurl, {
                     action: 'smo_get_demographics_modal',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     filters: filters
                 }, function(response) {
                     if (response.success) {
@@ -450,7 +450,7 @@ class AudienceDemographicsModal {
                 
                 $.post(ajaxurl, {
                     action: 'smo_get_demographics_modal',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     filters: filters,
                     view: 'age'
                 }, function(response) {
@@ -497,7 +497,7 @@ class AudienceDemographicsModal {
                 
                 $.post(ajaxurl, {
                     action: 'smo_get_demographics_modal',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     filters: filters,
                     view: 'location'
                 }, function(response) {
@@ -537,7 +537,7 @@ class AudienceDemographicsModal {
                 
                 $.post(ajaxurl, {
                     action: 'smo_get_demographics_modal',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     filters: filters,
                     view: 'trends'
                 }, function(response) {
@@ -579,7 +579,7 @@ class AudienceDemographicsModal {
                 
                 $.post(ajaxurl, {
                     action: 'smo_get_demographic_insights_modal',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     filters: filters
                 }, function(response) {
                     if (response.success) {
@@ -796,7 +796,7 @@ class AudienceDemographicsModal {
                 
                 $.post(ajaxurl, {
                     action: 'smo_get_demographics_modal',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     filters: filters,
                     view: 'gender'
                 }, function(response) {
@@ -825,7 +825,7 @@ class AudienceDemographicsModal {
             function syncDemographics() {
                 $.post(ajaxurl, {
                     action: 'smo_sync_demographics_modal',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
                 }, function(response) {
                     if (response.success) {
                         loadOverviewData();
@@ -841,7 +841,7 @@ class AudienceDemographicsModal {
                 
                 $.post(ajaxurl, {
                     action: 'smo_export_demographics_modal',
-                    nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
                     filters: filters
                 }, function(response) {
                     if (response.success) {
@@ -911,8 +911,8 @@ class AudienceDemographicsModal {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
-        $filters = $_POST['filters'] ?? array();
-        $view = $_POST['view'] ?? 'overview';
+        $filters = map_deep((array) wp_unslash($_POST['filters'] ?? array()), 'sanitize_text_field');
+        $view = sanitize_text_field(wp_unslash($_POST['view'] ?? 'overview'));
         
         try {
             switch ($view) {
@@ -1020,7 +1020,7 @@ class AudienceDemographicsModal {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
-        $filters = $_POST['filters'] ?? array();
+        $filters = map_deep((array) wp_unslash($_POST['filters'] ?? array()), 'sanitize_text_field');
         
         try {
             $insights = $this->demographics_tracker->get_demographic_insights($filters);
@@ -1040,7 +1040,7 @@ class AudienceDemographicsModal {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
-        $filters = $_POST['filters'] ?? array();
+        $filters = map_deep((array) wp_unslash($_POST['filters'] ?? array()), 'sanitize_text_field');
         
         try {
             $export_data = $this->demographics_tracker->export_demographics($filters, 'csv');
@@ -1066,7 +1066,7 @@ class AudienceDemographicsModal {
         }
         
         try {
-            $platform = $_POST['filters']['platform'] ?? '';
+            $platform = map_deep((array) wp_unslash($_POST['filters']['platform'] ?? ''), 'sanitize_text_field');
 
             if ($platform) {
                 \SMO_Social\Core\Logger::error("SMO Social Debug: Attempting to sync demographics for platform: {$platform}");

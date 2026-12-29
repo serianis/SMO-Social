@@ -285,7 +285,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 jQuery(document).ready(function($) {
     // Generate new API key
     $('#smo-generate-api-key, #smo-generate-first-key').on('click', function() {
-        const keyName = prompt('<?php _e("Enter a name for the API key:", "smo-social"); ?>');
+        const keyName = prompt('<?php echo esc_js(__("Enter a name for the API key:", "smo-social")); ?>');
         if (keyName) {
             $.ajax({
                 url: ajaxurl,
@@ -293,14 +293,14 @@ jQuery(document).ready(function($) {
                 data: {
                     action: 'smo_generate_api_key',
                     name: keyName,
-                    nonce: '<?php echo wp_create_nonce("smo_api_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_api_nonce")); ?>'
                 },
                 success: function(response) {
                     if (response.success) {
-                        alert('<?php _e("API key generated successfully!", "smo-social"); ?>');
+                        alert('<?php echo esc_js(__("API key generated successfully!", "smo-social")); ?>');
                         location.reload();
                     } else {
-                        alert('<?php _e("Error generating API key", "smo-social"); ?>');
+                        alert('<?php echo esc_js(__("Error generating API key", "smo-social")); ?>');
                     }
                 }
             });
@@ -311,13 +311,13 @@ jQuery(document).ready(function($) {
     $('.smo-copy-key').on('click', function() {
         const key = $(this).data('key');
         navigator.clipboard.writeText(key).then(function() {
-            alert('<?php _e("API key copied to clipboard!", "smo-social"); ?>');
+            alert('<?php echo esc_js(__("API key copied to clipboard!", "smo-social")); ?>');
         });
     });
 
     // Revoke API key
     $('.smo-revoke-key').on('click', function() {
-        if (confirm('<?php _e("Are you sure you want to revoke this API key?", "smo-social"); ?>')) {
+        if (confirm('<?php echo esc_js(__("Are you sure you want to revoke this API key?", "smo-social")); ?>')) {
             const keyId = $(this).data('key-id');
 
             $.ajax({
@@ -326,7 +326,7 @@ jQuery(document).ready(function($) {
                 data: {
                     action: 'smo_revoke_api_key',
                     key_id: keyId,
-                    nonce: '<?php echo wp_create_nonce("smo_api_nonce"); ?>'
+                    nonce: '<?php echo esc_js(wp_create_nonce("smo_api_nonce")); ?>'
                 },
                 success: function(response) {
                     if (response.success) {

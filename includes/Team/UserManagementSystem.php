@@ -170,7 +170,7 @@ class UserManagementSystem {
         }
         
         if ($result === false) {
-            throw new \Exception('Failed to grant platform permission: ' . $wpdb->last_error);
+            throw new \Exception('Failed to grant platform permission: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         // Log the permission grant
@@ -205,7 +205,7 @@ class UserManagementSystem {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to revoke platform permission: ' . $wpdb->last_error);
+            throw new \Exception('Failed to revoke platform permission: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         // Log the permission revocation
@@ -359,7 +359,7 @@ class UserManagementSystem {
 
         if (is_wp_error($user_id)) {
             /** @var \WP_Error $user_id */
-            throw new \Exception($user_id->get_error_message());
+            throw new \Exception(esc_html($user_id->get_error_message()));
         }
         
         // Update user display name
@@ -574,8 +574,8 @@ class UserManagementSystem {
             wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
-        $user_id = intval($_POST['user_id']);
-        $role = sanitize_text_field($_POST['role']);
+        $user_id = intval($_POST['user_id'] ?? 0);
+        $role = sanitize_text_field(wp_unslash($_POST['role']));
         
         try {
             $this->assign_user_role($user_id, $role);
@@ -597,10 +597,10 @@ class UserManagementSystem {
             wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
-        $user_id = intval($_POST['user_id']);
-        $platform = sanitize_text_field($_POST['platform']);
-        $permissions = array_map('sanitize_text_field', $_POST['permissions'] ?? array());
-        $expires_at = sanitize_text_field($_POST['expires_at'] ?? null);
+        $user_id = intval($_POST['user_id'] ?? 0);
+        $platform = sanitize_text_field(wp_unslash($_POST['platform']));
+        $permissions = array_map('sanitize_text_field', wp_unslash($_POST['permissions'] ?? array()));
+        $expires_at = sanitize_text_field(wp_unslash($_POST['expires_at'] ?? null));
         
         try {
             $this->grant_platform_permission($user_id, $platform, $permissions, $expires_at);
@@ -622,8 +622,8 @@ class UserManagementSystem {
             wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
-        $user_id = intval($_POST['user_id']);
-        $platform = sanitize_text_field($_POST['platform']);
+        $user_id = intval($_POST['user_id'] ?? 0);
+        $platform = sanitize_text_field(wp_unslash($_POST['platform']));
         
         try {
             $this->revoke_platform_permission($user_id, $platform);
@@ -641,9 +641,9 @@ class UserManagementSystem {
         }
         
         $filters = array(
-            'role' => sanitize_text_field($_POST['role'] ?? ''),
-            'platform' => sanitize_text_field($_POST['platform'] ?? ''),
-            'status' => sanitize_text_field($_POST['status'] ?? '')
+            'role' => sanitize_text_field(wp_unslash($_POST['role'] ?? '')),
+            'platform' => sanitize_text_field(wp_unslash($_POST['platform'] ?? '')),
+            'status' => sanitize_text_field(wp_unslash($_POST['status'] ?? ''))
         );
         
         $members = $this->get_team_members($filters);
@@ -674,10 +674,10 @@ class UserManagementSystem {
             wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
-        $email = sanitize_email($_POST['email']);
-        $role = sanitize_text_field($_POST['role']);
-        $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
-        $message = sanitize_textarea_field($_POST['message'] ?? '');
+        $email = sanitize_email(wp_unslash($_POST['email']));
+        $role = sanitize_text_field(wp_unslash($_POST['role']));
+        $platforms = array_map('sanitize_text_field', wp_unslash($_POST['platforms'] ?? array()));
+        $message = sanitize_textarea_field(wp_unslash($_POST['message'] ?? ''));
         
         try {
             $this->invite_team_member($email, $role, $platforms, $message);
@@ -699,7 +699,7 @@ class UserManagementSystem {
             wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
-        $user_id = intval($_POST['user_id']);
+        $user_id = intval($_POST['user_id'] ?? 0);
         
         try {
             $this->remove_team_member($user_id);
@@ -722,9 +722,9 @@ class UserManagementSystem {
         }
         
         $user_ids = array_map('intval', $_POST['user_ids'] ?? array());
-        $action = sanitize_text_field($_POST['action']); // 'grant' or 'revoke'
-        $platform = sanitize_text_field($_POST['platform']);
-        $permissions = array_map('sanitize_text_field', $_POST['permissions'] ?? array());
+        $action = sanitize_text_field(wp_unslash($_POST['action'])); // 'grant' or 'revoke'
+        $platform = sanitize_text_field(wp_unslash($_POST['platform']));
+        $permissions = array_map('sanitize_text_field', wp_unslash($_POST['permissions'] ?? array()));
         
         $updated_count = 0;
         foreach ($user_ids as $user_id) {

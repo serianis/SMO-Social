@@ -439,7 +439,7 @@ class ResourceCleanupManager {
             'memory_peak' => memory_get_peak_usage(true),
             'memory_limit' => $this->get_memory_limit_in_bytes(),
             'php_version' => phpversion(),
-            'server_software' => $_SERVER['SERVER_SOFTWARE'] ?? 'Unknown',
+            'server_software' => sanitize_text_field(wp_unslash($_SERVER['SERVER_SOFTWARE'] ?? 'Unknown')),
             'timestamp' => time()
         );
     }

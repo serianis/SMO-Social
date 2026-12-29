@@ -66,12 +66,8 @@ if (!defined('SMO_SOCIAL_PLUGIN_URL')) {
     if (smo_social_is_wordpress() && function_exists('plugin_dir_url')) {
         define('SMO_SOCIAL_PLUGIN_URL', plugin_dir_url(__FILE__));
     } else {
-        // Standalone mode - auto-detect plugin URL
-        $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $script_name = $_SERVER['SCRIPT_NAME'] ?? '';
-        $plugin_path = dirname($script_name);
-        define('SMO_SOCIAL_PLUGIN_URL', $protocol . '://' . $host . $plugin_path . '/');
+        // Standalone callers can override this relative path before bootstrap.
+        define('SMO_SOCIAL_PLUGIN_URL', '/smo-social/');
     }
 }
 
@@ -98,7 +94,7 @@ if (!$validation_results['valid']) {
         });
     } else {
         echo "<!-- SMO Social Environment Errors -->" . PHP_EOL;
-        echo $error_message;
+        echo esc_html($error_message);
         \SMO_Social\Utilities\EnvironmentDetector::log($error_message, 'error');
     }
 }
@@ -153,7 +149,7 @@ function smo_social_init() {
             });
         } else {
             foreach ($errors as $error) {
-                echo "Error: " . $error . "\n";
+                echo "Error: " . esc_html($error) . "\n";
             }
         }
         return;

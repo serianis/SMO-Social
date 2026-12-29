@@ -102,7 +102,7 @@ class PollingManager {
             'last_activity' => current_time('mysql'),
             'request_count' => 0,
             'ip_address' => $this->get_client_ip(),
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? ''
+            'user_agent' => sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? ''))
         ];
 
         $this->polling_sessions[$session_id] = $session;
@@ -319,7 +319,7 @@ class PollingManager {
         
         foreach ($ip_keys as $key) {
             if (!empty($_SERVER[$key])) {
-                $ips = explode(',', $_SERVER[$key]);
+                $ips = explode(',', sanitize_text_field(wp_unslash($_SERVER[$key])));
                 return trim($ips[0]);
             }
         }

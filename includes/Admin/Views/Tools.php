@@ -235,14 +235,14 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     jQuery(document).ready(function ($) {
         // Ensure ajaxurl is defined for Tools page
         if (typeof ajaxurl === 'undefined') {
-            var ajaxurl = '<?php echo admin_url("admin-ajax.php"); ?>';
+            var ajaxurl = '<?php echo esc_js(admin_url("admin-ajax.php")); ?>';
         }
 
         // Ensure smo_social_ajax is defined for Tools page
         if (typeof smo_social_ajax === 'undefined') {
             var smo_social_ajax = {
-                ajax_url: '<?php echo admin_url("admin-ajax.php"); ?>',
-                nonce: '<?php echo wp_create_nonce("smo_social_nonce"); ?>'
+                ajax_url: '<?php echo esc_js(admin_url("admin-ajax.php")); ?>',
+                nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>'
             };
         }
 
@@ -253,7 +253,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
         // Quick actions
         $('#smo-quick-clear-cache').click(function () {
-            if (confirm('<?php _e("Are you sure you want to clear all caches? This may temporarily slow down your site.", "smo-social"); ?>')) {
+            if (confirm('<?php echo esc_js(__("Are you sure you want to clear all caches? This may temporarily slow down your site.", "smo-social")); ?>')) {
                 clearAllCache();
             }
         });
@@ -268,9 +268,9 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         });
 
         $('#smo-clear-logs').click(function () {
-            if (confirm('<?php _e("Are you sure you want to clear old logs?", "smo-social"); ?>')) {
+            if (confirm('<?php echo esc_js(__("Are you sure you want to clear old logs?", "smo-social")); ?>')) {
                 // Add clear logs logic if needed
-                alert('<?php _e("Old logs cleared.", "smo-social"); ?>');
+                alert('<?php echo esc_js(__("Old logs cleared.", "smo-social")); ?>');
             }
         });
 
@@ -289,7 +289,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
         // Cache clearing
         $('#smo-clear-all-cache').click(function () {
-            if (confirm('<?php _e("Are you sure you want to clear all caches? This may temporarily slow down your site.", "smo-social"); ?>')) {
+            if (confirm('<?php echo esc_js(__("Are you sure you want to clear all caches? This may temporarily slow down your site.", "smo-social")); ?>')) {
                 clearAllCache();
             }
         });
@@ -329,19 +329,19 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
             statusDiv.show();
             progressBar.css('width', '0%');
-            statusText.text('<?php _e("Starting cache clear...", "smo-social"); ?>');
+            statusText.text('<?php echo esc_js(__("Starting cache clear...", "smo-social")); ?>');
 
             const steps = [
-                { action: 'clear_object_cache', text: '<?php _e("Clearing object cache...", "smo-social"); ?>' },
-                { action: 'clear_transients', text: '<?php _e("Clearing transients...", "smo-social"); ?>' },
-                { action: 'clear_file_cache', text: '<?php _e("Clearing file cache...", "smo-social"); ?>' }
+                { action: 'clear_object_cache', text: '<?php echo esc_js(__("Clearing object cache...", "smo-social")); ?>' },
+                { action: 'clear_transients', text: '<?php echo esc_js(__("Clearing transients...", "smo-social")); ?>' },
+                { action: 'clear_file_cache', text: '<?php echo esc_js(__("Clearing file cache...", "smo-social")); ?>' }
             ];
 
             let currentStep = 0;
 
             function processNextStep() {
                 if (currentStep >= steps.length) {
-                    statusText.text('<?php _e("Cache clearing completed!", "smo-social"); ?>');
+                    statusText.text('<?php echo esc_js(__("Cache clearing completed!", "smo-social")); ?>');
                     progressBar.css('width', '100%');
                     if (window.smoPrefersReducedMotion && window.smoPrefersReducedMotion()) {
                         setTimeout(() => statusDiv.hide(), 3000);
@@ -382,11 +382,11 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             let html = '';
 
             const checks = [
-                { name: '<?php _e("WordPress Version", "smo-social"); ?>', status: 'ok', details: data.wp_version },
-                { name: '<?php _e("PHP Version", "smo-social"); ?>', status: 'ok', details: data.php_version },
-                { name: '<?php _e("Plugin Version", "smo-social"); ?>', status: 'ok', details: data.plugin_version },
-                { name: '<?php _e("Database Connection", "smo-social"); ?>', status: data.db_connected ? 'ok' : 'error', details: data.db_connected ? '<?php _e("Connected", "smo-social"); ?>' : '<?php _e("Failed", "smo-social"); ?>' },
-                { name: '<?php _e("WP-Cron", "smo-social"); ?>', status: data.wp_cron_enabled ? 'ok' : 'warning', details: data.wp_cron_enabled ? '<?php _e("Enabled", "smo-social"); ?>' : '<?php _e("Disabled", "smo-social"); ?>' }
+                { name: '<?php echo esc_js(__("WordPress Version", "smo-social")); ?>', status: 'ok', details: data.wp_version },
+                { name: '<?php echo esc_js(__("PHP Version", "smo-social")); ?>', status: 'ok', details: data.php_version },
+                { name: '<?php echo esc_js(__("Plugin Version", "smo-social")); ?>', status: 'ok', details: data.plugin_version },
+                { name: '<?php echo esc_js(__("Database Connection", "smo-social")); ?>', status: data.db_connected ? 'ok' : 'error', details: data.db_connected ? '<?php echo esc_js(__("Connected", "smo-social")); ?>' : '<?php echo esc_js(__("Failed", "smo-social")); ?>' },
+                { name: '<?php echo esc_js(__("WP-Cron", "smo-social")); ?>', status: data.wp_cron_enabled ? 'ok' : 'warning', details: data.wp_cron_enabled ? '<?php echo esc_js(__("Enabled", "smo-social")); ?>' : '<?php echo esc_js(__("Disabled", "smo-social")); ?>' }
             ];
 
             checks.forEach(function (check) {
@@ -423,10 +423,10 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             let existingTablesCount = 0;
 
             const tables = [
-                { name: 'smo_scheduled_posts', label: '<?php _e("Scheduled Posts", "smo-social"); ?>' },
-                { name: 'smo_queue', label: '<?php _e("Queue Items", "smo-social"); ?>' },
-                { name: 'smo_platform_tokens', label: '<?php _e("Platform Tokens", "smo-social"); ?>' },
-                { name: 'smo_activity_logs', label: '<?php _e("Activity Logs", "smo-social"); ?>' }
+                { name: 'smo_scheduled_posts', label: '<?php echo esc_js(__("Scheduled Posts", "smo-social")); ?>' },
+                { name: 'smo_queue', label: '<?php echo esc_js(__("Queue Items", "smo-social")); ?>' },
+                { name: 'smo_platform_tokens', label: '<?php echo esc_js(__("Platform Tokens", "smo-social")); ?>' },
+                { name: 'smo_activity_logs', label: '<?php echo esc_js(__("Activity Logs", "smo-social")); ?>' }
             ];
 
             tables.forEach(function (table) {
@@ -439,8 +439,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
                 html += '<tr>';
                 html += '<td>' + table.label + '</td>';
-                html += '<td>' + (exists ? '<?php _e("✓ Exists", "smo-social"); ?>' : '<?php _e("✗ Missing", "smo-social"); ?>') + '</td>';
-                html += '<td>' + (exists ? count : '<?php _e("N/A", "smo-social"); ?>') + '</td>';
+                html += '<td>' + (exists ? '<?php echo esc_js(__("✓ Exists", "smo-social")); ?>' : '<?php echo esc_js(__("✗ Missing", "smo-social")); ?>') + '</td>';
+                html += '<td>' + (exists ? count : '<?php echo esc_js(__("N/A", "smo-social")); ?>') + '</td>';
                 html += '</tr>';
             });
 
@@ -469,7 +469,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             let html = '';
 
             if (logs.length === 0) {
-                html = '<tr><td colspan="4"><?php _e("No activity logs found.", "smo-social"); ?></td></tr>';
+                html = '<tr><td colspan="4"><?php echo esc_js(__("No activity logs found.", "smo-social")); ?></td></tr>';
             } else {
                 logs.forEach(function (log) {
                     html += '<tr>';
@@ -502,7 +502,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     document.body.removeChild(a);
                     URL.revokeObjectURL(url);
                 } else {
-                    alert('<?php _e("Error exporting data:", "smo-social"); ?> ' + response.data);
+                    alert('<?php echo esc_js(__("Error exporting data:", "smo-social")); ?> ' + response.data);
                 }
             });
         }
@@ -510,7 +510,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         function importData() {
             const file = $('#smo-import-data')[0].files[0];
             if (!file) {
-                alert('<?php _e("Please select a data file to import.", "smo-social"); ?>');
+                alert('<?php echo esc_js(__("Please select a data file to import.", "smo-social")); ?>');
                 return;
             }
 
@@ -525,14 +525,14 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         data: data
                     }, function (response) {
                         if (response.success) {
-                            alert('<?php _e("Data imported successfully!", "smo-social"); ?>');
+                            alert('<?php echo esc_js(__("Data imported successfully!", "smo-social")); ?>');
                             loadActivityLogs();
                         } else {
-                            alert('<?php _e("Error importing data:", "smo-social"); ?> ' + response.data);
+                            alert('<?php echo esc_js(__("Error importing data:", "smo-social")); ?> ' + response.data);
                         }
                     });
                 } catch (error) {
-                    alert('<?php _e("Invalid data file format.", "smo-social"); ?>');
+                    alert('<?php echo esc_js(__("Invalid data file format.", "smo-social")); ?>');
                 }
             };
             reader.readAsText(file);

@@ -325,7 +325,7 @@ class Settings
                             echo '<optgroup label="' . esc_attr($category['name']) . '">';
                             foreach ($category['providers'] as $id => $provider) {
                                 $selected = selected($ai_provider, $id, false);
-                                echo '<option value="' . esc_attr($id) . '" ' . $selected . '>';
+                                echo '<option value="' . esc_attr($id) . '" ' . esc_html($selected) . '>';
                                 echo esc_html($provider['name']);
                                 echo '</option>';
                             }
@@ -353,7 +353,7 @@ class Settings
                     $is_active = ($ai_provider === $provider_id);
                     $display_style = $is_active ? 'block' : 'none';
                     ?>
-                    <div class="smo-form-section smo-provider-config" id="provider-config-<?php echo esc_attr($provider_id); ?>" data-provider="<?php echo esc_attr($provider_id); ?>" style="display: <?php echo $display_style; ?>;">
+                    <div class="smo-form-section smo-provider-config" id="provider-config-<?php echo esc_attr($provider_id); ?>" data-provider="<?php echo esc_attr($provider_id); ?>" style="display: <?php echo esc_attr($display_style); ?>;">
                         <h4 class="smo-form-section-title">
                             <span class="icon">🤖</span>
                             <?php echo esc_html($provider['name']); ?> <?php esc_html_e('Configuration', 'smo-social'); ?>
@@ -385,7 +385,7 @@ class Settings
                                     <p id="<?php echo esc_attr($provider['key_option']); ?>-help" class="smo-form-help">
                                         <span class="icon">🔑</span>
                                         <?php printf(/* translators: %s: Provider name. */
-                                            __('Your %s API key is stored securely in WordPress options', 'smo-social'), esc_html($provider['name'])); ?>
+                                            esc_html__('Your %s API key is stored securely in WordPress options', 'smo-social'), esc_html($provider['name'])); ?>
                                     </p>
                                 </div>
                             <?php endif; ?>

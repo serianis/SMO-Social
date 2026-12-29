@@ -331,7 +331,7 @@ class MagicWizard
                                            class="smo-platform-checkbox" 
                                            <?php checked(in_array($platform_id, $current_settings['platforms'])); ?>>
                                     <span class="smo-platform-icon">
-                                        <?php echo $this->get_platform_icon($platform_id); ?>
+                                        <?php echo wp_kses_post($this->get_platform_icon($platform_id)); ?>
                                     </span>
                                     <span class="smo-platform-name">
                                         <?php echo esc_html($platform_name); ?>
@@ -704,12 +704,12 @@ class MagicWizard
                     <p><?php esc_html_e('You can now start creating and scheduling content right away!', 'smo-social'); ?></p>
                     
                     <div class="smo-completion-actions">
-                        <a href="<?php echo admin_url('admin.php?page=smo-social-create'); ?>" 
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-create')); ?>" 
                            class="smo-btn smo-btn-primary">
                             <span class="dashicons dashicons-plus-alt"></span>
                             <?php esc_html_e('Create First Post', 'smo-social'); ?>
                         </a>
-                        <a href="<?php echo admin_url('admin.php?page=smo-social'); ?>" 
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social')); ?>" 
                            class="smo-btn smo-btn-secondary">
                             <span class="dashicons dashicons-dashboard"></span>
                             <?php esc_html_e('Go to Dashboard', 'smo-social'); ?>
@@ -1018,7 +1018,7 @@ class MagicWizard
             
             // Send the request
             var params = 'action=smo_save_wizard_config&' +
-                        'nonce=' + encodeURIComponent('<?php echo wp_create_nonce("smo_wizard_nonce"); ?>') + '&' +
+                        'nonce=' + encodeURIComponent('<?php echo esc_js(wp_create_nonce("smo_wizard_nonce")); ?>') + '&' +
                         'config=' + encodeURIComponent(JSON.stringify(wizardData));
             
             xhr.send(params);
@@ -1106,7 +1106,7 @@ class MagicWizard
             data = data || {};
             var trackingData = {
                 action: 'smo_track_wizard_analytics',
-                nonce: '<?php echo wp_create_nonce("smo_wizard_analytics_nonce"); ?>',
+                nonce: '<?php echo esc_js(wp_create_nonce("smo_wizard_analytics_nonce")); ?>',
                 event_type: eventType,
                 step: data.step || null,
                 time_spent: data.time_spent || null,

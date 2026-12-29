@@ -297,9 +297,9 @@ class CleanupErrorHandler {
         return [
             'memory_usage' => memory_get_usage(true),
             'memory_peak' => memory_get_peak_usage(true),
-            'execution_time' => microtime(true) - $_SERVER['REQUEST_TIME_FLOAT'] ?? 0,
-            'request_uri' => $_SERVER['REQUEST_URI'] ?? 'CLI',
-            'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'CLI',
+            'execution_time' => microtime(true) - (float) ($_SERVER['REQUEST_TIME_FLOAT'] ?? microtime(true)),
+            'request_uri' => esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'] ?? 'CLI')),
+            'user_agent' => sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? 'CLI')),
             'timestamp' => time()
         ];
     }

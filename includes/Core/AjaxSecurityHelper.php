@@ -152,7 +152,7 @@ class AjaxSecurityHelper {
         
         // Validate specific parameters
         foreach ($options['validate_params'] as $param => $validator) {
-            $value = $_POST[$param] ?? $_GET[$param] ?? null;
+            $value = $_POST[$param] ?? sanitize_text_field(wp_unslash($_GET[$param] ?? null));
             if ($value !== null && !$validator($value)) {
                 if ($options['capability'] === 'manage_options') {
                     wp_send_json_error('Invalid parameter: ' . $param, 400);
@@ -248,7 +248,7 @@ class AjaxSecurityHelper {
      * @return string|null
      */
     private static function getNonceFromRequest($field = self::DEFAULT_NONCE_FIELD) {
-        return $_POST[$field] ?? $_GET[$field] ?? null;
+        return $_POST[$field] ?? sanitize_text_field(wp_unslash($_GET[$field] ?? null));
     }
     
     /**

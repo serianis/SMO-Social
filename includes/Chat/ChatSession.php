@@ -52,7 +52,7 @@ class ChatSession {
         );
         
         if ($result === false) {
-            throw new \Exception('Failed to create chat session: ' . $this->db->last_error);
+            throw new \Exception('Failed to create chat session: ' . esc_html__('Database operation failed.', 'smo-social'));
         }
         
         $session_id = $this->db->insert_id;

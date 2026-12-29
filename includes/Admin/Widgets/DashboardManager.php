@@ -239,7 +239,7 @@ class DashboardManager {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
-        $layout = isset($_POST['layout']) ? json_decode(stripslashes($_POST['layout']), true) : array();
+        $layout = isset($_POST['layout']) ? json_decode(wp_unslash($_POST['layout']), true) : array();
 
         if (empty($layout)) {
             wp_send_json_error(__('Invalid layout data', 'smo-social'));
@@ -309,8 +309,8 @@ class DashboardManager {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
-        $widget_id = sanitize_text_field($_POST['widget_id'] ?? '');
-        $position = isset($_POST['position']) ? intval($_POST['position']) : 0;
+        $widget_id = sanitize_text_field(wp_unslash($_POST['widget_id'] ?? ''));
+        $position = isset($_POST['position']) ? intval($_POST['position'] ?? 0) : 0;
 
         if (!$widget_id) {
             wp_send_json_error(__('Widget ID is required', 'smo-social'));
@@ -355,7 +355,7 @@ class DashboardManager {
             echo '</button>';
             echo '<span class="smo-widget-drag-handle dashicons dashicons-move"></span>';
             echo '</div>';
-            echo $widget->render($settings);
+            echo esc_html($widget->render($settings));
             echo '</div>';
             $html = ob_get_clean();
 
@@ -379,7 +379,7 @@ class DashboardManager {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
-        $widget_id = sanitize_text_field($_POST['widget_id'] ?? '');
+        $widget_id = sanitize_text_field(wp_unslash($_POST['widget_id'] ?? ''));
 
         if (!$widget_id) {
             wp_send_json_error(__('Widget ID is required', 'smo-social'));

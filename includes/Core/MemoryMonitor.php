@@ -968,7 +968,7 @@ class MemoryMonitor {
             'php_version' => PHP_VERSION,
             'memory_limit' => ini_get('memory_limit'),
             'max_execution_time' => ini_get('max_execution_time'),
-            'server_software' => $_SERVER['SERVER_SOFTWARE'] ?? 'Unknown',
+            'server_software' => sanitize_text_field(wp_unslash($_SERVER['SERVER_SOFTWARE'] ?? 'Unknown')),
             'operating_system' => PHP_OS,
             'wordpress_version' => get_bloginfo('version') ?? 'Unknown',
             'active_plugins' => count(get_option('active_plugins', [])),
@@ -1894,7 +1894,7 @@ class MemoryMonitor {
             wp_send_json_error('Unauthorized', 403);
         }
 
-        $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 50;
+        $limit = isset($_POST['limit']) ? intval($_POST['limit'] ?? 0) : 50;
         $history = $this->get_memory_history($limit);
 
         wp_send_json_success($history);

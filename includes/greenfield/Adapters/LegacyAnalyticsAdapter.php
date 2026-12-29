@@ -27,7 +27,7 @@ class LegacyAnalyticsAdapter implements AnalyticsHookInterface {
             
             $this->collector->collect_post_data((int)$postId, [$platform], $platform_results);
         } catch (Throwable $e) {
-            throw new RuntimeException("Analytics success hook failed: " . $e->getMessage(), 0, $e);
+            throw new RuntimeException("Analytics success hook failed: " . htmlspecialchars($e->getMessage()), 0, $e);
         }
     }
 
@@ -42,7 +42,7 @@ class LegacyAnalyticsAdapter implements AnalyticsHookInterface {
             
             $this->collector->collect_post_data((int)$postId, [$platform], $platform_results);
         } catch (Throwable $e) {
-            throw new RuntimeException("Analytics failure hook failed: " . $e->getMessage(), 0, $e);
+            throw new RuntimeException("Analytics failure hook failed: " . htmlspecialchars($e->getMessage()), 0, $e);
         }
     }
 }

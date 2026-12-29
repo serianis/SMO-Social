@@ -597,7 +597,7 @@ class RealtimeProcessor {
 
     private function get_real_time_metrics($content) {
         return [
-            'processing_time' => microtime(true) - $_SERVER['REQUEST_TIME_FLOAT'],
+            'processing_time' => microtime(true) - (float) ($_SERVER['REQUEST_TIME_FLOAT'] ?? microtime(true)),
             'ai_confidence' => 0.85,
             'cache_hit' => false,
             'model_version' => 'enhanced-v2.1'

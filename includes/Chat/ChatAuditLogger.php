@@ -28,7 +28,7 @@ class ChatAuditLogger {
             'resource_id' => $resource_id,
             'details' => json_encode($details),
             'ip_address' => $this->get_client_ip(),
-            'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : ''
+            'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : ''
         ];
         
         $result = $this->db->insert(

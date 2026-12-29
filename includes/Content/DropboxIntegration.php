@@ -71,7 +71,7 @@ class DropboxIntegration {
             wp_die(esc_html__('Authorization code not received', 'smo-social'));
         }
         
-        $code = sanitize_text_field($_GET['code']);
+        $code = sanitize_text_field(wp_unslash($_GET['code']));
         
         try {
             $tokens = $this->exchange_code_for_tokens($code);
@@ -107,7 +107,7 @@ class DropboxIntegration {
         ));
         
         if (is_wp_error($response)) {
-            throw new \Exception('Token exchange failed: ' . $response->get_error_message());
+            throw new \Exception('Token exchange failed: ' . esc_html($response->get_error_message()));
         }
         
         $body = wp_remote_retrieve_body($response);
@@ -149,7 +149,7 @@ class DropboxIntegration {
         $response = wp_remote_post('https://api.dropboxapi.com/2/' . $endpoint, $args);
         
         if (is_wp_error($response)) {
-            throw new \Exception('API request failed: ' . $response->get_error_message());
+            throw new \Exception('API request failed: ' . esc_html($response->get_error_message()));
         }
         
         $response_code = wp_remote_retrieve_response_code($response);
@@ -158,7 +158,7 @@ class DropboxIntegration {
         if ($response_code >= 400) {
             $error_data = json_decode($response_body, true);
             $error_message = isset($error_data['error']['error_description']) ? $error_data['error']['error_description'] : 'Unknown API error';
-            throw new \Exception('Dropbox API error: ' . $error_message);
+            throw new \Exception('Dropbox API error: ' . esc_html($error_message));
         }
         
         if ($response_code === 204) {
@@ -202,13 +202,13 @@ class DropboxIntegration {
         ));
         
         if (is_wp_error($response)) {
-            throw new \Exception('File download failed: ' . $response->get_error_message());
+            throw new \Exception('File download failed: ' . esc_html($response->get_error_message()));
         }
         
         $response_code = wp_remote_retrieve_response_code($response);
         
         if ($response_code >= 400) {
-            throw new \Exception('Dropbox download error: HTTP ' . $response_code);
+            throw new \Exception('Dropbox download error: HTTP ' . esc_html($response_code));
         }
         
         $content = wp_remote_retrieve_body($response);
@@ -306,8 +306,8 @@ class DropboxIntegration {
             wp_send_json_error(__('Not connected to Dropbox', 'smo-social'));
         }
         
-        $path = isset($_POST['path']) ? sanitize_text_field($_POST['path']) : '';
-        $search = isset($_POST['search']) ? sanitize_text_field($_POST['search']) : null;
+        $path = isset($_POST['path']) ? sanitize_text_field(wp_unslash($_POST['path'])) : '';
+        $search = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : null;
         
         try {
             if ($search) {
@@ -336,7 +336,7 @@ class DropboxIntegration {
             wp_send_json_error(__('Not connected to Dropbox', 'smo-social'));
         }
         
-        $path = isset($_POST['path']) ? sanitize_text_field($_POST['path']) : '';
+        $path = isset($_POST['path']) ? sanitize_text_field(wp_unslash($_POST['path'])) : '';
         
         if (empty($path)) {
             wp_send_json_error(__('File path not provided', 'smo-social'));
@@ -368,7 +368,7 @@ class DropboxIntegration {
             wp_send_json_error(__('Not connected to Dropbox', 'smo-social'));
         }
         
-        $path = isset($_POST['path']) ? sanitize_text_field($_POST['path']) : '';
+        $path = isset($_POST['path']) ? sanitize_text_field(wp_unslash($_POST['path'])) : '';
         
         if (empty($path)) {
             wp_send_json_error(__('Folder path not provided', 'smo-social'));

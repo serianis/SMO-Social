@@ -64,7 +64,7 @@ class LegacyAIAdapter implements AIGeneratorInterface {
             return $payload;
 
         } catch (Throwable $e) {
-            throw new RuntimeException("Failed to enhance payload via AI: " . $e->getMessage(), 0, $e);
+            throw new RuntimeException("Failed to enhance payload via AI: " . htmlspecialchars($e->getMessage()), 0, $e);
         }
     }
 }

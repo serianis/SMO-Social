@@ -406,19 +406,19 @@ class ContentApproval {
             <div class="smo-stats-row">
                 <div class="smo-stat-card">
                     <h3><?php esc_html_e('Total Submissions', 'smo-social'); ?></h3>
-                    <div class="smo-stat-number"><?php echo $stats['total']; ?></div>
+                    <div class="smo-stat-number"><?php echo esc_html($stats['total']); ?></div>
                 </div>
                 <div class="smo-stat-card">
                     <h3><?php esc_html_e('Pending Approval', 'smo-social'); ?></h3>
-                    <div class="smo-stat-number"><?php echo $stats['pending']; ?></div>
+                    <div class="smo-stat-number"><?php echo esc_html($stats['pending']); ?></div>
                 </div>
                 <div class="smo-stat-card">
                     <h3><?php esc_html_e('Approved', 'smo-social'); ?></h3>
-                    <div class="smo-stat-number"><?php echo $stats['approved']; ?></div>
+                    <div class="smo-stat-number"><?php echo esc_html($stats['approved']); ?></div>
                 </div>
                 <div class="smo-stat-card">
                     <h3><?php esc_html_e('Approval Rate', 'smo-social'); ?></h3>
-                    <div class="smo-stat-number"><?php echo $stats['approval_rate']; ?>%</div>
+                    <div class="smo-stat-number"><?php echo esc_html($stats['approval_rate']); ?>%</div>
                 </div>
             </div>
 
@@ -445,8 +445,8 @@ class ContentApproval {
                     </thead>
                     <tbody id="approval-queue-body">
                         <?php foreach ($pending_items as $item): ?>
-                            <tr data-approval-id="<?php echo $item->id; ?>">
-                                <td><input type="checkbox" class="approval-checkbox" value="<?php echo $item->id; ?>"></td>
+                            <tr data-approval-id="<?php echo esc_attr($item->id); ?>">
+                                <td><input type="checkbox" class="approval-checkbox" value="<?php echo esc_attr($item->id); ?>"></td>
                                 <td>
                                     <div class="smo-content-preview">
                                         <strong><?php echo esc_html($item->post_title); ?></strong>
@@ -469,20 +469,20 @@ class ContentApproval {
                                 <td><?php echo esc_html($item->submitted_by_name); ?></td>
                                 <td><?php echo $item->assigned_to_name ? esc_html($item->assigned_to_name) : '—'; ?></td>
                                 <td>
-                                    <span class="smo-priority priority-<?php echo $item->priority; ?>">
-                                        <?php echo ucfirst($item->priority); ?>
+                                    <span class="smo-priority priority-<?php echo esc_attr($item->priority); ?>">
+                                        <?php echo esc_html(ucfirst($item->priority)); ?>
                                     </span>
                                 </td>
-                                <td><?php echo human_time_diff(strtotime($item->submitted_at)); ?> ago</td>
-                                <td><?php echo $item->deadline ? gmdate('M j, Y', strtotime($item->deadline)) : '—'; ?></td>
+                                <td><?php echo esc_html(human_time_diff(strtotime($item->submitted_at))); ?> ago</td>
+                                <td><?php echo $item->deadline ? esc_html(gmdate('M j, Y', strtotime($item->deadline))) : '—'; ?></td>
                                 <td>
-                                    <button class="button button-small smo-view-content" data-approval-id="<?php echo $item->id; ?>">
+                                    <button class="button button-small smo-view-content" data-approval-id="<?php echo esc_attr($item->id); ?>">
                                         <?php esc_html_e('View', 'smo-social'); ?>
                                     </button>
-                                    <button class="button button-small button-primary smo-approve-content" data-approval-id="<?php echo $item->id; ?>">
+                                    <button class="button button-small button-primary smo-approve-content" data-approval-id="<?php echo esc_attr($item->id); ?>">
                                         <?php esc_html_e('Approve', 'smo-social'); ?>
                                     </button>
-                                    <button class="button button-small smo-reject-content" data-approval-id="<?php echo $item->id; ?>">
+                                    <button class="button button-small smo-reject-content" data-approval-id="<?php echo esc_attr($item->id); ?>">
                                         <?php esc_html_e('Reject', 'smo-social'); ?>
                                     </button>
                                 </td>
@@ -517,15 +517,15 @@ class ContentApproval {
     public function ajax_submit_for_approval() {
         AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
 
-        $post_id = isset($_POST['post_id']) ? intval($_POST['post_id']) : 0;
+        $post_id = isset($_POST['post_id']) ? intval($_POST['post_id'] ?? 0) : 0;
         
         $submission_data = array(
             'post_id' => $post_id,
-            'content' => $_POST['content'] ?? '',
-            'platforms' => isset($_POST['platforms']) ? $_POST['platforms'] : [],
-            'media' => isset($_POST['media']) ? $_POST['media'] : [],
-            'scheduled_time' => $_POST['scheduled_time'] ?? null,
-            'hashtags' => isset($_POST['hashtags']) ? $_POST['hashtags'] : []
+            'content' => sanitize_textarea_field(wp_unslash($_POST['content'] ?? '')),
+            'platforms' => isset($_POST['platforms']) ? map_deep((array) wp_unslash($_POST['platforms']), 'sanitize_text_field') : [],
+            'media' => isset($_POST['media']) ? map_deep((array) wp_unslash($_POST['media']), 'sanitize_text_field') : [],
+            'scheduled_time' => sanitize_text_field(wp_unslash($_POST['scheduled_time'] ?? null)),
+            'hashtags' => isset($_POST['hashtags']) ? map_deep((array) wp_unslash($_POST['hashtags']), 'sanitize_text_field') : []
         );
 
         try {
@@ -557,8 +557,8 @@ class ContentApproval {
     public function ajax_approve_content() {
         AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
 
-        $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id']) : 0;
-        $notes = WordPressCompatibilityHelper::sanitizeText($_POST['notes'] ?? '');
+        $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id'] ?? 0) : 0;
+        $notes = WordPressCompatibilityHelper::sanitizeText(sanitize_text_field(wp_unslash($_POST['notes'] ?? '')));
 
         $result = $this->approve_content($approval_id, get_current_user_id(), $notes);
         
@@ -575,8 +575,8 @@ class ContentApproval {
     public function ajax_reject_content() {
         AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
 
-        $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id']) : 0;
-        $reason = WordPressCompatibilityHelper::sanitizeText($_POST['reason'] ?? '');
+        $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id'] ?? 0) : 0;
+        $reason = WordPressCompatibilityHelper::sanitizeText(sanitize_text_field(wp_unslash($_POST['reason'] ?? '')));
 
         $result = $this->reject_content($approval_id, get_current_user_id(), $reason);
         
@@ -593,7 +593,7 @@ class ContentApproval {
     public function ajax_get_approval_queue() {
         AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
 
-        $status = WordPressCompatibilityHelper::sanitizeText($_POST['status'] ?? self::STATUS_PENDING);
+        $status = WordPressCompatibilityHelper::sanitizeText(sanitize_text_field(wp_unslash($_POST['status'] ?? self::STATUS_PENDING)));
         $queue = $this->get_approval_queue($status);
         
         wp_send_json_success($queue);
@@ -605,7 +605,7 @@ class ContentApproval {
     public function ajax_get_content_details() {
         AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
 
-        $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id']) : 0;
+        $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id'] ?? 0) : 0;
         $approval = $this->wpdb->get_row($this->wpdb->prepare(
             "SELECT * FROM {$this->table_name} WHERE id = %d",
             $approval_id
@@ -626,7 +626,7 @@ class ContentApproval {
         AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
 
         $approval_ids = isset($_POST['approval_ids']) && is_array($_POST['approval_ids']) ? array_map('intval', $_POST['approval_ids']) : [];
-        $notes = WordPressCompatibilityHelper::sanitizeText($_POST['notes'] ?? '');
+        $notes = WordPressCompatibilityHelper::sanitizeText(sanitize_text_field(wp_unslash($_POST['notes'] ?? '')));
 
         $success_count = 0;
         foreach ($approval_ids as $approval_id) {

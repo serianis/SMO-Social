@@ -630,7 +630,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                             <?php endforeach; ?>
                         <?php else: ?>
                             <p class="smo-no-groups"><?php esc_html_e('No network groups created yet.', 'smo-social'); ?></p>
-                            <a href="<?php echo admin_url('admin.php?page=smo-social-settings'); ?>"
+                            <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-settings')); ?>"
                                 class="smo-btn smo-btn-sm smo-btn-secondary"><?php esc_html_e('Create Groups', 'smo-social'); ?></a>
                         <?php endif; ?>
                     </div>
@@ -676,7 +676,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                                 <?php if (isset($best_times[$slug])): ?>
                                     <span
                                         class="smo-best-time"><?php printf(/* translators: %s: Best posting time. */
-                                            __('Best: %s', 'smo-social'), $best_times[$slug]); ?></span>
+                                            esc_html__('Best: %s', 'smo-social'), esc_html($best_times[$slug])); ?></span>
                                 <?php endif; ?>
                             </label>
                             <?php

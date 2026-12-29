@@ -280,8 +280,8 @@ class WidgetManager
     {
         check_ajax_referer('smo_social_nonce', 'nonce');
 
-        $widget_id = sanitize_text_field($_POST['widget_id'] ?? '');
-        $settings = isset($_POST['settings']) ? json_decode(stripslashes($_POST['settings']), true) : array();
+        $widget_id = sanitize_text_field(wp_unslash($_POST['widget_id'] ?? ''));
+        $settings = isset($_POST['settings']) ? json_decode(wp_unslash($_POST['settings']), true) : array();
 
         if (!$widget_id) {
             wp_send_json_error('Widget ID is required');
@@ -302,7 +302,7 @@ class WidgetManager
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $config = isset($_POST['config']) ? json_decode(stripslashes($_POST['config']), true) : array();
+        $config = isset($_POST['config']) ? json_decode(wp_unslash($_POST['config']), true) : array();
 
         if (empty($config)) {
             wp_send_json_error('Configuration is required');

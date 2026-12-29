@@ -57,7 +57,7 @@ class FileDeduplicator implements DeduplicatorInterface {
         if (!is_dir($dir)) {
             // Χρήση 0755 αντί για 0777 για λόγους ασφαλείας
             if (!mkdir($dir, 0755, true) && !is_dir($dir)) {
-                throw new \RuntimeException(sprintf('Directory "%s" was not created', $dir));
+                throw new \RuntimeException(sprintf('Directory "%s" was not created', htmlspecialchars($dir)));
             }
         }
         
@@ -69,7 +69,7 @@ class FileDeduplicator implements DeduplicatorInterface {
         }
         if (!rename($tmpFile, $this->stateFile)) {
             unlink($tmpFile);
-            throw new \RuntimeException("Failed to atomically rename temporary state file to {$this->stateFile}");
+            throw new \RuntimeException(htmlspecialchars("Failed to atomically rename temporary state file to {$this->stateFile}"));
         }
     }
 
@@ -110,7 +110,7 @@ class MockAdapter implements PlatformAdapterInterface {
     public function post(array $payload): bool {
         $this->callCount++;
         if ($this->shouldFail) {
-            throw new \RuntimeException("5xx Server Error from {$this->name} API");
+            throw new \RuntimeException(htmlspecialchars("5xx Server Error from {$this->name} API"));
         }
         return true;
     }
