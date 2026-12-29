@@ -17,8 +17,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-// Include WordPress function stubs for compatibility
-require_once __DIR__ . '/../../wordpress-functions.php';
+// Include WordPress function stubs only in standalone mode outside WordPress
+if (!defined('WPINC') && file_exists(__DIR__ . '/../../wordpress-functions.php')) {
+    require_once __DIR__ . '/../../wordpress-functions.php';
+}
 
 if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script')) {
     // Enqueue media library scripts and styles

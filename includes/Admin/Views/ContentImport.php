@@ -54,7 +54,7 @@ class ContentImport {
      * Enqueue admin assets
      */
     public function enqueue_assets($hook) {
-        if (strpos($hook, 'smo-social') === false) {
+        if (strpos($hook, 'smo-social-content-import') === false && strpos($hook, 'smo-social-settings') === false) {
             return;
         }
         

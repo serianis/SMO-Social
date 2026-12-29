@@ -17,6 +17,22 @@ class Activator {
         // Set default options
         self::create_missing_tables();
         self::set_default_options();
+        // Ensure scheduled_time is nullable on smo_scheduled_posts and smo_posts for drafts under strict MySQL 8
+        foreach (array('smo_scheduled_posts', 'smo_posts') as $nullable_table_suffix) {
+            $nullable_table = $wpdb->prefix . $nullable_table_suffix;
+            if (!self::table_exists($nullable_table)) {
+                continue;
+            }
+            $is_nullable = $wpdb->get_var($wpdb->prepare(
+                'SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND COLUMN_NAME = %s',
+                $nullable_table,
+                'scheduled_time'
+            ));
+            if ($is_nullable === 'NO') {
+                $wpdb->query("ALTER TABLE `{$nullable_table}` MODIFY COLUMN `scheduled_time` datetime DEFAULT NULL");
+            }
+        }
+
         update_option('smo_social_db_version', self::DB_VERSION);
         
         // Create upload directories
@@ -35,11 +51,12 @@ class Activator {
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
         $sql = "CREATE TABLE $table_name (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            title varchar(255) NOT NULL, post_type varchar(50) DEFAULT 'post',
+            title varchar(255) NOT NULL DEFAULT '',
+            post_type varchar(50) DEFAULT 'post',
             content longtext NOT NULL,
             media_urls text,
             platforms text NOT NULL,
-            scheduled_time datetime NOT NULL,
+            scheduled_time datetime DEFAULT NULL,
             status enum('draft','scheduled','publishing','published','failed','cancelled') DEFAULT 'scheduled',
             priority enum('low','normal','high','urgent') DEFAULT 'normal',
             post_id varchar(255) DEFAULT NULL,
@@ -222,7 +239,7 @@ class Activator {
     /**
      * Schema version written after a successful create/migrate run.
      */
-    const DB_VERSION = '1.2.0';
+    const DB_VERSION = '1.3.0';
 
     /**
      * Tables created only when absent. Definitions are compact; they are split
@@ -248,11 +265,24 @@ class Activator {
     private static function expected_columns() {
         return array(
             'smo_posts' => array(
+                'title'          => "varchar(255) DEFAULT ''",
+                'platform'       => "varchar(100) DEFAULT ''",
+                'platforms'      => 'longtext',
+                'post_type'      => "varchar(50) DEFAULT 'post'",
+                'user_id'        => 'bigint(20) unsigned DEFAULT NULL',
+                'created_by'     => 'bigint(20) unsigned DEFAULT NULL',
+                'status'         => "varchar(50) DEFAULT 'draft'",
+                'scheduled_time' => 'datetime DEFAULT NULL',
+                'media_urls'     => 'longtext',
+                'updated_at'     => 'datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+            ),
+            'smo_scheduled_posts' => array(
                 'post_type' => "varchar(50) DEFAULT 'post'",
-                'user_id'   => 'bigint(20) unsigned DEFAULT NULL',
-                'status'    => "varchar(50) DEFAULT 'draft'",
             ),
             'smo_post_templates' => array(
+                'platforms'   => 'longtext',
+                'variables'   => 'longtext',
+                'metadata'    => 'longtext',
                 'user_id'     => 'bigint(20) unsigned DEFAULT NULL',
                 'is_global'   => 'tinyint(1) DEFAULT 0',
                 'usage_count' => 'bigint(20) DEFAULT 0',
@@ -325,6 +355,22 @@ class Activator {
                 } else {
                     $added[] = "{$table}.{$column}";
                 }
+            }
+        }
+
+        // Ensure scheduled_time is nullable on smo_scheduled_posts and smo_posts for drafts under strict MySQL 8
+        foreach (array('smo_scheduled_posts', 'smo_posts') as $nullable_table_suffix) {
+            $nullable_table = $wpdb->prefix . $nullable_table_suffix;
+            if (!self::table_exists($nullable_table)) {
+                continue;
+            }
+            $is_nullable = $wpdb->get_var($wpdb->prepare(
+                'SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND COLUMN_NAME = %s',
+                $nullable_table,
+                'scheduled_time'
+            ));
+            if ($is_nullable === 'NO') {
+                $wpdb->query("ALTER TABLE `{$nullable_table}` MODIFY COLUMN `scheduled_time` datetime DEFAULT NULL");
             }
         }
 

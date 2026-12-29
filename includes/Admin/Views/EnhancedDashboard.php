@@ -47,12 +47,25 @@ class EnhancedDashboard
     }
 
     /**
-     * Get recent video views (mock data for now)
+     * Get recent video views from real analytics table (0 on fresh install)
      */
     public static function get_recent_video_views()
     {
-        // No real video analytics source yet: 0 unless demo mode is enabled.
-        return \SMO_Social\Core\DemoData::rand(50, 200);
+        global $wpdb;
+        $table = $wpdb->prefix . 'smo_analytics';
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
+            return 0;
+        }
+        $columns = $wpdb->get_col("SHOW COLUMNS FROM `{$table}`", 0);
+        if (!in_array('metric_name', $columns, true) || !in_array('metric_value', $columns, true)) {
+            return 0;
+        }
+        $views = $wpdb->get_var($wpdb->prepare(
+            "SELECT COALESCE(SUM(metric_value), 0) FROM `{$table}` WHERE metric_name IN (%s, %s)",
+            'views',
+            'video_views'
+        ));
+        return (int) $views;
     }
 
     /**
@@ -72,37 +85,30 @@ class EnhancedDashboard
     }
 
     /**
-     * Get popular templates
+     * Get popular templates from database
      */
     public static function get_popular_templates()
     {
-        // Placeholder templates only in demo mode.
-        if (!\SMO_Social\Core\DemoData::enabled()) {
+        global $wpdb;
+        $table = $wpdb->prefix . 'smo_post_templates';
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
             return array();
         }
-        return array(
-            array(
-                'id' => 1,
-                'name' => 'Product Launch',
-                'description' => 'Announce new products',
-                'icon' => '🚀',
-                'content' => 'Exciting news! We\'re launching...'
-            ),
-            array(
-                'id' => 2,
-                'name' => 'Blog Promotion',
-                'description' => 'Share blog content',
+        $rows = $wpdb->get_results("SELECT id, name, content, category FROM `{$table}` ORDER BY usage_count DESC, id DESC LIMIT 3", ARRAY_A);
+        if (empty($rows)) {
+            return array();
+        }
+        $templates = array();
+        foreach ($rows as $row) {
+            $templates[] = array(
+                'id' => (int) $row['id'],
+                'name' => $row['name'] ?: __('Template', 'smo-social'),
+                'description' => !empty($row['category']) ? ucfirst($row['category']) : __('Saved template', 'smo-social'),
                 'icon' => '📝',
-                'content' => 'Check out our latest blog post...'
-            ),
-            array(
-                'id' => 3,
-                'name' => 'Behind the Scenes',
-                'description' => 'Show company culture',
-                'icon' => '👥',
-                'content' => 'Take a look behind the scenes...'
-            )
-        );
+                'content' => $row['content'] ?? ''
+            );
+        }
+        return $templates;
     }
 
     /**
@@ -136,20 +142,53 @@ class EnhancedDashboard
 
     public static function render($data = array())
     {
-        // Default values
+        // Default real values (never fabricated percentages)
         $stats = array(
             'total_reach' => '0',
-            'engagement' => '0',
+            'engagement' => '0%',
             'scheduled' => 0,
-            'response_time' => '-'
+            'published_total' => 0,
+            'drafts' => 0,
+            'connected_platforms' => 0
         );
 
-        // Map real data if available
-        if (!empty($data)) {
-            if (isset($data['scheduled_posts'])) {
-                $stats['scheduled'] = $data['scheduled_posts'];
+        global $wpdb;
+        $sched_table = $wpdb->prefix . 'smo_scheduled_posts';
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $sched_table)) === $sched_table) {
+            $counts = $wpdb->get_row(
+                "SELECT
+                    COUNT(CASE WHEN status = 'scheduled' THEN 1 END) AS scheduled_cnt,
+                    COUNT(CASE WHEN status = 'published' THEN 1 END) AS published_cnt,
+                    COUNT(CASE WHEN status = 'draft' THEN 1 END) AS draft_cnt
+                 FROM `{$sched_table}`",
+                ARRAY_A
+            );
+            if ($counts) {
+                $stats['scheduled'] = (int) ($counts['scheduled_cnt'] ?? 0);
+                $stats['published_total'] = (int) ($counts['published_cnt'] ?? 0);
+                $stats['drafts'] = (int) ($counts['draft_cnt'] ?? 0);
             }
-            // Add other mappings as needed
+        }
+
+        $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $tokens_table)) === $tokens_table) {
+            $stats['connected_platforms'] = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$tokens_table}`");
+        }
+
+        $analytics_table = $wpdb->prefix . 'smo_analytics';
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $analytics_table)) === $analytics_table) {
+            $a_cols = $wpdb->get_col("SHOW COLUMNS FROM `{$analytics_table}`", 0);
+            if (in_array('metric_name', $a_cols, true) && in_array('metric_value', $a_cols, true)) {
+                $reach_val = (int) $wpdb->get_var("SELECT COALESCE(SUM(metric_value), 0) FROM `{$analytics_table}` WHERE metric_name IN ('reach', 'impressions')");
+                $eng_val = (int) $wpdb->get_var("SELECT COALESCE(SUM(metric_value), 0) FROM `{$analytics_table}` WHERE metric_name IN ('likes', 'shares', 'comments', 'clicks', 'engagements')");
+                $stats['total_reach'] = number_format_i18n($reach_val);
+                $stats['engagement'] = $reach_val > 0 ? round(($eng_val / $reach_val) * 100, 1) . '%' : (string) number_format_i18n($eng_val);
+            }
+        }
+
+        // Map caller overrides if supplied
+        if (!empty($data) && isset($data['scheduled_posts'])) {
+            $stats['scheduled'] = (int) $data['scheduled_posts'];
         }
 
         // Load feature managers
@@ -216,7 +255,11 @@ class EnhancedDashboard
                     <div class="smo-stat-content">
                         <h3 class="smo-stat-number"><?php echo esc_html($stats['total_reach']); ?></h3>
                         <p class="smo-stat-label"><?php esc_html_e('Total Reach', 'smo-social'); ?></p>
-                        <span class="smo-stat-trend">📈 +12.5%</span>
+                        <span class="smo-stat-trend">
+                            <?php echo (int) $stats['published_total'] > 0
+                                ? esc_html(sprintf(_n('%d published post', '%d published posts', (int) $stats['published_total'], 'smo-social'), (int) $stats['published_total']))
+                                : esc_html__('No published posts yet', 'smo-social'); ?>
+                        </span>
                     </div>
                 </div>
                 
@@ -227,7 +270,11 @@ class EnhancedDashboard
                     <div class="smo-stat-content">
                         <h3 class="smo-stat-number"><?php echo esc_html($stats['engagement']); ?></h3>
                         <p class="smo-stat-label"><?php esc_html_e('Engagement', 'smo-social'); ?></p>
-                        <span class="smo-stat-trend">❤️ +5.2%</span>
+                        <span class="smo-stat-trend">
+                            <?php echo (int) $stats['connected_platforms'] > 0
+                                ? esc_html(sprintf(_n('%d connected account', '%d connected accounts', (int) $stats['connected_platforms'], 'smo-social'), (int) $stats['connected_platforms']))
+                                : esc_html__('Connect platforms to track', 'smo-social'); ?>
+                        </span>
                     </div>
                 </div>
                 
@@ -238,18 +285,22 @@ class EnhancedDashboard
                     <div class="smo-stat-content">
                         <h3 class="smo-stat-number"><?php echo esc_html($stats['scheduled']); ?></h3>
                         <p class="smo-stat-label"><?php esc_html_e('Scheduled Posts', 'smo-social'); ?></p>
-                        <span class="smo-stat-trend">📅 Ready to post</span>
+                        <span class="smo-stat-trend">
+                            <?php echo (int) $stats['drafts'] > 0
+                                ? esc_html(sprintf(_n('%d draft saved', '%d drafts saved', (int) $stats['drafts'], 'smo-social'), (int) $stats['drafts']))
+                                : esc_html__('Queue ready', 'smo-social'); ?>
+                        </span>
                     </div>
                 </div>
                 
                 <div class="smo-stat-card smo-stat-gradient-4">
                     <div class="smo-stat-icon">
-                        <span class="dashicons dashicons-clock"></span>
+                        <span class="dashicons dashicons-share"></span>
                     </div>
                     <div class="smo-stat-content">
-                        <h3 class="smo-stat-number"><?php echo esc_html($stats['response_time']); ?></h3>
-                        <p class="smo-stat-label"><?php esc_html_e('Avg Response', 'smo-social'); ?></p>
-                        <span class="smo-stat-trend">⚡ Fast response</span>
+                        <h3 class="smo-stat-number"><?php echo esc_html($stats['connected_platforms']); ?></h3>
+                        <p class="smo-stat-label"><?php esc_html_e('Connected Platforms', 'smo-social'); ?></p>
+                        <span class="smo-stat-trend"><?php esc_html_e('Active integrations', 'smo-social'); ?></span>
                     </div>
                 </div>
             </div>
@@ -283,7 +334,7 @@ class EnhancedDashboard
                                 <span class="smo-stat-label"><?php \esc_html_e('Video Posts', 'smo-social'); ?></span>
                             </div>
                             <div class="smo-stat-item">
-                                <span class="smo-stat-number"><?php echo esc_html(self::get_recent_video_views()); ?>K</span>
+                                <span class="smo-stat-number"><?php echo esc_html(number_format_i18n(self::get_recent_video_views())); ?></span>
                                 <span class="smo-stat-label"><?php \esc_html_e('Views', 'smo-social'); ?></span>
                             </div>
                         </div>
@@ -729,37 +780,60 @@ class EnhancedDashboard
                 </div>
             </div>
 
-            <!-- Activity Feed -->
+            <!-- Activity Feed (Real DB entries from smo_activity_logs, clean empty state on fresh install) -->
             <div class="smo-card">
                 <div class="smo-card-header">
                     <h2><?php \esc_html_e('Recent Activity', 'smo-social'); ?></h2>
                 </div>
-                <ul class="smo-activity-list">
-                    <li class="smo-activity-item">
-                        <div class="smo-activity-icon"><span class="dashicons dashicons-twitter"></span></div>
-                        <div class="smo-activity-content">
-                            <p><strong><?php \esc_html_e('Post published', 'smo-social'); ?></strong>
-                                <?php \esc_html_e('on Twitter', 'smo-social'); ?></p>
-                            <span class="smo-activity-time"><?php \esc_html_e('Just now', 'smo-social'); ?></span>
-                        </div>
-                    </li>
-                    <li class="smo-activity-item">
-                        <div class="smo-activity-icon"><span class="dashicons dashicons-warning"></span></div>
-                        <div class="smo-activity-content">
-                            <p><strong><?php \esc_html_e('Connection lost', 'smo-social'); ?></strong>
-                                <?php \esc_html_e('on LinkedIn', 'smo-social'); ?></p>
-                            <span class="smo-activity-time"><?php \esc_html_e('25 mins ago', 'smo-social'); ?></span>
-                        </div>
-                    </li>
-                    <li class="smo-activity-item">
-                        <div class="smo-activity-icon"><span class="dashicons dashicons-admin-comments"></span></div>
-                        <div class="smo-activity-content">
-                            <p><strong><?php \esc_html_e('New comment', 'smo-social'); ?></strong>
-                                <?php \esc_html_e('from Sarah', 'smo-social'); ?></p>
-                            <span class="smo-activity-time"><?php \esc_html_e('1 hour ago', 'smo-social'); ?></span>
-                        </div>
-                    </li>
-                </ul>
+                <?php
+                $activity_rows = array();
+                $activity_table = $wpdb->prefix . 'smo_activity_logs';
+                if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $activity_table)) === $activity_table) {
+                    $activity_rows = $wpdb->get_results(
+                        "SELECT action, resource_type, details, created_at FROM `{$activity_table}` ORDER BY created_at DESC LIMIT 6",
+                        ARRAY_A
+                    ) ?: array();
+                }
+                ?>
+                <?php if (!empty($activity_rows)): ?>
+                    <ul class="smo-activity-list">
+                        <?php foreach ($activity_rows as $act):
+                            $act_code = (string) ($act['action'] ?? '');
+                            $act_label = ucwords(strtolower(str_replace('_', ' ', $act_code)));
+                            $act_icon = 'dashicons-info-outline';
+                            if (strpos($act_code, 'DRAFT') !== false) {
+                                $act_icon = 'dashicons-edit';
+                            } elseif (strpos($act_code, 'POST') !== false) {
+                                $act_icon = 'dashicons-megaphone';
+                            } elseif (strpos($act_code, 'PLATFORM') !== false) {
+                                $act_icon = 'dashicons-share';
+                            } elseif (strpos($act_code, 'SETTINGS') !== false) {
+                                $act_icon = 'dashicons-admin-generic';
+                            }
+                            $act_time = !empty($act['created_at'])
+                                ? sprintf(__('%s ago', 'smo-social'), human_time_diff(strtotime($act['created_at']), current_time('timestamp')))
+                                : '';
+                        ?>
+                            <li class="smo-activity-item">
+                                <div class="smo-activity-icon"><span class="dashicons <?php echo esc_attr($act_icon); ?>"></span></div>
+                                <div class="smo-activity-content">
+                                    <p><strong><?php echo esc_html($act_label); ?></strong></p>
+                                    <?php if ($act_time !== ''): ?>
+                                        <span class="smo-activity-time"><?php echo esc_html($act_time); ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php else: ?>
+                    <div class="smo-card-body" style="text-align:center;color:#64748b;padding:32px 16px;">
+                        <span class="dashicons dashicons-clock" style="font-size:28px;width:28px;height:28px;margin-bottom:8px;color:#94a3b8;"></span>
+                        <p style="margin:0 0 12px;"><?php \esc_html_e('No recent activity yet. Create your first post or connect a social account to get started.', 'smo-social'); ?></p>
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-create')); ?>" class="smo-btn smo-btn-sm smo-btn-primary">
+                            <?php \esc_html_e('Create Post', 'smo-social'); ?>
+                        </a>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
 

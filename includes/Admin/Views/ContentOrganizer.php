@@ -47,7 +47,7 @@ class ContentOrganizer {
      * Enqueue admin assets
      */
     public function enqueue_assets($hook) {
-        if (strpos($hook, 'smo-social') === false) {
+        if (strpos($hook, 'smo-social-content-organizer') === false) {
             return;
         }
         

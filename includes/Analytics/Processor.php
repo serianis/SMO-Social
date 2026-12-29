@@ -477,21 +477,21 @@ class Processor {
 
     private function get_empty_summary() {
         return array(
-            'total_posts' => 0,
-            'total_reach' => 0,
-            'total_engagement' => 0,
-            'average_engagement_rate' => 0
+            'total_posts' => array('current' => 0, 'previous' => 0, 'change' => 0),
+            'total_reach' => array('current' => 0, 'previous' => 0, 'change' => 0),
+            'total_engagement' => array('current' => 0, 'previous' => 0, 'change' => 0),
+            'engagement_rate' => array('current' => 0, 'previous' => 0, 'change' => 0),
+            'best_platform' => array('name' => 'N/A', 'score' => 0),
         );
     }
 
     private function get_previous_period_data($current_data) {
-        // Get data from previous period for comparison
-        // This is a simplified implementation
+        // Return real zeros unless explicit previous-period metrics are supplied (never synthesize fake 0.8x deltas)
         return array(
-            'total_posts' => ($current_data['summary']['total_posts'] ?? 0) * 0.8,
-            'total_reach' => ($current_data['summary']['total_reach'] ?? 0) * 0.85,
-            'total_engagement' => ($current_data['summary']['total_engagement'] ?? 0) * 0.9,
-            'average_engagement_rate' => ($current_data['summary']['average_engagement_rate'] ?? 0) * 0.95
+            'total_posts' => $current_data['previous_summary']['total_posts'] ?? 0,
+            'total_reach' => $current_data['previous_summary']['total_reach'] ?? 0,
+            'total_engagement' => $current_data['previous_summary']['total_engagement'] ?? 0,
+            'average_engagement_rate' => $current_data['previous_summary']['average_engagement_rate'] ?? 0,
         );
     }
 

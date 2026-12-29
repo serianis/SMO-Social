@@ -22,10 +22,9 @@ class Settings
 {
 
     /**
-     * Initialize WordPress hooks
+     * Initialize WordPress hooks (assets are centrally enqueued via AssetManager on admin_enqueue_scripts)
      */
     public function __construct() {
-        add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
     }
 
     /**
@@ -72,11 +71,34 @@ class Settings
      * Render the Settings page
      */
     public function render() {
-        // Get current settings
-        $enabled = get_option('smo_social_enabled', 0);
+        // Get current settings & real counts
+        $enabled = (int) get_option('smo_social_enabled', 0);
         $timezone = get_option('smo_social_timezone', 'UTC');
         $date_format = get_option('smo_social_date_format', 'Y-m-d H:i:s');
         $ai_provider = get_option('smo_social_primary_provider', 'huggingface');
+
+        global $wpdb;
+        $configured_providers_count = 0;
+        if (class_exists('\SMO_Social\AI\ProvidersConfig')) {
+            foreach (\SMO_Social\AI\ProvidersConfig::get_all_providers() as $pid => $pconf) {
+                if (!empty($pconf['requires_key']) && !empty($pconf['key_option'])) {
+                    if (trim((string) get_option($pconf['key_option'], '')) !== '') {
+                        $configured_providers_count++;
+                    }
+                }
+            }
+        }
+        $connected_platforms_count = 0;
+        $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $tokens_table)) === $tokens_table) {
+            $connected_platforms_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$tokens_table}`");
+        }
+        $rules_count = 0;
+        $rules_table = $wpdb->prefix . 'smo_import_automation_rules';
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $rules_table)) === $rules_table) {
+            $rules_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$rules_table}`");
+        }
+        $system_status_label = $enabled ? __('Enabled', 'smo-social') : __('Standby', 'smo-social');
 
         // Use Common Layout wrapper
         if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
@@ -107,29 +129,29 @@ class Settings
             \SMO_Social\Admin\Views\Common\AppLayout::render_stats_dashboard([
                 [
                     'icon' => 'admin-tools',
-                    'value' => '-',
-                    'label' => __('Active Providers', 'smo-social'),
-                    'trend' => '⚡ Configured',
+                    'value' => (string) $configured_providers_count,
+                    'label' => __('Configured AI Keys', 'smo-social'),
+                    'trend' => '⚡ Ready',
                     'id' => 'active-providers'
                 ],
                 [
                     'icon' => 'share',
-                    'value' => '-',
+                    'value' => (string) $connected_platforms_count,
                     'label' => __('Connected Platforms', 'smo-social'),
                     'trend' => '🔗 Active',
                     'id' => 'connected-platforms'
                 ],
                 [
                     'icon' => 'chart-line',
-                    'value' => '-',
+                    'value' => (string) $rules_count,
                     'label' => __('Automation Rules', 'smo-social'),
-                    'trend' => '📈 Active',
+                    'trend' => '📈 Rules',
                     'id' => 'automation-rules'
                 ],
                 [
                     'icon' => 'admin-generic',
-                    'value' => '-',
-                    'label' => __('System Status', 'smo-social'),
+                    'value' => $system_status_label,
+                    'label' => __('Plugin Features', 'smo-social'),
                     'trend' => '✅ Operational',
                     'id' => 'system-status'
                 ]
@@ -232,7 +254,7 @@ class Settings
      * Render General Settings Panel
      */
     private function render_general_settings_panel() {
-        $enabled = get_option('smo_social_enabled', 0);
+        $enabled = (int) get_option('smo_social_enabled', 0);
         $timezone = get_option('smo_social_timezone', 'UTC');
         $date_format = get_option('smo_social_date_format', 'Y-m-d H:i:s');
         ?>
@@ -292,9 +314,9 @@ class Settings
             </div>
         </div>
 
-        <div class="smo-settings-grid">
+        <div class="smo-settings-panel-stack">
             <div class="smo-form-group">
-                <label class="smo-form-label"><?php esc_html_e('Primary AI Provider', 'smo-social'); ?></label>
+                <label class="smo-form-label" for="smo-primary-provider"><?php esc_html_e('Primary AI Provider', 'smo-social'); ?></label>
                 <select name="smo_social_primary_provider" id="smo-primary-provider" class="smo-form-select">
                     <?php
                     if (class_exists('\SMO_Social\AI\ProvidersHelper')) {
@@ -331,17 +353,20 @@ class Settings
                     $is_active = ($ai_provider === $provider_id);
                     $display_style = $is_active ? 'block' : 'none';
                     ?>
-                    <div class="smo-form-section" id="provider-config-<?php echo esc_attr($provider_id); ?>" style="display: <?php echo $display_style; ?>;">
+                    <div class="smo-form-section smo-provider-config" id="provider-config-<?php echo esc_attr($provider_id); ?>" data-provider="<?php echo esc_attr($provider_id); ?>" style="display: <?php echo $display_style; ?>;">
                         <h4 class="smo-form-section-title">
                             <span class="icon">🤖</span>
-                            <?php echo esc_html($provider['name']); ?> Configuration
+                            <?php echo esc_html($provider['name']); ?> <?php esc_html_e('Configuration', 'smo-social'); ?>
                         </h4>
                         <p class="smo-form-section-description">
-                            <?php printf(__('Configure your %s AI provider settings', 'smo-social'), esc_html($provider['name'])); ?>
+                            <?php echo esc_html(!empty($provider['description']) ? $provider['description'] : sprintf(__('Configure your %s AI provider settings', 'smo-social'), $provider['name'])); ?>
+                            <?php if (!empty($provider['docs_url'])): ?>
+                                — <a href="<?php echo esc_url($provider['docs_url']); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Get API Key / Docs ↗', 'smo-social'); ?></a>
+                            <?php endif; ?>
                         </p>
 
                         <div class="smo-form-grid">
-                            <?php if ($provider['requires_key'] && isset($provider['key_option'])):
+                            <?php if (!empty($provider['requires_key']) && isset($provider['key_option'])):
                                 $current_key = get_option($provider['key_option'], '');
                             ?>
                                 <div class="smo-form-field required">
@@ -352,13 +377,33 @@ class Settings
                                            id="<?php echo esc_attr($provider['key_option']); ?>"
                                            name="<?php echo esc_attr($provider['key_option']); ?>"
                                            value="<?php echo esc_attr($current_key); ?>"
-                                           class="smo-input"
+                                           class="smo-input smo-provider-key-input"
                                            placeholder="<?php echo esc_attr('Enter your ' . $provider['name'] . ' API key'); ?>"
                                            autocomplete="off"
                                            aria-describedby="<?php echo esc_attr($provider['key_option']); ?>-help">
                                     <p id="<?php echo esc_attr($provider['key_option']); ?>-help" class="smo-form-help">
                                         <span class="icon">🔑</span>
-                                        <?php printf(__('Your %s API key for authentication', 'smo-social'), esc_html($provider['name'])); ?>
+                                        <?php printf(__('Your %s API key is stored securely in WordPress options', 'smo-social'), esc_html($provider['name'])); ?>
+                                    </p>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if (!empty($provider['url_option'])):
+                                $current_url = get_option($provider['url_option'], $provider['base_url'] ?? '');
+                            ?>
+                                <div class="smo-form-field">
+                                    <label class="smo-form-label" for="<?php echo esc_attr($provider['url_option']); ?>">
+                                        <?php esc_html_e('Endpoint Base URL', 'smo-social'); ?>
+                                    </label>
+                                    <input type="url"
+                                           id="<?php echo esc_attr($provider['url_option']); ?>"
+                                           name="<?php echo esc_attr($provider['url_option']); ?>"
+                                           value="<?php echo esc_attr($current_url); ?>"
+                                           class="smo-input smo-provider-url-input"
+                                           placeholder="<?php echo esc_attr($provider['base_url'] ?: 'https://api.example.com/v1'); ?>">
+                                    <p class="smo-form-help">
+                                        <span class="icon">🌐</span>
+                                        <?php esc_html_e('Base endpoint URL for API requests', 'smo-social'); ?>
                                     </p>
                                 </div>
                             <?php endif; ?>
@@ -371,19 +416,39 @@ class Settings
                                     <label class="smo-form-label" for="<?php echo esc_attr($model_option); ?>">
                                         <?php esc_html_e('Model', 'smo-social'); ?>
                                     </label>
-                                    <select name="<?php echo esc_attr($model_option); ?>" id="<?php echo esc_attr($model_option); ?>" class="smo-select">
-                                        <?php foreach ($provider['models'] as $model): ?>
-                                            <option value="<?php echo esc_attr($model); ?>" <?php selected($current_model, $model); ?>>
-                                                <?php echo esc_html($model); ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
+                                    <?php if (count($provider['models']) === 1 && in_array($provider['models'][0], array('custom', 'local-models'), true)): ?>
+                                        <input type="text"
+                                               name="<?php echo esc_attr($model_option); ?>"
+                                               id="<?php echo esc_attr($model_option); ?>"
+                                               value="<?php echo esc_attr($current_model); ?>"
+                                               class="smo-input smo-provider-model-input"
+                                               placeholder="<?php esc_attr_e('e.g. llama3.2 or gpt-4o-mini', 'smo-social'); ?>">
+                                    <?php else: ?>
+                                        <select name="<?php echo esc_attr($model_option); ?>" id="<?php echo esc_attr($model_option); ?>" class="smo-select smo-provider-model-input">
+                                            <?php foreach ($provider['models'] as $model): ?>
+                                                <option value="<?php echo esc_attr($model); ?>" <?php selected($current_model, $model); ?>>
+                                                    <?php echo esc_html($model); ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                            <?php if (!in_array($current_model, $provider['models'], true) && $current_model !== ''): ?>
+                                                <option value="<?php echo esc_attr($current_model); ?>" selected><?php echo esc_html($current_model); ?></option>
+                                            <?php endif; ?>
+                                        </select>
+                                    <?php endif; ?>
                                     <p class="smo-form-help">
                                         <span class="icon">🤖</span>
                                         <?php esc_html_e('Select the AI model to use for content generation', 'smo-social'); ?>
                                     </p>
                                 </div>
                             <?php endif; ?>
+                        </div>
+
+                        <div style="margin-top: 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                            <button type="button" class="smo-btn smo-btn-secondary smo-btn-sm smo-test-ai-provider-btn" data-provider="<?php echo esc_attr($provider_id); ?>">
+                                <span class="dashicons dashicons-yes-alt"></span>
+                                <?php esc_html_e('Test AI Connection', 'smo-social'); ?>
+                            </button>
+                            <span class="smo-ai-test-result" id="smo-ai-test-result-<?php echo esc_attr($provider_id); ?>" style="font-size: 13px; font-weight: 500;"></span>
                         </div>
                     </div>
                     <?php
@@ -405,11 +470,13 @@ class Settings
                 <p><?php esc_html_e('Configure connections to your social media platforms', 'smo-social'); ?></p>
             </div>
         </div>
-        <div class="smo-settings-grid">
+        <div class="smo-settings-panel-stack">
             <p><?php esc_html_e('For detailed platform connections, visit the Platforms page.', 'smo-social'); ?></p>
-            <a href="<?php echo admin_url('admin.php?page=smo-social-platforms'); ?>" class="smo-btn smo-btn-primary">
-                <?php esc_html_e('Go to Platforms', 'smo-social'); ?>
-            </a>
+            <div>
+                <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-platforms')); ?>" class="smo-btn smo-btn-primary">
+                    <?php esc_html_e('Go to Platforms', 'smo-social'); ?>
+                </a>
+            </div>
         </div>
         <?php
     }
@@ -481,20 +548,20 @@ class Settings
             </div>
         </div>
 
-        <div class="smo-settings-grid">
-            <div class="smo-form-group">
-                <label class="smo-form-label"><?php esc_html_e('Debug Mode', 'smo-social'); ?></label>
-                <label class="smo-toggle-switch">
-                    <input type="checkbox" name="smo_social_debug_mode" value="1" <?php checked($debug_mode, 1); ?>>
-                    <span class="smo-slider"></span>
+        <div class="smo-form-grid two-columns">
+            <div class="smo-form-field">
+                <label class="smo-toggle" for="smo_social_debug_mode">
+                    <input type="checkbox" name="smo_social_debug_mode" id="smo_social_debug_mode" value="1" <?php checked((int) $debug_mode, 1); ?> class="smo-toggle-input">
+                    <span class="smo-toggle-switch"></span>
+                    <span class="smo-form-label"><?php esc_html_e('Debug Mode', 'smo-social'); ?></span>
                 </label>
-                <p class="description"><?php esc_html_e('Enable debug logging for troubleshooting', 'smo-social'); ?></p>
+                <p class="smo-form-help"><?php esc_html_e('Enable debug logging for troubleshooting', 'smo-social'); ?></p>
             </div>
 
-            <div class="smo-form-group">
-                <label class="smo-form-label"><?php esc_html_e('Cache Duration (seconds)', 'smo-social'); ?></label>
-                <input type="number" name="smo_social_cache_ttl" value="<?php echo esc_attr($cache_ttl); ?>" class="smo-form-input" min="60" max="86400">
-                <p class="description"><?php esc_html_e('How long to cache API responses (default: 3600 seconds)', 'smo-social'); ?></p>
+            <div class="smo-form-field">
+                <label class="smo-form-label" for="smo_social_cache_ttl"><?php esc_html_e('Cache Duration (seconds)', 'smo-social'); ?></label>
+                <input type="number" id="smo_social_cache_ttl" name="smo_social_cache_ttl" value="<?php echo esc_attr($cache_ttl); ?>" class="smo-form-input" min="60" max="86400">
+                <p class="smo-form-help"><?php esc_html_e('How long to cache API responses (default: 3600 seconds)', 'smo-social'); ?></p>
             </div>
         </div>
         <?php
@@ -522,6 +589,91 @@ class Settings
                 </div>
             </div>
         </div>
+
+        <script>
+        jQuery(document).ready(function($) {
+            // Switch visible AI provider configuration card
+            $('#smo-primary-provider').on('change', function() {
+                const selected = $(this).val();
+                $('.smo-provider-config').hide();
+                $('#provider-config-' + selected).fadeIn(150);
+            });
+
+            // Live Test AI Provider Connection button
+            $(document).on('click', '.smo-test-ai-provider-btn', function() {
+                const $btn = $(this);
+                const provider = $btn.data('provider');
+                const $section = $('#provider-config-' + provider);
+                const apiKey = $section.find('.smo-provider-key-input').val() || '';
+                const apiUrl = $section.find('.smo-provider-url-input').val() || '';
+                const model = $section.find('.smo-provider-model-input').val() || '';
+                const $res = $('#smo-ai-test-result-' + provider);
+                const nonce = (window.smoContentImportEnhanced && window.smoContentImportEnhanced.nonce)
+                    || (window.smo_social_ajax && window.smo_social_ajax.nonce) || '';
+
+                $btn.prop('disabled', true);
+                $res.css('color', '#475569').text('<?php echo esc_js(__('Testing connection...', 'smo-social')); ?>');
+
+                $.post(ajaxurl, {
+                    action: 'smo_test_ai_provider',
+                    nonce: nonce,
+                    provider: provider,
+                    api_key: apiKey,
+                    api_url: apiUrl,
+                    model: model
+                }, function(response) {
+                    if (response && response.success) {
+                        const msg = (response.data && response.data.message) || response.message || '<?php echo esc_js(__('Connection verified!', 'smo-social')); ?>';
+                        $res.css('color', '#15803d').text('✓ ' + msg);
+                        if (window.smoShowNotification) {
+                            window.smoShowNotification(msg, 'success');
+                        }
+                    } else {
+                        const err = (response && response.data && (response.data.message || response.data)) || '<?php echo esc_js(__('Connection test failed.', 'smo-social')); ?>';
+                        $res.css('color', '#dc2626').text('✗ ' + err);
+                    }
+                }).fail(function(xhr) {
+                    let err = '<?php echo esc_js(__('Connection test failed.', 'smo-social')); ?>';
+                    if (xhr && xhr.responseJSON && xhr.responseJSON.data) {
+                        err = xhr.responseJSON.data.message || xhr.responseJSON.data || err;
+                    }
+                    $res.css('color', '#dc2626').text('✗ ' + err);
+                }).always(function() {
+                    $btn.prop('disabled', false);
+                });
+            });
+
+            // Quick Actions on Settings page
+            $('#smo-clear-cache').on('click', function() {
+                const nonce = (window.smo_social_ajax && window.smo_social_ajax.nonce) || '';
+                $.post(ajaxurl, { action: 'smo_clear_transients', nonce: nonce }, function() {
+                    if (window.smoShowNotification) {
+                        window.smoShowNotification('<?php echo esc_js(__('Plugin cache cleared.', 'smo-social')); ?>', 'success');
+                    }
+                });
+            });
+
+            $('#smo-test-connections').on('click', function() {
+                $('.smo-tab-link[data-tab="ai-providers"]').trigger('click');
+                const activeProvider = $('#smo-primary-provider').val();
+                const $activeBtn = $('#provider-config-' + activeProvider + ' .smo-test-ai-provider-btn');
+                if ($activeBtn.length) {
+                    $activeBtn.trigger('click');
+                }
+            });
+
+            $('#smo-view-logs').on('click', function() {
+                window.location.href = '<?php echo esc_url(admin_url('admin.php?page=smo-social-tools')); ?>';
+            });
+
+            $('#smo-import-settings').on('click', function() {
+                $('#smo-import-modal').show();
+            });
+            $('#smo-import-modal .smo-modal-close, #smo-import-modal .smo-modal-overlay').on('click', function() {
+                $('#smo-import-modal').hide();
+            });
+        });
+        </script>
         <?php
     }
 }

@@ -275,19 +275,9 @@ class Collector {
      * Update post metrics for a specific platform
      */
     private function update_post_metrics($post, $platform) {
-        // This would fetch updated metrics from the platform API
-        // For now, simulating updated metrics
-        $updated_metrics = array(
-            'likes' => rand(0, 100),
-            'shares' => rand(0, 50),
-            'comments' => rand(0, 25),
-            'reach' => rand(100, 5000)
-        );
-
-        // Update the metrics in the database
-        foreach ($updated_metrics as $metric_name => $metric_value) {
-            $this->update_metric($post->post_id, $platform, $metric_name, $metric_value);
-        }
+        // Real platform API sync should populate metrics when platform tokens are connected;
+        // never fabricate random numbers in production.
+        return;
     }
 
     /**
@@ -329,6 +319,9 @@ class Collector {
         $platform_totals = array();
         $daily_totals = array();
 
+        // Preserve original WHERE parameters so batch pagination never corrupts prepared statement placeholders
+        $base_params = $query_params;
+
         // Use batch processing to avoid memory overload
         $offset = 0;
         $has_more_data = true;
@@ -352,10 +345,10 @@ class Collector {
                 LIMIT %d OFFSET %d
             ";
 
-            array_push($query_params, $this->stream_batch_size, $offset);
+            $batch_params = array_merge($base_params, array($this->stream_batch_size, $offset));
 
             $results = $this->wpdb->get_results(
-                $this->wpdb->prepare($query, $query_params)
+                $this->wpdb->prepare($query, $batch_params)
             );
 
             if (empty($results)) {
@@ -420,12 +413,6 @@ class Collector {
             }
 
             $offset += $this->stream_batch_size;
-
-            // Reset query params for next iteration
-            $query_params = array($query_params[0]);
-            if (isset($query_params[1])) {
-                $query_params[] = $query_params[1];
-            }
         }
 
         $processed['platforms'] = $platform_totals;

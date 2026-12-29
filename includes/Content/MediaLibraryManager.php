@@ -20,9 +20,15 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-// Include WordPress function stubs and dependencies
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+// Include WordPress function stubs and dependencies only in standalone mode outside WordPress
+if (!defined('WPINC')) {
+    if (file_exists(__DIR__ . '/../wordpress-functions.php')) {
+        require_once __DIR__ . '/../wordpress-functions.php';
+    }
+    if (file_exists(__DIR__ . '/../consolidated-db-stubs.php')) {
+        require_once __DIR__ . '/../consolidated-db-stubs.php';
+    }
+}
 
 /**
  * Media Library Manager Class
@@ -77,11 +83,11 @@ class MediaLibraryManager
      */
     public function render_media_library_page()
     {
-        if (class_exists('\SMO_Social\Admin\Views\MediaLibrary')) {
-            $mediaLibraryView = new \SMO_Social\Admin\Views\MediaLibrary();
-            $mediaLibraryView->render();
+        $view_file = SMO_SOCIAL_PLUGIN_DIR . 'includes/Admin/Views/MediaLibrary.php';
+        if (file_exists($view_file)) {
+            include $view_file;
         } else {
-            echo '<div class="wrap"><h1>Media Library</h1><p>Loading...</p></div>';
+            echo '<div class="wrap"><h1>' . esc_html__('Media Library', 'smo-social') . '</h1></div>';
         }
     }
 

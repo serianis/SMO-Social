@@ -216,9 +216,23 @@ class Dashboard {
             <div class="smo-realtime-section">
                 <h3><?php _e('Real-time Activity', 'smo-social'); ?></h3>
                 <div id="realtime-activity" class="smo-realtime-activity">
+                    <?php
+                    global $wpdb;
+                    $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
+                    $connected_count = 0;
+                    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $tokens_table)) === $tokens_table) {
+                        $connected_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$tokens_table}`");
+                    }
+                    ?>
                     <div class="smo-status-indicator">
-                        <span class="smo-status-dot"></span>
-                        <span class="smo-status-text"><?php _e('Connected', 'smo-social'); ?></span>
+                        <span class="smo-status-dot" style="background: <?php echo $connected_count > 0 ? 'var(--smo-success, #10b981)' : '#94a3b8'; ?>;"></span>
+                        <span class="smo-status-text">
+                            <?php
+                            echo $connected_count > 0
+                                ? esc_html(sprintf(_n('%d Platform Connected', '%d Platforms Connected', $connected_count, 'smo-social'), $connected_count))
+                                : esc_html__('No Platforms Connected Yet', 'smo-social');
+                            ?>
+                        </span>
                     </div>
                     <div id="realtime-logs" class="smo-realtime-logs">
                         <!-- Real-time logs will appear here -->
@@ -332,17 +346,30 @@ class Dashboard {
             }
         }
 
-        // Create indexes for performance
+        // Create indexes for performance (MySQL 5.7/8.0 & MariaDB compatible: check SHOW INDEX before CREATE INDEX)
+        $existing_indexes = array();
+        $index_rows = $wpdb->get_results("SHOW INDEX FROM `{$table_name}`", ARRAY_A);
+        if (is_array($index_rows)) {
+            foreach ($index_rows as $idx_row) {
+                if (!empty($idx_row['Key_name'])) {
+                    $existing_indexes[$idx_row['Key_name']] = true;
+                }
+            }
+        }
+
         $indexes = array(
-            "CREATE INDEX IF NOT EXISTS idx_smo_analytics_platform ON {$table_name} (platform)",
-            "CREATE INDEX IF NOT EXISTS idx_smo_analytics_date ON {$table_name} (post_date)",
-            "CREATE INDEX IF NOT EXISTS idx_smo_analytics_data_type ON {$table_name} (data_type)"
+            'idx_smo_analytics_platform'  => "CREATE INDEX `idx_smo_analytics_platform` ON `{$table_name}` (`platform`)",
+            'idx_smo_analytics_date'      => "CREATE INDEX `idx_smo_analytics_date` ON `{$table_name}` (`post_date`)",
+            'idx_smo_analytics_data_type' => "CREATE INDEX `idx_smo_analytics_data_type` ON `{$table_name}` (`data_type`)",
         );
 
-        foreach ($indexes as $index_sql) {
+        foreach ($indexes as $index_name => $index_sql) {
+            if (isset($existing_indexes[$index_name])) {
+                continue;
+            }
             $index_result = $wpdb->query($index_sql);
             if ($index_result === false) {
-                error_log("SMO Social: Failed to create index: " . $wpdb->last_error);
+                error_log("SMO Social: Failed to create index {$index_name}: " . $wpdb->last_error);
             }
         }
 
@@ -384,21 +411,21 @@ class Dashboard {
         }
 
         try {
-            // Enhanced input validation
-            $date_range = filter_input(INPUT_POST, 'date_range', FILTER_VALIDATE_INT, [
-                'options' => ['min_range' => 1, 'max_range' => 365]
-            ]);
-            
-            if ($date_range === false) {
-                wp_send_json_error('Invalid date range. Must be between 1 and 365 days.');
-            }
+            // Ensure analytics schema & columns exist before querying on fresh installs
+            $this->ensure_analytics_tables();
 
-            $platform = filter_input(INPUT_POST, 'platform', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-            $platform = sanitize_text_field($platform);
+            // Enhanced input validation
+            $raw_range = isset($_POST['date_range']) ? absint($_POST['date_range']) : 30;
+            $date_range = ($raw_range >= 1 && $raw_range <= 365) ? $raw_range : 30;
+
+            $platform = isset($_POST['platform']) ? sanitize_text_field(wp_unslash($_POST['platform'])) : 'all';
+            if ($platform === '') {
+                $platform = 'all';
+            }
             
             // Validate platform parameter
             $valid_platforms = array_column($this->get_active_platforms(), 'slug');
-            if ($platform !== 'all' && !in_array($platform, $valid_platforms)) {
+            if ($platform !== 'all' && !in_array($platform, $valid_platforms, true)) {
                 wp_send_json_error('Invalid platform specified.');
             }
 
@@ -411,7 +438,7 @@ class Dashboard {
             $processed_data = $this->data_processor->process_analytics_data($data);
             
             wp_send_json_success($processed_data);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             error_log('Analytics data retrieval failed: ' . $e->getMessage());
             wp_send_json_error('Failed to retrieve analytics data. Please try again.');
         }

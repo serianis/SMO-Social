@@ -395,6 +395,10 @@ class Admin
 
         // Custom capabilities
         \add_action('init', array($this, 'add_custom_capabilities'));
+
+        // Quick-Share action link in WordPress Posts & Pages list tables
+        \add_filter('post_row_actions', array($this, 'add_wp_post_share_row_action'), 10, 2);
+        \add_filter('page_row_actions', array($this, 'add_wp_post_share_row_action'), 10, 2);
         
         // Initialize Enhanced Dashboard Manager
         $this->init_enhanced_dashboard();
@@ -1989,9 +1993,8 @@ class Admin
 
     private function get_user_platforms($user_id)
     {
-        // Mock data - in real implementation, this would check user platform assignments
-        $platforms = array('Twitter', 'Facebook', 'LinkedIn');
-        return array_slice($platforms, 0, $this->generate_random_number(1, 3));
+        $assigned = function_exists('get_user_meta') ? get_user_meta((int) $user_id, 'smo_assigned_platforms', true) : array();
+        return is_array($assigned) ? $assigned : array();
     }
 
     private function get_user_posts_this_month($user_id)
@@ -2090,14 +2093,53 @@ class Admin
     // Maintenance helper methods
     public function get_system_info()
     {
-        $demo = \SMO_Social\Core\DemoData::enabled();
+        global $wpdb;
+        $db_size = '0 MB';
+        $table_rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT (DATA_LENGTH + INDEX_LENGTH) AS bytes FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE %s",
+                $wpdb->esc_like($wpdb->prefix . 'smo_') . '%'
+            ),
+            ARRAY_A
+        );
+        if (is_array($table_rows)) {
+            $total_bytes = 0;
+            foreach ($table_rows as $tr) {
+                $total_bytes += (int) ($tr['bytes'] ?? 0);
+            }
+            $db_size = round($total_bytes / (1024 * 1024), 2) . ' MB';
+        }
+
+        $upload_dir = function_exists('wp_upload_dir') ? wp_upload_dir() : array('basedir' => '');
+        $cache_bytes = 0;
+        $log_count = 0;
+        if (!empty($upload_dir['basedir'])) {
+            $cache_path = $upload_dir['basedir'] . '/smo-social/cache';
+            if (is_dir($cache_path)) {
+                foreach ((array) glob($cache_path . '/*') as $f) {
+                    if (is_file($f)) {
+                        $cache_bytes += (int) filesize($f);
+                    }
+                }
+            }
+            $logs_path = $upload_dir['basedir'] . '/smo-social/logs';
+            if (is_dir($logs_path)) {
+                $log_count = count((array) glob($logs_path . '/*'));
+            }
+        }
+
+        $installed_date = get_option('smo_social_installed_date', '');
+        $uptime = (!empty($installed_date) && strtotime($installed_date))
+            ? human_time_diff(strtotime($installed_date), current_time('timestamp'))
+            : __('Active', 'smo-social');
+
         return array(
             'php_version' => phpversion(),
             'wp_version' => get_bloginfo('version'),
-            'db_size' => $demo ? '45.2 MB' : '-',
-            'cache_size' => $demo ? '12.8 MB' : '-',
-            'log_files' => $demo ? 15 : 0,
-            'uptime' => $demo ? '7 days, 4 hours' : '-'
+            'db_size' => $db_size,
+            'cache_size' => round($cache_bytes / (1024 * 1024), 2) . ' MB',
+            'log_files' => $log_count,
+            'uptime' => $uptime
         );
     }
 
@@ -5485,6 +5527,26 @@ class Admin
     // ajax_save_provider_config, ajax_check_provider_status, ajax_validate_api_key removed
 
     /**
+     * Add "Share via SMO Social" quick action to WordPress Posts & Pages list tables.
+     */
+    public function add_wp_post_share_row_action($actions, $post) {
+        if (!is_object($post) || empty($post->ID)) {
+            return $actions;
+        }
+        if (!current_user_can('edit_smo_posts') && !current_user_can('edit_posts')) {
+            return $actions;
+        }
+        $share_url = admin_url('admin.php?page=smo-social-create&wp_post_id=' . absint($post->ID));
+        $actions['smo_social_share'] = sprintf(
+            '<a href="%s" title="%s">%s</a>',
+            esc_url($share_url),
+            esc_attr__('Compose and schedule a social post for this content', 'smo-social'),
+            esc_html__('Share via SMO Social', 'smo-social')
+        );
+        return $actions;
+    }
+
+    /**
      * AJAX handler for saving settings with validation
      */
     public function ajax_save_settings() {
@@ -5585,7 +5647,8 @@ class Admin
         if (strpos($key, '_interval') !== false ||
             strpos($key, '_retries') !== false ||
             strpos($key, '_delay') !== false ||
-            strpos($key, '_retention') !== false) {
+            strpos($key, '_retention') !== false ||
+            strpos($key, '_ttl') !== false) {
             return absint($value);
         }
 
@@ -5594,8 +5657,10 @@ class Admin
             strpos($key, '_active') !== false ||
             strpos($key, '_show_') !== false ||
             strpos($key, '_auto_') !== false ||
-            strpos($key, '_require_') !== false) {
-            return ($value === '1' || $value === 'true' || $value === 'on') ? 1 : 0;
+            strpos($key, '_require_') !== false ||
+            strpos($key, '_debug_mode') !== false ||
+            in_array($key, array('overview', 'analytics', 'schedule'), true)) {
+            return ($value === '1' || $value === 'true' || $value === 'on' || $value === 1) ? 1 : 0;
         }
 
         // Default sanitization

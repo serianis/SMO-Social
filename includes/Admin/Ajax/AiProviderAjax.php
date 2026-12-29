@@ -17,6 +17,78 @@ class AiProviderAjax extends BaseAjaxHandler {
         add_action('wp_ajax_smo_switch_provider', [$this, 'switch_provider']);
         add_action('wp_ajax_smo_check_provider_status', [$this, 'check_provider_status']);
         add_action('wp_ajax_smo_validate_api_key', [$this, 'validate_api_key']);
+        add_action('wp_ajax_smo_test_ai_provider', [$this, 'test_provider_connection']);
+    }
+
+    /**
+     * Live ping test for an AI provider using either form-supplied or saved credentials.
+     */
+    public function test_provider_connection() {
+        $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+        $valid_nonce = wp_verify_nonce($nonce, 'smo_social_nonce')
+            || wp_verify_nonce($nonce, 'smo_content_import_enhanced');
+
+        if (!$valid_nonce) {
+            $this->send_error(__('Security check failed. Please refresh the page.', 'smo-social'), 403);
+            return;
+        }
+
+        if (!current_user_can('manage_options')) {
+            $this->send_error(__('Insufficient permissions', 'smo-social'), 403);
+            return;
+        }
+
+        $provider_id = sanitize_key($_POST['provider'] ?? '');
+        if ($provider_id === '') {
+            $this->send_error(__('Provider not specified', 'smo-social'));
+            return;
+        }
+
+        $api_key = isset($_POST['api_key']) ? trim(sanitize_text_field(wp_unslash($_POST['api_key']))) : '';
+        $api_url = isset($_POST['api_url']) ? esc_url_raw(wp_unslash($_POST['api_url'])) : '';
+        $model = isset($_POST['model']) ? trim(sanitize_text_field(wp_unslash($_POST['model']))) : '';
+
+        try {
+            $manager = new \SMO_Social\AI\Models\UniversalManager($provider_id);
+            $overrides = [];
+            if ($api_key !== '') {
+                $overrides['api_key'] = $api_key;
+            }
+            if ($api_url !== '') {
+                $overrides['base_url'] = $api_url;
+            }
+            if (!empty($overrides)) {
+                $manager->update_settings($overrides);
+            }
+
+            if (!$manager->is_configured()) {
+                $this->send_error(__('Please enter the required API key (or Endpoint URL for local/custom providers) before testing.', 'smo-social'));
+                return;
+            }
+
+            $options = [
+                'max_tokens' => 16,
+                'temperature' => 0.1
+            ];
+            if ($model !== '') {
+                $options['model'] = $model;
+            }
+
+            $start = microtime(true);
+            $result = $manager->chat([
+                ['role' => 'user', 'content' => 'Reply with OK']
+            ], $options);
+            $latency_ms = (int) round((microtime(true) - $start) * 1000);
+
+            $reply_preview = trim((string) ($result['content'] ?? ''));
+            $this->send_success([
+                'provider' => $provider_id,
+                'latency_ms' => $latency_ms,
+                'reply' => mb_substr($reply_preview, 0, 80)
+            ], sprintf(__('Connection verified (%d ms)', 'smo-social'), $latency_ms));
+        } catch (\Exception $e) {
+            $this->send_error(sprintf(__('Connection failed: %s', 'smo-social'), $e->getMessage()));
+        }
     }
 
     public function save_config() {

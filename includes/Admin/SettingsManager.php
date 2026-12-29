@@ -26,7 +26,7 @@ class SettingsManager
 
         // Register individual settings for backward compatibility
         // Register individual settings with proper sanitization callbacks
-        \register_setting('smo_social_settings', 'smo_social_enabled', array('sanitize_callback' => 'absint', 'default' => 1));
+        \register_setting('smo_social_settings', 'smo_social_enabled', array('sanitize_callback' => 'absint', 'default' => 0));
         \register_setting('smo_social_settings', 'smo_social_timezone', array('sanitize_callback' => 'sanitize_text_field', 'default' => 'UTC'));
         \register_setting('smo_social_settings', 'smo_social_date_format', array('sanitize_callback' => 'sanitize_text_field', 'default' => 'Y-m-d H:i:s'));
         \register_setting('smo_social_settings', 'smo_social_queue_interval', array('sanitize_callback' => 'absint', 'default' => 5));
@@ -399,7 +399,7 @@ class SettingsManager
         $sanitized = array();
 
         if (isset($input['smo_social_enabled'])) {
-            $sanitized['smo_social_enabled'] = (bool) $input['smo_social_enabled'];
+            $sanitized['smo_social_enabled'] = absint($input['smo_social_enabled']) ? 1 : 0;
         }
 
         if (isset($input['smo_social_timezone'])) {

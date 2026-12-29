@@ -107,7 +107,7 @@ $admin_instance = new \SMO_Social\Admin\Admin();
             </button>
         </div>
 
-        <div class="smo-platforms-grid">
+        <div class="smo-platforms-wrapper">
             <div class="smo-card">
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
@@ -168,14 +168,20 @@ $admin_instance = new \SMO_Social\Admin\Admin();
                             'kakaotalk' => array('name' => 'KakaoTalk', 'description' => 'Korean messaging.', 'icon' => 'kakao', 'type' => 'messaging', 'features' => array('text'), 'category' => 'regional'),
                         );
 
-                        // Add connection status
-                        $platforms_with_status = array();
-                        foreach ($platforms_base as $slug => $platform) {
-                            $platform['connected'] = $admin_instance->is_platform_connected($slug);
-                            $platforms_with_status[$slug] = $platform;
-                        }
+        // Addconnection stats & connection status
+        $platforms_with_status = array();
+        $connected_total = 0;
+        foreach ($platforms_base as $slug => $platform) {
+            $platform['connected'] = $admin_instance->is_platform_connected($slug);
+            if ($platform['connected']) {
+                $connected_total++;
+            }
+            $platforms_with_status[$slug] = $platform;
+        }
+        $total_platforms_count = count($platforms_with_status);
+        $need_setup_count = max(0, $total_platforms_count - $connected_total);
 
-                        foreach ($platforms_with_status as $slug => $platform):
+        foreach ($platforms_with_status as $slug => $platform):
                         ?>
                             <div class="smo-platform-card <?php echo $platform['connected'] ? 'connected' : 'disconnected'; ?> category-<?php echo esc_attr($platform['category']); ?>">
                                 <div class="smo-platform-header">
@@ -240,6 +246,16 @@ $admin_instance = new \SMO_Social\Admin\Admin();
 
     <script>
     jQuery(document).ready(function($) {
+        // Populate real platform summary counters
+        $('#connected-platforms').text('<?php echo (int) $connected_total; ?>');
+        $('#total-platforms').text('<?php echo (int) $total_platforms_count; ?>');
+        $('#platforms-needing-setup').text('<?php echo (int) $need_setup_count; ?>');
+        $('#healthy-platforms').text('<?php echo (int) $connected_total; ?>');
+
+        $('#smo-refresh-platforms').on('click', function() {
+            location.reload();
+        });
+
         // Category filter
         $('.smo-btn-filter').click(function() {
             var category = $(this).data('category');

@@ -1103,6 +1103,7 @@ class MagicWizard
         
         // Analytics tracking function
         function smoTrackWizardEvent(eventType, data) {
+            data = data || {};
             var trackingData = {
                 action: 'smo_track_wizard_analytics',
                 nonce: '<?php echo wp_create_nonce("smo_wizard_analytics_nonce"); ?>',

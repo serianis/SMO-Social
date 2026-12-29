@@ -1,0 +1,194 @@
+/**
+ * SMO Social - Cross-page layout fixes
+ * Loaded last on every SMO Social admin page to neutralise class-name collisions
+ * between stylesheets (.smo-main-content, .smo-chart-container, .smo-tab-panel, .smo-notification).
+ */
+
+/* Unified layout wrapper must never overflow the WP content area */
+.smo-unified-layout,
+.smo-unified-layout .smo-main-content {
+    max-width: 100%;
+    box-sizing: border-box;
+    margin-left: 0;
+}
+
+.smo-unified-layout > .smo-main-content {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    display: block;
+    transform: none;
+}
+
+/* Create Post: two-column grid that cannot overflow */
+.smo-create-post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 24px;
+    margin: 20px 0;
+    max-width: 100%;
+}
+
+.smo-composer-primary,
+.smo-post-sidebar {
+    min-width: 0;
+}
+
+.smo-composer-primary > .smo-card,
+.smo-post-sidebar > .smo-card {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 20px;
+}
+
+.smo-composer-primary .smo-card-header {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.smo-post-sidebar > div,
+.smo-post-sidebar .smo-card > div {
+    min-width: 0;
+}
+
+.smo-platforms fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+}
+
+.smo-platform-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.smo-platform-option:hover {
+    border-color: #667eea;
+}
+
+.smo-ai-assistant #smo-chat-container {
+    min-height: 0;
+    max-height: 320px;
+    overflow: auto;
+}
+
+@media (max-width: 1100px) {
+    .smo-create-post-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Analytics: neutralise the placeholder-style .smo-chart-container from the import stylesheet */
+.smo-analytics-dashboard .smo-chart-container,
+.smo-charts-row .smo-chart-container,
+.smo-engagement-section .smo-chart-container {
+    display: block;
+    height: auto;
+    min-height: 260px;
+    background: #fff;
+    color: inherit;
+    align-items: initial;
+    justify-content: initial;
+    position: relative;
+}
+
+.smo-chart-container canvas {
+    max-width: 100%;
+}
+
+.smo-chart-container h3 {
+    text-align: left;
+}
+
+/* Settings: panels show/hide cleanly (no stacked or washed-out panels) */
+.smo-tabs-content > .smo-tab-panel {
+    display: none;
+    opacity: 1;
+    animation: none;
+}
+
+.smo-tabs-content > .smo-tab-panel.active {
+    display: block;
+}
+
+.smo-settings-panel-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 100%;
+}
+
+.smo-settings-panel-stack .smo-form-select,
+.smo-settings-panel-stack .smo-input,
+.smo-settings-panel-stack .smo-select {
+    width: 100%;
+    max-width: 520px;
+}
+
+.smo-tabs-nav {
+    flex-wrap: wrap;
+}
+
+.smo-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+/* Toast: always a compact card in the top-right, never full height */
+.smo-notification {
+    position: fixed;
+    top: 46px;
+    bottom: auto;
+    left: auto;
+    right: 24px;
+    height: auto;
+    max-height: 200px;
+    width: auto;
+    max-width: min(400px, calc(100vw - 48px));
+    min-width: 240px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    box-sizing: border-box;
+    z-index: 999999;
+    background: #fff;
+    color: #1e293b;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+    border-left: 4px solid #667eea;
+    transform: translateX(calc(100% + 32px));
+    opacity: 0;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    animation: none;
+}
+
+.smo-notification.smo-notification-show {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.smo-notification-success { border-left-color: #16a34a; }
+.smo-notification-error   { border-left-color: #dc2626; }
+.smo-notification-warning { border-left-color: #d97706; }
+.smo-notification-info    { border-left-color: #2563eb; }
+
+/* Maintenance / Tools grids: let cards span full width instead of orphaned columns */
+.smo-grid-layout > .smo-card[style*="grid-column: span 2"],
+.smo-grid-layout > .smo-card-section[style*="grid-column: span 2"] {
+    grid-column: 1 / -1 !important;
+}
+
+/* Character counter label */
+#char-count {
+    white-space: nowrap;
+}
