@@ -96,19 +96,19 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 <!-- Dashboard Controls -->
 <div class="smo-dashboard-controls">
     <div class="smo-control-group">
-        <label for="date-range"><?php _e('Date Range:', 'smo-social'); ?></label>
+        <label for="date-range"><?php esc_html_e('Date Range:', 'smo-social'); ?></label>
         <select id="date-range">
-            <option value="7"><?php _e('Last 7 days', 'smo-social'); ?></option>
-            <option value="30" selected><?php _e('Last 30 days', 'smo-social'); ?></option>
-            <option value="90"><?php _e('Last 90 days', 'smo-social'); ?></option>
-            <option value="365"><?php _e('Last year', 'smo-social'); ?></option>
+            <option value="7"><?php esc_html_e('Last 7 days', 'smo-social'); ?></option>
+            <option value="30" selected><?php esc_html_e('Last 30 days', 'smo-social'); ?></option>
+            <option value="90"><?php esc_html_e('Last 90 days', 'smo-social'); ?></option>
+            <option value="365"><?php esc_html_e('Last year', 'smo-social'); ?></option>
         </select>
     </div>
 
     <div class="smo-control-group">
-        <label for="platform-filter"><?php _e('Platform:', 'smo-social'); ?></label>
+        <label for="platform-filter"><?php esc_html_e('Platform:', 'smo-social'); ?></label>
         <select id="platform-filter">
-            <option value="all" selected><?php _e('All Platforms', 'smo-social'); ?></option>
+            <option value="all" selected><?php esc_html_e('All Platforms', 'smo-social'); ?></option>
             <?php foreach ($analytics_dashboard->get_active_platforms() as $platform): ?>
                 <option value="<?php echo esc_attr($platform['slug']); ?>">
                     <?php echo esc_html($platform['name']); ?>
@@ -122,7 +122,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 <div class="smo-charts-row">
     <div class="smo-card">
         <div class="smo-card-header">
-            <h3><?php _e('Posts Over Time', 'smo-social'); ?></h3>
+            <h3><?php esc_html_e('Posts Over Time', 'smo-social'); ?></h3>
         </div>
         <div class="smo-card-body">
             <canvas id="posts-timeline-chart" width="400" height="200"></canvas>
@@ -131,7 +131,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
     <div class="smo-card">
         <div class="smo-card-header">
-            <h3><?php _e('Platform Performance', 'smo-social'); ?></h3>
+            <h3><?php esc_html_e('Platform Performance', 'smo-social'); ?></h3>
         </div>
         <div class="smo-card-body">
             <canvas id="platform-performance-chart" width="400" height="200"></canvas>
@@ -142,7 +142,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 <!-- Engagement Analysis -->
 <div class="smo-card">
     <div class="smo-card-header">
-        <h3><?php _e('Engagement Analysis', 'smo-social'); ?></h3>
+        <h3><?php esc_html_e('Engagement Analysis', 'smo-social'); ?></h3>
     </div>
     <div class="smo-card-body">
         <canvas id="engagement-chart" width="400" height="200"></canvas>
@@ -152,17 +152,17 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 <!-- Content Performance Table -->
 <div class="smo-card">
     <div class="smo-card-header">
-        <h3><?php _e('Top Performing Content', 'smo-social'); ?></h3>
+        <h3><?php esc_html_e('Top Performing Content', 'smo-social'); ?></h3>
     </div>
     <div class="smo-card-body">
         <table class="wp-list-table widefat fixed striped">
             <thead>
                 <tr>
-                    <th><?php _e('Content', 'smo-social'); ?></th>
-                    <th><?php _e('Platform', 'smo-social'); ?></th>
-                    <th><?php _e('Date', 'smo-social'); ?></th>
-                    <th><?php _e('Reach', 'smo-social'); ?></th>
-                    <th><?php _e('Engagement', 'smo-social'); ?></th>
+                    <th><?php esc_html_e('Content', 'smo-social'); ?></th>
+                    <th><?php esc_html_e('Platform', 'smo-social'); ?></th>
+                    <th><?php esc_html_e('Date', 'smo-social'); ?></th>
+                    <th><?php esc_html_e('Reach', 'smo-social'); ?></th>
+                    <th><?php esc_html_e('Engagement', 'smo-social'); ?></th>
                 </tr>
             </thead>
             <tbody id="performance-table-body">

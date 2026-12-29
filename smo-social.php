@@ -126,7 +126,7 @@ function smo_social_init() {
         if (function_exists('get_bloginfo')) {
             $wp_version = get_bloginfo('version');
             if (version_compare($wp_version, '5.0', '<')) {
-                $errors[] = sprintf(__('SMO Social requires WordPress 5.0 or higher. Current version: %s'), $wp_version);
+                $errors[] = sprintf(__('SMO Social requires WordPress 5.0 or higher. Current version: %s', 'smo-social'), $wp_version);
             }
         }
     } else {

@@ -367,8 +367,8 @@ class EnhancedDashboard
             <!-- Best Time Manager Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon purple">⏰</div>
-                <h3><?php _e('Best Posting Times', 'smo-social'); ?></h3>
-                <p><?php _e('AI-powered recommendations for optimal engagement', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('Best Posting Times', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('AI-powered recommendations for optimal engagement', 'smo-social'); ?></p>
                 
                 <div class="smo-best-time-list">
                     <?php
@@ -400,15 +400,15 @@ class EnhancedDashboard
                 </div>
                 
                 <a href="<?php echo admin_url('admin.php?page=smo-social-calendar'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
-                    <?php _e('View Calendar', 'smo-social'); ?>
+                    <?php esc_html_e('View Calendar', 'smo-social'); ?>
                 </a>
             </div>
 
             <!-- Post Templates Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon blue">📝</div>
-                <h3><?php _e('Content Templates', 'smo-social'); ?></h3>
-                <p><?php _e('Pre-designed templates for consistent branding', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('Content Templates', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('Pre-designed templates for consistent branding', 'smo-social'); ?></p>
                 
                 <div class="smo-feature-stats">
                     <?php
@@ -421,11 +421,11 @@ class EnhancedDashboard
                     ?>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($template_count); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('Templates', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Templates', 'smo-social'); ?></span>
                     </div>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value">8</span>
-                        <span class="smo-stat-mini-label"><?php _e('Categories', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Categories', 'smo-social'); ?></span>
                     </div>
                 </div>
                 
@@ -449,15 +449,15 @@ class EnhancedDashboard
                 </div>
                 
                 <a href="<?php echo admin_url('admin.php?page=smo-social-templates'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
-                    <?php _e('Browse Templates', 'smo-social'); ?>
+                    <?php esc_html_e('Browse Templates', 'smo-social'); ?>
                 </a>
             </div>
 
             <!-- URL Shortener Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon green">🔗</div>
-                <h3><?php _e('URL Shortener', 'smo-social'); ?></h3>
-                <p><?php _e('Track link performance across platforms', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('URL Shortener', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('Track link performance across platforms', 'smo-social'); ?></p>
                 
                 <div class="smo-url-stats-grid">
                     <?php
@@ -477,21 +477,21 @@ class EnhancedDashboard
                     ?>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($total_urls); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('URLs', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('URLs', 'smo-social'); ?></span>
                     </div>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($total_clicks); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('Clicks', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Clicks', 'smo-social'); ?></span>
                     </div>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value">4</span>
-                        <span class="smo-stat-mini-label"><?php _e('Providers', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Providers', 'smo-social'); ?></span>
                     </div>
                 </div>
                 
                 <div class="smo-url-providers">
                     <p class="smo-providers-label">
-                        <?php _e('Supported providers:', 'smo-social'); ?>
+                        <?php esc_html_e('Supported providers:', 'smo-social'); ?>
                     </p>
                     <div class="smo-providers-badges">
                         <span class="smo-provider-badge bitly">Bitly</span>
@@ -502,15 +502,15 @@ class EnhancedDashboard
                 </div>
                 
                 <a href="<?php echo admin_url('admin.php?page=smo-social-settings&tab=url-shortener'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
-                    <?php _e('Configure', 'smo-social'); ?>
+                    <?php esc_html_e('Configure', 'smo-social'); ?>
                 </a>
             </div>
 
             <!-- Network Groupings Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon orange">👥</div>
-                <h3><?php _e('Network Groups', 'smo-social'); ?></h3>
-                <p><?php _e('Organize platforms for targeted posting', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('Network Groups', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('Organize platforms for targeted posting', 'smo-social'); ?></p>
                 
                 <div class="smo-feature-stats">
                     <?php
@@ -528,11 +528,11 @@ class EnhancedDashboard
                     ?>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($group_count); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('Groups', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Groups', 'smo-social'); ?></span>
                     </div>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($total_platforms); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('Accounts', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Accounts', 'smo-social'); ?></span>
                     </div>
                 </div>
                 
@@ -560,15 +560,15 @@ class EnhancedDashboard
                 </div>
                 
                 <a href="<?php echo admin_url('admin.php?page=smo-social-settings&tab=network-groups'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
-                    <?php _e('Manage Groups', 'smo-social'); ?>
+                    <?php esc_html_e('Manage Groups', 'smo-social'); ?>
                 </a>
             </div>
 
             <!-- Branded Reports Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon purple">🎨</div>
-                <h3><?php _e('Branded Reports', 'smo-social'); ?></h3>
-                <p><?php _e('Customize your reports with your logo and branding', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('Branded Reports', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('Customize your reports with your logo and branding', 'smo-social'); ?></p>
                 
                 <?php
                 $logo_url = '';
@@ -586,21 +586,21 @@ class EnhancedDashboard
                     <?php } else { ?>
                         <div style="color: #9ca3af; display: flex; flex-direction: column; align-items: center;">
                             <span class="dashicons dashicons-format-image" style="font-size: 32px; height: 32px; width: 32px; margin-bottom: 8px;"></span>
-                            <span style="font-size: 12px;"><?php _e('No logo uploaded', 'smo-social'); ?></span>
+                            <span style="font-size: 12px;"><?php esc_html_e('No logo uploaded', 'smo-social'); ?></span>
                         </div>
                     <?php } ?>
                 </div>
                 
                 <a href="<?php echo admin_url('admin.php?page=smo-branding'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; text-align: center;">
-                    <?php _e('Configure Branding', 'smo-social'); ?>
+                    <?php esc_html_e('Configure Branding', 'smo-social'); ?>
                 </a>
             </div>
 
             <!-- Included Users Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon blue">👥</div>
-                <h3><?php _e('Team Members', 'smo-social'); ?></h3>
-                <p><?php _e('Manage users who can access and contribute', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('Team Members', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('Manage users who can access and contribute', 'smo-social'); ?></p>
                 
                 <div class="smo-feature-stats">
                     <?php
@@ -617,11 +617,11 @@ class EnhancedDashboard
                     ?>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($total_users); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('Total', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Total', 'smo-social'); ?></span>
                     </div>
                     <div class="smo-stat-mini">
                         <span class="smo-stat-mini-value"><?php echo esc_html($active_users); ?></span>
-                        <span class="smo-stat-mini-label"><?php _e('Active', 'smo-social'); ?></span>
+                        <span class="smo-stat-mini-label"><?php esc_html_e('Active', 'smo-social'); ?></span>
                     </div>
                 </div>
                 
@@ -648,15 +648,15 @@ class EnhancedDashboard
                 </div>
                 
                 <a href="<?php echo admin_url('admin.php?page=smo-social-users'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; margin-top: 16px; text-align: center;">
-                    <?php _e('Manage Team', 'smo-social'); ?>
+                    <?php esc_html_e('Manage Team', 'smo-social'); ?>
                 </a>
             </div>
 
             <!-- Notes Widget -->
             <div class="smo-feature-card">
                 <div class="smo-feature-icon orange">📝</div>
-                <h3><?php _e('Internal Notes', 'smo-social'); ?></h3>
-                <p><?php _e('Recent internal comments and collaboration', 'smo-social'); ?></p>
+                <h3><?php esc_html_e('Internal Notes', 'smo-social'); ?></h3>
+                <p><?php esc_html_e('Recent internal comments and collaboration', 'smo-social'); ?></p>
                 
                 <div class="smo-notes-list">
                     <?php
@@ -698,7 +698,7 @@ class EnhancedDashboard
                 </div>
                 
                 <a href="<?php echo admin_url('admin.php?page=smo-social-posts'); ?>" class="smo-btn smo-btn-primary" style="width: 100%; text-align: center;">
-                    <?php _e('View All Notes', 'smo-social'); ?>
+                    <?php esc_html_e('View All Notes', 'smo-social'); ?>
                 </a>
             </div>
         </div>

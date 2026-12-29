@@ -50,7 +50,7 @@ class PlatformSettings {
                     <tr>
                         <th scope="row">
                             <label for="client_id_<?php echo esc_attr($platform_slug); ?>">
-                                <?php _e('Client ID / App ID', 'smo-social'); ?>
+                                <?php esc_html_e('Client ID / App ID', 'smo-social'); ?>
                             </label>
                         </th>
                         <td>
@@ -69,7 +69,7 @@ class PlatformSettings {
                     <tr>
                         <th scope="row">
                             <label for="client_secret_<?php echo esc_attr($platform_slug); ?>">
-                                <?php _e('Client Secret / App Secret', 'smo-social'); ?>
+                                <?php esc_html_e('Client Secret / App Secret', 'smo-social'); ?>
                             </label>
                         </th>
                         <td>
@@ -80,40 +80,40 @@ class PlatformSettings {
                                    class="regular-text" 
                                    required>
                             <p class="description">
-                                <?php _e('Your app secret (will be stored encrypted)', 'smo-social'); ?>
+                                <?php esc_html_e('Your app secret (will be stored encrypted)', 'smo-social'); ?>
                             </p>
                         </td>
                     </tr>
                     
                     <tr>
                         <th scope="row">
-                            <label><?php _e('Redirect URI', 'smo-social'); ?></label>
+                            <label><?php esc_html_e('Redirect URI', 'smo-social'); ?></label>
                         </th>
                         <td>
                             <code class="smo-redirect-uri">
                                 <?php echo esc_url(admin_url('admin.php?page=smo-social&action=oauth_callback&platform=' . $platform_slug)); ?>
                             </code>
                             <button type="button" class="button button-small smo-copy-redirect-uri" data-platform="<?php echo esc_attr($platform_slug); ?>">
-                                <?php _e('Copy', 'smo-social'); ?>
+                                <?php esc_html_e('Copy', 'smo-social'); ?>
                             </button>
                             <p class="description">
-                                <?php _e('Add this URL to your app\'s authorized redirect URIs', 'smo-social'); ?>
+                                <?php esc_html_e('Add this URL to your app\'s authorized redirect URIs', 'smo-social'); ?>
                             </p>
                         </td>
                     </tr>
                 </table>
                 
                 <div class="smo-setup-instructions">
-                    <h4><?php _e('Setup Instructions', 'smo-social'); ?></h4>
+                    <h4><?php esc_html_e('Setup Instructions', 'smo-social'); ?></h4>
                     <?php echo self::get_setup_instructions($platform_slug); ?>
                 </div>
                 
                 <p class="submit">
                     <button type="submit" class="button button-primary">
-                        <?php _e('Save Credentials', 'smo-social'); ?>
+                        <?php esc_html_e('Save Credentials', 'smo-social'); ?>
                     </button>
                     <button type="button" class="button smo-test-credentials" data-platform="<?php echo esc_attr($platform_slug); ?>">
-                        <?php _e('Test Connection', 'smo-social'); ?>
+                        <?php esc_html_e('Test Connection', 'smo-social'); ?>
                     </button>
                 </p>
             </form>

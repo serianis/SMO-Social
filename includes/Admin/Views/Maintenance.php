@@ -21,11 +21,11 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 ?>
 <div class="smo-import-header">
     <div class="smo-header-content">
-        <h1><span class="smo-header-icon">🛠️</span> <?php _e('Maintenance', 'smo-social'); ?></h1>
-        <p><?php _e('Keep your system running smoothly with automated maintenance tools', 'smo-social'); ?></p>
+        <h1><span class="smo-header-icon">🛠️</span> <?php esc_html_e('Maintenance', 'smo-social'); ?></h1>
+        <p><?php esc_html_e('Keep your system running smoothly with automated maintenance tools', 'smo-social'); ?></p>
     </div>
     <div class="smo-header-actions">
-        <button class="smo-btn smo-btn-primary" id="smo-run-all-tasks"><?php _e('Run All Tasks', 'smo-social'); ?></button>
+        <button class="smo-btn smo-btn-primary" id="smo-run-all-tasks"><?php esc_html_e('Run All Tasks', 'smo-social'); ?></button>
     </div>
 </div>
 
@@ -35,32 +35,32 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             <div class="smo-stat-icon">⚙️</div>
             <div class="smo-stat-content">
                 <div class="smo-stat-number"><?php echo esc_html($system_info['php_version']); ?></div>
-                <div class="smo-stat-label"><?php _e('PHP Version', 'smo-social'); ?></div>
-                <div class="smo-stat-trend">✓ <?php _e('Compatible', 'smo-social'); ?></div>
+                <div class="smo-stat-label"><?php esc_html_e('PHP Version', 'smo-social'); ?></div>
+                <div class="smo-stat-trend">✓ <?php esc_html_e('Compatible', 'smo-social'); ?></div>
             </div>
         </div>
         <div class="smo-stat-card smo-stat-gradient-2">
             <div class="smo-stat-icon">🗄️</div>
             <div class="smo-stat-content">
                 <div class="smo-stat-number"><?php echo esc_html($system_info['db_size']); ?></div>
-                <div class="smo-stat-label"><?php _e('Database Size', 'smo-social'); ?></div>
-                <div class="smo-stat-trend">📈 <?php _e('Growing', 'smo-social'); ?></div>
+                <div class="smo-stat-label"><?php esc_html_e('Database Size', 'smo-social'); ?></div>
+                <div class="smo-stat-trend">📈 <?php esc_html_e('Growing', 'smo-social'); ?></div>
             </div>
         </div>
         <div class="smo-stat-card smo-stat-gradient-3">
             <div class="smo-stat-icon">💾</div>
             <div class="smo-stat-content">
                 <div class="smo-stat-number"><?php echo esc_html($system_info['cache_size']); ?></div>
-                <div class="smo-stat-label"><?php _e('Cache Size', 'smo-social'); ?></div>
-                <div class="smo-stat-trend">🔄 <?php _e('Optimized', 'smo-social'); ?></div>
+                <div class="smo-stat-label"><?php esc_html_e('Cache Size', 'smo-social'); ?></div>
+                <div class="smo-stat-trend">🔄 <?php esc_html_e('Optimized', 'smo-social'); ?></div>
             </div>
         </div>
         <div class="smo-stat-card smo-stat-gradient-4">
             <div class="smo-stat-icon">⏱️</div>
             <div class="smo-stat-content">
                 <div class="smo-stat-number"><?php echo esc_html($system_info['uptime']); ?></div>
-                <div class="smo-stat-label"><?php _e('System Uptime', 'smo-social'); ?></div>
-                <div class="smo-stat-trend">🟢 <?php _e('Running', 'smo-social'); ?></div>
+                <div class="smo-stat-label"><?php esc_html_e('System Uptime', 'smo-social'); ?></div>
+                <div class="smo-stat-trend">🟢 <?php esc_html_e('Running', 'smo-social'); ?></div>
             </div>
         </div>
     </div>
@@ -70,39 +70,39 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     <!-- System Information -->
     <div class="smo-card" style="grid-column: span 2;">
         <div class="smo-card-header">
-            <h2><?php _e('System Information', 'smo-social'); ?></h2>
+            <h2><?php esc_html_e('System Information', 'smo-social'); ?></h2>
         </div>
         <div class="smo-card-body">
             <div class="smo-system-info-grid"
                 style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
                 <div class="smo-info-item"
                     style="display: flex; justify-content: space-between; padding: 10px; background: #f8f9fa; border-radius: 4px;">
-                    <strong><?php _e('PHP Version:', 'smo-social'); ?></strong>
+                    <strong><?php esc_html_e('PHP Version:', 'smo-social'); ?></strong>
                     <span><?php echo esc_html($system_info['php_version']); ?></span>
                 </div>
                 <div class="smo-info-item"
                     style="display: flex; justify-content: space-between; padding: 10px; background: #f8f9fa; border-radius: 4px;">
-                    <strong><?php _e('WordPress Version:', 'smo-social'); ?></strong>
+                    <strong><?php esc_html_e('WordPress Version:', 'smo-social'); ?></strong>
                     <span><?php echo esc_html($system_info['wp_version']); ?></span>
                 </div>
                 <div class="smo-info-item"
                     style="display: flex; justify-content: space-between; padding: 10px; background: #f8f9fa; border-radius: 4px;">
-                    <strong><?php _e('Database Size:', 'smo-social'); ?></strong>
+                    <strong><?php esc_html_e('Database Size:', 'smo-social'); ?></strong>
                     <span><?php echo esc_html($system_info['db_size']); ?></span>
                 </div>
                 <div class="smo-info-item"
                     style="display: flex; justify-content: space-between; padding: 10px; background: #f8f9fa; border-radius: 4px;">
-                    <strong><?php _e('Cache Size:', 'smo-social'); ?></strong>
+                    <strong><?php esc_html_e('Cache Size:', 'smo-social'); ?></strong>
                     <span><?php echo esc_html($system_info['cache_size']); ?></span>
                 </div>
                 <div class="smo-info-item"
                     style="display: flex; justify-content: space-between; padding: 10px; background: #f8f9fa; border-radius: 4px;">
-                    <strong><?php _e('Log Files:', 'smo-social'); ?></strong>
+                    <strong><?php esc_html_e('Log Files:', 'smo-social'); ?></strong>
                     <span><?php echo esc_html($system_info['log_files']); ?> files</span>
                 </div>
                 <div class="smo-info-item"
                     style="display: flex; justify-content: space-between; padding: 10px; background: #f8f9fa; border-radius: 4px;">
-                    <strong><?php _e('Uptime:', 'smo-social'); ?></strong>
+                    <strong><?php esc_html_e('Uptime:', 'smo-social'); ?></strong>
                     <span><?php echo esc_html($system_info['uptime']); ?></span>
                 </div>
             </div>
@@ -112,7 +112,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     <!-- Maintenance Tasks -->
     <div class="smo-card" style="grid-column: span 2;">
         <div class="smo-card-header">
-            <h2><?php _e('Maintenance Tasks', 'smo-social'); ?></h2>
+            <h2><?php esc_html_e('Maintenance Tasks', 'smo-social'); ?></h2>
         </div>
         <div class="smo-card-body">
             <div class="smo-maintenance-tasks" style="display: grid; gap: 15px;">
@@ -142,7 +142,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                             style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
                             <button type="button" class="smo-btn smo-btn-secondary smo-run-task"
                                 data-task="<?php echo esc_attr($task_id); ?>">
-                                <?php _e('Run Now', 'smo-social'); ?>
+                                <?php esc_html_e('Run Now', 'smo-social'); ?>
                             </button>
                             <?php if (!empty($task_last_run)): ?>
                                 <span class="smo-last-run"
@@ -158,34 +158,34 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     <!-- Database Optimization -->
     <div class="smo-card">
         <div class="smo-card-header">
-            <h2><?php _e('Database Optimization', 'smo-social'); ?></h2>
+            <h2><?php esc_html_e('Database Optimization', 'smo-social'); ?></h2>
         </div>
         <div class="smo-card-body">
             <div class="smo-database-tools" style="display: grid; gap: 15px;">
                 <div class="smo-db-tool" style="padding: 15px; border: 1px solid #dee2e6; border-radius: 4px;">
-                    <h4 style="margin: 0 0 10px 0;"><?php _e('Clean Old Logs', 'smo-social'); ?></h4>
+                    <h4 style="margin: 0 0 10px 0;"><?php esc_html_e('Clean Old Logs', 'smo-social'); ?></h4>
                     <p style="margin: 0 0 15px 0; color: #646970;">
-                        <?php _e('Remove log entries older than 30 days', 'smo-social'); ?></p>
+                        <?php esc_html_e('Remove log entries older than 30 days', 'smo-social'); ?></p>
                     <button type="button" class="smo-btn smo-btn-secondary smo-clean-logs">
-                        <?php _e('Clean Logs', 'smo-social'); ?>
+                        <?php esc_html_e('Clean Logs', 'smo-social'); ?>
                     </button>
                 </div>
 
                 <div class="smo-db-tool" style="padding: 15px; border: 1px solid #dee2e6; border-radius: 4px;">
-                    <h4 style="margin: 0 0 10px 0;"><?php _e('Optimize Tables', 'smo-social'); ?></h4>
+                    <h4 style="margin: 0 0 10px 0;"><?php esc_html_e('Optimize Tables', 'smo-social'); ?></h4>
                     <p style="margin: 0 0 15px 0; color: #646970;">
-                        <?php _e('Optimize database tables for better performance', 'smo-social'); ?></p>
+                        <?php esc_html_e('Optimize database tables for better performance', 'smo-social'); ?></p>
                     <button type="button" class="smo-btn smo-btn-secondary smo-optimize-tables">
-                        <?php _e('Optimize', 'smo-social'); ?>
+                        <?php esc_html_e('Optimize', 'smo-social'); ?>
                     </button>
                 </div>
 
                 <div class="smo-db-tool" style="padding: 15px; border: 1px solid #dee2e6; border-radius: 4px;">
-                    <h4 style="margin: 0 0 10px 0;"><?php _e('Clear Cache', 'smo-social'); ?></h4>
-                    <p style="margin: 0 0 15px 0; color: #646970;"><?php _e('Clear all cached data', 'smo-social'); ?>
+                    <h4 style="margin: 0 0 10px 0;"><?php esc_html_e('Clear Cache', 'smo-social'); ?></h4>
+                    <p style="margin: 0 0 15px 0; color: #646970;"><?php esc_html_e('Clear all cached data', 'smo-social'); ?>
                     </p>
                     <button type="button" class="smo-btn smo-btn-secondary smo-clear-cache">
-                        <?php _e('Clear Cache', 'smo-social'); ?>
+                        <?php esc_html_e('Clear Cache', 'smo-social'); ?>
                     </button>
                 </div>
             </div>
@@ -195,29 +195,29 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     <!-- Backup & Restore -->
     <div class="smo-card">
         <div class="smo-card-header">
-            <h2><?php _e('Backup & Restore', 'smo-social'); ?></h2>
+            <h2><?php esc_html_e('Backup & Restore', 'smo-social'); ?></h2>
         </div>
         <div class="smo-card-body">
             <div class="smo-backup-tools" style="display: grid; gap: 15px;">
                 <div class="smo-backup-tool" style="padding: 15px; border: 1px solid #dee2e6; border-radius: 4px;">
-                    <h4 style="margin: 0 0 10px 0;"><?php _e('Create Backup', 'smo-social'); ?></h4>
+                    <h4 style="margin: 0 0 10px 0;"><?php esc_html_e('Create Backup', 'smo-social'); ?></h4>
                     <p style="margin: 0 0 15px 0; color: #646970;">
-                        <?php _e('Create a backup of all SMO Social data', 'smo-social'); ?></p>
+                        <?php esc_html_e('Create a backup of all SMO Social data', 'smo-social'); ?></p>
                     <button type="button" class="smo-btn smo-btn-primary smo-create-backup">
-                        <?php _e('Create Backup', 'smo-social'); ?>
+                        <?php esc_html_e('Create Backup', 'smo-social'); ?>
                     </button>
                 </div>
 
                 <div class="smo-backup-tool" style="padding: 15px; border: 1px solid #dee2e6; border-radius: 4px;">
-                    <h4 style="margin: 0 0 10px 0;"><?php _e('Restore from Backup', 'smo-social'); ?></h4>
+                    <h4 style="margin: 0 0 10px 0;"><?php esc_html_e('Restore from Backup', 'smo-social'); ?></h4>
                     <p style="margin: 0 0 15px 0; color: #646970;">
-                        <?php _e('Restore data from a previous backup', 'smo-social'); ?></p>
+                        <?php esc_html_e('Restore data from a previous backup', 'smo-social'); ?></p>
                     <div class="smo-form-group">
-                        <label for="smo-backup-file"><?php _e('Select Backup File', 'smo-social'); ?></label>
+                        <label for="smo-backup-file"><?php esc_html_e('Select Backup File', 'smo-social'); ?></label>
                         <input type="file" id="smo-backup-file" accept=".zip,.sql">
                     </div>
                     <button type="button" class="smo-btn smo-btn-secondary smo-restore-backup">
-                        <?php _e('Restore', 'smo-social'); ?>
+                        <?php esc_html_e('Restore', 'smo-social'); ?>
                     </button>
                 </div>
             </div>

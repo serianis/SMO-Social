@@ -114,10 +114,10 @@ class Dashboard {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-list-view"></span>
-                        <?php _e('Recent Activity', 'smo-social'); ?>
+                        <?php esc_html_e('Recent Activity', 'smo-social'); ?>
                     </h2>
                     <div class="smo-card-actions">
-                        <span class="smo-card-count"><?php echo count($data['recent_activity']); ?> <?php _e('items', 'smo-social'); ?></span>
+                        <span class="smo-card-count"><?php echo count($data['recent_activity']); ?> <?php esc_html_e('items', 'smo-social'); ?></span>
                     </div>
                 </div>
                 <div class="smo-card-body">
@@ -134,7 +134,7 @@ class Dashboard {
                             <?php endforeach; ?>
                         </ul>
                     <?php else: ?>
-                        <p class="smo-empty-state"><?php _e('No recent activity', 'smo-social'); ?></p>
+                        <p class="smo-empty-state"><?php esc_html_e('No recent activity', 'smo-social'); ?></p>
                     <?php endif; ?>
                 </div>
             </div>
@@ -144,21 +144,21 @@ class Dashboard {
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="dashicons dashicons-performance"></span>
-                        <?php _e('Performance Metrics', 'smo-social'); ?>
+                        <?php esc_html_e('Performance Metrics', 'smo-social'); ?>
                     </h2>
                 </div>
                 <div class="smo-card-body">
                     <div class="smo-metrics-grid">
                         <div class="smo-metric-item">
-                            <span class="smo-metric-label"><?php _e('Engagement Rate', 'smo-social'); ?></span>
+                            <span class="smo-metric-label"><?php esc_html_e('Engagement Rate', 'smo-social'); ?></span>
                             <span class="smo-metric-value"><?php echo number_format($data['performance_metrics']['average_engagement_rate'] ?? 0, 2); ?>%</span>
                         </div>
                         <div class="smo-metric-item">
-                            <span class="smo-metric-label"><?php _e('Total Reach', 'smo-social'); ?></span>
+                            <span class="smo-metric-label"><?php esc_html_e('Total Reach', 'smo-social'); ?></span>
                             <span class="smo-metric-value"><?php echo number_format($data['performance_metrics']['total_reach'] ?? 0); ?></span>
                         </div>
                         <div class="smo-metric-item">
-                            <span class="smo-metric-label"><?php _e('Best Platform', 'smo-social'); ?></span>
+                            <span class="smo-metric-label"><?php esc_html_e('Best Platform', 'smo-social'); ?></span>
                             <span class="smo-metric-value"><?php echo esc_html(ucfirst($data['performance_metrics']['best_performing_platform'] ?? 'N/A')); ?></span>
                         </div>
                     </div>

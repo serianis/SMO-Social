@@ -42,19 +42,19 @@ class AudienceDemographicsModal {
         ?>
         <div id="smo-modal-audience-demographics" class="smo-modal">
             <div class="smo-modal-content extra-large-modal">
-                <span class="smo-modal-close" role="button" tabindex="0" aria-label="<?php _e('Close modal', 'smo-social'); ?>">&times;</span>
+                <span class="smo-modal-close" role="button" tabindex="0" aria-label="<?php esc_attr_e('Close modal', 'smo-social'); ?>">&times;</span>
                 
                 <div class="smo-modal-header">
-                    <h3><?php _e('Audience Demographics Analytics', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Audience Demographics Analytics', 'smo-social'); ?></h3>
                     <div class="smo-modal-actions">
                         <button type="button" class="button" id="smo-sync-demographics-btn">
-                            <?php _e('Sync Data', 'smo-social'); ?>
+                            <?php esc_html_e('Sync Data', 'smo-social'); ?>
                         </button>
                         <button type="button" class="button" id="smo-export-demographics-btn">
-                            <?php _e('Export Report', 'smo-social'); ?>
+                            <?php esc_html_e('Export Report', 'smo-social'); ?>
                         </button>
                         <button type="button" class="button button-primary" id="smo-generate-insights-btn">
-                            <?php _e('Generate Insights', 'smo-social'); ?>
+                            <?php esc_html_e('Generate Insights', 'smo-social'); ?>
                         </button>
                     </div>
                 </div>
@@ -63,22 +63,22 @@ class AudienceDemographicsModal {
                     <!-- Tabs Navigation -->
                     <div class="smo-tabs-navigation">
                         <button class="smo-tab-btn active" data-tab="overview" aria-controls="tab-overview" role="tab">
-                            <?php _e('Overview', 'smo-social'); ?>
+                            <?php esc_html_e('Overview', 'smo-social'); ?>
                         </button>
                         <button class="smo-tab-btn" data-tab="age" aria-controls="tab-age" role="tab">
-                            <?php _e('Age Analysis', 'smo-social'); ?>
+                            <?php esc_html_e('Age Analysis', 'smo-social'); ?>
                         </button>
                         <button class="smo-tab-btn" data-tab="gender" aria-controls="tab-gender" role="tab">
-                            <?php _e('Gender Distribution', 'smo-social'); ?>
+                            <?php esc_html_e('Gender Distribution', 'smo-social'); ?>
                         </button>
                         <button class="smo-tab-btn" data-tab="location" aria-controls="tab-location" role="tab">
-                            <?php _e('Geographic Data', 'smo-social'); ?>
+                            <?php esc_html_e('Geographic Data', 'smo-social'); ?>
                         </button>
                         <button class="smo-tab-btn" data-tab="trends" aria-controls="tab-trends" role="tab">
-                            <?php _e('Trends', 'smo-social'); ?>
+                            <?php esc_html_e('Trends', 'smo-social'); ?>
                         </button>
                         <button class="smo-tab-btn" data-tab="insights" aria-controls="tab-insights" role="tab">
-                            <?php _e('AI Insights', 'smo-social'); ?>
+                            <?php esc_html_e('AI Insights', 'smo-social'); ?>
                             <span class="smo-tab-badge smo-new-badge">AI</span>
                         </button>
                     </div>
@@ -87,32 +87,32 @@ class AudienceDemographicsModal {
                     <div class="smo-demographics-filters">
                         <div class="smo-filters-row">
                             <div class="smo-filter-group">
-                                <label for="smo-filter-platform-demo" class="smo-filter-label"><?php _e('Platform:', 'smo-social'); ?></label>
+                                <label for="smo-filter-platform-demo" class="smo-filter-label"><?php esc_html_e('Platform:', 'smo-social'); ?></label>
                                 <select id="smo-filter-platform-demo" class="smo-filter-select">
-                                    <option value=""><?php _e('All Platforms', 'smo-social'); ?></option>
-                                    <option value="facebook"><?php _e('Facebook', 'smo-social'); ?></option>
-                                    <option value="instagram"><?php _e('Instagram', 'smo-social'); ?></option>
-                                    <option value="twitter"><?php _e('Twitter/X', 'smo-social'); ?></option>
-                                    <option value="linkedin"><?php _e('LinkedIn', 'smo-social'); ?></option>
+                                    <option value=""><?php esc_html_e('All Platforms', 'smo-social'); ?></option>
+                                    <option value="facebook"><?php esc_html_e('Facebook', 'smo-social'); ?></option>
+                                    <option value="instagram"><?php esc_html_e('Instagram', 'smo-social'); ?></option>
+                                    <option value="twitter"><?php esc_html_e('Twitter/X', 'smo-social'); ?></option>
+                                    <option value="linkedin"><?php esc_html_e('LinkedIn', 'smo-social'); ?></option>
                                 </select>
                             </div>
                             
                             <div class="smo-filter-group">
-                                <label for="smo-filter-date-from" class="smo-filter-label"><?php _e('Date From:', 'smo-social'); ?></label>
+                                <label for="smo-filter-date-from" class="smo-filter-label"><?php esc_html_e('Date From:', 'smo-social'); ?></label>
                                 <input type="date" id="smo-filter-date-from" class="smo-filter-input">
                             </div>
                             
                             <div class="smo-filter-group">
-                                <label for="smo-filter-date-to" class="smo-filter-label"><?php _e('Date To:', 'smo-social'); ?></label>
+                                <label for="smo-filter-date-to" class="smo-filter-label"><?php esc_html_e('Date To:', 'smo-social'); ?></label>
                                 <input type="date" id="smo-filter-date-to" class="smo-filter-input">
                             </div>
                             
                             <div class="smo-filter-group">
                                 <button type="button" class="button button-small" id="smo-apply-filters">
-                                    <?php _e('Apply Filters', 'smo-social'); ?>
+                                    <?php esc_html_e('Apply Filters', 'smo-social'); ?>
                                 </button>
                                 <button type="button" class="button button-small" id="smo-reset-filters">
-                                    <?php _e('Reset', 'smo-social'); ?>
+                                    <?php esc_html_e('Reset', 'smo-social'); ?>
                                 </button>
                             </div>
                         </div>
@@ -125,35 +125,35 @@ class AudienceDemographicsModal {
                             <div class="smo-overview-section">
                                 <div class="smo-summary-cards">
                                     <div class="smo-summary-card">
-                                        <h4><?php _e('Total Audience', 'smo-social'); ?></h4>
+                                        <h4><?php esc_html_e('Total Audience', 'smo-social'); ?></h4>
                                         <div class="smo-summary-value" id="smo-total-audience">-</div>
                                         <span class="smo-summary-change" id="smo-audience-change"></span>
                                     </div>
                                     <div class="smo-summary-card">
-                                        <h4><?php _e('Primary Age Group', 'smo-social'); ?></h4>
+                                        <h4><?php esc_html_e('Primary Age Group', 'smo-social'); ?></h4>
                                         <div class="smo-summary-value" id="smo-primary-age">-</div>
                                         <span class="smo-summary-subtitle" id="smo-age-percentage"></span>
                                     </div>
                                     <div class="smo-summary-card">
-                                        <h4><?php _e('Top Location', 'smo-social'); ?></h4>
+                                        <h4><?php esc_html_e('Top Location', 'smo-social'); ?></h4>
                                         <div class="smo-summary-value" id="smo-top-location">-</div>
                                         <span class="smo-summary-subtitle" id="smo-location-percentage"></span>
                                     </div>
                                     <div class="smo-summary-card">
-                                        <h4><?php _e('Platform Coverage', 'smo-social'); ?></h4>
+                                        <h4><?php esc_html_e('Platform Coverage', 'smo-social'); ?></h4>
                                         <div class="smo-summary-value" id="smo-platform-count">-</div>
-                                        <span class="smo-summary-subtitle"><?php _e('Active Platforms', 'smo-social'); ?></span>
+                                        <span class="smo-summary-subtitle"><?php esc_html_e('Active Platforms', 'smo-social'); ?></span>
                                     </div>
                                 </div>
                                 
                                 <div class="smo-overview-charts">
                                     <div class="smo-chart-row">
                                         <div class="smo-chart-container">
-                                            <h4><?php _e('Audience Distribution by Platform', 'smo-social'); ?></h4>
+                                            <h4><?php esc_html_e('Audience Distribution by Platform', 'smo-social'); ?></h4>
                                             <canvas id="smo-platform-distribution-chart" width="400" height="300"></canvas>
                                         </div>
                                         <div class="smo-chart-container">
-                                            <h4><?php _e('Demographic Overview', 'smo-social'); ?></h4>
+                                            <h4><?php esc_html_e('Demographic Overview', 'smo-social'); ?></h4>
                                             <canvas id="smo-demographic-overview-chart" width="400" height="300"></canvas>
                                         </div>
                                     </div>
@@ -167,22 +167,22 @@ class AudienceDemographicsModal {
                                 <div class="smo-age-controls">
                                     <div class="smo-age-filters">
                                         <button type="button" class="smo-age-filter-btn active" data-age-group="all">
-                                            <?php _e('All Ages', 'smo-social'); ?>
+                                            <?php esc_html_e('All Ages', 'smo-social'); ?>
                                         </button>
                                         <button type="button" class="smo-age-filter-btn" data-age-group="18-24">
-                                            <?php _e('18-24', 'smo-social'); ?>
+                                            <?php esc_html_e('18-24', 'smo-social'); ?>
                                         </button>
                                         <button type="button" class="smo-age-filter-btn" data-age-group="25-34">
-                                            <?php _e('25-34', 'smo-social'); ?>
+                                            <?php esc_html_e('25-34', 'smo-social'); ?>
                                         </button>
                                         <button type="button" class="smo-age-filter-btn" data-age-group="35-44">
-                                            <?php _e('35-44', 'smo-social'); ?>
+                                            <?php esc_html_e('35-44', 'smo-social'); ?>
                                         </button>
                                         <button type="button" class="smo-age-filter-btn" data-age-group="45-54">
-                                            <?php _e('45-54', 'smo-social'); ?>
+                                            <?php esc_html_e('45-54', 'smo-social'); ?>
                                         </button>
                                         <button type="button" class="smo-age-filter-btn" data-age-group="55+">
-                                            <?php _e('55+', 'smo-social'); ?>
+                                            <?php esc_html_e('55+', 'smo-social'); ?>
                                         </button>
                                     </div>
                                 </div>
@@ -190,11 +190,11 @@ class AudienceDemographicsModal {
                                 <div class="smo-age-charts">
                                     <div class="smo-chart-row">
                                         <div class="smo-chart-container">
-                                            <h4><?php _e('Age Distribution', 'smo-social'); ?></h4>
+                                            <h4><?php esc_html_e('Age Distribution', 'smo-social'); ?></h4>
                                             <canvas id="smo-age-distribution-chart" width="400" height="300"></canvas>
                                         </div>
                                         <div class="smo-chart-container">
-                                            <h4><?php _e('Age by Platform', 'smo-social'); ?></h4>
+                                            <h4><?php esc_html_e('Age by Platform', 'smo-social'); ?></h4>
                                             <canvas id="smo-age-platform-chart" width="400" height="300"></canvas>
                                         </div>
                                     </div>
@@ -212,17 +212,17 @@ class AudienceDemographicsModal {
                                 <div class="smo-gender-overview">
                                     <div class="smo-gender-stats">
                                         <div class="smo-gender-stat">
-                                            <h4><?php _e('Male Audience', 'smo-social'); ?></h4>
+                                            <h4><?php esc_html_e('Male Audience', 'smo-social'); ?></h4>
                                             <div class="smo-gender-percentage" id="smo-male-percentage">-</div>
                                             <div class="smo-gender-count" id="smo-male-count">-</div>
                                         </div>
                                         <div class="smo-gender-stat">
-                                            <h4><?php _e('Female Audience', 'smo-social'); ?></h4>
+                                            <h4><?php esc_html_e('Female Audience', 'smo-social'); ?></h4>
                                             <div class="smo-gender-percentage" id="smo-female-percentage">-</div>
                                             <div class="smo-gender-count" id="smo-female-count">-</div>
                                         </div>
                                         <div class="smo-gender-stat">
-                                            <h4><?php _e('Other/Unknown', 'smo-social'); ?></h4>
+                                            <h4><?php esc_html_e('Other/Unknown', 'smo-social'); ?></h4>
                                             <div class="smo-gender-percentage" id="smo-other-percentage">-</div>
                                             <div class="smo-gender-count" id="smo-other-count">-</div>
                                         </div>
@@ -232,11 +232,11 @@ class AudienceDemographicsModal {
                                 <div class="smo-gender-charts">
                                     <div class="smo-chart-row">
                                         <div class="smo-chart-container">
-                                            <h4><?php _e('Gender Distribution', 'smo-social'); ?></h4>
+                                            <h4><?php esc_html_e('Gender Distribution', 'smo-social'); ?></h4>
                                             <canvas id="smo-gender-distribution-chart" width="400" height="300"></canvas>
                                         </div>
                                         <div class="smo-chart-container">
-                                            <h4><?php _e('Gender by Platform', 'smo-social'); ?></h4>
+                                            <h4><?php esc_html_e('Gender by Platform', 'smo-social'); ?></h4>
                                             <canvas id="smo-gender-platform-chart" width="400" height="300"></canvas>
                                         </div>
                                     </div>
@@ -250,10 +250,10 @@ class AudienceDemographicsModal {
                                 <div class="smo-location-filters">
                                     <div class="smo-location-type-toggle">
                                         <button type="button" class="smo-location-toggle-btn active" data-location-type="countries">
-                                            <?php _e('Countries', 'smo-social'); ?>
+                                            <?php esc_html_e('Countries', 'smo-social'); ?>
                                         </button>
                                         <button type="button" class="smo-location-toggle-btn" data-location-type="cities">
-                                            <?php _e('Cities', 'smo-social'); ?>
+                                            <?php esc_html_e('Cities', 'smo-social'); ?>
                                         </button>
                                     </div>
                                 </div>
@@ -276,20 +276,20 @@ class AudienceDemographicsModal {
                                 <div class="smo-trend-filters">
                                     <div class="smo-trend-period-selector">
                                         <button type="button" class="smo-trend-period-btn active" data-period="7d">
-                                            <?php _e('7 Days', 'smo-social'); ?>
+                                            <?php esc_html_e('7 Days', 'smo-social'); ?>
                                         </button>
                                         <button type="button" class="smo-trend-period-btn" data-period="30d">
-                                            <?php _e('30 Days', 'smo-social'); ?>
+                                            <?php esc_html_e('30 Days', 'smo-social'); ?>
                                         </button>
                                         <button type="button" class="smo-trend-period-btn" data-period="90d">
-                                            <?php _e('90 Days', 'smo-social'); ?>
+                                            <?php esc_html_e('90 Days', 'smo-social'); ?>
                                         </button>
                                     </div>
                                 </div>
                                 
                                 <div class="smo-trends-content">
                                     <div class="smo-trend-chart">
-                                        <h4><?php _e('Audience Growth Trends', 'smo-social'); ?></h4>
+                                        <h4><?php esc_html_e('Audience Growth Trends', 'smo-social'); ?></h4>
                                         <canvas id="smo-trend-chart" width="800" height="400"></canvas>
                                     </div>
                                     
@@ -304,23 +304,23 @@ class AudienceDemographicsModal {
                         <div id="tab-insights" class="smo-tab-pane" role="tabpanel">
                             <div class="smo-insights-section">
                                 <div class="smo-insights-header">
-                                    <h4><?php _e('AI-Powered Demographic Insights', 'smo-social'); ?></h4>
-                                    <p><?php _e('Get intelligent analysis and recommendations based on your audience data', 'smo-social'); ?></p>
+                                    <h4><?php esc_html_e('AI-Powered Demographic Insights', 'smo-social'); ?></h4>
+                                    <p><?php esc_html_e('Get intelligent analysis and recommendations based on your audience data', 'smo-social'); ?></p>
                                 </div>
                                 
                                 <div class="smo-insights-content" id="smo-insights-container">
                                     <div class="smo-insights-loading">
                                         <div class="smo-spinner"></div>
-                                        <p><?php _e('Analyzing audience data...', 'smo-social'); ?></p>
+                                        <p><?php esc_html_e('Analyzing audience data...', 'smo-social'); ?></p>
                                     </div>
                                 </div>
                                 
                                 <div class="smo-insights-actions">
                                     <button type="button" class="button button-primary" id="smo-refresh-insights">
-                                        <?php _e('Refresh Insights', 'smo-social'); ?>
+                                        <?php esc_html_e('Refresh Insights', 'smo-social'); ?>
                                     </button>
                                     <button type="button" class="button" id="smo-save-insights">
-                                        <?php _e('Save Insights', 'smo-social'); ?>
+                                        <?php esc_html_e('Save Insights', 'smo-social'); ?>
                                     </button>
                                 </div>
                             </div>
@@ -908,7 +908,7 @@ class AudienceDemographicsModal {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = $_POST['filters'] ?? array();
@@ -1017,7 +1017,7 @@ class AudienceDemographicsModal {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = $_POST['filters'] ?? array();
@@ -1037,7 +1037,7 @@ class AudienceDemographicsModal {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = $_POST['filters'] ?? array();
@@ -1062,7 +1062,7 @@ class AudienceDemographicsModal {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         try {

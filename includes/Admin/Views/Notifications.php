@@ -48,20 +48,20 @@ class Notifications
             <div class="smo-header-content">
                 <h1 class="smo-page-title">
                     <span class="smo-icon">🔔</span>
-                    <?php _e('Notification Center', 'smo-social'); ?>
+                    <?php esc_html_e('Notification Center', 'smo-social'); ?>
                 </h1>
                 <p class="smo-page-subtitle">
-                    <?php _e('Stay updated with all your social media activities', 'smo-social'); ?>
+                    <?php esc_html_e('Stay updated with all your social media activities', 'smo-social'); ?>
                 </p>
             </div>
             <div class="smo-header-actions">
                 <button type="button" class="smo-btn smo-btn-secondary" id="smo-clear-notifications">
                     <span class="dashicons dashicons-trash"></span>
-                    <?php _e('Clear All', 'smo-social'); ?>
+                    <?php esc_html_e('Clear All', 'smo-social'); ?>
                 </button>
                 <button type="button" class="smo-btn smo-btn-primary" id="smo-mark-all-read">
                     <span class="dashicons dashicons-yes"></span>
-                    <?php _e('Mark All Read', 'smo-social'); ?>
+                    <?php esc_html_e('Mark All Read', 'smo-social'); ?>
                 </button>
             </div>
         </div>
@@ -75,7 +75,7 @@ class Notifications
                     </div>
                     <div class="smo-stat-content">
                         <h3 class="smo-stat-number"><?php echo esc_html($total_notifications); ?></h3>
-                        <p class="smo-stat-label"><?php _e('Total Notifications', 'smo-social'); ?></p>
+                        <p class="smo-stat-label"><?php esc_html_e('Total Notifications', 'smo-social'); ?></p>
                         <span class="smo-stat-trend">📬 All Time</span>
                     </div>
                 </div>
@@ -86,7 +86,7 @@ class Notifications
                     </div>
                     <div class="smo-stat-content">
                         <h3 class="smo-stat-number"><?php echo esc_html($unread_count); ?></h3>
-                        <p class="smo-stat-label"><?php _e('Unread', 'smo-social'); ?></p>
+                        <p class="smo-stat-label"><?php esc_html_e('Unread', 'smo-social'); ?></p>
                         <span class="smo-stat-trend">📩 Pending</span>
                     </div>
                 </div>
@@ -97,7 +97,7 @@ class Notifications
                     </div>
                     <div class="smo-stat-content">
                         <h3 class="smo-stat-number"><?php echo esc_html($read_count); ?></h3>
-                        <p class="smo-stat-label"><?php _e('Read', 'smo-social'); ?></p>
+                        <p class="smo-stat-label"><?php esc_html_e('Read', 'smo-social'); ?></p>
                         <span class="smo-stat-trend">✅ Completed</span>
                     </div>
                 </div>
@@ -108,7 +108,7 @@ class Notifications
                     </div>
                     <div class="smo-stat-content">
                         <h3 class="smo-stat-number"><?php echo esc_html($today_count); ?></h3>
-                        <p class="smo-stat-label"><?php _e('Today', 'smo-social'); ?></p>
+                        <p class="smo-stat-label"><?php esc_html_e('Today', 'smo-social'); ?></p>
                         <span class="smo-stat-trend">📅 Recent</span>
                     </div>
                 </div>
@@ -119,19 +119,19 @@ class Notifications
         <div class="smo-quick-actions">
             <button class="smo-quick-action-btn" id="smo-filter-all">
                 <span class="dashicons dashicons-bell"></span>
-                <span><?php _e('All Notifications', 'smo-social'); ?></span>
+                <span><?php esc_html_e('All Notifications', 'smo-social'); ?></span>
             </button>
             <button class="smo-quick-action-btn" id="smo-filter-unread">
                 <span class="dashicons dashicons-email"></span>
-                <span><?php _e('Unread Only', 'smo-social'); ?></span>
+                <span><?php esc_html_e('Unread Only', 'smo-social'); ?></span>
             </button>
             <button class="smo-quick-action-btn" id="smo-filter-today">
                 <span class="dashicons dashicons-calendar-alt"></span>
-                <span><?php _e('Today', 'smo-social'); ?></span>
+                <span><?php esc_html_e('Today', 'smo-social'); ?></span>
             </button>
             <button class="smo-quick-action-btn" id="smo-refresh-notifications">
                 <span class="dashicons dashicons-update"></span>
-                <span><?php _e('Refresh', 'smo-social'); ?></span>
+                <span><?php esc_html_e('Refresh', 'smo-social'); ?></span>
             </button>
         </div>
 
@@ -140,15 +140,15 @@ class Notifications
             <div class="smo-card-header">
                 <h2 class="smo-card-title">
                     <span class="dashicons dashicons-list-view"></span>
-                    <?php _e('Recent Notifications', 'smo-social'); ?>
+                    <?php esc_html_e('Recent Notifications', 'smo-social'); ?>
                 </h2>
                 <div class="smo-card-actions">
                     <select class="smo-form-select smo-input-medium" id="smo-notification-filter">
-                        <option value="all"><?php _e('All Types', 'smo-social'); ?></option>
-                        <option value="success"><?php _e('Success', 'smo-social'); ?></option>
-                        <option value="warning"><?php _e('Warnings', 'smo-social'); ?></option>
-                        <option value="error"><?php _e('Errors', 'smo-social'); ?></option>
-                        <option value="info"><?php _e('Info', 'smo-social'); ?></option>
+                        <option value="all"><?php esc_html_e('All Types', 'smo-social'); ?></option>
+                        <option value="success"><?php esc_html_e('Success', 'smo-social'); ?></option>
+                        <option value="warning"><?php esc_html_e('Warnings', 'smo-social'); ?></option>
+                        <option value="error"><?php esc_html_e('Errors', 'smo-social'); ?></option>
+                        <option value="info"><?php esc_html_e('Info', 'smo-social'); ?></option>
                     </select>
                 </div>
             </div>
@@ -156,10 +156,10 @@ class Notifications
                 <div class="smo-notifications-list">
                     <?php if (empty($notifications)): ?>
                         <div class="smo-empty-state">
-                            <p><?php _e('No notifications at this time.', 'smo-social'); ?></p>
+                            <p><?php esc_html_e('No notifications at this time.', 'smo-social'); ?></p>
                             <button class="smo-btn smo-btn-primary" id="smo-create-test-notification">
                                 <span class="dashicons dashicons-plus"></span>
-                                <?php _e('Create Test Notification', 'smo-social'); ?>
+                                <?php esc_html_e('Create Test Notification', 'smo-social'); ?>
                             </button>
                         </div>
                     <?php else: ?>

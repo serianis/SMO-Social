@@ -730,7 +730,7 @@ class ImportAutomationManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $rule_ids = isset($_POST['rule_ids']) ? array_map('intval', $_POST['rule_ids']) : null;
@@ -746,7 +746,7 @@ class ImportAutomationManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $days = intval($_POST['days'] ?? 30);
@@ -761,7 +761,7 @@ class ImportAutomationManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $content = sanitize_textarea_field($_POST['content'] ?? '');
@@ -784,7 +784,7 @@ class ImportAutomationManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $rule_ids = array_map('intval', $_POST['rule_ids'] ?? array());

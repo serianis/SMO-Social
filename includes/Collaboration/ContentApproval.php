@@ -400,32 +400,32 @@ class ContentApproval {
         
         ?>
         <div class="wrap smo-approval-queue">
-            <h1><?php _e('Content Approval Queue', 'smo-social'); ?></h1>
+            <h1><?php esc_html_e('Content Approval Queue', 'smo-social'); ?></h1>
             
             <!-- Stats Cards -->
             <div class="smo-stats-row">
                 <div class="smo-stat-card">
-                    <h3><?php _e('Total Submissions', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Total Submissions', 'smo-social'); ?></h3>
                     <div class="smo-stat-number"><?php echo $stats['total']; ?></div>
                 </div>
                 <div class="smo-stat-card">
-                    <h3><?php _e('Pending Approval', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Pending Approval', 'smo-social'); ?></h3>
                     <div class="smo-stat-number"><?php echo $stats['pending']; ?></div>
                 </div>
                 <div class="smo-stat-card">
-                    <h3><?php _e('Approved', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Approved', 'smo-social'); ?></h3>
                     <div class="smo-stat-number"><?php echo $stats['approved']; ?></div>
                 </div>
                 <div class="smo-stat-card">
-                    <h3><?php _e('Approval Rate', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Approval Rate', 'smo-social'); ?></h3>
                     <div class="smo-stat-number"><?php echo $stats['approval_rate']; ?>%</div>
                 </div>
             </div>
 
             <!-- Quick Actions -->
             <div class="smo-quick-actions">
-                <button id="refresh-queue" class="button"><?php _e('Refresh Queue', 'smo-social'); ?></button>
-                <button id="bulk-approve" class="button button-primary"><?php _e('Bulk Approve', 'smo-social'); ?></button>
+                <button id="refresh-queue" class="button"><?php esc_html_e('Refresh Queue', 'smo-social'); ?></button>
+                <button id="bulk-approve" class="button button-primary"><?php esc_html_e('Bulk Approve', 'smo-social'); ?></button>
             </div>
 
             <!-- Approval Queue -->
@@ -434,13 +434,13 @@ class ContentApproval {
                     <thead>
                         <tr>
                             <th width="50"><input type="checkbox" id="select-all"></th>
-                            <th><?php _e('Content', 'smo-social'); ?></th>
-                            <th><?php _e('Submitted By', 'smo-social'); ?></th>
-                            <th><?php _e('Assigned To', 'smo-social'); ?></th>
-                            <th><?php _e('Priority', 'smo-social'); ?></th>
-                            <th><?php _e('Submitted', 'smo-social'); ?></th>
-                            <th><?php _e('Deadline', 'smo-social'); ?></th>
-                            <th><?php _e('Actions', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Content', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Submitted By', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Assigned To', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Priority', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Submitted', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Deadline', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Actions', 'smo-social'); ?></th>
                         </tr>
                     </thead>
                     <tbody id="approval-queue-body">
@@ -477,13 +477,13 @@ class ContentApproval {
                                 <td><?php echo $item->deadline ? date('M j, Y', strtotime($item->deadline)) : '—'; ?></td>
                                 <td>
                                     <button class="button button-small smo-view-content" data-approval-id="<?php echo $item->id; ?>">
-                                        <?php _e('View', 'smo-social'); ?>
+                                        <?php esc_html_e('View', 'smo-social'); ?>
                                     </button>
                                     <button class="button button-small button-primary smo-approve-content" data-approval-id="<?php echo $item->id; ?>">
-                                        <?php _e('Approve', 'smo-social'); ?>
+                                        <?php esc_html_e('Approve', 'smo-social'); ?>
                                     </button>
                                     <button class="button button-small smo-reject-content" data-approval-id="<?php echo $item->id; ?>">
-                                        <?php _e('Reject', 'smo-social'); ?>
+                                        <?php esc_html_e('Reject', 'smo-social'); ?>
                                     </button>
                                 </td>
                             </tr>
@@ -497,14 +497,14 @@ class ContentApproval {
         <div id="content-details-modal" class="smo-modal" style="display: none;">
             <div class="smo-modal-content">
                 <span class="smo-modal-close">&times;</span>
-                <h3><?php _e('Content Details', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Content Details', 'smo-social'); ?></h3>
                 <div id="content-details-body">
                     <!-- Content will be loaded via AJAX -->
                 </div>
                 <div class="smo-modal-actions">
-                    <button id="approve-from-modal" class="button button-primary"><?php _e('Approve', 'smo-social'); ?></button>
-                    <button id="reject-from-modal" class="button"><?php _e('Reject', 'smo-social'); ?></button>
-                    <button id="edit-from-modal" class="button"><?php _e('Edit Content', 'smo-social'); ?></button>
+                    <button id="approve-from-modal" class="button button-primary"><?php esc_html_e('Approve', 'smo-social'); ?></button>
+                    <button id="reject-from-modal" class="button"><?php esc_html_e('Reject', 'smo-social'); ?></button>
+                    <button id="edit-from-modal" class="button"><?php esc_html_e('Edit Content', 'smo-social'); ?></button>
                 </div>
             </div>
         </div>

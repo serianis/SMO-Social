@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T21:29:53+00:00\n"
+"POT-Creation-Date: 2026-12-29T21:40:07+00:00\n"
 "Project-Id-Version: SMO Social 2.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/SMO-Social\n"
 "X-Domain: smo-social\n"
@@ -78,6 +78,20 @@ msgstr ""
 msgid "OAuth error: %s"
 msgstr ""
 
+#: includes/Admin/Admin.php:912
+#: includes/Admin/Admin.php:2698
+#: includes/Admin/Admin.php:2756
+msgid "Post ID not provided"
+msgstr ""
+
+#: includes/Admin/Admin.php:929
+#: includes/Admin/Admin.php:2719
+#: includes/AI/ContentOptimizer.php:71
+#: includes/AI/PlatformAdvisor.php:52
+#: includes/AI/PlatformAdvisor.php:415
+msgid "Post not found"
+msgstr ""
+
 #: includes/Admin/Admin.php:955
 #: includes/Admin/Views/CommentManagementModal.php:108
 #: includes/Admin/Views/ContentIdeasModal.php:59
@@ -101,7 +115,7 @@ msgstr ""
 #: includes/Admin/Admin.php:974
 #: includes/Admin/Views/Analytics.php:161
 #: includes/Admin/Views/ContentOrganizer.php:549
-#: includes/Admin/Views/CreatePost.php:449
+#: includes/Admin/Views/CreatePost.php:434
 #: includes/Admin/Views/EnhancedCreatePost.php:371
 #: includes/Admin/Views/Integrations.php:146
 #: includes/Analytics/Dashboard.php:201
@@ -119,8 +133,8 @@ msgstr ""
 
 #: includes/Admin/Admin.php:1057
 #: includes/Admin/Admin.php:1068
-#: includes/Admin/Admin.php:3257
-#: includes/Admin/Admin.php:3271
+#: includes/Admin/Admin.php:3232
+#: includes/Admin/Admin.php:3246
 msgid "No recent activity to display."
 msgstr ""
 
@@ -187,66 +201,66 @@ msgstr ""
 msgid "⏱️ Takes only 2-3 minutes"
 msgstr ""
 
-#: includes/Admin/Admin.php:1750
+#: includes/Admin/Admin.php:1725
 msgid "Sun"
 msgstr ""
 
-#: includes/Admin/Admin.php:1751
+#: includes/Admin/Admin.php:1726
 msgid "Mon"
 msgstr ""
 
-#: includes/Admin/Admin.php:1752
+#: includes/Admin/Admin.php:1727
 msgid "Tue"
 msgstr ""
 
-#: includes/Admin/Admin.php:1753
+#: includes/Admin/Admin.php:1728
 msgid "Wed"
 msgstr ""
 
-#: includes/Admin/Admin.php:1754
+#: includes/Admin/Admin.php:1729
 msgid "Thu"
 msgstr ""
 
-#: includes/Admin/Admin.php:1755
+#: includes/Admin/Admin.php:1730
 msgid "Fri"
 msgstr ""
 
-#: includes/Admin/Admin.php:1756
+#: includes/Admin/Admin.php:1731
 msgid "Sat"
 msgstr ""
 
-#: includes/Admin/Admin.php:1847
+#: includes/Admin/Admin.php:1822
 #: includes/Admin/Views/UserPermissionsModal.php:107
 msgid "Administrator"
 msgstr ""
 
-#: includes/Admin/Admin.php:1848
+#: includes/Admin/Admin.php:1823
 #: includes/Admin/Views/UserPermissionsModal.php:109
 msgid "Editor"
 msgstr ""
 
-#: includes/Admin/Admin.php:1849
+#: includes/Admin/Admin.php:1824
 msgid "Author"
 msgstr ""
 
-#: includes/Admin/Admin.php:1850
+#: includes/Admin/Admin.php:1825
 #: includes/Admin/Views/UserPermissionsModal.php:110
 msgid "Contributor"
 msgstr ""
 
-#: includes/Admin/Admin.php:1913
-#: includes/Admin/Views/EnhancedDashboard.php:814
+#: includes/Admin/Admin.php:1888
+#: includes/Admin/Views/EnhancedDashboard.php:755
 #, php-format
 msgid "%s ago"
 msgstr ""
 
-#: includes/Admin/Admin.php:1916
+#: includes/Admin/Admin.php:1891
 #: includes/Admin/Views/HealthMonitoring.php:131
 #: includes/Admin/Views/Tools.php:443
 msgid "N/A"
 msgstr ""
 
-#: includes/Admin/Admin.php:1920
+#: includes/Admin/Admin.php:1895
 #: includes/Admin/Views/Calendar.php:25
 #: includes/Admin/Views/MediaLibrary.php:130
 #: includes/Admin/Views/Notifications.php:111
@@ -257,136 +271,185 @@ msgstr ""
 msgid "Today"
 msgstr ""
 
-#: includes/Admin/Admin.php:1922
+#: includes/Admin/Admin.php:1897
 msgid "Yesterday"
 msgstr ""
 
-#: includes/Admin/Admin.php:1924
+#: includes/Admin/Admin.php:1899
 #, php-format
 msgid "%d days ago"
 msgstr ""
 
-#: includes/Admin/Admin.php:1939
+#: includes/Admin/Admin.php:1914
 msgid "Post Published Successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:1940
+#: includes/Admin/Admin.php:1915
 msgid "Your post to Twitter has been published successfully."
 msgstr ""
 
-#: includes/Admin/Admin.php:1942
+#: includes/Admin/Admin.php:1917
 msgid "2 hours ago"
 msgstr ""
 
-#: includes/Admin/Admin.php:2029
+#: includes/Admin/Admin.php:2004
 #: includes/Admin/Helpers/ViewDataSanitizer.php:201
 #: includes/Admin/Views/AdvancedScheduling.php:159
-#: includes/Admin/Views/EnhancedDashboard.php:681
+#: includes/Admin/Views/EnhancedDashboard.php:624
 #: includes/Admin/Views/Platforms.php:66
 msgid "Active"
 msgstr ""
 
-#: includes/Admin/Admin.php:2046
+#: includes/Admin/Admin.php:2021
 msgid "Clear Old Posts"
 msgstr ""
 
-#: includes/Admin/Admin.php:2047
+#: includes/Admin/Admin.php:2022
 msgid "Remove posts older than the retention period"
 msgstr ""
 
-#: includes/Admin/Admin.php:2049
+#: includes/Admin/Admin.php:2024
 #: includes/Admin/Helpers/ViewDataSanitizer.php:131
 msgid "Never"
 msgstr ""
 
-#: includes/Admin/Admin.php:2053
+#: includes/Admin/Admin.php:2028
 msgid "Optimize Database"
 msgstr ""
 
-#: includes/Admin/Admin.php:2054
+#: includes/Admin/Admin.php:2029
 #: includes/Admin/Views/Maintenance.php:177
 msgid "Optimize database tables for better performance"
 msgstr ""
 
-#: includes/Admin/Admin.php:2056
+#: includes/Admin/Admin.php:2031
 msgid "2 days ago"
 msgstr ""
 
-#: includes/Admin/Admin.php:2060
+#: includes/Admin/Admin.php:2035
 msgid "Check Platform Connections"
 msgstr ""
 
-#: includes/Admin/Admin.php:2061
+#: includes/Admin/Admin.php:2036
 msgid "Verify all platform connections are working"
 msgstr ""
 
-#: includes/Admin/Admin.php:2063
+#: includes/Admin/Admin.php:2038
 msgid "1 week ago"
 msgstr ""
 
-#: includes/Admin/Admin.php:2067
+#: includes/Admin/Admin.php:2042
 msgid "Update Templates"
 msgstr ""
 
-#: includes/Admin/Admin.php:2068
+#: includes/Admin/Admin.php:2043
 msgid "Check for template updates from the marketplace"
 msgstr ""
 
-#: includes/Admin/Admin.php:2070
+#: includes/Admin/Admin.php:2045
 msgid "Running now"
 msgstr ""
 
-#: includes/Admin/Admin.php:2092
+#: includes/Admin/Admin.php:2067
 msgid "Marketing Team"
 msgstr ""
 
-#: includes/Admin/Admin.php:2097
+#: includes/Admin/Admin.php:2072
 msgid "Social Media"
 msgstr ""
 
-#: includes/Admin/Admin.php:2102
+#: includes/Admin/Admin.php:2077
 msgid "Business"
 msgstr ""
 
-#: includes/Admin/Admin.php:2115
-#: includes/Admin/Views/CreatePost.php:507
+#: includes/Admin/Admin.php:2090
+#: includes/Admin/Views/CreatePost.php:492
 #: includes/Admin/Views/EnhancedCreatePost.php:438
 msgid "Bitly"
 msgstr ""
 
-#: includes/Admin/Admin.php:2120
-#: includes/Admin/Views/CreatePost.php:508
+#: includes/Admin/Admin.php:2095
+#: includes/Admin/Views/CreatePost.php:493
 #: includes/Admin/Views/EnhancedCreatePost.php:439
 msgid "Rebrandly"
 msgstr ""
 
-#: includes/Admin/Admin.php:2125
-#: includes/Admin/Views/CreatePost.php:509
+#: includes/Admin/Admin.php:2100
+#: includes/Admin/Views/CreatePost.php:494
 #: includes/Admin/Views/EnhancedCreatePost.php:440
 msgid "Sniply"
 msgstr ""
 
-#: includes/Admin/Admin.php:2330
-#: includes/Admin/Admin.php:4082
-#: includes/Admin/Admin.php:4110
-#: includes/Admin/Admin.php:4173
-#: includes/Admin/Admin.php:4237
-#: includes/Admin/Admin.php:4371
-#: includes/Admin/Admin.php:4421
-#: includes/Admin/Admin.php:4456
-#: includes/Admin/Admin.php:4488
-#: includes/Admin/Admin.php:4524
-#: includes/Admin/Admin.php:4560
-#: includes/Admin/Admin.php:4589
-#: includes/Admin/Admin.php:4619
-#: includes/Admin/Admin.php:4654
-#: includes/Admin/Admin.php:4691
-#: includes/Admin/Admin.php:4720
-#: includes/Admin/Admin.php:5433
+#: includes/Admin/Admin.php:2143
+#: includes/Admin/Admin.php:2174
+#: includes/Admin/Admin.php:2199
+#: includes/Admin/Admin.php:2223
+#: includes/Admin/Admin.php:2255
+#: includes/Admin/Admin.php:2280
+#: includes/Admin/Admin.php:2305
+#: includes/Admin/Admin.php:2318
+#: includes/Admin/Admin.php:2336
+#: includes/Admin/Admin.php:2354
+#: includes/Admin/Admin.php:2390
+#: includes/Admin/Admin.php:2432
+#: includes/Admin/Admin.php:2459
+#: includes/Admin/Admin.php:2552
+#: includes/Admin/Admin.php:2617
+#: includes/Admin/Admin.php:2649
+#: includes/Admin/Admin.php:2694
+#: includes/Admin/Admin.php:2752
+#: includes/Admin/Admin.php:2814
+#: includes/Admin/Admin.php:2840
+#: includes/Admin/Admin.php:2884
+#: includes/Admin/Admin.php:2963
+#: includes/Admin/Admin.php:2996
+#: includes/Admin/Admin.php:3027
+#: includes/Admin/Admin.php:3053
+#: includes/Admin/Admin.php:3088
+#: includes/Admin/Admin.php:3216
+#: includes/Admin/Admin.php:3335
+#: includes/Admin/Admin.php:3390
+#: includes/Admin/Admin.php:3449
+#: includes/Admin/Admin.php:3492
+#: includes/Admin/Admin.php:3543
+#: includes/Admin/Admin.php:3599
+#: includes/Admin/Admin.php:3642
+#: includes/Admin/Admin.php:3716
+#: includes/Admin/Admin.php:3793
+#: includes/Admin/Admin.php:3835
+#: includes/Admin/Admin.php:3887
+#: includes/Admin/Admin.php:3907
+#: includes/Admin/Admin.php:3946
+#: includes/Admin/Admin.php:3992
+#: includes/Admin/Admin.php:4012
+#: includes/Admin/Admin.php:4057
+#: includes/Admin/Admin.php:4085
+#: includes/Admin/Admin.php:4148
+#: includes/Admin/Admin.php:4212
+#: includes/Admin/Admin.php:4346
+#: includes/Admin/Admin.php:4396
+#: includes/Admin/Admin.php:4431
+#: includes/Admin/Admin.php:4463
+#: includes/Admin/Admin.php:4499
+#: includes/Admin/Admin.php:4535
+#: includes/Admin/Admin.php:4564
+#: includes/Admin/Admin.php:4594
+#: includes/Admin/Admin.php:4629
+#: includes/Admin/Admin.php:4666
+#: includes/Admin/Admin.php:4695
+#: includes/Admin/Admin.php:4895
+#: includes/Admin/Admin.php:5017
+#: includes/Admin/Admin.php:5047
+#: includes/Admin/Admin.php:5155
+#: includes/Admin/Admin.php:5408
 #: includes/Admin/Ajax/AiProviderAjax.php:37
 #: includes/Admin/Ajax/ContentOrganizerAjax.php:289
 #: includes/Admin/Ajax/ContentOrganizerAjax.php:564
 #: includes/Admin/RealTimeSettings.php:93
+#: includes/Admin/Views/AudienceDemographicsModal.php:911
+#: includes/Admin/Views/AudienceDemographicsModal.php:1020
+#: includes/Admin/Views/AudienceDemographicsModal.php:1040
+#: includes/Admin/Views/AudienceDemographicsModal.php:1065
 #: includes/Admin/Views/CommentManagementModal.php:607
 #: includes/Admin/Views/CommentManagementModal.php:647
 #: includes/Admin/Views/CommentManagementModal.php:681
@@ -394,6 +457,40 @@ msgstr ""
 #: includes/Admin/Views/CommentManagementModal.php:745
 #: includes/Admin/Views/CommentManagementModal.php:770
 #: includes/Admin/Views/CommentManagementModal.php:790
+#: includes/Admin/Views/ContentIdeasModal.php:496
+#: includes/Admin/Views/ContentIdeasModal.php:563
+#: includes/Admin/Views/ContentIdeasModal.php:608
+#: includes/Admin/Views/ContentIdeasModal.php:655
+#: includes/Admin/Views/ContentIdeasModal.php:686
+#: includes/Admin/Widgets/DashboardManager.php:239
+#: includes/Admin/Widgets/DashboardManager.php:309
+#: includes/Admin/Widgets/DashboardManager.php:378
+#: includes/Admin/Widgets/WidgetManager.php:302
+#: includes/Admin/Widgets/WidgetManager.php:328
+#: includes/Analytics/AudienceDemographicsTracker.php:592
+#: includes/Analytics/AudienceDemographicsTracker.php:612
+#: includes/Analytics/AudienceDemographicsTracker.php:634
+#: includes/Analytics/AudienceDemographicsTracker.php:652
+#: includes/Analytics/AudienceDemographicsTracker.php:669
+#: includes/Automation/ImportAutomationManager.php:733
+#: includes/Automation/ImportAutomationManager.php:749
+#: includes/Automation/ImportAutomationManager.php:764
+#: includes/Automation/ImportAutomationManager.php:787
+#: includes/Collaboration/ApprovalWorkflowsManager.php:557
+#: includes/Collaboration/ApprovalWorkflowsManager.php:577
+#: includes/Collaboration/ApprovalWorkflowsManager.php:596
+#: includes/Collaboration/ApprovalWorkflowsManager.php:614
+#: includes/Collaboration/ApprovalWorkflowsManager.php:634
+#: includes/Collaboration/ApprovalWorkflowsManager.php:660
+#: includes/Collaboration/InternalNotesManager.php:407
+#: includes/Collaboration/InternalNotesManager.php:447
+#: includes/Collaboration/InternalNotesManager.php:463
+#: includes/Collaboration/InternalNotesManager.php:487
+#: includes/Collaboration/InternalNotesManager.php:504
+#: includes/Content/CanvaIntegration.php:252
+#: includes/Content/CanvaIntegration.php:279
+#: includes/Content/CanvaIntegration.php:342
+#: includes/Content/CanvaIntegration.php:367
 #: includes/Content/ContentCategoriesManager.php:412
 #: includes/Content/ContentCategoriesManager.php:444
 #: includes/Content/ContentCategoriesManager.php:489
@@ -401,6 +498,43 @@ msgstr ""
 #: includes/Content/ContentCategoriesManager.php:543
 #: includes/Content/ContentCategoriesManager.php:572
 #: includes/Content/ContentCategoriesManager.php:600
+#: includes/Content/ContentIdeasManager.php:538
+#: includes/Content/ContentIdeasManager.php:571
+#: includes/Content/ContentIdeasManager.php:597
+#: includes/Content/ContentIdeasManager.php:621
+#: includes/Content/ContentIdeasManager.php:649
+#: includes/Content/ContentIdeasManager.php:676
+#: includes/Content/ContentIdeasManager.php:700
+#: includes/Content/ContentImportManager.php:865
+#: includes/Content/ContentImportManager.php:891
+#: includes/Content/ContentImportManager.php:914
+#: includes/Content/ContentImportManager.php:934
+#: includes/Content/ContentImportManager.php:948
+#: includes/Content/ContentImportManager.php:974
+#: includes/Content/ContentImportManager.php:999
+#: includes/Content/ContentImportManager.php:1026
+#: includes/Content/ContentImportManager.php:1040
+#: includes/Content/ContentImportManager.php:1062
+#: includes/Content/ContentImportManager.php:1083
+#: includes/Content/ContentImportManager.php:1104
+#: includes/Content/ContentImportManager.php:1119
+#: includes/Content/ContentImportManager.php:1141
+#: includes/Content/ContentImportManager.php:1165
+#: includes/Content/ContentImportManager.php:1179
+#: includes/Content/DropboxIntegration.php:284
+#: includes/Content/DropboxIntegration.php:302
+#: includes/Content/DropboxIntegration.php:332
+#: includes/Content/DropboxIntegration.php:364
+#: includes/Content/GoogleDriveIntegration.php:341
+#: includes/Content/GoogleDriveIntegration.php:359
+#: includes/Content/GoogleDriveIntegration.php:390
+#: includes/Content/GoogleDriveIntegration.php:426
+#: includes/Content/PostDuplicationManager.php:503
+#: includes/Content/PostDuplicationManager.php:531
+#: includes/Content/PostDuplicationManager.php:557
+#: includes/Content/PostDuplicationManager.php:575
+#: includes/Content/PostDuplicationManager.php:593
+#: includes/Content/PostDuplicationManager.php:620
 #: includes/Features/EnhancedDashboardManager.php:112
 #: includes/Features/EnhancedDashboardManager.php:126
 #: includes/Features/EnhancedDashboardManager.php:155
@@ -412,90 +546,298 @@ msgstr ""
 #: includes/Integrations/IntegrationManager.php:413
 #: includes/Integrations/IntegrationManager.php:438
 #: includes/Integrations/IntegrationManager.php:475
+#: includes/Reports/BrandedReportsGenerator.php:768
+#: includes/Reports/BrandedReportsGenerator.php:798
+#: includes/Reports/BrandedReportsGenerator.php:809
+#: includes/Team/UserManagementSystem.php:569
+#: includes/Team/UserManagementSystem.php:592
+#: includes/Team/UserManagementSystem.php:617
+#: includes/Team/UserManagementSystem.php:640
+#: includes/Team/UserManagementSystem.php:657
+#: includes/Team/UserManagementSystem.php:669
+#: includes/Team/UserManagementSystem.php:694
+#: includes/Team/UserManagementSystem.php:716
+#: includes/WebSocket/WebSocketServerManager.php:638
+#: includes/WebSocket/WebSocketServerManager.php:651
 msgid "Insufficient permissions"
 msgstr ""
 
-#: includes/Admin/Admin.php:2352
+#: includes/Admin/Admin.php:2150
+#: includes/Admin/Admin.php:2262
+msgid "Content and platforms are required"
+msgstr ""
+
+#: includes/Admin/Admin.php:2162
+msgid "AI processing failed: "
+msgstr ""
+
+#: includes/Admin/Admin.php:2181
+#: includes/Admin/Admin.php:2205
+msgid "Content is required"
+msgstr ""
+
+#: includes/Admin/Admin.php:2229
+msgid "Media IDs are required"
+msgstr ""
+
+#: includes/Admin/Admin.php:2286
+msgid "Platforms are required"
+msgstr ""
+
+#: includes/Admin/Admin.php:2327
 msgid "Auto-publish enabled successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:2352
+#: includes/Admin/Admin.php:2327
 msgid "Auto-publish disabled successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:2368
+#: includes/Admin/Admin.php:2343
 msgid "Queue processing started successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:2406
+#: includes/Admin/Admin.php:2362
+msgid "Platform, time, and days are required"
+msgstr ""
+
+#: includes/Admin/Admin.php:2381
 msgid "Time slot added successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:2449
+#: includes/Admin/Admin.php:2396
+msgid "Slot ID is required"
+msgstr ""
+
+#: includes/Admin/Admin.php:2403
+msgid "Invalid scheduling settings"
+msgstr ""
+
+#: includes/Admin/Admin.php:2424
 msgid "Time slot removed successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:2499
+#: includes/Admin/Admin.php:2474
 msgid "No recent queue activity."
 msgstr ""
 
-#: includes/Admin/Admin.php:3348
-msgid "Unable to load activity feed."
-msgstr ""
-
-#: includes/Admin/Admin.php:3404
-msgid "User role updated successfully"
-msgstr ""
-
-#: includes/Admin/Admin.php:3463
-msgid "Invitation sent successfully"
-msgstr ""
-
-#: includes/Admin/Admin.php:3506
-msgid "User removed successfully"
-msgstr ""
-
-#: includes/Admin/Admin.php:4117
-msgid "Invalid or restricted URL"
-msgstr ""
-
-#: includes/Admin/Admin.php:4187
-msgid "URL and platforms are required"
-msgstr ""
-
-#: includes/Admin/Admin.php:4225
-msgid "Failed to create link post"
-msgstr ""
-
-#: includes/Admin/Admin.php:4245
+#: includes/Admin/Admin.php:2704
+#: includes/Admin/Admin.php:2762
+#: includes/Admin/Admin.php:4220
 #: includes/Features/EnhancedDashboardManager.php:132
 #: includes/Features/EnhancedDashboardManager.php:192
 msgid "Invalid post ID"
 msgstr ""
 
-#: includes/Admin/Admin.php:4257
+#: includes/Admin/Admin.php:2732
+msgid "Failed to cancel post"
+msgstr ""
+
+#: includes/Admin/Admin.php:2741
+msgid "Post cancelled successfully"
+msgstr ""
+
+#: includes/Admin/Admin.php:2777
+msgid "Post not found or not in failed status"
+msgstr ""
+
+#: includes/Admin/Admin.php:2794
+msgid "Failed to retry post"
+msgstr ""
+
+#: includes/Admin/Admin.php:2803
+msgid "Post retry initiated successfully"
+msgstr ""
+
+#: includes/Admin/Admin.php:2828
+msgid "Error getting system status: "
+msgstr ""
+
+#: includes/Admin/Admin.php:2872
+msgid "Error getting database info: "
+msgstr ""
+
+#: includes/Admin/Admin.php:2951
+msgid "Error getting activity logs: "
+msgstr ""
+
+#: includes/Admin/Admin.php:2984
+msgid "Error exporting data: "
+msgstr ""
+
+#: includes/Admin/Admin.php:3003
+msgid "Invalid JSON data"
+msgstr ""
+
+#: includes/Admin/Admin.php:3010
+msgid "Data imported successfully"
+msgstr ""
+
+#: includes/Admin/Admin.php:3012
+msgid "Import failed: "
+msgstr ""
+
+#: includes/Admin/Admin.php:3015
+msgid "Error importing data: "
+msgstr ""
+
+#: includes/Admin/Admin.php:3039
+msgid "Object cache cleared successfully"
+msgstr ""
+
+#: includes/Admin/Admin.php:3041
+msgid "Error clearing object cache: "
+msgstr ""
+
+#: includes/Admin/Admin.php:3074
+msgid "Transients cleared successfully"
+msgstr ""
+
+#: includes/Admin/Admin.php:3076
+msgid "Error clearing transients: "
+msgstr ""
+
+#: includes/Admin/Admin.php:3107
+msgid "File cache cleared successfully"
+msgstr ""
+
+#: includes/Admin/Admin.php:3109
+msgid "Error clearing file cache: "
+msgstr ""
+
+#: includes/Admin/Admin.php:3323
+msgid "Unable to load activity feed."
+msgstr ""
+
+#: includes/Admin/Admin.php:3339
+msgid "User ID and role are required"
+msgstr ""
+
+#: includes/Admin/Admin.php:3346
+#: includes/Admin/Admin.php:3459
+msgid "Invalid user ID"
+msgstr ""
+
+#: includes/Admin/Admin.php:3352
+msgid "Invalid role"
+msgstr ""
+
+#: includes/Admin/Admin.php:3357
+#: includes/Admin/Admin.php:3469
+msgid "User not found"
+msgstr ""
+
+#: includes/Admin/Admin.php:3362
+msgid "Cannot change your own role"
+msgstr ""
+
+#: includes/Admin/Admin.php:3379
+#: includes/Team/UserManagementSystem.php:582
+msgid "User role updated successfully"
+msgstr ""
+
+#: includes/Admin/Admin.php:3394
+msgid "Email is required"
+msgstr ""
+
+#: includes/Admin/Admin.php:3402
+msgid "Valid email address is required"
+msgstr ""
+
+#: includes/Admin/Admin.php:3409
+msgid "A user with this email already exists"
+msgstr ""
+
+#: includes/Admin/Admin.php:3438
+msgid "Invitation sent successfully"
+msgstr ""
+
+#: includes/Admin/Admin.php:3453
+msgid "User ID is required"
+msgstr ""
+
+#: includes/Admin/Admin.php:3464
+msgid "Cannot delete your own account"
+msgstr ""
+
+#: includes/Admin/Admin.php:3481
+msgid "User removed successfully"
+msgstr ""
+
+#: includes/Admin/Admin.php:3800
+msgid "Invalid post ID or date"
+msgstr ""
+
+#: includes/Admin/Admin.php:3818
+msgid "Post rescheduled successfully"
+msgstr ""
+
+#: includes/Admin/Admin.php:3820
+msgid "Failed to reschedule post"
+msgstr ""
+
+#: includes/Admin/Admin.php:3842
+msgid "Invalid post ID or action"
+msgstr ""
+
+#: includes/Admin/Admin.php:3858
+#: includes/Integrations/CanvaIntegration.php:98
+#: includes/Integrations/DropboxIntegration.php:82
+#: includes/Integrations/FeedlyIntegration.php:84
+#: includes/Integrations/GoogleDriveIntegration.php:84
+#: includes/Integrations/GooglePhotosIntegration.php:86
+#: includes/Integrations/IFTTTIntegration.php:79
+#: includes/Integrations/OneDriveIntegration.php:83
+#: includes/Integrations/PixabayIntegration.php:84
+#: includes/Integrations/PocketIntegration.php:149
+#: includes/Integrations/UnsplashIntegration.php:123
+#: includes/Integrations/ZapierIntegration.php:97
+msgid "Invalid action"
+msgstr ""
+
+#: includes/Admin/Admin.php:3870
+msgid "Action executed successfully"
+msgstr ""
+
+#: includes/Admin/Admin.php:3872
+msgid "Failed to execute action"
+msgstr ""
+
+#: includes/Admin/Admin.php:4092
+msgid "Invalid or restricted URL"
+msgstr ""
+
+#: includes/Admin/Admin.php:4162
+msgid "URL and platforms are required"
+msgstr ""
+
+#: includes/Admin/Admin.php:4200
+msgid "Failed to create link post"
+msgstr ""
+
+#: includes/Admin/Admin.php:4232
 msgid "Failed to delete link post"
 msgstr ""
 
-#: includes/Admin/Admin.php:4274
-#: includes/Admin/Admin.php:4292
+#: includes/Admin/Admin.php:4249
+#: includes/Admin/Admin.php:4267
 msgid "Permission denied"
 msgstr ""
 
-#: includes/Admin/Admin.php:4297
+#: includes/Admin/Admin.php:4272
 msgid "No changes to save"
 msgstr ""
 
-#: includes/Admin/Admin.php:4334
+#: includes/Admin/Admin.php:4309
 #: includes/Admin/Views/UserPermissionsModal.php:398
 msgid "Permissions saved successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4342
+#: includes/Admin/Admin.php:4317
+#: includes/Analytics/Dashboard.php:99
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
-#: includes/Admin/Admin.php:4350
+#: includes/Admin/Admin.php:4325
 #: includes/Admin/MenuManager.php:198
 #: includes/Admin/MenuManager.php:199
 #: includes/Admin/Views/Integrations.php:32
@@ -503,158 +845,187 @@ msgstr ""
 msgid "Integrations"
 msgstr ""
 
-#: includes/Admin/Admin.php:4351
+#: includes/Admin/Admin.php:4326
 msgid "Integrations view file not found."
 msgstr ""
 
-#: includes/Admin/Admin.php:4384
+#: includes/Admin/Admin.php:4359
 msgid "Name and email are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:4407
+#: includes/Admin/Admin.php:4382
 msgid "Team member added successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4409
+#: includes/Admin/Admin.php:4384
 msgid "Failed to add team member"
 msgstr ""
 
-#: includes/Admin/Admin.php:4442
+#: includes/Admin/Admin.php:4417
 msgid "Team member updated successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4444
+#: includes/Admin/Admin.php:4419
 msgid "Failed to update team member"
 msgstr ""
 
-#: includes/Admin/Admin.php:4474
+#: includes/Admin/Admin.php:4449
+#: includes/Team/UserManagementSystem.php:706
 msgid "Team member removed successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4476
+#: includes/Admin/Admin.php:4451
 msgid "Failed to remove team member"
 msgstr ""
 
-#: includes/Admin/Admin.php:4504
+#: includes/Admin/Admin.php:4479
 msgid "Name and user are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:4510
+#: includes/Admin/Admin.php:4485
 msgid "Assignment created successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4512
+#: includes/Admin/Admin.php:4487
 msgid "Failed to create assignment"
 msgstr ""
 
-#: includes/Admin/Admin.php:4546
+#: includes/Admin/Admin.php:4521
 msgid "Assignment updated successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4548
+#: includes/Admin/Admin.php:4523
 msgid "Failed to update assignment"
 msgstr ""
 
-#: includes/Admin/Admin.php:4575
+#: includes/Admin/Admin.php:4550
 msgid "Assignment deleted successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4577
+#: includes/Admin/Admin.php:4552
 msgid "Failed to delete assignment"
 msgstr ""
 
-#: includes/Admin/Admin.php:4599
+#: includes/Admin/Admin.php:4574
 msgid "User ID and permission key are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:4605
+#: includes/Admin/Admin.php:4580
 msgid "Permission updated successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4607
+#: includes/Admin/Admin.php:4582
 msgid "Failed to update permission"
 msgstr ""
 
-#: includes/Admin/Admin.php:4634
+#: includes/Admin/Admin.php:4609
 msgid "Group name is required"
 msgstr ""
 
-#: includes/Admin/Admin.php:4640
+#: includes/Admin/Admin.php:4615
 msgid "Network group created successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4642
+#: includes/Admin/Admin.php:4617
 msgid "Failed to create network group"
 msgstr ""
 
-#: includes/Admin/Admin.php:4677
+#: includes/Admin/Admin.php:4652
 msgid "Network group updated successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4679
+#: includes/Admin/Admin.php:4654
 msgid "Failed to update network group"
 msgstr ""
 
-#: includes/Admin/Admin.php:4706
+#: includes/Admin/Admin.php:4681
 msgid "Network group deleted successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4708
+#: includes/Admin/Admin.php:4683
 msgid "Failed to delete network group"
 msgstr ""
 
-#: includes/Admin/Admin.php:4745
+#: includes/Admin/Admin.php:4720
 msgid "Insufficient permissions or multisite not enabled"
 msgstr ""
 
-#: includes/Admin/Admin.php:4755
+#: includes/Admin/Admin.php:4730
 msgid "User ID and site ID are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:4761
+#: includes/Admin/Admin.php:4736
 msgid "Multisite access granted successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4763
+#: includes/Admin/Admin.php:4738
 msgid "Failed to grant multisite access"
 msgstr ""
 
-#: includes/Admin/Admin.php:5021
+#: includes/Admin/Admin.php:4899
+msgid "Configuration data not provided"
+msgstr ""
+
+#: includes/Admin/Admin.php:4906
+msgid "Invalid configuration data"
+msgstr ""
+
+#: includes/Admin/Admin.php:4996
 #, php-format
 msgid "Configuration saved successfully (%d settings)"
 msgstr ""
 
-#: includes/Admin/Admin.php:5088
+#: includes/Admin/Admin.php:5003
+msgid "Failed to save configuration: "
+msgstr ""
+
+#: includes/Admin/Admin.php:5063
 msgid "Wizard has been reset. You can start the setup process again."
 msgstr ""
 
-#: includes/Admin/Admin.php:5414
+#: includes/Admin/Admin.php:5170
+msgid "Event type is required"
+msgstr ""
+
+#: includes/Admin/Admin.php:5180
+msgid "Invalid event type"
+msgstr ""
+
+#: includes/Admin/Admin.php:5221
+msgid "Analytics data tracked successfully"
+msgstr ""
+
+#: includes/Admin/Admin.php:5227
+msgid "Failed to track analytics: "
+msgstr ""
+
+#: includes/Admin/Admin.php:5389
 msgid "Compose and schedule a social post for this content"
 msgstr ""
 
-#: includes/Admin/Admin.php:5415
+#: includes/Admin/Admin.php:5390
 msgid "Share via SMO Social"
 msgstr ""
 
-#: includes/Admin/Admin.php:5429
+#: includes/Admin/Admin.php:5404
 msgid "Security check failed. Please refresh the page and try again."
 msgstr ""
 
-#: includes/Admin/Admin.php:5458
+#: includes/Admin/Admin.php:5433
 #, php-format
 msgid "Failed to save %s"
 msgstr ""
 
-#: includes/Admin/Admin.php:5471
+#: includes/Admin/Admin.php:5446
 msgid "All settings saved successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:5476
+#: includes/Admin/Admin.php:5451
 #, php-format
 msgid "Settings saved with %d warnings"
 msgstr ""
 
-#: includes/Admin/Admin.php:5484
+#: includes/Admin/Admin.php:5459
 msgid "Failed to save settings: "
 msgstr ""
 
@@ -868,6 +1239,8 @@ msgid "Failed to update status"
 msgstr ""
 
 #: includes/Admin/Ajax/ContentOrganizerAjax.php:535
+#: includes/Admin/Views/ContentIdeasModal.php:618
+#: includes/Admin/Views/ContentIdeasModal.php:660
 msgid "Invalid idea ID"
 msgstr ""
 
@@ -889,7 +1262,7 @@ msgid "An unexpected error occurred while deleting the idea"
 msgstr ""
 
 #: includes/Admin/Ajax/DashboardAjax.php:73
-#: includes/Admin/Views/EnhancedDashboard.php:338
+#: includes/Admin/Views/EnhancedDashboard.php:281
 msgid "Views"
 msgstr ""
 
@@ -897,7 +1270,7 @@ msgstr ""
 #: includes/Admin/Views/Analytics.php:165
 #: includes/Admin/Views/BrandedReportsModal.php:162
 #: includes/Admin/Views/ContentOrganizer.php:401
-#: includes/Admin/Views/EnhancedDashboard.php:272
+#: includes/Admin/Views/EnhancedDashboard.php:215
 #: includes/Admin/Widgets/PlatformPerformanceWidget.php:42
 #: includes/Admin/Widgets/PostsChartWidget.php:48
 #: includes/Admin/Widgets/PostsChartWidget.php:128
@@ -1318,9 +1691,9 @@ msgstr ""
 
 #: includes/Admin/AssetManager.php:351
 #: includes/Admin/Views/ContentImportModal.php:224
-#: includes/Admin/Views/CreatePost.php:294
-#: includes/Admin/Views/CreatePost.php:364
-#: includes/Admin/Views/CreatePost.php:493
+#: includes/Admin/Views/CreatePost.php:279
+#: includes/Admin/Views/CreatePost.php:349
+#: includes/Admin/Views/CreatePost.php:478
 #: includes/Admin/Views/EnhancedCreatePost.php:300
 #: includes/Admin/Views/EnhancedCreatePost.php:423
 #: includes/Admin/Views/EnhancedCreatePost.php:454
@@ -1339,7 +1712,7 @@ msgstr ""
 #: includes/Admin/Views/ContentIdeasModal.php:101
 #: includes/Admin/Views/ContentIdeasModal.php:352
 #: includes/Admin/Views/MediaLibrary.php:60
-#: includes/Admin/Views/Posts.php:645
+#: includes/Admin/Views/Posts.php:639
 #: includes/Admin/Views/TeamManagement.php:231
 #: includes/Admin/Views/TeamManagement.php:352
 #: includes/Admin/Views/Users.php:462
@@ -1447,7 +1820,7 @@ msgid "Caption (defaults to title)"
 msgstr ""
 
 #: includes/Admin/AutoShare.php:62
-#: includes/Admin/Views/CreatePost.php:567
+#: includes/Admin/Views/CreatePost.php:552
 #: includes/Admin/Views/EnhancedCreatePost.php:508
 #: includes/Admin/Views/MediaLibrary.php:296
 msgid "Hashtags"
@@ -1645,9 +2018,9 @@ msgstr ""
 #: includes/Admin/Views/ContentOrganizer.php:277
 #: includes/Admin/Views/ContentOrganizer.php:337
 #: includes/Admin/Views/ContentOrganizer.php:578
-#: includes/Admin/Views/Posts.php:508
-#: includes/Admin/Views/Posts.php:532
-#: includes/Admin/Views/Posts.php:555
+#: includes/Admin/Views/Posts.php:502
+#: includes/Admin/Views/Posts.php:526
+#: includes/Admin/Views/Posts.php:549
 #: includes/Admin/Views/TeamManagement.php:170
 #: includes/Admin/Widgets/LinkPostsWidget.php:127
 #: includes/Admin/Widgets/PostsPerDayWidget.php:91
@@ -1661,10 +2034,10 @@ msgstr ""
 #: includes/Admin/Views/ContentOrganizer.php:276
 #: includes/Admin/Views/ContentOrganizer.php:325
 #: includes/Admin/Views/ContentOrganizer.php:577
-#: includes/Admin/Views/Posts.php:502
-#: includes/Admin/Views/Posts.php:527
-#: includes/Admin/Views/Posts.php:554
-#: includes/Admin/Views/Posts.php:576
+#: includes/Admin/Views/Posts.php:496
+#: includes/Admin/Views/Posts.php:521
+#: includes/Admin/Views/Posts.php:548
+#: includes/Admin/Views/Posts.php:570
 #: includes/Admin/Widgets/LinkPostsWidget.php:131
 #: includes/Admin/Widgets/OverviewWidget.php:49
 msgid "Scheduled"
@@ -1673,7 +2046,7 @@ msgstr ""
 #: includes/Admin/Helpers/ViewDataSanitizer.php:200
 #: includes/Admin/Views/ContentIdeasModal.php:177
 #: includes/Admin/Views/ContentOrganizer.php:576
-#: includes/Admin/Views/Posts.php:553
+#: includes/Admin/Views/Posts.php:547
 #: includes/Admin/Views/Users.php:232
 msgid "Draft"
 msgstr ""
@@ -1697,7 +2070,7 @@ msgid "Untitled Key"
 msgstr ""
 
 #: includes/Admin/Helpers/ViewDataSanitizer.php:248
-#: includes/Admin/Views/Posts.php:586
+#: includes/Admin/Views/Posts.php:580
 msgid "(No title)"
 msgstr ""
 
@@ -1720,7 +2093,7 @@ msgstr ""
 #: includes/Admin/MenuManager.php:48
 #: includes/Admin/MenuManager.php:49
 #: includes/Admin/Views/Dashboard.php:33
-#: includes/Admin/Views/EnhancedDashboard.php:221
+#: includes/Admin/Views/EnhancedDashboard.php:164
 msgid "Dashboard"
 msgstr ""
 
@@ -1734,12 +2107,12 @@ msgstr ""
 
 #: includes/Admin/MenuManager.php:68
 #: includes/Admin/MenuManager.php:69
-#: includes/Admin/Views/CreatePost.php:272
+#: includes/Admin/Views/CreatePost.php:257
 #: includes/Admin/Views/Dashboard.php:49
 #: includes/Admin/Views/Dashboard.php:88
-#: includes/Admin/Views/EnhancedDashboard.php:833
-#: includes/Admin/Views/Posts.php:478
-#: includes/Admin/Views/Posts.php:656
+#: includes/Admin/Views/EnhancedDashboard.php:774
+#: includes/Admin/Views/Posts.php:472
+#: includes/Admin/Views/Posts.php:650
 #: includes/Admin/Views/Widgets/Overview.php:54
 #: includes/Admin/Widgets/OverviewWidget.php:76
 msgid "Create Post"
@@ -1747,9 +2120,9 @@ msgstr ""
 
 #: includes/Admin/MenuManager.php:78
 #: includes/Admin/MenuManager.php:79
-#: includes/Admin/Views/Posts.php:462
-#: includes/Admin/Views/Posts.php:517
-#: includes/Admin/Views/Posts.php:545
+#: includes/Admin/Views/Posts.php:456
+#: includes/Admin/Views/Posts.php:511
+#: includes/Admin/Views/Posts.php:539
 msgid "All Posts"
 msgstr ""
 
@@ -1779,7 +2152,7 @@ msgstr ""
 #: includes/Admin/MenuManager.php:118
 #: includes/Admin/MenuManager.php:119
 #: includes/Admin/Views/BrandedReportsModal.php:145
-#: includes/Admin/Views/CreatePost.php:666
+#: includes/Admin/Views/CreatePost.php:651
 #: includes/Admin/Views/EnhancedCreatePost.php:592
 #: includes/Admin/Views/Reports.php:21
 #: includes/Admin/Views/Users.php:106
@@ -1799,14 +2172,14 @@ msgstr ""
 #: includes/Admin/MenuManager.php:138
 #: includes/Admin/MenuManager.php:139
 #: includes/Admin/Views/ContentOrganizer.php:188
-#: includes/Admin/Views/EnhancedDashboard.php:481
+#: includes/Admin/Views/EnhancedDashboard.php:424
 #: includes/Admin/Workspace.php:41
 msgid "Templates"
 msgstr ""
 
 #: includes/Admin/MenuManager.php:148
 #: includes/Admin/MenuManager.php:149
-#: includes/Admin/Views/CreatePost.php:707
+#: includes/Admin/Views/CreatePost.php:692
 #: includes/Admin/Views/EnhancedCreatePost.php:622
 #: includes/Admin/Views/MediaLibrary.php:316
 msgid "Scheduling"
@@ -2161,7 +2534,7 @@ msgid "Disabled"
 msgstr ""
 
 #: includes/Admin/UIBuilder.php:70
-#: includes/Admin/Views/EnhancedDashboard.php:562
+#: includes/Admin/Views/EnhancedDashboard.php:505
 #: includes/Admin/Views/MemoryMonitoring.php:215
 #: includes/Admin/Views/Platforms.php:228
 msgid "Configure"
@@ -2193,7 +2566,7 @@ msgid "Media"
 msgstr ""
 
 #: includes/Admin/UIBuilder.php:128
-#: includes/Admin/Views/EnhancedDashboard.php:588
+#: includes/Admin/Views/EnhancedDashboard.php:531
 msgid "Groups"
 msgstr ""
 
@@ -2347,7 +2720,7 @@ msgstr ""
 #: includes/Admin/Views/AdvancedScheduling.php:129
 #: includes/Admin/Views/CommentManagementModal.php:130
 #: includes/Admin/Views/ContentIdeasModal.php:100
-#: includes/Admin/Views/Posts.php:472
+#: includes/Admin/Views/Posts.php:466
 msgid "Bulk Actions"
 msgstr ""
 
@@ -2412,20 +2785,20 @@ msgid "General"
 msgstr ""
 
 #: includes/Admin/Views/AdvancedScheduling.php:228
-#: includes/Admin/Views/CreatePost.php:616
+#: includes/Admin/Views/CreatePost.php:601
 #: includes/Admin/Views/EnhancedCreatePost.php:557
 #: includes/Features/PostTemplatesManager.php:275
 msgid "Promotion"
 msgstr ""
 
 #: includes/Admin/Views/AdvancedScheduling.php:229
-#: includes/Admin/Views/CreatePost.php:617
+#: includes/Admin/Views/CreatePost.php:602
 #: includes/Admin/Views/EnhancedCreatePost.php:558
 msgid "Education"
 msgstr ""
 
 #: includes/Admin/Views/AdvancedScheduling.php:230
-#: includes/Admin/Views/CreatePost.php:615
+#: includes/Admin/Views/CreatePost.php:600
 #: includes/Admin/Views/EnhancedCreatePost.php:556
 msgid "News"
 msgstr ""
@@ -2550,7 +2923,7 @@ msgid "Export Data"
 msgstr ""
 
 #: includes/Admin/Views/Analytics.php:67
-#: includes/Admin/Views/Posts.php:490
+#: includes/Admin/Views/Posts.php:484
 #: includes/Admin/Widgets/OverviewWidget.php:40
 #: includes/Admin/Widgets/PostsPerDayWidget.php:84
 #: includes/Admin/Widgets/QuickStatsWidget.php:83
@@ -2560,7 +2933,7 @@ msgstr ""
 
 #: includes/Admin/Views/Analytics.php:74
 #: includes/Admin/Views/Dashboard.php:157
-#: includes/Admin/Views/EnhancedDashboard.php:257
+#: includes/Admin/Views/EnhancedDashboard.php:200
 #: includes/Analytics/Dashboard.php:148
 msgid "Total Reach"
 msgstr ""
@@ -2628,7 +3001,7 @@ msgstr ""
 #: includes/Admin/Views/AudienceDemographicsModal.php:92
 #: includes/Admin/Views/CommentManagementModal.php:87
 #: includes/Admin/Views/Platforms.php:99
-#: includes/Admin/Views/Posts.php:558
+#: includes/Admin/Views/Posts.php:552
 #: includes/Analytics/Dashboard.php:124
 msgid "All Platforms"
 msgstr ""
@@ -2657,7 +3030,7 @@ msgid "Top Performing Content"
 msgstr ""
 
 #: includes/Admin/Views/Analytics.php:162
-#: includes/Admin/Views/Posts.php:574
+#: includes/Admin/Views/Posts.php:568
 #: includes/Admin/Widgets/PlatformPerformanceWidget.php:40
 #: includes/Analytics/Dashboard.php:202
 msgid "Platform"
@@ -2726,7 +3099,7 @@ msgstr ""
 #: includes/Admin/Views/API.php:131
 #: includes/Admin/Views/ContentIdeasModal.php:49
 #: includes/Admin/Views/Dashboard.php:43
-#: includes/Admin/Views/EnhancedDashboard.php:239
+#: includes/Admin/Views/EnhancedDashboard.php:182
 #: includes/Admin/Views/HealthMonitoring.php:160
 #: includes/Admin/Views/Integrations.php:50
 #: includes/Admin/Views/MemoryMonitoring.php:51
@@ -2759,7 +3132,7 @@ msgid "Permissions"
 msgstr ""
 
 #: includes/Admin/Views/API.php:150
-#: includes/Admin/Views/Posts.php:577
+#: includes/Admin/Views/Posts.php:571
 #: includes/Admin/Views/Reports.php:20
 msgid "Created"
 msgstr ""
@@ -2769,7 +3142,7 @@ msgid "Last Used"
 msgstr ""
 
 #: includes/Admin/Views/API.php:152
-#: includes/Admin/Views/Posts.php:578
+#: includes/Admin/Views/Posts.php:572
 #: includes/Admin/Views/Users.php:146
 #: includes/Admin/Views/Users.php:453
 #: includes/Collaboration/ContentApproval.php:443
@@ -2888,13 +3261,13 @@ msgstr ""
 
 #: includes/Admin/Views/AudienceDemographicsModal.php:93
 #: includes/Admin/Views/CommentManagementModal.php:88
-#: includes/Admin/Views/Posts.php:559
+#: includes/Admin/Views/Posts.php:553
 msgid "Facebook"
 msgstr ""
 
 #: includes/Admin/Views/AudienceDemographicsModal.php:94
 #: includes/Admin/Views/CommentManagementModal.php:89
-#: includes/Admin/Views/Posts.php:561
+#: includes/Admin/Views/Posts.php:555
 msgid "Instagram"
 msgstr ""
 
@@ -2905,7 +3278,7 @@ msgstr ""
 
 #: includes/Admin/Views/AudienceDemographicsModal.php:96
 #: includes/Admin/Views/CommentManagementModal.php:91
-#: includes/Admin/Views/Posts.php:562
+#: includes/Admin/Views/Posts.php:556
 msgid "LinkedIn"
 msgstr ""
 
@@ -3053,6 +3426,7 @@ msgid "Demographics synchronized for %s"
 msgstr ""
 
 #: includes/Admin/Views/AudienceDemographicsModal.php:1078
+#: includes/Analytics/AudienceDemographicsTracker.php:623
 msgid "All platform demographics synchronized"
 msgstr ""
 
@@ -3156,13 +3530,13 @@ msgid "Date range preset"
 msgstr ""
 
 #: includes/Admin/Views/BrandedReportsModal.php:127
-#: includes/Admin/Views/EnhancedDashboard.php:772
+#: includes/Admin/Views/EnhancedDashboard.php:715
 #: includes/Admin/Views/MemoryMonitoring.php:270
 msgid "Last 7 Days"
 msgstr ""
 
 #: includes/Admin/Views/BrandedReportsModal.php:128
-#: includes/Admin/Views/EnhancedDashboard.php:773
+#: includes/Admin/Views/EnhancedDashboard.php:716
 msgid "Last 30 Days"
 msgstr ""
 
@@ -3207,7 +3581,7 @@ msgid "Impressions"
 msgstr ""
 
 #: includes/Admin/Views/BrandedReportsModal.php:163
-#: includes/Admin/Views/EnhancedDashboard.php:541
+#: includes/Admin/Views/EnhancedDashboard.php:484
 msgid "Clicks"
 msgstr ""
 
@@ -3450,7 +3824,7 @@ msgid "Negative"
 msgstr ""
 
 #: includes/Admin/Views/CommentManagementModal.php:110
-#: includes/Admin/Views/Posts.php:552
+#: includes/Admin/Views/Posts.php:546
 msgid "All Status"
 msgstr ""
 
@@ -3547,7 +3921,7 @@ msgstr ""
 #: includes/Admin/Views/ContentOrganizer.php:473
 #: includes/Admin/Views/ContentOrganizer.php:524
 #: includes/Admin/Views/ContentOrganizer.php:602
-#: includes/Admin/Views/CreatePost.php:784
+#: includes/Admin/Views/CreatePost.php:769
 #: includes/Admin/Views/EnhancedCreatePost.php:695
 #: includes/Admin/Views/Integrations.php:185
 #: includes/Admin/Views/Integrations.php:229
@@ -3557,7 +3931,7 @@ msgstr ""
 #: includes/Admin/Views/TeamManagement.php:407
 #: includes/Admin/Views/UserPermissionsModal.php:368
 #: includes/Admin/Widgets/LinkPostsWidget.php:220
-#: includes/Analytics/Dashboard.php:271
+#: includes/Analytics/Dashboard.php:267
 msgid "Cancel"
 msgstr ""
 
@@ -3637,8 +4011,8 @@ msgstr ""
 #: includes/Admin/Views/ContentOrganizer.php:134
 #: includes/Admin/Views/ContentOrganizer.php:275
 #: includes/Admin/Views/ContentOrganizer.php:313
-#: includes/Admin/Views/Posts.php:496
-#: includes/Admin/Views/Posts.php:522
+#: includes/Admin/Views/Posts.php:490
+#: includes/Admin/Views/Posts.php:516
 msgid "Drafts"
 msgstr ""
 
@@ -3656,7 +4030,7 @@ msgstr ""
 #: includes/Admin/Views/ContentIdeasModal.php:169
 #: includes/Admin/Views/ContentOrganizer.php:513
 #: includes/Admin/Views/ContentOrganizer.php:566
-#: includes/Admin/Views/CreatePost.php:742
+#: includes/Admin/Views/CreatePost.php:727
 #: includes/Admin/Views/EnhancedCreatePost.php:657
 msgid "High"
 msgstr ""
@@ -3672,7 +4046,7 @@ msgstr ""
 #: includes/Admin/Views/ContentIdeasModal.php:167
 #: includes/Admin/Views/ContentOrganizer.php:511
 #: includes/Admin/Views/ContentOrganizer.php:564
-#: includes/Admin/Views/CreatePost.php:740
+#: includes/Admin/Views/CreatePost.php:725
 #: includes/Admin/Views/EnhancedCreatePost.php:655
 msgid "Low"
 msgstr ""
@@ -3730,7 +4104,7 @@ msgid "Loading content ideas..."
 msgstr ""
 
 #: includes/Admin/Views/ContentIdeasModal.php:137
-#: includes/Admin/Views/Posts.php:573
+#: includes/Admin/Views/Posts.php:567
 msgid "Title"
 msgstr ""
 
@@ -3770,7 +4144,7 @@ msgstr ""
 #: includes/Admin/Views/ContentIdeasModal.php:165
 #: includes/Admin/Views/ContentOrganizer.php:509
 #: includes/Admin/Views/ContentOrganizer.php:562
-#: includes/Admin/Views/CreatePost.php:738
+#: includes/Admin/Views/CreatePost.php:723
 #: includes/Admin/Views/EnhancedCreatePost.php:653
 #: includes/Collaboration/ContentApproval.php:440
 msgid "Priority"
@@ -3778,7 +4152,7 @@ msgstr ""
 
 #: includes/Admin/Views/ContentIdeasModal.php:174
 #: includes/Admin/Views/ContentOrganizer.php:573
-#: includes/Admin/Views/Posts.php:575
+#: includes/Admin/Views/Posts.php:569
 #: includes/Admin/Views/Reports.php:20
 #: includes/Admin/Views/Tools.php:118
 msgid "Status"
@@ -3830,7 +4204,7 @@ msgid "No ideas found"
 msgstr ""
 
 #: includes/Admin/Views/ContentIdeasModal.php:351
-#: includes/Admin/Views/Posts.php:642
+#: includes/Admin/Views/Posts.php:636
 #: includes/Admin/Views/TeamManagement.php:176
 #: includes/Admin/Views/TeamManagement.php:230
 #: includes/Admin/Views/TeamManagement.php:350
@@ -3851,16 +4225,39 @@ msgstr ""
 msgid "Are you sure you want to delete this idea?"
 msgstr ""
 
+#: includes/Admin/Views/ContentIdeasModal.php:568
+#: includes/Admin/Views/ContentIdeasModal.php:613
+msgid "No data provided"
+msgstr ""
+
 #: includes/Admin/Views/ContentIdeasModal.php:589
 msgid "Content idea created successfully"
 msgstr ""
 
 #: includes/Admin/Views/ContentIdeasModal.php:638
+#: includes/Content/ContentIdeasManager.php:580
 msgid "Content idea updated successfully"
 msgstr ""
 
 #: includes/Admin/Views/ContentIdeasModal.php:669
+#: includes/Content/ContentIdeasManager.php:604
 msgid "Content idea deleted successfully"
+msgstr ""
+
+#: includes/Admin/Views/ContentIdeasModal.php:691
+msgid "No action specified"
+msgstr ""
+
+#: includes/Admin/Views/ContentIdeasModal.php:696
+msgid "No idea IDs provided"
+msgstr ""
+
+#: includes/Admin/Views/ContentIdeasModal.php:713
+msgid "No status value provided"
+msgstr ""
+
+#: includes/Admin/Views/ContentIdeasModal.php:723
+msgid "No priority value provided"
 msgstr ""
 
 #: includes/Admin/Views/ContentIdeasModal.php:731
@@ -4127,7 +4524,7 @@ msgstr ""
 
 #: includes/Admin/Views/ContentOrganizer.php:120
 #: includes/Admin/Views/ContentOrganizer.php:174
-#: includes/Admin/Views/EnhancedDashboard.php:485
+#: includes/Admin/Views/EnhancedDashboard.php:428
 msgid "Categories"
 msgstr ""
 
@@ -4230,7 +4627,7 @@ msgid "Text Posts"
 msgstr ""
 
 #: includes/Admin/Views/ContentOrganizer.php:368
-#: includes/Admin/Views/CreatePost.php:483
+#: includes/Admin/Views/CreatePost.php:468
 #: includes/Admin/Views/EnhancedCreatePost.php:414
 msgid "Links"
 msgstr ""
@@ -4244,8 +4641,8 @@ msgid "Loading content library..."
 msgstr ""
 
 #: includes/Admin/Views/ContentOrganizer.php:393
-#: includes/Admin/Views/EnhancedDashboard.php:387
-#: includes/Admin/Views/EnhancedDashboard.php:467
+#: includes/Admin/Views/EnhancedDashboard.php:330
+#: includes/Admin/Views/EnhancedDashboard.php:410
 msgid "Content Templates"
 msgstr ""
 
@@ -4347,425 +4744,425 @@ msgstr ""
 msgid "Convert to Post"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:281
+#: includes/Admin/Views/CreatePost.php:266
 msgid "Create New Post"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:284
+#: includes/Admin/Views/CreatePost.php:269
 msgid "Design and publish content across platforms"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:290
+#: includes/Admin/Views/CreatePost.php:275
 #: includes/Admin/Views/EnhancedCreatePost.php:299
 msgid "Save as Template"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:298
+#: includes/Admin/Views/CreatePost.php:283
 msgid "Update Post"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:298
-#: includes/Admin/Views/CreatePost.php:777
+#: includes/Admin/Views/CreatePost.php:283
+#: includes/Admin/Views/CreatePost.php:762
 #: includes/Admin/Views/EnhancedCreatePost.php:302
 #: includes/Admin/Views/EnhancedCreatePost.php:690
 msgid "Schedule Post"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:312
+#: includes/Admin/Views/CreatePost.php:297
 msgid "Templates Available"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:323
-#: includes/Admin/Views/CreatePost.php:634
+#: includes/Admin/Views/CreatePost.php:308
+#: includes/Admin/Views/CreatePost.php:619
 #: includes/Admin/Views/EnhancedCreatePost.php:571
-#: includes/Admin/Views/EnhancedDashboard.php:569
+#: includes/Admin/Views/EnhancedDashboard.php:512
 #: includes/Admin/Views/TeamManagement.php:131
 msgid "Network Groups"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:334
+#: includes/Admin/Views/CreatePost.php:319
 msgid "Posts Today"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:345
+#: includes/Admin/Views/CreatePost.php:330
 msgid "Scheduled Today"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:356
-#: includes/Admin/Views/CreatePost.php:444
+#: includes/Admin/Views/CreatePost.php:341
+#: includes/Admin/Views/CreatePost.php:429
 #: includes/Admin/Views/EnhancedCreatePost.php:366
 msgid "Load Template"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:360
-#: includes/Admin/Views/CreatePost.php:391
-#: includes/Admin/Views/CreatePost.php:474
+#: includes/Admin/Views/CreatePost.php:345
+#: includes/Admin/Views/CreatePost.php:376
+#: includes/Admin/Views/CreatePost.php:459
 #: includes/Admin/Views/EnhancedCreatePost.php:405
 msgid "AI Optimize"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:368
+#: includes/Admin/Views/CreatePost.php:353
 msgid "Save Draft"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:386
+#: includes/Admin/Views/CreatePost.php:371
 msgid "Post Configuration"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:397
+#: includes/Admin/Views/CreatePost.php:382
 #: includes/Admin/Views/EnhancedCreatePost.php:318
 msgid "Post Type"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:402
+#: includes/Admin/Views/CreatePost.php:387
 #: includes/Admin/Views/EnhancedCreatePost.php:323
 msgid "Text Post"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:407
+#: includes/Admin/Views/CreatePost.php:392
 #: includes/Admin/Views/EnhancedCreatePost.php:328
 msgid "Link Post"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:412
+#: includes/Admin/Views/CreatePost.php:397
 #: includes/Admin/Views/EnhancedCreatePost.php:333
 msgid "Video Post"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:417
+#: includes/Admin/Views/CreatePost.php:402
 #: includes/Admin/Views/EnhancedCreatePost.php:338
 msgid "Image Post"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:422
+#: includes/Admin/Views/CreatePost.php:407
 #: includes/Admin/Views/EnhancedCreatePost.php:343
 msgid "Image Gallery"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:427
+#: includes/Admin/Views/CreatePost.php:412
 #: includes/Admin/Views/EnhancedCreatePost.php:348
 msgid "Reshare"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:434
+#: includes/Admin/Views/CreatePost.php:419
 #: includes/Admin/Views/EnhancedCreatePost.php:355
 msgid "Post Template"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:436
+#: includes/Admin/Views/CreatePost.php:421
 #: includes/Admin/Views/EnhancedCreatePost.php:358
 msgid "Select a template..."
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:453
+#: includes/Admin/Views/CreatePost.php:438
 #: includes/Admin/Views/EnhancedCreatePost.php:375
 msgid "Title (Optional)"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:456
+#: includes/Admin/Views/CreatePost.php:441
 #: includes/Admin/Views/EnhancedCreatePost.php:377
 msgid "Internal title for your reference"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:462
+#: includes/Admin/Views/CreatePost.php:447
 #: includes/Admin/Views/EnhancedCreatePost.php:387
 msgid "Post Content"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:464
+#: includes/Admin/Views/CreatePost.php:449
 #: includes/Admin/Views/EnhancedCreatePost.php:389
 msgid "Write your engaging post content here..."
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:466
+#: includes/Admin/Views/CreatePost.php:451
 #: includes/Admin/Views/EnhancedCreatePost.php:393
 #: includes/Admin/Views/MediaLibrary.php:291
 msgid "characters"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:472
+#: includes/Admin/Views/CreatePost.php:457
 #: includes/Admin/Views/EnhancedCreatePost.php:403
 msgid "Add Emoji"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:476
-#: includes/Admin/Views/CreatePost.php:719
+#: includes/Admin/Views/CreatePost.php:461
+#: includes/Admin/Views/CreatePost.php:704
 #: includes/Admin/Views/EnhancedCreatePost.php:407
 #: includes/Admin/Views/EnhancedCreatePost.php:634
 msgid "Best Time"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:489
+#: includes/Admin/Views/CreatePost.php:474
 #: includes/Admin/Views/EnhancedCreatePost.php:419
 msgid "https://example.com"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:497
+#: includes/Admin/Views/CreatePost.php:482
 #: includes/Admin/Views/EnhancedCreatePost.php:427
 msgid "Add Another Link"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:504
+#: includes/Admin/Views/CreatePost.php:489
 #: includes/Admin/Views/EnhancedCreatePost.php:434
 msgid "Auto-shorten URLs"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:518
+#: includes/Admin/Views/CreatePost.php:503
 #: includes/Admin/Views/EnhancedCreatePost.php:449
 msgid "Video URL"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:520
+#: includes/Admin/Views/CreatePost.php:505
 #: includes/Admin/Views/EnhancedCreatePost.php:452
 msgid "https://youtube.com/watch?v=..."
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:522
+#: includes/Admin/Views/CreatePost.php:507
 #: includes/Admin/Views/EnhancedCreatePost.php:458
 msgid "Supports YouTube, Vimeo, and other video platforms"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:529
+#: includes/Admin/Views/CreatePost.php:514
 #: includes/Admin/Views/EnhancedCreatePost.php:465
 msgid "Image Gallery (Up to 10 images)"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:532
+#: includes/Admin/Views/CreatePost.php:517
 #: includes/Admin/Views/EnhancedCreatePost.php:468
 msgid "Add Images"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:541
+#: includes/Admin/Views/CreatePost.php:526
 #: includes/Admin/Views/EnhancedCreatePost.php:477
 msgid "Original Post URL"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:543
+#: includes/Admin/Views/CreatePost.php:528
 #: includes/Admin/Views/EnhancedCreatePost.php:480
 msgid "URL of the post to reshare"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:546
+#: includes/Admin/Views/CreatePost.php:531
 #: includes/Admin/Views/EnhancedCreatePost.php:487
 msgid "Reshare Settings"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:550
+#: includes/Admin/Views/CreatePost.php:535
 #: includes/Admin/Views/EnhancedCreatePost.php:491
 msgid "Add to reshare queue"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:553
+#: includes/Admin/Views/CreatePost.php:538
 #: includes/Admin/Views/EnhancedCreatePost.php:494
 msgid "Max reshares:"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:556
+#: includes/Admin/Views/CreatePost.php:541
 #: includes/Admin/Views/EnhancedCreatePost.php:497
 msgid "Interval (hours):"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:569
+#: includes/Admin/Views/CreatePost.php:554
 #: includes/Admin/Views/EnhancedCreatePost.php:510
 #: includes/Admin/Views/MediaLibrary.php:297
 msgid "#hashtag1 #hashtag2"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:571
+#: includes/Admin/Views/CreatePost.php:556
 #: includes/Admin/Views/EnhancedCreatePost.php:512
 #: includes/Admin/Views/MediaLibrary.php:299
 msgid "Generate Hashtags"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:575
+#: includes/Admin/Views/CreatePost.php:560
 #: includes/Admin/Views/EnhancedCreatePost.php:516
 msgid "Mentions"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:577
+#: includes/Admin/Views/CreatePost.php:562
 #: includes/Admin/Views/EnhancedCreatePost.php:518
 msgid "@username1 @username2"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:584
+#: includes/Admin/Views/CreatePost.php:569
 #: includes/Admin/Views/EnhancedCreatePost.php:525
 msgid "Media & Attachments"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:587
+#: includes/Admin/Views/CreatePost.php:572
 #: includes/Admin/Views/EnhancedCreatePost.php:528
 msgid "Add Media"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:593
-#: includes/Admin/Views/CreatePost.php:811
+#: includes/Admin/Views/CreatePost.php:578
+#: includes/Admin/Views/CreatePost.php:796
 #: includes/Admin/Views/EnhancedCreatePost.php:534
 msgid "Image Editor"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:596
-#: includes/Admin/Views/CreatePost.php:816
+#: includes/Admin/Views/CreatePost.php:581
+#: includes/Admin/Views/CreatePost.php:801
 #: includes/Admin/Views/EnhancedCreatePost.php:537
 msgid "Crop"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:598
+#: includes/Admin/Views/CreatePost.php:583
 #: includes/Admin/Views/EnhancedCreatePost.php:539
 msgid "Rotate"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:600
+#: includes/Admin/Views/CreatePost.php:585
 #: includes/Admin/Views/EnhancedCreatePost.php:541
 msgid "Flip"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:602
+#: includes/Admin/Views/CreatePost.php:587
 #: includes/Admin/Views/EnhancedCreatePost.php:543
 msgid "Filters"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:604
+#: includes/Admin/Views/CreatePost.php:589
 #: includes/Admin/Views/EnhancedCreatePost.php:545
 msgid "Add Text"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:611
+#: includes/Admin/Views/CreatePost.php:596
 #: includes/Admin/Views/EnhancedCreatePost.php:552
 msgid "Categories & Organization"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:613
+#: includes/Admin/Views/CreatePost.php:598
 #: includes/Admin/Views/EnhancedCreatePost.php:554
 msgid "Categories/Tags"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:618
+#: includes/Admin/Views/CreatePost.php:603
 #: includes/Admin/Views/EnhancedCreatePost.php:559
 msgid "Entertainment"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:619
+#: includes/Admin/Views/CreatePost.php:604
 #: includes/Admin/Views/EnhancedCreatePost.php:560
 msgid "Lifestyle"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:650
+#: includes/Admin/Views/CreatePost.php:635
 #: includes/Admin/Views/EnhancedCreatePost.php:583
 msgid "No network groups created yet."
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:652
+#: includes/Admin/Views/CreatePost.php:637
 #: includes/Admin/Views/EnhancedCreatePost.php:585
 msgid "Create Groups"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:696
+#: includes/Admin/Views/CreatePost.php:681
 #: includes/Admin/Views/EnhancedCreatePost.php:611
 #, php-format
 msgid "Best: %s"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:711
+#: includes/Admin/Views/CreatePost.php:696
 #: includes/Admin/Views/EnhancedCreatePost.php:626
 #: includes/Admin/Widgets/LinkPostsWidget.php:195
 msgid "Post Now"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:715
+#: includes/Admin/Views/CreatePost.php:700
 #: includes/Admin/Views/EnhancedCreatePost.php:630
 #: includes/Admin/Widgets/LinkPostsWidget.php:199
 msgid "Schedule for Later"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:725
+#: includes/Admin/Views/CreatePost.php:710
 #: includes/Admin/Views/EnhancedCreatePost.php:640
 msgid "Schedule Time"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:730
+#: includes/Admin/Views/CreatePost.php:715
 msgid "Recommended Posting Windows"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:741
+#: includes/Admin/Views/CreatePost.php:726
 #: includes/Admin/Views/EnhancedCreatePost.php:656
 msgid "Normal"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:743
+#: includes/Admin/Views/CreatePost.php:728
 #: includes/Admin/Views/EnhancedCreatePost.php:658
 msgid "Urgent"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:749
+#: includes/Admin/Views/CreatePost.php:734
 #: includes/Admin/Views/EnhancedCreatePost.php:664
 msgid "Auto-Publish Options"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:752
+#: includes/Admin/Views/CreatePost.php:737
 #: includes/Admin/Views/EnhancedCreatePost.php:667
 msgid "Enable auto-publish for future posts"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:758
+#: includes/Admin/Views/CreatePost.php:743
 #: includes/Admin/Views/EnhancedCreatePost.php:673
 msgid "AI Assistant"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:762
+#: includes/Admin/Views/CreatePost.php:747
 #: includes/Admin/Views/EnhancedCreatePost.php:677
 msgid "Generate Content"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:764
+#: includes/Admin/Views/CreatePost.php:749
 #: includes/Admin/Views/EnhancedCreatePost.php:679
 msgid "Improve Content"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:766
+#: includes/Admin/Views/CreatePost.php:751
 #: includes/Admin/Views/EnhancedCreatePost.php:681
 msgid "Translate"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:777
+#: includes/Admin/Views/CreatePost.php:762
 msgid "Update & Schedule Post"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:780
+#: includes/Admin/Views/CreatePost.php:765
 #: includes/Admin/Views/EnhancedCreatePost.php:692
 msgid "Save as Draft"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:782
+#: includes/Admin/Views/CreatePost.php:767
 #: includes/Admin/Views/EnhancedCreatePost.php:693
 msgid "Reset Form"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:793
+#: includes/Admin/Views/CreatePost.php:778
 #: includes/Admin/Views/MediaLibrary.php:372
 msgid "Post Preview"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:802
+#: includes/Admin/Views/CreatePost.php:787
 msgid "Link Preview"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:818
+#: includes/Admin/Views/CreatePost.php:803
 msgid "Rotate Left"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:820
+#: includes/Admin/Views/CreatePost.php:805
 msgid "Rotate Right"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:822
+#: includes/Admin/Views/CreatePost.php:807
 msgid "Flip Horizontal"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:824
+#: includes/Admin/Views/CreatePost.php:809
 msgid "Flip Vertical"
 msgstr ""
 
-#: includes/Admin/Views/CreatePost.php:826
+#: includes/Admin/Views/CreatePost.php:811
 msgid "Apply Changes"
 msgstr ""
 
@@ -4778,7 +5175,7 @@ msgid "Monitor your social media performance and activity"
 msgstr ""
 
 #: includes/Admin/Views/Dashboard.php:61
-#: includes/Admin/Views/EnhancedDashboard.php:287
+#: includes/Admin/Views/EnhancedDashboard.php:230
 #: includes/Admin/Views/TeamManagement.php:75
 #: includes/Admin/Views/Tools.php:426
 #: includes/Admin/Views/Widgets/Overview.php:16
@@ -4786,7 +5183,7 @@ msgid "Scheduled Posts"
 msgstr ""
 
 #: includes/Admin/Views/Dashboard.php:67
-#: includes/Admin/Views/EnhancedDashboard.php:302
+#: includes/Admin/Views/EnhancedDashboard.php:245
 #: includes/Admin/Views/Platforms.php:65
 #: includes/Admin/Views/Settings.php:140
 msgid "Connected Platforms"
@@ -4801,8 +5198,8 @@ msgid "Posts Published"
 msgstr ""
 
 #: includes/Admin/Views/Dashboard.php:93
-#: includes/Admin/Views/EnhancedDashboard.php:358
-#: includes/Admin/Views/EnhancedDashboard.php:460
+#: includes/Admin/Views/EnhancedDashboard.php:301
+#: includes/Admin/Views/EnhancedDashboard.php:403
 #: includes/Admin/Views/TeamManagement.php:104
 #: includes/Admin/Views/TeamManagement.php:178
 msgid "View Calendar"
@@ -4818,7 +5215,7 @@ msgid "View Reports"
 msgstr ""
 
 #: includes/Admin/Views/Dashboard.php:117
-#: includes/Admin/Views/EnhancedDashboard.php:786
+#: includes/Admin/Views/EnhancedDashboard.php:729
 #: includes/Admin/Widgets/AutoPublishWidget.php:279
 #: includes/Admin/Widgets/RecentActivityWidget.php:16
 msgid "Recent Activity"
@@ -4853,157 +5250,157 @@ msgstr ""
 msgid "AI Suggestions"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:105
+#: includes/Admin/Views/EnhancedDashboard.php:86
 msgid "Template"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:106
+#: includes/Admin/Views/EnhancedDashboard.php:87
 msgid "Saved template"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:243
-#: includes/Analytics/Dashboard.php:270
+#: includes/Admin/Views/EnhancedDashboard.php:186
+#: includes/Analytics/Dashboard.php:266
 msgid "Export"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:260
+#: includes/Admin/Views/EnhancedDashboard.php:203
 #, php-format
 msgid "%d published post"
 msgid_plural "%d published posts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:261
+#: includes/Admin/Views/EnhancedDashboard.php:204
 msgid "No published posts yet"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:275
+#: includes/Admin/Views/EnhancedDashboard.php:218
 #, php-format
 msgid "%d connected account"
 msgid_plural "%d connected accounts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:276
+#: includes/Admin/Views/EnhancedDashboard.php:219
 msgid "Connect platforms to track"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:290
+#: includes/Admin/Views/EnhancedDashboard.php:233
 #, php-format
 msgid "%d draft saved"
 msgid_plural "%d drafts saved"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:291
+#: includes/Admin/Views/EnhancedDashboard.php:234
 msgid "Queue ready"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:303
+#: includes/Admin/Views/EnhancedDashboard.php:246
 msgid "Active integrations"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:325
-#: includes/Admin/Views/EnhancedDashboard.php:334
+#: includes/Admin/Views/EnhancedDashboard.php:268
+#: includes/Admin/Views/EnhancedDashboard.php:277
 msgid "Video Posts"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:327
+#: includes/Admin/Views/EnhancedDashboard.php:270
 msgid "Create Video"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:356
-#: includes/Admin/Views/EnhancedDashboard.php:427
+#: includes/Admin/Views/EnhancedDashboard.php:299
+#: includes/Admin/Views/EnhancedDashboard.php:370
 #: includes/Analytics/Dashboard.php:189
 msgid "Best Posting Times"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:375
+#: includes/Admin/Views/EnhancedDashboard.php:318
 msgid "AI-powered recommendations for maximum engagement"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:389
+#: includes/Admin/Views/EnhancedDashboard.php:332
 msgid "Browse All"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:404
+#: includes/Admin/Views/EnhancedDashboard.php:347
 msgid "Use"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:411
+#: includes/Admin/Views/EnhancedDashboard.php:354
 #, php-format
 msgid "%d templates available"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:428
+#: includes/Admin/Views/EnhancedDashboard.php:371
 msgid "AI-powered recommendations for optimal engagement"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:454
+#: includes/Admin/Views/EnhancedDashboard.php:397
 msgid "Best time analysis coming soon..."
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:468
+#: includes/Admin/Views/EnhancedDashboard.php:411
 msgid "Pre-designed templates for consistent branding"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:509
+#: includes/Admin/Views/EnhancedDashboard.php:452
 msgid "Browse Templates"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:516
+#: includes/Admin/Views/EnhancedDashboard.php:459
 msgid "URL Shortener"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:517
+#: includes/Admin/Views/EnhancedDashboard.php:460
 msgid "Track link performance across platforms"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:537
+#: includes/Admin/Views/EnhancedDashboard.php:480
 msgid "URLs"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:545
+#: includes/Admin/Views/EnhancedDashboard.php:488
 msgid "Providers"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:551
+#: includes/Admin/Views/EnhancedDashboard.php:494
 msgid "Supported providers:"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:570
+#: includes/Admin/Views/EnhancedDashboard.php:513
 msgid "Organize platforms for targeted posting"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:592
+#: includes/Admin/Views/EnhancedDashboard.php:535
 msgid "Accounts"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:613
+#: includes/Admin/Views/EnhancedDashboard.php:556
 msgid "No groups created yet"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:620
+#: includes/Admin/Views/EnhancedDashboard.php:563
 msgid "Manage Groups"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:627
+#: includes/Admin/Views/EnhancedDashboard.php:570
 msgid "Branded Reports"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:628
+#: includes/Admin/Views/EnhancedDashboard.php:571
 msgid "Customize your reports with your logo and branding"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:646
+#: includes/Admin/Views/EnhancedDashboard.php:589
 msgid "No logo uploaded"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:652
+#: includes/Admin/Views/EnhancedDashboard.php:595
 msgid "Configure Branding"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:659
+#: includes/Admin/Views/EnhancedDashboard.php:602
 #: includes/Admin/Views/TeamManagement.php:53
 #: includes/Admin/Views/TeamManagement.php:115
 #: includes/Admin/Views/TeamManagement.php:140
@@ -5012,48 +5409,48 @@ msgstr ""
 msgid "Team Members"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:660
+#: includes/Admin/Views/EnhancedDashboard.php:603
 msgid "Manage users who can access and contribute"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:677
+#: includes/Admin/Views/EnhancedDashboard.php:620
 #: includes/Admin/Widgets/PostsChartWidget.php:74
 msgid "Total"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:702
+#: includes/Admin/Views/EnhancedDashboard.php:645
 msgid "No active team members"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:708
+#: includes/Admin/Views/EnhancedDashboard.php:651
 msgid "Manage Team"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:715
+#: includes/Admin/Views/EnhancedDashboard.php:658
 msgid "Internal Notes"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:716
+#: includes/Admin/Views/EnhancedDashboard.php:659
 msgid "Recent internal comments and collaboration"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:748
+#: includes/Admin/Views/EnhancedDashboard.php:691
 msgid "No recent notes"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:752
+#: includes/Admin/Views/EnhancedDashboard.php:695
 msgid "Notes module not loaded"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:758
+#: includes/Admin/Views/EnhancedDashboard.php:701
 msgid "View All Notes"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:770
+#: includes/Admin/Views/EnhancedDashboard.php:713
 msgid "Engagement Overview"
 msgstr ""
 
-#: includes/Admin/Views/EnhancedDashboard.php:831
+#: includes/Admin/Views/EnhancedDashboard.php:772
 msgid "No recent activity yet. Create your first post or connect a social account to get started."
 msgstr ""
 
@@ -6419,52 +6816,52 @@ msgstr ""
 msgid "Features:"
 msgstr ""
 
-#: includes/Admin/Views/Posts.php:467
+#: includes/Admin/Views/Posts.php:461
 msgid "Posts Management"
 msgstr ""
 
-#: includes/Admin/Views/Posts.php:468
+#: includes/Admin/Views/Posts.php:462
 msgid "Manage and monitor all your social media posts"
 msgstr ""
 
-#: includes/Admin/Views/Posts.php:550
+#: includes/Admin/Views/Posts.php:544
 msgid "Search posts..."
 msgstr ""
 
-#: includes/Admin/Views/Posts.php:560
+#: includes/Admin/Views/Posts.php:554
 msgid "Twitter"
 msgstr ""
 
-#: includes/Admin/Views/Posts.php:629
+#: includes/Admin/Views/Posts.php:623
 msgid "Unassigned"
 msgstr ""
 
-#: includes/Admin/Views/Posts.php:653
+#: includes/Admin/Views/Posts.php:647
 msgid "No posts found. Create your first post to get started!"
 msgstr ""
 
-#: includes/Admin/Views/Posts.php:720
-#: includes/Admin/Views/Posts.php:722
+#: includes/Admin/Views/Posts.php:714
+#: includes/Admin/Views/Posts.php:716
 msgid "Select at least one post first."
 msgstr ""
 
-#: includes/Admin/Views/Posts.php:727
+#: includes/Admin/Views/Posts.php:721
 msgid "Delete selected posts?"
 msgstr ""
 
-#: includes/Admin/Views/Posts.php:740
+#: includes/Admin/Views/Posts.php:734
 msgid "Bulk action failed."
 msgstr ""
 
-#: includes/Admin/Views/Posts.php:753
+#: includes/Admin/Views/Posts.php:747
 msgid "Are you sure you want to delete this post?"
 msgstr ""
 
-#: includes/Admin/Views/Posts.php:774
+#: includes/Admin/Views/Posts.php:768
 msgid "Post deleted."
 msgstr ""
 
-#: includes/Admin/Views/Posts.php:777
+#: includes/Admin/Views/Posts.php:771
 msgid "Error deleting post"
 msgstr ""
 
@@ -7659,6 +8056,8 @@ msgstr ""
 
 #: includes/Admin/Views/Users.php:243
 #: includes/WhiteLabel/BrandingManager.php:417
+#: includes/wordpress-functions.php:238
+#: includes/wordpress-functions.php:1519
 msgid "Save Changes"
 msgstr ""
 
@@ -8034,12 +8433,25 @@ msgstr ""
 msgid "Auto-refresh widgets"
 msgstr ""
 
+#: includes/Admin/Widgets/DashboardManager.php:245
+msgid "Invalid layout data"
+msgstr ""
+
 #: includes/Admin/Widgets/DashboardManager.php:255
 msgid "Dashboard layout saved successfully"
 msgstr ""
 
 #: includes/Admin/Widgets/DashboardManager.php:257
 msgid "Failed to save dashboard layout"
+msgstr ""
+
+#: includes/Admin/Widgets/DashboardManager.php:316
+#: includes/Admin/Widgets/DashboardManager.php:384
+msgid "Widget ID is required"
+msgstr ""
+
+#: includes/Admin/Widgets/DashboardManager.php:321
+msgid "Widget not found or not available"
 msgstr ""
 
 #: includes/Admin/Widgets/DashboardManager.php:364
@@ -8387,12 +8799,6 @@ msgstr ""
 msgid "Invalid date range."
 msgstr ""
 
-#: includes/AI/ContentOptimizer.php:71
-#: includes/AI/PlatformAdvisor.php:52
-#: includes/AI/PlatformAdvisor.php:415
-msgid "Post not found"
-msgstr ""
-
 #: includes/AI/ContentOptimizer.php:179
 #, php-format
 msgid "Content exceeds %s character limit (%d chars). Consider shortening or using a thread."
@@ -8564,30 +8970,30 @@ msgstr ""
 msgid "Real-time Activity"
 msgstr ""
 
-#: includes/Analytics/Dashboard.php:232
+#: includes/Analytics/Dashboard.php:228
 #, php-format
 msgid "%d Platform Connected"
 msgid_plural "%d Platforms Connected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Analytics/Dashboard.php:233
+#: includes/Analytics/Dashboard.php:229
 msgid "No Platforms Connected Yet"
 msgstr ""
 
-#: includes/Analytics/Dashboard.php:248
+#: includes/Analytics/Dashboard.php:244
 msgid "Export Analytics Data"
 msgstr ""
 
-#: includes/Analytics/Dashboard.php:252
+#: includes/Analytics/Dashboard.php:248
 msgid "Format:"
 msgstr ""
 
-#: includes/Analytics/Dashboard.php:261
+#: includes/Analytics/Dashboard.php:257
 msgid "Data Type:"
 msgstr ""
 
-#: includes/Analytics/Dashboard.php:279
+#: includes/Analytics/Dashboard.php:275
 msgid "Preparing export..."
 msgstr ""
 
@@ -8625,6 +9031,14 @@ msgstr ""
 #: includes/Analytics/PostsPerDayManager.php:489
 #, php-format
 msgid "Your average engagement rate is %.1f%%, which is excellent!"
+msgstr ""
+
+#: includes/Collaboration/ApprovalWorkflowsManager.php:565
+msgid "Reviewer assigned successfully"
+msgstr ""
+
+#: includes/Collaboration/ApprovalWorkflowsManager.php:586
+msgid "Approval status updated successfully"
 msgstr ""
 
 #: includes/Collaboration/ApprovalWorkflowsManager.php:652
@@ -8706,6 +9120,29 @@ msgstr ""
 msgid "Edit Content"
 msgstr ""
 
+#: includes/Collaboration/InternalNotesManager.php:415
+#: includes/Collaboration/InternalNotesManager.php:470
+msgid "Note content cannot be empty"
+msgstr ""
+
+#: includes/Collaboration/InternalNotesManager.php:434
+msgid "Internal note added successfully"
+msgstr ""
+
+#: includes/Collaboration/InternalNotesManager.php:475
+msgid "Internal note updated successfully"
+msgstr ""
+
+#: includes/Collaboration/InternalNotesManager.php:494
+msgid "Internal note deleted successfully"
+msgstr ""
+
+#: includes/Content/CanvaIntegration.php:256
+#: includes/Content/CanvaIntegration.php:283
+#: includes/Content/CanvaIntegration.php:346
+msgid "Not connected to Canva"
+msgstr ""
+
 #: includes/Content/ContentCategoriesManager.php:145
 msgid "Failed to create category"
 msgstr ""
@@ -8734,9 +9171,27 @@ msgstr ""
 msgid "Post assigned to category successfully"
 msgstr ""
 
+#: includes/Content/ContentImportManager.php:873
+#: includes/Content/ContentImportManager.php:1203
+#: includes/Content/ContentImportManager.php:1427
+msgid "Name and type are required"
+msgstr ""
+
 #: includes/Content/ContentImportManager.php:900
 #, php-format
 msgid "Imported %d items"
+msgstr ""
+
+#: includes/Content/ContentImportManager.php:961
+msgid "Content source deleted"
+msgstr ""
+
+#: includes/Content/ContentImportManager.php:963
+msgid "Failed to delete content source"
+msgstr ""
+
+#: includes/Content/ContentImportManager.php:980
+msgid "Valid URL is required"
 msgstr ""
 
 #: includes/Content/ContentImportManager.php:988
@@ -8766,11 +9221,6 @@ msgstr ""
 
 #: includes/Content/ContentImportManager.php:1130
 msgid "Failed to update auto-share configuration"
-msgstr ""
-
-#: includes/Content/ContentImportManager.php:1203
-#: includes/Content/ContentImportManager.php:1427
-msgid "Name and type are required"
 msgstr ""
 
 #: includes/Content/ContentImportManager.php:1234
@@ -8819,8 +9269,47 @@ msgstr ""
 msgid "Dropbox authentication failed"
 msgstr ""
 
+#: includes/Content/DropboxIntegration.php:288
+msgid "Dropbox API credentials not configured"
+msgstr ""
+
+#: includes/Content/DropboxIntegration.php:306
+#: includes/Content/DropboxIntegration.php:336
+#: includes/Content/DropboxIntegration.php:368
+msgid "Not connected to Dropbox"
+msgstr ""
+
+#: includes/Content/DropboxIntegration.php:342
+msgid "File path not provided"
+msgstr ""
+
+#: includes/Content/DropboxIntegration.php:374
+msgid "Folder path not provided"
+msgstr ""
+
 #: includes/Content/GoogleDriveIntegration.php:99
 msgid "Google Drive authentication failed"
+msgstr ""
+
+#: includes/Content/GoogleDriveIntegration.php:345
+msgid "Google Drive API credentials not configured"
+msgstr ""
+
+#: includes/Content/GoogleDriveIntegration.php:363
+#: includes/Content/GoogleDriveIntegration.php:394
+msgid "Not connected to Google Drive"
+msgstr ""
+
+#: includes/Content/GoogleDriveIntegration.php:398
+msgid "File ID not provided"
+msgstr ""
+
+#: includes/Content/GoogleDriveIntegration.php:404
+msgid "Invalid file ID provided"
+msgstr ""
+
+#: includes/Content/GoogleDriveIntegration.php:431
+msgid "Token refreshed successfully"
 msgstr ""
 
 #: includes/Content/PostDuplicationManager.php:518
@@ -9140,6 +9629,11 @@ msgstr ""
 msgid "Configuration backup is older than 7 days"
 msgstr ""
 
+#: includes/Core/Plugin.php:195
+#: includes/Core/Plugin.php:352
+msgid "Unauthorized"
+msgstr ""
+
 #: includes/Core/RetryHandler.php:61
 msgid "No API endpoints configured"
 msgstr ""
@@ -9249,20 +9743,6 @@ msgstr ""
 #: includes/Integrations/UnsplashIntegration.php:65
 #: includes/Integrations/ZapierIntegration.php:79
 msgid "Connection successful"
-msgstr ""
-
-#: includes/Integrations/CanvaIntegration.php:98
-#: includes/Integrations/DropboxIntegration.php:82
-#: includes/Integrations/FeedlyIntegration.php:84
-#: includes/Integrations/GoogleDriveIntegration.php:84
-#: includes/Integrations/GooglePhotosIntegration.php:86
-#: includes/Integrations/IFTTTIntegration.php:79
-#: includes/Integrations/OneDriveIntegration.php:83
-#: includes/Integrations/PixabayIntegration.php:84
-#: includes/Integrations/PocketIntegration.php:149
-#: includes/Integrations/UnsplashIntegration.php:123
-#: includes/Integrations/ZapierIntegration.php:97
-msgid "Invalid action"
 msgstr ""
 
 #: includes/Integrations/CanvaIntegration.php:156
@@ -9466,6 +9946,10 @@ msgstr ""
 msgid "Import not applicable for Zapier. Use incoming webhooks instead."
 msgstr ""
 
+#: includes/Reports/BrandedReportsGenerator.php:774
+msgid "Template ID not provided"
+msgstr ""
+
 #: includes/Scheduling/ActionScheduler.php:454
 #, php-format
 msgid "Successfully posted \"%s\" to %s"
@@ -9486,6 +9970,27 @@ msgstr ""
 
 #: includes/Team/TeamManager.php:255
 msgid "No scheduled posts found."
+msgstr ""
+
+#: includes/Team/UserManagementSystem.php:574
+#: includes/Team/UserManagementSystem.php:597
+#: includes/Team/UserManagementSystem.php:622
+#: includes/Team/UserManagementSystem.php:674
+#: includes/Team/UserManagementSystem.php:699
+#: includes/Team/UserManagementSystem.php:721
+msgid "Missing required parameters"
+msgstr ""
+
+#: includes/Team/UserManagementSystem.php:607
+msgid "Platform permission granted successfully"
+msgstr ""
+
+#: includes/Team/UserManagementSystem.php:630
+msgid "Platform permission revoked successfully"
+msgstr ""
+
+#: includes/Team/UserManagementSystem.php:684
+msgid "Team member invitation sent successfully"
 msgstr ""
 
 #: includes/Team/UserManagementSystem.php:745
@@ -9638,6 +10143,11 @@ msgstr ""
 msgid "Branding settings saved successfully!"
 msgstr ""
 
+#: includes/wordpress-functions.php:1184
+#: includes/wordpress-functions.php:1407
+msgid "&hellip;"
+msgstr ""
+
 #: includes/wordpress-functions.php:1880
 #, php-format
 msgid "%s minute"
@@ -9672,3 +10182,8 @@ msgid "%s year"
 msgid_plural "%s years"
 msgstr[0] ""
 msgstr[1] ""
+
+#: smo-social.php:129
+#, php-format
+msgid "SMO Social requires WordPress 5.0 or higher. Current version: %s"
+msgstr ""

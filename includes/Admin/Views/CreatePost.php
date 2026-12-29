@@ -263,20 +263,20 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     <div class="smo-header-content">
         <h1 class="smo-page-title">
             <span class="smo-icon">📝</span>
-            <?php _e('Create New Post', 'smo-social'); ?>
+            <?php esc_html_e('Create New Post', 'smo-social'); ?>
         </h1>
         <p class="smo-page-subtitle">
-            <?php _e('Design and publish content across platforms', 'smo-social'); ?>
+            <?php esc_html_e('Design and publish content across platforms', 'smo-social'); ?>
         </p>
     </div>
     <div class="smo-header-actions">
         <button type="button" class="smo-btn smo-btn-secondary" id="smo-save-template">
             <span class="dashicons dashicons-admin-page"></span>
-            <?php _e('Save as Template', 'smo-social'); ?>
+            <?php esc_html_e('Save as Template', 'smo-social'); ?>
         </button>
         <button type="button" class="smo-btn smo-btn-secondary" id="smo-preview-post">
             <span class="dashicons dashicons-visibility"></span>
-            <?php _e('Preview', 'smo-social'); ?>
+            <?php esc_html_e('Preview', 'smo-social'); ?>
         </button>
         <button type="button" class="smo-btn smo-btn-primary" id="smo-header-schedule-btn">
             <span class="dashicons dashicons-calendar-alt"></span>
@@ -294,7 +294,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             </div>
             <div class="smo-stat-content">
                 <h3 class="smo-stat-number"><?php echo esc_html(count($templates)); ?></h3>
-                <p class="smo-stat-label"><?php _e('Templates Available', 'smo-social'); ?></p>
+                <p class="smo-stat-label"><?php esc_html_e('Templates Available', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">📋 Ready</span>
             </div>
         </div>
@@ -305,7 +305,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             </div>
             <div class="smo-stat-content">
                 <h3 class="smo-stat-number"><?php echo esc_html(count($network_groups)); ?></h3>
-                <p class="smo-stat-label"><?php _e('Network Groups', 'smo-social'); ?></p>
+                <p class="smo-stat-label"><?php esc_html_e('Network Groups', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">👥 Connected</span>
             </div>
         </div>
@@ -316,7 +316,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             </div>
             <div class="smo-stat-content">
                 <h3 class="smo-stat-number"><?php echo esc_html($posts_today_count); ?></h3>
-                <p class="smo-stat-label"><?php _e('Posts Today', 'smo-social'); ?></p>
+                <p class="smo-stat-label"><?php esc_html_e('Posts Today', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">📈 Today</span>
             </div>
         </div>
@@ -327,7 +327,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             </div>
             <div class="smo-stat-content">
                 <h3 class="smo-stat-number"><?php echo esc_html($scheduled_today_count); ?></h3>
-                <p class="smo-stat-label"><?php _e('Scheduled Today', 'smo-social'); ?></p>
+                <p class="smo-stat-label"><?php esc_html_e('Scheduled Today', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">⏰ Upcoming</span>
             </div>
         </div>
@@ -338,19 +338,19 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 <div class="smo-quick-actions">
     <button type="button" class="smo-quick-action-btn" id="smo-quick-load-template">
         <span class="dashicons dashicons-admin-page"></span>
-        <span><?php _e('Load Template', 'smo-social'); ?></span>
+        <span><?php esc_html_e('Load Template', 'smo-social'); ?></span>
     </button>
     <button type="button" class="smo-quick-action-btn" id="smo-quick-ai-optimize">
         <span class="dashicons dashicons-admin-tools"></span>
-        <span><?php _e('AI Optimize', 'smo-social'); ?></span>
+        <span><?php esc_html_e('AI Optimize', 'smo-social'); ?></span>
     </button>
     <button type="button" class="smo-quick-action-btn" id="smo-quick-preview">
         <span class="dashicons dashicons-visibility"></span>
-        <span><?php _e('Preview', 'smo-social'); ?></span>
+        <span><?php esc_html_e('Preview', 'smo-social'); ?></span>
     </button>
     <button type="button" class="smo-quick-action-btn" id="smo-quick-save-draft">
         <span class="dashicons dashicons-edit"></span>
-        <span><?php _e('Save Draft', 'smo-social'); ?></span>
+        <span><?php esc_html_e('Save Draft', 'smo-social'); ?></span>
     </button>
 </div>
 
@@ -368,57 +368,57 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         <div class="smo-card-header">
                             <h2 class="smo-card-title">
                                 <span class="smo-icon">📝</span>
-                                <?php _e('Post Configuration', 'smo-social'); ?>
+                                <?php esc_html_e('Post Configuration', 'smo-social'); ?>
                             </h2>
                             <div class="smo-card-actions">
                                 <button type="button" class="smo-btn smo-btn-sm smo-btn-secondary" id="smo-ai-optimize-header">
                                     <span class="dashicons dashicons-admin-tools"></span>
-                                    <?php _e('AI Optimize', 'smo-social'); ?>
+                                    <?php esc_html_e('AI Optimize', 'smo-social'); ?>
                                 </button>
                             </div>
                         </div>
                         <div class="smo-card-body">
                             <div class="smo-post-type-selector">
-                                <label class="smo-field-label"><?php _e('Post Type', 'smo-social'); ?></label>
+                                <label class="smo-field-label"><?php esc_html_e('Post Type', 'smo-social'); ?></label>
                                 <div class="smo-post-types">
                         <label class="smo-post-type">
                             <input type="radio" name="post_type" value="text" <?php checked($prefill_type, 'text'); ?>>
                             <span class="smo-type-icon">📝</span>
-                            <span class="smo-type-label"><?php _e('Text Post', 'smo-social'); ?></span>
+                            <span class="smo-type-label"><?php esc_html_e('Text Post', 'smo-social'); ?></span>
                         </label>
                         <label class="smo-post-type">
                             <input type="radio" name="post_type" value="link" <?php checked($prefill_type, 'link'); ?>>
                             <span class="smo-type-icon">🔗</span>
-                            <span class="smo-type-label"><?php _e('Link Post', 'smo-social'); ?></span>
+                            <span class="smo-type-label"><?php esc_html_e('Link Post', 'smo-social'); ?></span>
                         </label>
                         <label class="smo-post-type">
                             <input type="radio" name="post_type" value="video">
                             <span class="smo-type-icon">🎥</span>
-                            <span class="smo-type-label"><?php _e('Video Post', 'smo-social'); ?></span>
+                            <span class="smo-type-label"><?php esc_html_e('Video Post', 'smo-social'); ?></span>
                         </label>
                         <label class="smo-post-type">
                             <input type="radio" name="post_type" value="image">
                             <span class="smo-type-icon">🖼️</span>
-                            <span class="smo-type-label"><?php _e('Image Post', 'smo-social'); ?></span>
+                            <span class="smo-type-label"><?php esc_html_e('Image Post', 'smo-social'); ?></span>
                         </label>
                         <label class="smo-post-type">
                             <input type="radio" name="post_type" value="gallery">
                             <span class="smo-type-icon">🖼️</span>
-                            <span class="smo-type-label"><?php _e('Image Gallery', 'smo-social'); ?></span>
+                            <span class="smo-type-label"><?php esc_html_e('Image Gallery', 'smo-social'); ?></span>
                         </label>
                         <label class="smo-post-type">
                             <input type="radio" name="post_type" value="reshare">
                             <span class="smo-type-icon">🔄</span>
-                            <span class="smo-type-label"><?php _e('Reshare', 'smo-social'); ?></span>
+                            <span class="smo-type-label"><?php esc_html_e('Reshare', 'smo-social'); ?></span>
                         </label>
                     </div>
                 </div>
 
                 <!-- Template Selection -->
                 <div class="smo-template-selector" style="display: none;">
-                    <h3><?php _e('Post Template', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Post Template', 'smo-social'); ?></h3>
                     <select id="post_template" name="post_template">
-                        <option value=""><?php _e('Select a template...', 'smo-social'); ?></option>
+                        <option value=""><?php esc_html_e('Select a template...', 'smo-social'); ?></option>
                         <?php foreach ($templates as $template): ?>
                             <option value="<?php echo esc_attr($template['id']); ?>">
                                 <?php echo esc_html($template['name']); ?>
@@ -426,72 +426,72 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         <?php endforeach; ?>
                     </select>
                     <button type="button" class="smo-btn smo-btn-secondary"
-                        id="smo-load-template"><?php _e('Load Template', 'smo-social'); ?></button>
+                        id="smo-load-template"><?php esc_html_e('Load Template', 'smo-social'); ?></button>
                 </div>
 
                 <!-- Content Editor -->
                 <div class="smo-content-editor">
-                    <h3><?php _e('Content', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Content', 'smo-social'); ?></h3>
 
                     <!-- Title -->
                     <div class="smo-form-group">
-                        <label for="post_title"><?php _e('Title (Optional)', 'smo-social'); ?></label>
+                        <label for="post_title"><?php esc_html_e('Title (Optional)', 'smo-social'); ?></label>
                         <input type="text" id="post_title" name="post_title" class="large-text"
                             value="<?php echo esc_attr($prefill_title); ?>"
-                            placeholder="<?php _e('Internal title for your reference', 'smo-social'); ?>">
+                            placeholder="<?php esc_attr_e('Internal title for your reference', 'smo-social'); ?>">
                     </div>
 
                     <!-- Main Content -->
                     <div class="smo-form-group">
                         <?php \SMO_Social\Admin\AutoShare::builder(); ?>
-                        <label for="post_content"><?php _e('Post Content', 'smo-social'); ?></label>
+                        <label for="post_content"><?php esc_html_e('Post Content', 'smo-social'); ?></label>
                         <textarea id="post_content" name="post_content" class="large-text" rows="8"
-                            placeholder="<?php _e('Write your engaging post content here...', 'smo-social'); ?>"><?php echo esc_textarea(\SMO_Social\Admin\Workspace::prefill($prefill_content)); ?></textarea>
+                            placeholder="<?php esc_attr_e('Write your engaging post content here...', 'smo-social'); ?>"><?php echo esc_textarea(\SMO_Social\Admin\Workspace::prefill($prefill_content)); ?></textarea>
                         <div class="smo-character-counter">
-                            <span id="char-count">0 <?php _e('characters', 'smo-social'); ?></span>
+                            <span id="char-count">0 <?php esc_html_e('characters', 'smo-social'); ?></span>
                         </div>
 
                         <!-- Content Tools -->
                         <div class="smo-content-tools">
                             <button type="button" class="smo-btn smo-btn-secondary"
-                                id="smo-add-emoji"><?php _e('Add Emoji', 'smo-social'); ?></button>
+                                id="smo-add-emoji"><?php esc_html_e('Add Emoji', 'smo-social'); ?></button>
                             <button type="button" class="smo-btn smo-btn-secondary"
-                                id="smo-ai-optimize"><?php _e('AI Optimize', 'smo-social'); ?></button>
+                                id="smo-ai-optimize"><?php esc_html_e('AI Optimize', 'smo-social'); ?></button>
                             <button type="button" class="smo-btn smo-btn-secondary"
-                                id="smo-best-time"><?php _e('Best Time', 'smo-social'); ?></button>
+                                id="smo-best-time"><?php esc_html_e('Best Time', 'smo-social'); ?></button>
                         </div>
                     </div>
 
                     <!-- Link-specific fields -->
                     <div class="smo-link-fields" style="display: none;">
                         <div class="smo-form-group">
-                            <label for="post_links"><?php _e('Links', 'smo-social'); ?></label>
+                            <label for="post_links"><?php esc_html_e('Links', 'smo-social'); ?></label>
                             <div class="smo-links-container">
                                 <div id="smo-links-list">
                                     <div class="smo-link-item">
                                         <input type="url" name="post_links[]" class="smo-link-input regular-text"
                                             value="<?php echo esc_attr($prefill_link_url); ?>"
-                                            placeholder="<?php _e('https://example.com', 'smo-social'); ?>">
+                                            placeholder="<?php esc_attr_e('https://example.com', 'smo-social'); ?>">
                                         <button type="button" class="smo-btn smo-btn-secondary smo-remove-link"
                                             style="display: none;">&times;</button>
                                         <button type="button"
-                                            class="smo-btn smo-btn-secondary smo-preview-link"><?php _e('Preview', 'smo-social'); ?></button>
+                                            class="smo-btn smo-btn-secondary smo-preview-link"><?php esc_html_e('Preview', 'smo-social'); ?></button>
                                     </div>
                                 </div>
                                 <button type="button" class="smo-btn smo-btn-secondary"
-                                    id="smo-add-link"><?php _e('Add Another Link', 'smo-social'); ?></button>
+                                    id="smo-add-link"><?php esc_html_e('Add Another Link', 'smo-social'); ?></button>
                             </div>
 
                             <!-- URL Shortener Options -->
                             <div class="smo-url-shortener-options">
                                 <label>
                                     <input type="checkbox" name="auto_shorten_urls" value="1">
-                                    <?php _e('Auto-shorten URLs', 'smo-social'); ?>
+                                    <?php esc_html_e('Auto-shorten URLs', 'smo-social'); ?>
                                 </label>
                                 <select name="url_shortener_provider" id="url_shortener_provider">
-                                    <option value="bitly"><?php _e('Bitly', 'smo-social'); ?></option>
-                                    <option value="rebrandly"><?php _e('Rebrandly', 'smo-social'); ?></option>
-                                    <option value="sniply"><?php _e('Sniply', 'smo-social'); ?></option>
+                                    <option value="bitly"><?php esc_html_e('Bitly', 'smo-social'); ?></option>
+                                    <option value="rebrandly"><?php esc_html_e('Rebrandly', 'smo-social'); ?></option>
+                                    <option value="sniply"><?php esc_html_e('Sniply', 'smo-social'); ?></option>
                                 </select>
                             </div>
                         </div>
@@ -500,21 +500,21 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <!-- Video-specific fields -->
                     <div class="smo-video-fields" style="display: none;">
                         <div class="smo-form-group">
-                            <label for="video_url"><?php _e('Video URL', 'smo-social'); ?></label>
+                            <label for="video_url"><?php esc_html_e('Video URL', 'smo-social'); ?></label>
                             <input type="url" id="video_url" name="video_url" class="large-text"
-                                placeholder="<?php _e('https://youtube.com/watch?v=...', 'smo-social'); ?>">
+                                placeholder="<?php esc_attr_e('https://youtube.com/watch?v=...', 'smo-social'); ?>">
                             <p class="description">
-                                <?php _e('Supports YouTube, Vimeo, and other video platforms', 'smo-social'); ?></p>
+                                <?php esc_html_e('Supports YouTube, Vimeo, and other video platforms', 'smo-social'); ?></p>
                         </div>
                     </div>
 
                     <!-- Gallery-specific fields -->
                     <div class="smo-gallery-fields" style="display: none;">
                         <div class="smo-form-group">
-                            <label><?php _e('Image Gallery (Up to 10 images)', 'smo-social'); ?></label>
+                            <label><?php esc_html_e('Image Gallery (Up to 10 images)', 'smo-social'); ?></label>
                             <div id="smo-gallery-upload">
                                 <button type="button" class="smo-btn smo-btn-secondary"
-                                    id="smo-add-gallery-images"><?php _e('Add Images', 'smo-social'); ?></button>
+                                    id="smo-add-gallery-images"><?php esc_html_e('Add Images', 'smo-social'); ?></button>
                                 <div id="smo-gallery-list" class="smo-gallery-grid"></div>
                             </div>
                         </div>
@@ -523,22 +523,22 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <!-- Reshare-specific fields -->
                     <div class="smo-reshare-fields" style="display: none;">
                         <div class="smo-form-group">
-                            <label for="original_post_url"><?php _e('Original Post URL', 'smo-social'); ?></label>
+                            <label for="original_post_url"><?php esc_html_e('Original Post URL', 'smo-social'); ?></label>
                             <input type="url" id="original_post_url" name="original_post_url" class="large-text"
-                                placeholder="<?php _e('URL of the post to reshare', 'smo-social'); ?>">
+                                placeholder="<?php esc_attr_e('URL of the post to reshare', 'smo-social'); ?>">
                         </div>
                         <div class="smo-form-group">
-                            <label><?php _e('Reshare Settings', 'smo-social'); ?></label>
+                            <label><?php esc_html_e('Reshare Settings', 'smo-social'); ?></label>
                             <div class="smo-reshare-options">
                                 <label>
                                     <input type="checkbox" name="add_to_queue" value="1" checked>
-                                    <?php _e('Add to reshare queue', 'smo-social'); ?>
+                                    <?php esc_html_e('Add to reshare queue', 'smo-social'); ?>
                                 </label>
                                 <div class="smo-queue-settings">
-                                    <label><?php _e('Max reshares:', 'smo-social'); ?></label>
+                                    <label><?php esc_html_e('Max reshares:', 'smo-social'); ?></label>
                                     <input type="number" name="max_reshares" value="10" min="1" max="200"
                                         style="width: 80px;">
-                                    <label><?php _e('Interval (hours):', 'smo-social'); ?></label>
+                                    <label><?php esc_html_e('Interval (hours):', 'smo-social'); ?></label>
                                     <input type="number" name="reshare_interval" value="24" min="1" max="168"
                                         style="width: 80px;">
                                 </div>
@@ -549,59 +549,59 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <!-- Hashtags and Mentions -->
                     <div class="smo-social-elements">
                         <div class="smo-form-group">
-                            <label for="post_hashtags"><?php _e('Hashtags', 'smo-social'); ?></label>
+                            <label for="post_hashtags"><?php esc_html_e('Hashtags', 'smo-social'); ?></label>
                             <input type="text" id="post_hashtags" name="post_hashtags" class="regular-text"
-                                placeholder="<?php _e('#hashtag1 #hashtag2', 'smo-social'); ?>">
+                                placeholder="<?php esc_attr_e('#hashtag1 #hashtag2', 'smo-social'); ?>">
                             <button type="button" class="smo-btn smo-btn-secondary"
-                                id="smo-generate-hashtags"><?php _e('Generate Hashtags', 'smo-social'); ?></button>
+                                id="smo-generate-hashtags"><?php esc_html_e('Generate Hashtags', 'smo-social'); ?></button>
                         </div>
 
                         <div class="smo-form-group">
-                            <label for="post_mentions"><?php _e('Mentions', 'smo-social'); ?></label>
+                            <label for="post_mentions"><?php esc_html_e('Mentions', 'smo-social'); ?></label>
                             <input type="text" id="post_mentions" name="post_mentions" class="regular-text"
-                                placeholder="<?php _e('@username1 @username2', 'smo-social'); ?>">
+                                placeholder="<?php esc_attr_e('@username1 @username2', 'smo-social'); ?>">
                         </div>
                     </div>
                 </div>
 
                 <!-- Media Attachment -->
                 <div class="smo-media-section">
-                    <h3><?php _e('Media & Attachments', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Media & Attachments', 'smo-social'); ?></h3>
                     <div id="smo-media-upload">
                         <button type="button" class="smo-btn smo-btn-secondary"
-                            id="smo-add-media"><?php _e('Add Media', 'smo-social'); ?></button>
+                            id="smo-add-media"><?php esc_html_e('Add Media', 'smo-social'); ?></button>
                         <div id="smo-media-list" class="smo-media-grid"></div>
                     </div>
 
                     <!-- Image Editor -->
                     <div class="smo-image-editor" style="display: none;">
-                        <h4><?php _e('Image Editor', 'smo-social'); ?></h4>
+                        <h4><?php esc_html_e('Image Editor', 'smo-social'); ?></h4>
                         <div class="smo-editor-controls">
                             <button type="button" class="smo-btn smo-btn-secondary"
-                                id="smo-crop-image"><?php _e('Crop', 'smo-social'); ?></button>
+                                id="smo-crop-image"><?php esc_html_e('Crop', 'smo-social'); ?></button>
                             <button type="button" class="smo-btn smo-btn-secondary"
-                                id="smo-rotate-image"><?php _e('Rotate', 'smo-social'); ?></button>
+                                id="smo-rotate-image"><?php esc_html_e('Rotate', 'smo-social'); ?></button>
                             <button type="button" class="smo-btn smo-btn-secondary"
-                                id="smo-flip-image"><?php _e('Flip', 'smo-social'); ?></button>
+                                id="smo-flip-image"><?php esc_html_e('Flip', 'smo-social'); ?></button>
                             <button type="button" class="smo-btn smo-btn-secondary"
-                                id="smo-filters"><?php _e('Filters', 'smo-social'); ?></button>
+                                id="smo-filters"><?php esc_html_e('Filters', 'smo-social'); ?></button>
                             <button type="button" class="smo-btn smo-btn-secondary"
-                                id="smo-text-overlay"><?php _e('Add Text', 'smo-social'); ?></button>
+                                id="smo-text-overlay"><?php esc_html_e('Add Text', 'smo-social'); ?></button>
                         </div>
                     </div>
                 </div>
 
                 <!-- Categories and Tags -->
                 <div class="smo-categories-section">
-                    <h3><?php _e('Categories & Organization', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Categories & Organization', 'smo-social'); ?></h3>
                     <div class="smo-form-group">
-                        <label for="post_categories"><?php _e('Categories/Tags', 'smo-social'); ?></label>
+                        <label for="post_categories"><?php esc_html_e('Categories/Tags', 'smo-social'); ?></label>
                         <select id="post_categories" name="post_categories[]" multiple class="regular-text">
-                            <option value="news"><?php _e('News', 'smo-social'); ?></option>
-                            <option value="promotion"><?php _e('Promotion', 'smo-social'); ?></option>
-                            <option value="education"><?php _e('Education', 'smo-social'); ?></option>
-                            <option value="entertainment"><?php _e('Entertainment', 'smo-social'); ?></option>
-                            <option value="lifestyle"><?php _e('Lifestyle', 'smo-social'); ?></option>
+                            <option value="news"><?php esc_html_e('News', 'smo-social'); ?></option>
+                            <option value="promotion"><?php esc_html_e('Promotion', 'smo-social'); ?></option>
+                            <option value="education"><?php esc_html_e('Education', 'smo-social'); ?></option>
+                            <option value="entertainment"><?php esc_html_e('Entertainment', 'smo-social'); ?></option>
+                            <option value="lifestyle"><?php esc_html_e('Lifestyle', 'smo-social'); ?></option>
                         </select>
                     </div>
                 </div>
@@ -616,7 +616,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <div class="smo-card-header">
                         <h3 class="smo-card-title">
                             <span class="smo-icon">👥</span>
-                            <?php _e('Network Groups', 'smo-social'); ?>
+                            <?php esc_html_e('Network Groups', 'smo-social'); ?>
                         </h3>
                     </div>
                     <div class="smo-card-body">
@@ -632,9 +632,9 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                                 </label>
                             <?php endforeach; ?>
                         <?php else: ?>
-                            <p class="smo-no-groups"><?php _e('No network groups created yet.', 'smo-social'); ?></p>
+                            <p class="smo-no-groups"><?php esc_html_e('No network groups created yet.', 'smo-social'); ?></p>
                             <a href="<?php echo admin_url('admin.php?page=smo-social-settings'); ?>"
-                                class="smo-btn smo-btn-sm smo-btn-secondary"><?php _e('Create Groups', 'smo-social'); ?></a>
+                                class="smo-btn smo-btn-sm smo-btn-secondary"><?php esc_html_e('Create Groups', 'smo-social'); ?></a>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -648,7 +648,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <div class="smo-card-header">
                         <h3 class="smo-card-title">
                             <span class="smo-icon">🌐</span>
-                            <?php _e('Platforms', 'smo-social'); ?>
+                            <?php esc_html_e('Platforms', 'smo-social'); ?>
                         </h3>
                     </div>
                     <div class="smo-card-body">
@@ -689,30 +689,30 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
                 <!-- Scheduling -->
                 <div class="smo-scheduling">
-                    <h3><?php _e('Scheduling', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Scheduling', 'smo-social'); ?></h3>
                     <div class="smo-schedule-options">
                         <label>
                             <input type="radio" name="schedule_type" value="now" <?php checked(empty($prefill_scheduled_time)); ?>>
-                            <?php _e('Post Now', 'smo-social'); ?>
+                            <?php esc_html_e('Post Now', 'smo-social'); ?>
                         </label>
                         <label>
                             <input type="radio" name="schedule_type" value="scheduled" <?php checked(!empty($prefill_scheduled_time)); ?>>
-                            <?php _e('Schedule for Later', 'smo-social'); ?>
+                            <?php esc_html_e('Schedule for Later', 'smo-social'); ?>
                         </label>
                         <label>
                             <input type="radio" name="schedule_type" value="best_time">
-                            <?php _e('Best Time', 'smo-social'); ?>
+                            <?php esc_html_e('Best Time', 'smo-social'); ?>
                         </label>
                     </div>
 
                     <div class="smo-schedule-fields" style="<?php echo !empty($prefill_scheduled_time) ? '' : 'display: none;'; ?>">
                         <div class="smo-form-group">
-                            <label for="scheduled_time"><?php _e('Schedule Time', 'smo-social'); ?></label>
+                            <label for="scheduled_time"><?php esc_html_e('Schedule Time', 'smo-social'); ?></label>
                             <input type="datetime-local" id="scheduled_time" name="scheduled_time" value="<?php echo esc_attr($prefill_scheduled_time); ?>">
                         </div>
 
                         <div class="smo-best-time-suggestions">
-                            <h4><?php _e('Recommended Posting Windows', 'smo-social'); ?></h4>
+                            <h4><?php esc_html_e('Recommended Posting Windows', 'smo-social'); ?></h4>
                             <div id="smo-time-suggestions"></div>
                         </div>
                     </div>
@@ -720,35 +720,35 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
                 <!-- Priority -->
                 <div class="smo-priority">
-                    <h3><?php _e('Priority', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Priority', 'smo-social'); ?></h3>
                     <select id="post_priority" name="post_priority">
-                        <option value="low" <?php selected($prefill_priority, 'low'); ?>><?php _e('Low', 'smo-social'); ?></option>
-                        <option value="normal" <?php selected($prefill_priority, 'normal'); ?>><?php _e('Normal', 'smo-social'); ?></option>
-                        <option value="high" <?php selected($prefill_priority, 'high'); ?>><?php _e('High', 'smo-social'); ?></option>
-                        <option value="urgent" <?php selected($prefill_priority, 'urgent'); ?>><?php _e('Urgent', 'smo-social'); ?></option>
+                        <option value="low" <?php selected($prefill_priority, 'low'); ?>><?php esc_html_e('Low', 'smo-social'); ?></option>
+                        <option value="normal" <?php selected($prefill_priority, 'normal'); ?>><?php esc_html_e('Normal', 'smo-social'); ?></option>
+                        <option value="high" <?php selected($prefill_priority, 'high'); ?>><?php esc_html_e('High', 'smo-social'); ?></option>
+                        <option value="urgent" <?php selected($prefill_priority, 'urgent'); ?>><?php esc_html_e('Urgent', 'smo-social'); ?></option>
                     </select>
                 </div>
 
                 <!-- Auto-publish Options -->
                 <div class="smo-auto-publish">
-                    <h3><?php _e('Auto-Publish Options', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Auto-Publish Options', 'smo-social'); ?></h3>
                     <label>
                         <input type="checkbox" name="enable_auto_publish" value="1">
-                        <?php _e('Enable auto-publish for future posts', 'smo-social'); ?>
+                        <?php esc_html_e('Enable auto-publish for future posts', 'smo-social'); ?>
                     </label>
                 </div>
 
                 <!-- AI Assistant -->
                 <div class="smo-ai-assistant">
-                    <h3><?php _e('AI Assistant', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('AI Assistant', 'smo-social'); ?></h3>
                     <div id="smo-chat-container" class="smo-chat-embedded"></div>
                     <div class="smo-ai-tools" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
                         <button type="button" class="smo-btn smo-btn-sm smo-btn-secondary"
-                            id="smo-ai-generate"><?php _e('Generate Content', 'smo-social'); ?></button>
+                            id="smo-ai-generate"><?php esc_html_e('Generate Content', 'smo-social'); ?></button>
                         <button type="button" class="smo-btn smo-btn-sm smo-btn-secondary"
-                            id="smo-ai-improve"><?php _e('Improve Content', 'smo-social'); ?></button>
+                            id="smo-ai-improve"><?php esc_html_e('Improve Content', 'smo-social'); ?></button>
                         <button type="button" class="smo-btn smo-btn-sm smo-btn-secondary"
-                            id="smo-ai-translate"><?php _e('Translate', 'smo-social'); ?></button>
+                            id="smo-ai-translate"><?php esc_html_e('Translate', 'smo-social'); ?></button>
                     </div>
                 </div>
                     </div><!-- .smo-card-body -->
@@ -762,11 +762,11 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <?php echo $editing_post ? esc_html__('Update & Schedule Post', 'smo-social') : esc_html__('Schedule Post', 'smo-social'); ?>
             </button>
             <button type="button" name="save_draft" id="save_draft" class="smo-btn smo-btn-secondary">
-                <?php _e('Save as Draft', 'smo-social'); ?>
+                <?php esc_html_e('Save as Draft', 'smo-social'); ?>
             </button>
-            <button type="button" class="smo-btn smo-btn-secondary" id="smo-reset-form"><?php _e('Reset Form', 'smo-social'); ?></button>
+            <button type="button" class="smo-btn smo-btn-secondary" id="smo-reset-form"><?php esc_html_e('Reset Form', 'smo-social'); ?></button>
             <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-posts')); ?>"
-                class="smo-btn smo-btn-secondary"><?php _e('Cancel', 'smo-social'); ?></a>
+                class="smo-btn smo-btn-secondary"><?php esc_html_e('Cancel', 'smo-social'); ?></a>
         </div>
         </div><!-- .smo-content-body -->
     </form>
@@ -775,7 +775,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 <div id="smo-preview-modal" class="smo-modal" style="display: none;">
     <div class="smo-modal-content">
         <span class="smo-close">&times;</span>
-        <h2><?php _e('Post Preview', 'smo-social'); ?></h2>
+        <h2><?php esc_html_e('Post Preview', 'smo-social'); ?></h2>
         <div id="smo-preview-content"></div>
     </div>
 </div>
@@ -784,7 +784,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 <div id="smo-link-preview-modal" class="smo-modal" style="display: none;">
     <div class="smo-modal-content">
         <span class="smo-close">&times;</span>
-        <h2><?php _e('Link Preview', 'smo-social'); ?></h2>
+        <h2><?php esc_html_e('Link Preview', 'smo-social'); ?></h2>
         <div id="smo-link-preview-content"></div>
     </div>
 </div>
@@ -793,22 +793,22 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 <div id="smo-image-editor-modal" class="smo-modal" style="display: none;">
     <div class="smo-modal-content">
         <span class="smo-close">&times;</span>
-        <h2><?php _e('Image Editor', 'smo-social'); ?></h2>
+        <h2><?php esc_html_e('Image Editor', 'smo-social'); ?></h2>
         <div id="smo-image-editor-container">
             <canvas id="smo-editor-canvas" width="800" height="600"></canvas>
         </div>
         <div class="smo-editor-toolbar">
-            <button type="button" class="smo-btn smo-btn-secondary" id="smo-editor-crop"><?php _e('Crop', 'smo-social'); ?></button>
+            <button type="button" class="smo-btn smo-btn-secondary" id="smo-editor-crop"><?php esc_html_e('Crop', 'smo-social'); ?></button>
             <button type="button" class="smo-btn smo-btn-secondary"
-                id="smo-editor-rotate-left"><?php _e('Rotate Left', 'smo-social'); ?></button>
+                id="smo-editor-rotate-left"><?php esc_html_e('Rotate Left', 'smo-social'); ?></button>
             <button type="button" class="smo-btn smo-btn-secondary"
-                id="smo-editor-rotate-right"><?php _e('Rotate Right', 'smo-social'); ?></button>
+                id="smo-editor-rotate-right"><?php esc_html_e('Rotate Right', 'smo-social'); ?></button>
             <button type="button" class="smo-btn smo-btn-secondary"
-                id="smo-editor-flip-h"><?php _e('Flip Horizontal', 'smo-social'); ?></button>
+                id="smo-editor-flip-h"><?php esc_html_e('Flip Horizontal', 'smo-social'); ?></button>
             <button type="button" class="smo-btn smo-btn-secondary"
-                id="smo-editor-flip-v"><?php _e('Flip Vertical', 'smo-social'); ?></button>
+                id="smo-editor-flip-v"><?php esc_html_e('Flip Vertical', 'smo-social'); ?></button>
             <button type="button" class="smo-btn smo-btn-primary"
-                id="smo-editor-apply"><?php _e('Apply Changes', 'smo-social'); ?></button>
+                id="smo-editor-apply"><?php esc_html_e('Apply Changes', 'smo-social'); ?></button>
         </div>
     </div>
 </div>

@@ -554,7 +554,7 @@ class ApprovalWorkflowsManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $post_id = intval($_POST['post_id']);
@@ -562,7 +562,7 @@ class ApprovalWorkflowsManager {
         
         try {
             $this->assign_reviewer($post_id, $reviewer_id);
-            wp_send_json_success(__('Reviewer assigned successfully'));
+            wp_send_json_success(__('Reviewer assigned successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -574,7 +574,7 @@ class ApprovalWorkflowsManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $post_id = intval($_POST['post_id']);
@@ -583,7 +583,7 @@ class ApprovalWorkflowsManager {
         
         try {
             $this->update_approval_status($post_id, $status, $comments);
-            wp_send_json_success(__('Approval status updated successfully'));
+            wp_send_json_success(__('Approval status updated successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -593,7 +593,7 @@ class ApprovalWorkflowsManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
@@ -611,7 +611,7 @@ class ApprovalWorkflowsManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
@@ -631,7 +631,7 @@ class ApprovalWorkflowsManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $post_ids = array_map('intval', $_POST['post_ids'] ?? array());
@@ -657,7 +657,7 @@ class ApprovalWorkflowsManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $user_id = intval($_POST['user_id'] ?? get_current_user_id());

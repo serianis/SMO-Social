@@ -404,7 +404,7 @@ class InternalNotesManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $post_id = intval($_POST['post_id']);
@@ -412,7 +412,7 @@ class InternalNotesManager {
         $note_type = sanitize_text_field($_POST['note_type'] ?? 'general');
         
         if (empty($content)) {
-            wp_send_json_error(__('Note content cannot be empty'));
+            wp_send_json_error(__('Note content cannot be empty', 'smo-social'));
         }
         
         try {
@@ -431,7 +431,7 @@ class InternalNotesManager {
             wp_send_json_success(array(
                 'note_id' => $note_id,
                 'note' => $new_note,
-                'message' => __('Internal note added successfully')
+                'message' => __('Internal note added successfully', 'smo-social')
             ));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -444,7 +444,7 @@ class InternalNotesManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $post_id = intval($_POST['post_id']);
@@ -460,19 +460,19 @@ class InternalNotesManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $note_id = intval($_POST['note_id']);
         $content = wp_kses_post($_POST['content']);
         
         if (empty($content)) {
-            wp_send_json_error(__('Note content cannot be empty'));
+            wp_send_json_error(__('Note content cannot be empty', 'smo-social'));
         }
         
         try {
             $this->update_internal_note($note_id, $content);
-            wp_send_json_success(__('Internal note updated successfully'));
+            wp_send_json_success(__('Internal note updated successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -484,14 +484,14 @@ class InternalNotesManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $note_id = intval($_POST['note_id']);
         
         try {
             $this->delete_internal_note($note_id);
-            wp_send_json_success(__('Internal note deleted successfully'));
+            wp_send_json_success(__('Internal note deleted successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -501,7 +501,7 @@ class InternalNotesManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $post_id = intval($_POST['post_id'] ?? 0);

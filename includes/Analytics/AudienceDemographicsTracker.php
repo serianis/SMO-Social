@@ -589,7 +589,7 @@ class AudienceDemographicsTracker {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
@@ -609,7 +609,7 @@ class AudienceDemographicsTracker {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $platform = sanitize_text_field($_POST['platform'] ?? '');
@@ -620,7 +620,7 @@ class AudienceDemographicsTracker {
                 wp_send_json_success(__("Demographics synchronized for {$platform}"));
             } else {
                 $this->sync_all_demographics();
-                wp_send_json_success(__('All platform demographics synchronized'));
+                wp_send_json_success(__('All platform demographics synchronized', 'smo-social'));
             }
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -631,7 +631,7 @@ class AudienceDemographicsTracker {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
@@ -649,7 +649,7 @@ class AudienceDemographicsTracker {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
@@ -666,7 +666,7 @@ class AudienceDemographicsTracker {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(

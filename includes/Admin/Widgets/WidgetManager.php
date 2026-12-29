@@ -299,7 +299,7 @@ class WidgetManager
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $config = isset($_POST['config']) ? json_decode(stripslashes($_POST['config']), true) : array();
@@ -325,7 +325,7 @@ class WidgetManager
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $default_config = self::get_default_config();

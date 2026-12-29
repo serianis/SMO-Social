@@ -249,11 +249,11 @@ class CanvaIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (!$this->is_connected()) {
-            wp_send_json_error(__('Not connected to Canva'));
+            wp_send_json_error(__('Not connected to Canva', 'smo-social'));
         }
         
         $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 20;
@@ -276,11 +276,11 @@ class CanvaIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (!$this->is_connected()) {
-            wp_send_json_error(__('Not connected to Canva'));
+            wp_send_json_error(__('Not connected to Canva', 'smo-social'));
         }
         
         $design_id = sanitize_text_field($_POST['design_id']);
@@ -339,11 +339,11 @@ class CanvaIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (!$this->is_connected()) {
-            wp_send_json_error(__('Not connected to Canva'));
+            wp_send_json_error(__('Not connected to Canva', 'smo-social'));
         }
         
         $query = sanitize_text_field($_POST['query']);
@@ -364,7 +364,7 @@ class CanvaIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         $result = $this->test_connection();

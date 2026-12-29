@@ -40,13 +40,13 @@ class ContentIdeasModal {
             <div class="smo-modal-content large-modal">
                 <span class="smo-modal-close">&times;</span>
                 <div class="smo-modal-header">
-                    <h3><?php _e('Content Ideas Manager', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Content Ideas Manager', 'smo-social'); ?></h3>
                     <div class="smo-modal-actions">
                         <button type="button" class="button button-primary" id="smo-add-new-idea">
-                            <?php _e('Add New Idea', 'smo-social'); ?>
+                            <?php esc_html_e('Add New Idea', 'smo-social'); ?>
                         </button>
                         <button type="button" class="button" id="smo-refresh-ideas">
-                            <?php _e('Refresh', 'smo-social'); ?>
+                            <?php esc_html_e('Refresh', 'smo-social'); ?>
                         </button>
                     </div>
                 </div>
@@ -56,40 +56,40 @@ class ContentIdeasModal {
                     <div class="smo-filters-section">
                         <div class="smo-filters-row">
                             <div class="smo-filter-group">
-                                <label><?php _e('Status:', 'smo-social'); ?></label>
+                                <label><?php esc_html_e('Status:', 'smo-social'); ?></label>
                                 <select id="smo-filter-status">
-                                    <option value=""><?php _e('All Statuses', 'smo-social'); ?></option>
-                                    <option value="idea"><?php _e('Ideas', 'smo-social'); ?></option>
-                                    <option value="draft"><?php _e('Drafts', 'smo-social'); ?></option>
-                                    <option value="scheduled"><?php _e('Scheduled', 'smo-social'); ?></option>
-                                    <option value="published"><?php _e('Published', 'smo-social'); ?></option>
+                                    <option value=""><?php esc_html_e('All Statuses', 'smo-social'); ?></option>
+                                    <option value="idea"><?php esc_html_e('Ideas', 'smo-social'); ?></option>
+                                    <option value="draft"><?php esc_html_e('Drafts', 'smo-social'); ?></option>
+                                    <option value="scheduled"><?php esc_html_e('Scheduled', 'smo-social'); ?></option>
+                                    <option value="published"><?php esc_html_e('Published', 'smo-social'); ?></option>
                                 </select>
                             </div>
                             
                             <div class="smo-filter-group">
-                                <label><?php _e('Priority:', 'smo-social'); ?></label>
+                                <label><?php esc_html_e('Priority:', 'smo-social'); ?></label>
                                 <select id="smo-filter-priority">
-                                    <option value=""><?php _e('All Priorities', 'smo-social'); ?></option>
-                                    <option value="high"><?php _e('High', 'smo-social'); ?></option>
-                                    <option value="medium"><?php _e('Medium', 'smo-social'); ?></option>
-                                    <option value="low"><?php _e('Low', 'smo-social'); ?></option>
+                                    <option value=""><?php esc_html_e('All Priorities', 'smo-social'); ?></option>
+                                    <option value="high"><?php esc_html_e('High', 'smo-social'); ?></option>
+                                    <option value="medium"><?php esc_html_e('Medium', 'smo-social'); ?></option>
+                                    <option value="low"><?php esc_html_e('Low', 'smo-social'); ?></option>
                                 </select>
                             </div>
                             
                             <div class="smo-filter-group">
-                                <label><?php _e('Type:', 'smo-social'); ?></label>
+                                <label><?php esc_html_e('Type:', 'smo-social'); ?></label>
                                 <select id="smo-filter-type">
-                                    <option value=""><?php _e('All Types', 'smo-social'); ?></option>
-                                    <option value="post"><?php _e('Posts', 'smo-social'); ?></option>
-                                    <option value="story"><?php _e('Stories', 'smo-social'); ?></option>
-                                    <option value="video"><?php _e('Videos', 'smo-social'); ?></option>
-                                    <option value="campaign"><?php _e('Campaigns', 'smo-social'); ?></option>
+                                    <option value=""><?php esc_html_e('All Types', 'smo-social'); ?></option>
+                                    <option value="post"><?php esc_html_e('Posts', 'smo-social'); ?></option>
+                                    <option value="story"><?php esc_html_e('Stories', 'smo-social'); ?></option>
+                                    <option value="video"><?php esc_html_e('Videos', 'smo-social'); ?></option>
+                                    <option value="campaign"><?php esc_html_e('Campaigns', 'smo-social'); ?></option>
                                 </select>
                             </div>
                             
                             <div class="smo-search-group">
-                                <input type="text" id="smo-search-ideas" placeholder="<?php _e('Search ideas...', 'smo-social'); ?>">
-                                <button type="button" class="button" id="smo-search-btn"><?php _e('Search', 'smo-social'); ?></button>
+                                <input type="text" id="smo-search-ideas" placeholder="<?php esc_attr_e('Search ideas...', 'smo-social'); ?>">
+                                <button type="button" class="button" id="smo-search-btn"><?php esc_html_e('Search', 'smo-social'); ?></button>
                             </div>
                         </div>
                     </div>
@@ -97,12 +97,12 @@ class ContentIdeasModal {
                     <!-- Bulk Actions -->
                     <div class="smo-bulk-actions" style="display: none;">
                         <select id="smo-bulk-select">
-                            <option value=""><?php _e('Bulk Actions', 'smo-social'); ?></option>
-                            <option value="delete"><?php _e('Delete', 'smo-social'); ?></option>
-                            <option value="change_status"><?php _e('Change Status', 'smo-social'); ?></option>
-                            <option value="change_priority"><?php _e('Change Priority', 'smo-social'); ?></option>
+                            <option value=""><?php esc_html_e('Bulk Actions', 'smo-social'); ?></option>
+                            <option value="delete"><?php esc_html_e('Delete', 'smo-social'); ?></option>
+                            <option value="change_status"><?php esc_html_e('Change Status', 'smo-social'); ?></option>
+                            <option value="change_priority"><?php esc_html_e('Change Priority', 'smo-social'); ?></option>
                         </select>
-                        <button type="button" class="button" id="smo-apply-bulk"><?php _e('Apply', 'smo-social'); ?></button>
+                        <button type="button" class="button" id="smo-apply-bulk"><?php esc_html_e('Apply', 'smo-social'); ?></button>
                         <span class="smo-selected-count"></span>
                     </div>
                     
@@ -111,7 +111,7 @@ class ContentIdeasModal {
                         <!-- Ideas will be loaded here via AJAX -->
                         <div class="smo-loading-indicator">
                             <div class="smo-spinner"></div>
-                            <p><?php _e('Loading content ideas...', 'smo-social'); ?></p>
+                            <p><?php esc_html_e('Loading content ideas...', 'smo-social'); ?></p>
                         </div>
                     </div>
                     
@@ -127,71 +127,71 @@ class ContentIdeasModal {
         <div id="smo-modal-idea-form" class="smo-modal">
             <div class="smo-modal-content">
                 <span class="smo-modal-close">&times;</span>
-                <h3 id="smo-form-title"><?php _e('Add New Idea', 'smo-social'); ?></h3>
+                <h3 id="smo-form-title"><?php esc_html_e('Add New Idea', 'smo-social'); ?></h3>
                 <div class="smo-modal-body">
                     <form id="smo-idea-form" class="smo-form">
                         <input type="hidden" id="smo-idea-id" value="">
                         
                         <div class="smo-form-grid two-columns">
                             <div class="smo-form-field required">
-                                <label for="smo-idea-title" class="smo-form-label"><?php _e('Title', 'smo-social'); ?></label>
+                                <label for="smo-idea-title" class="smo-form-label"><?php esc_html_e('Title', 'smo-social'); ?></label>
                                 <input type="text" id="smo-idea-title" class="smo-input" required 
                                        aria-describedby="smo-idea-title-help">
                                 <p id="smo-idea-title-help" class="smo-form-help">
                                     <span class="icon">ℹ️</span>
-                                    <?php _e('Give your content idea a descriptive title', 'smo-social'); ?>
+                                    <?php esc_html_e('Give your content idea a descriptive title', 'smo-social'); ?>
                                 </p>
                             </div>
                             
                             <div class="smo-form-field">
-                                <label for="smo-idea-type" class="smo-form-label"><?php _e('Content Type', 'smo-social'); ?></label>
+                                <label for="smo-idea-type" class="smo-form-label"><?php esc_html_e('Content Type', 'smo-social'); ?></label>
                                 <select id="smo-idea-type" class="smo-select">
-                                    <option value="post"><?php _e('Post', 'smo-social'); ?></option>
-                                    <option value="story"><?php _e('Story', 'smo-social'); ?></option>
-                                    <option value="video"><?php _e('Video', 'smo-social'); ?></option>
-                                    <option value="campaign"><?php _e('Campaign', 'smo-social'); ?></option>
+                                    <option value="post"><?php esc_html_e('Post', 'smo-social'); ?></option>
+                                    <option value="story"><?php esc_html_e('Story', 'smo-social'); ?></option>
+                                    <option value="video"><?php esc_html_e('Video', 'smo-social'); ?></option>
+                                    <option value="campaign"><?php esc_html_e('Campaign', 'smo-social'); ?></option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="smo-form-field">
-                            <label for="smo-idea-description" class="smo-form-label"><?php _e('Description', 'smo-social'); ?></label>
+                            <label for="smo-idea-description" class="smo-form-label"><?php esc_html_e('Description', 'smo-social'); ?></label>
                             <textarea id="smo-idea-description" class="smo-textarea" rows="4"
-                                      placeholder="<?php _e('Describe your content idea...', 'smo-social'); ?>"></textarea>
+                                      placeholder="<?php esc_attr_e('Describe your content idea...', 'smo-social'); ?>"></textarea>
                         </div>
                         
                         <div class="smo-form-grid two-columns">
                             <div class="smo-form-field">
-                                <label for="smo-idea-priority" class="smo-form-label"><?php _e('Priority', 'smo-social'); ?></label>
+                                <label for="smo-idea-priority" class="smo-form-label"><?php esc_html_e('Priority', 'smo-social'); ?></label>
                                 <select id="smo-idea-priority" class="smo-select">
-                                    <option value="low"><?php _e('Low', 'smo-social'); ?></option>
-                                    <option value="medium"><?php _e('Medium', 'smo-social'); ?></option>
-                                    <option value="high"><?php _e('High', 'smo-social'); ?></option>
+                                    <option value="low"><?php esc_html_e('Low', 'smo-social'); ?></option>
+                                    <option value="medium"><?php esc_html_e('Medium', 'smo-social'); ?></option>
+                                    <option value="high"><?php esc_html_e('High', 'smo-social'); ?></option>
                                 </select>
                             </div>
                             
                             <div class="smo-form-field">
-                                <label for="smo-idea-status" class="smo-form-label"><?php _e('Status', 'smo-social'); ?></label>
+                                <label for="smo-idea-status" class="smo-form-label"><?php esc_html_e('Status', 'smo-social'); ?></label>
                                 <select id="smo-idea-status" class="smo-select">
-                                    <option value="idea"><?php _e('Idea', 'smo-social'); ?></option>
-                                    <option value="draft"><?php _e('Draft', 'smo-social'); ?></option>
-                                    <option value="scheduled"><?php _e('Scheduled', 'smo-social'); ?></option>
-                                    <option value="published"><?php _e('Published', 'smo-social'); ?></option>
+                                    <option value="idea"><?php esc_html_e('Idea', 'smo-social'); ?></option>
+                                    <option value="draft"><?php esc_html_e('Draft', 'smo-social'); ?></option>
+                                    <option value="scheduled"><?php esc_html_e('Scheduled', 'smo-social'); ?></option>
+                                    <option value="published"><?php esc_html_e('Published', 'smo-social'); ?></option>
                                 </select>
                             </div>
                         </div>
                         
                         <div class="smo-form-field">
-                            <label for="smo-idea-scheduled" class="smo-form-label"><?php _e('Scheduled Date', 'smo-social'); ?></label>
+                            <label for="smo-idea-scheduled" class="smo-form-label"><?php esc_html_e('Scheduled Date', 'smo-social'); ?></label>
                             <input type="datetime-local" id="smo-idea-scheduled" class="smo-input">
                             <p class="smo-form-help">
                                 <span class="icon">📅</span>
-                                <?php _e('Optional: Set a schedule for this content', 'smo-social'); ?>
+                                <?php esc_html_e('Optional: Set a schedule for this content', 'smo-social'); ?>
                             </p>
                         </div>
                         
                         <div class="smo-form-section">
-                            <h4 class="smo-form-section-title"><?php _e('Target Platforms', 'smo-social'); ?></h4>
+                            <h4 class="smo-form-section-title"><?php esc_html_e('Target Platforms', 'smo-social'); ?></h4>
                             <div class="smo-form-grid three-columns">
                                 <div class="smo-form-field">
                                     <label class="smo-checkbox">
@@ -227,21 +227,21 @@ class ContentIdeasModal {
                         </div>
                         
                         <div class="smo-form-field">
-                            <label for="smo-idea-tags" class="smo-form-label"><?php _e('Tags', 'smo-social'); ?></label>
+                            <label for="smo-idea-tags" class="smo-form-label"><?php esc_html_e('Tags', 'smo-social'); ?></label>
                             <input type="text" id="smo-idea-tags" class="smo-input" 
-                                   placeholder="<?php _e('Enter tags separated by commas', 'smo-social'); ?>">
+                                   placeholder="<?php esc_attr_e('Enter tags separated by commas', 'smo-social'); ?>">
                             <p class="smo-form-help">
                                 <span class="icon">#️⃣</span>
-                                <?php _e('Add relevant tags to help organize your ideas', 'smo-social'); ?>
+                                <?php esc_html_e('Add relevant tags to help organize your ideas', 'smo-social'); ?>
                             </p>
                         </div>
                         
                         <div class="smo-button-group right">
                             <button type="button" class="smo-btn smo-btn-secondary" id="smo-cancel-idea">
-                                <?php _e('Cancel', 'smo-social'); ?>
+                                <?php esc_html_e('Cancel', 'smo-social'); ?>
                             </button>
                             <button type="submit" class="smo-btn smo-btn-primary" id="smo-save-idea">
-                                <?php _e('Save Idea', 'smo-social'); ?>
+                                <?php esc_html_e('Save Idea', 'smo-social'); ?>
                             </button>
                         </div>
                     </form>
@@ -493,7 +493,7 @@ class ContentIdeasModal {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         $page = intval($_POST['page'] ?? 1);
@@ -560,12 +560,12 @@ class ContentIdeasModal {
         }
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         // Check if data exists in POST
         if (empty($_POST['data'])) {
-            wp_send_json_error(__('No data provided'));
+            wp_send_json_error(__('No data provided', 'smo-social'));
         }
         
         $data = array(
@@ -605,17 +605,17 @@ class ContentIdeasModal {
         }
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         // Check if data exists in POST
         if (empty($_POST['data'])) {
-            wp_send_json_error(__('No data provided'));
+            wp_send_json_error(__('No data provided', 'smo-social'));
         }
         
         $idea_id = intval($_POST['data']['id'] ?? 0);
         if ($idea_id === 0) {
-            wp_send_json_error(__('Invalid idea ID'));
+            wp_send_json_error(__('Invalid idea ID', 'smo-social'));
         }
         
         $data = array(
@@ -652,12 +652,12 @@ class ContentIdeasModal {
         }
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         $idea_id = intval($_POST['id'] ?? 0);
         if ($idea_id === 0) {
-            wp_send_json_error(__('Invalid idea ID'));
+            wp_send_json_error(__('Invalid idea ID', 'smo-social'));
         }
         
         try {
@@ -683,17 +683,17 @@ class ContentIdeasModal {
         }
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         $action = sanitize_text_field($_POST['action'] ?? '');
         if (empty($action)) {
-            wp_send_json_error(__('No action specified'));
+            wp_send_json_error(__('No action specified', 'smo-social'));
         }
         
         $idea_ids = array_map('intval', $_POST['idea_ids'] ?? array());
         if (empty($idea_ids)) {
-            wp_send_json_error(__('No idea IDs provided'));
+            wp_send_json_error(__('No idea IDs provided', 'smo-social'));
         }
         
         try {
@@ -710,7 +710,7 @@ class ContentIdeasModal {
                 case 'change_status':
                     $status = sanitize_text_field($_POST['value'] ?? '');
                     if (empty($status)) {
-                        wp_send_json_error(__('No status value provided'));
+                        wp_send_json_error(__('No status value provided', 'smo-social'));
                     }
                     foreach ($idea_ids as $id) {
                         $manager->update_content_idea($id, array('status' => $status), get_current_user_id());
@@ -720,7 +720,7 @@ class ContentIdeasModal {
                 case 'change_priority':
                     $priority = sanitize_text_field($_POST['value'] ?? '');
                     if (empty($priority)) {
-                        wp_send_json_error(__('No priority value provided'));
+                        wp_send_json_error(__('No priority value provided', 'smo-social'));
                     }
                     foreach ($idea_ids as $id) {
                         $manager->update_content_idea($id, array('priority' => $priority), get_current_user_id());

@@ -97,7 +97,7 @@ class CommunityMarketplace {
         ?>
         <div class="wrap smo-community-marketplace">
             <h1><?php echo esc_html(\get_admin_page_title()); ?></h1>
-            <p><?php _e('Discover and install community-contributed templates and drivers', 'smo-social'); ?></p>
+            <p><?php esc_html_e('Discover and install community-contributed templates and drivers', 'smo-social'); ?></p>
             
             <div id="smo-community-app"></div>
         </div>
@@ -118,10 +118,10 @@ class CommunityMarketplace {
                 </div>
                 <div class="smo-templates-actions">
                     <button type="button" class="button button-primary" id="smo-create-template">
-                        <?php _e('Create New Template', 'smo-social'); ?>
+                        <?php esc_html_e('Create New Template', 'smo-social'); ?>
                     </button>
                     <button type="button" class="button" id="smo-import-template">
-                        <?php _e('Import Template', 'smo-social'); ?>
+                        <?php esc_html_e('Import Template', 'smo-social'); ?>
                     </button>
                 </div>
             </div>
@@ -475,7 +475,7 @@ class CommunityMarketplace {
         ?>
         <div class="smo-verified-items">
             <?php if (empty($verified_items)): ?>
-                <p><?php _e('No verified items yet.', 'smo-social'); ?></p>
+                <p><?php esc_html_e('No verified items yet.', 'smo-social'); ?></p>
             <?php else: ?>
                 <div class="smo-items-grid">
                     <?php foreach ($verified_items as $item_id => $data): ?>
@@ -550,16 +550,16 @@ class CommunityMarketplace {
         ?>
         <div class="smo-top-performers">
             <?php if (empty($top_performers)): ?>
-                <p><?php _e('No performance data available yet.', 'smo-social'); ?></p>
+                <p><?php esc_html_e('No performance data available yet.', 'smo-social'); ?></p>
             <?php else: ?>
                 <table class="wp-list-table widefat fixed striped">
                     <thead>
                         <tr>
-                            <th><?php _e('Item', 'smo-social'); ?></th>
-                            <th><?php _e('Type', 'smo-social'); ?></th>
-                            <th><?php _e('Installs', 'smo-social'); ?></th>
-                            <th><?php _e('Success Rate', 'smo-social'); ?></th>
-                            <th><?php _e('Trust Score', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Item', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Type', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Installs', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Success Rate', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Trust Score', 'smo-social'); ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -596,7 +596,7 @@ class CommunityMarketplace {
         <div class="smo-detailed-stats">
             <div class="smo-stats-grid">
                 <div class="smo-stat-card">
-                    <h4><?php _e('Overview', 'smo-social'); ?></h4>
+                    <h4><?php esc_html_e('Overview', 'smo-social'); ?></h4>
                     <ul>
                         <li><?php printf(__('Total Items: %d', 'smo-social'), $stats['total_items']); ?></li>
                         <li><?php printf(__('Verified Items: %d', 'smo-social'), $stats['verified_items']); ?></li>
@@ -605,7 +605,7 @@ class CommunityMarketplace {
                 </div>
                 
                 <div class="smo-stat-card">
-                    <h4><?php _e('Installs', 'smo-social'); ?></h4>
+                    <h4><?php esc_html_e('Installs', 'smo-social'); ?></h4>
                     <ul>
                         <li><?php printf(__('Total Installs: %d', 'smo-social'), $stats['total_installs']); ?></li>
                         <li><?php printf(__('Average per Item: %s', 'smo-social'), round($stats['total_installs'] / max($stats['total_items'], 1), 1)); ?></li>
@@ -613,7 +613,7 @@ class CommunityMarketplace {
                 </div>
                 
                 <div class="smo-stat-card">
-                    <h4><?php _e('Quality Metrics', 'smo-social'); ?></h4>
+                    <h4><?php esc_html_e('Quality Metrics', 'smo-social'); ?></h4>
                     <ul>
                         <li><?php printf(__('Average Success Rate: %s%%', 'smo-social'), $stats['average_success_rate']); ?></li>
                         <li><?php printf(__('Total Errors: %d', 'smo-social'), $stats['total_errors']); ?></li>

@@ -90,7 +90,7 @@ class RealTimeSettings {
      */
     public function handle_actions() {
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions', 'smo-social'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['smo_realtime_action'])) {
@@ -124,7 +124,7 @@ class RealTimeSettings {
      */
     private function handle_migration() {
         if (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'smo_realtime_migration')) {
-            wp_die(__('Invalid nonce', 'smo-social'));
+            wp_die(esc_html__('Invalid nonce', 'smo-social'));
         }
 
         if (!class_exists('SMO_Social\\RealTime\\MigrationManager')) {
@@ -167,7 +167,7 @@ class RealTimeSettings {
      */
     private function handle_rollback() {
         if (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'smo_realtime_rollback')) {
-            wp_die(__('Invalid nonce', 'smo-social'));
+            wp_die(esc_html__('Invalid nonce', 'smo-social'));
         }
 
         if (!class_exists('SMO_Social\\RealTime\\MigrationManager')) {
@@ -189,7 +189,7 @@ class RealTimeSettings {
      */
     private function handle_cleanup() {
         if (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'smo_realtime_cleanup')) {
-            wp_die(__('Invalid nonce', 'smo-social'));
+            wp_die(esc_html__('Invalid nonce', 'smo-social'));
         }
 
         if (!class_exists('SMO_Social\\RealTime\\MigrationManager')) {
@@ -222,7 +222,7 @@ class RealTimeSettings {
      */
     private function handle_test() {
         if (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'smo_realtime_test')) {
-            wp_die(__('Invalid nonce', 'smo-social'));
+            wp_die(esc_html__('Invalid nonce', 'smo-social'));
         }
 
         // Test is handled in the view file

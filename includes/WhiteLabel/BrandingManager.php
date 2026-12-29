@@ -263,57 +263,57 @@ class BrandingManager {
                 
                 <!-- Tab Navigation -->
                 <nav class="nav-tab-wrapper">
-                    <a href="#general" class="nav-tab nav-tab-active"><?php _e('General', 'smo-social'); ?></a>
-                    <a href="#branding" class="nav-tab"><?php _e('Branding', 'smo-social'); ?></a>
-                    <a href="#colors" class="nav-tab"><?php _e('Colors & Styles', 'smo-social'); ?></a>
-                    <a href="#menu" class="nav-tab"><?php _e('Menu & Interface', 'smo-social'); ?></a>
-                    <a href="#advanced" class="nav-tab"><?php _e('Advanced', 'smo-social'); ?></a>
+                    <a href="#general" class="nav-tab nav-tab-active"><?php esc_html_e('General', 'smo-social'); ?></a>
+                    <a href="#branding" class="nav-tab"><?php esc_html_e('Branding', 'smo-social'); ?></a>
+                    <a href="#colors" class="nav-tab"><?php esc_html_e('Colors & Styles', 'smo-social'); ?></a>
+                    <a href="#menu" class="nav-tab"><?php esc_html_e('Menu & Interface', 'smo-social'); ?></a>
+                    <a href="#advanced" class="nav-tab"><?php esc_html_e('Advanced', 'smo-social'); ?></a>
                 </nav>
 
                 <!-- General Settings -->
                 <div id="general" class="tab-content active">
-                    <h2><?php _e('General Settings', 'smo-social'); ?></h2>
+                    <h2><?php esc_html_e('General Settings', 'smo-social'); ?></h2>
                     <table class="form-table">
                         <tr>
-                            <th><label for="plugin_name"><?php _e('Plugin Name', 'smo-social'); ?></label></th>
+                            <th><label for="plugin_name"><?php esc_html_e('Plugin Name', 'smo-social'); ?></label></th>
                             <td>
                                 <input type="text" id="plugin_name" name="plugin_name" value="<?php echo \esc_attr($settings['plugin_name']); ?>" class="regular-text">
-                                <p class="description"><?php _e('Name displayed in admin and public areas', 'smo-social'); ?></p>
+                                <p class="description"><?php esc_html_e('Name displayed in admin and public areas', 'smo-social'); ?></p>
                             </td>
                         </tr>
                         <tr>
-                            <th><label for="plugin_description"><?php _e('Plugin Description', 'smo-social'); ?></label></th>
+                            <th><label for="plugin_description"><?php esc_html_e('Plugin Description', 'smo-social'); ?></label></th>
                             <td>
                                 <textarea id="plugin_description" name="plugin_description" rows="3" class="large-text"><?php echo \esc_textarea($settings['plugin_description']); ?></textarea>
-                                <p class="description"><?php _e('Description shown in plugin listings', 'smo-social'); ?></p>
+                                <p class="description"><?php esc_html_e('Description shown in plugin listings', 'smo-social'); ?></p>
                             </td>
                         </tr>
                         <tr>
-                            <th><label for="company_name"><?php _e('Company/Brand Name', 'smo-social'); ?></label></th>
+                            <th><label for="company_name"><?php esc_html_e('Company/Brand Name', 'smo-social'); ?></label></th>
                             <td>
                                 <input type="text" id="company_name" name="company_name" value="<?php echo \esc_attr($settings['company_name']); ?>" class="regular-text">
-                                <p class="description"><?php _e('Your company or brand name', 'smo-social'); ?></p>
+                                <p class="description"><?php esc_html_e('Your company or brand name', 'smo-social'); ?></p>
                             </td>
                         </tr>
                         <tr>
-                            <th><label for="company_url"><?php _e('Company URL', 'smo-social'); ?></label></th>
+                            <th><label for="company_url"><?php esc_html_e('Company URL', 'smo-social'); ?></label></th>
                             <td>
                                 <input type="url" id="company_url" name="company_url" value="<?php echo \esc_url($settings['company_url']); ?>" class="regular-text">
-                                <p class="description"><?php _e('URL to your company website', 'smo-social'); ?></p>
+                                <p class="description"><?php esc_html_e('URL to your company website', 'smo-social'); ?></p>
                             </td>
                         </tr>
                         <tr>
-                            <th><label for="support_url"><?php _e('Support URL', 'smo-social'); ?></label></th>
+                            <th><label for="support_url"><?php esc_html_e('Support URL', 'smo-social'); ?></label></th>
                             <td>
                                 <input type="url" id="support_url" name="support_url" value="<?php echo \esc_url($settings['support_url']); ?>" class="regular-text">
-                                <p class="description"><?php _e('URL for support/help documentation', 'smo-social'); ?></p>
+                                <p class="description"><?php esc_html_e('URL for support/help documentation', 'smo-social'); ?></p>
                             </td>
                         </tr>
                         <tr>
-                            <th><label for="welcome_message"><?php _e('Welcome Message', 'smo-social'); ?></label></th>
+                            <th><label for="welcome_message"><?php esc_html_e('Welcome Message', 'smo-social'); ?></label></th>
                             <td>
                                 <textarea id="welcome_message" name="welcome_message" rows="2" class="large-text"><?php echo \esc_textarea($settings['welcome_message']); ?></textarea>
-                                <p class="description"><?php _e('Message shown on the main dashboard', 'smo-social'); ?></p>
+                                <p class="description"><?php esc_html_e('Message shown on the main dashboard', 'smo-social'); ?></p>
                             </td>
                         </tr>
                     </table>
@@ -321,10 +321,10 @@ class BrandingManager {
 
                 <!-- Branding Settings -->
                 <div id="branding" class="tab-content">
-                    <h2><?php _e('Logo & Branding', 'smo-social'); ?></h2>
+                    <h2><?php esc_html_e('Logo & Branding', 'smo-social'); ?></h2>
                     <table class="form-table">
                         <tr>
-                            <th><label for="logo_upload"><?php _e('Logo Upload', 'smo-social'); ?></label></th>
+                            <th><label for="logo_upload"><?php esc_html_e('Logo Upload', 'smo-social'); ?></label></th>
                             <td>
                                 <div class="logo-upload-container">
                                     <?php if ($settings['logo_url']): ?>
@@ -334,26 +334,26 @@ class BrandingManager {
                                     <?php endif; ?>
                                     <input type="file" id="logo_upload" name="logo_upload" accept="image/*">
                                     <input type="hidden" id="logo_url" name="logo_url" value="<?php echo \esc_attr($settings['logo_url']); ?>">
-                                    <p class="description"><?php _e('Upload your logo (PNG, JPG, SVG recommended)', 'smo-social'); ?></p>
+                                    <p class="description"><?php esc_html_e('Upload your logo (PNG, JPG, SVG recommended)', 'smo-social'); ?></p>
                                 </div>
                             </td>
                         </tr>
                         <tr>
-                            <th><label for="logo_width"><?php _e('Logo Dimensions', 'smo-social'); ?></label></th>
+                            <th><label for="logo_width"><?php esc_html_e('Logo Dimensions', 'smo-social'); ?></label></th>
                             <td>
                                 <input type="number" id="logo_width" name="logo_width" value="<?php echo \esc_attr($settings['logo_width']); ?>" min="50" max="500" style="width: 80px;"> px × 
                                 <input type="number" id="logo_height" name="logo_height" value="<?php echo \esc_attr($settings['logo_height']); ?>" min="30" max="300" style="width: 80px;"> px
-                                <p class="description"><?php _e('Maximum dimensions for your logo', 'smo-social'); ?></p>
+                                <p class="description"><?php esc_html_e('Maximum dimensions for your logo', 'smo-social'); ?></p>
                             </td>
                         </tr>
                         <tr>
-                            <th><label for="hide_smo_branding"><?php _e('Hide SMO Social Branding', 'smo-social'); ?></label></th>
+                            <th><label for="hide_smo_branding"><?php esc_html_e('Hide SMO Social Branding', 'smo-social'); ?></label></th>
                             <td>
                                 <label>
                                     <input type="checkbox" id="hide_smo_branding" name="hide_smo_branding" value="1" <?php \checked($settings['hide_smo_branding']); ?>>
-                                    <?php _e('Remove all SMO Social references and branding', 'smo-social'); ?>
+                                    <?php esc_html_e('Remove all SMO Social references and branding', 'smo-social'); ?>
                                 </label>
-                                <p class="description"><?php _e('When enabled, SMO Social branding will be replaced with your custom branding', 'smo-social'); ?></p>
+                                <p class="description"><?php esc_html_e('When enabled, SMO Social branding will be replaced with your custom branding', 'smo-social'); ?></p>
                             </td>
                         </tr>
                     </table>
@@ -361,15 +361,15 @@ class BrandingManager {
 
                 <!-- Color Settings -->
                 <div id="colors" class="tab-content">
-                    <h2><?php _e('Color Scheme', 'smo-social'); ?></h2>
+                    <h2><?php esc_html_e('Color Scheme', 'smo-social'); ?></h2>
                     <table class="form-table">
                         <tr>
-                            <th><label for="primary_color"><?php _e('Primary Color', 'smo-social'); ?></label></th>
+                            <th><label for="primary_color"><?php esc_html_e('Primary Color', 'smo-social'); ?></label></th>
                             <td>
                                 <input type="color" id="primary_color" name="primary_color" value="<?php echo \esc_attr($settings['primary_color']); ?>" class="color-picker">
                                 <label for="primary_color_text" style="display: none;">Primary Color Text</label>
                                 <input type="text" id="primary_color_text" value="<?php echo \esc_attr($settings['primary_color']); ?>" class="small-text">
-                                <p class="description"><?php _e('Main accent color for buttons and highlights', 'smo-social'); ?></p>
+                                <p class="description"><?php esc_html_e('Main accent color for buttons and highlights', 'smo-social'); ?></p>
                             </td>
                         </tr>
                     </table>
@@ -377,13 +377,13 @@ class BrandingManager {
 
                 <!-- Menu Settings -->
                 <div id="menu" class="tab-content">
-                    <h2><?php _e('Menu & Interface Customization', 'smo-social'); ?></h2>
+                    <h2><?php esc_html_e('Menu & Interface Customization', 'smo-social'); ?></h2>
                     <table class="form-table">
                         <tr>
-                            <th><label for="custom_menu_label"><?php _e('Custom Menu Label', 'smo-social'); ?></label></th>
+                            <th><label for="custom_menu_label"><?php esc_html_e('Custom Menu Label', 'smo-social'); ?></label></th>
                             <td>
                                 <input type="text" id="custom_menu_label" name="custom_menu_label" value="<?php echo \esc_attr($settings['custom_menu_label']); ?>" class="regular-text">
-                                <p class="description"><?php _e('Text shown in the admin menu', 'smo-social'); ?></p>
+                                <p class="description"><?php esc_html_e('Text shown in the admin menu', 'smo-social'); ?></p>
                             </td>
                         </tr>
                     </table>
@@ -391,31 +391,31 @@ class BrandingManager {
 
                 <!-- Advanced Settings -->
                 <div id="advanced" class="tab-content">
-                    <h2><?php _e('Advanced Customization', 'smo-social'); ?></h2>
+                    <h2><?php esc_html_e('Advanced Customization', 'smo-social'); ?></h2>
                     <table class="form-table">
                         <tr>
-                            <th><label for="custom_css"><?php _e('Custom CSS', 'smo-social'); ?></label></th>
+                            <th><label for="custom_css"><?php esc_html_e('Custom CSS', 'smo-social'); ?></label></th>
                             <td>
                                 <textarea id="custom_css" name="custom_css" rows="10" class="large-text code"><?php echo \esc_textarea($settings['custom_css']); ?></textarea>
-                                <p class="description"><?php _e('Custom CSS to further customize the appearance', 'smo-social'); ?></p>
+                                <p class="description"><?php esc_html_e('Custom CSS to further customize the appearance', 'smo-social'); ?></p>
                             </td>
                         </tr>
                         <tr>
-                            <th><label for="white_label_mode"><?php _e('Enable White Label Mode', 'smo-social'); ?></label></th>
+                            <th><label for="white_label_mode"><?php esc_html_e('Enable White Label Mode', 'smo-social'); ?></label></th>
                             <td>
                                 <label>
                                     <input type="checkbox" id="white_label_mode" name="white_label_mode" value="1" <?php \checked($settings['white_label_mode']); ?>>
-                                    <?php _e('Enable complete white-label mode', 'smo-social'); ?>
+                                    <?php esc_html_e('Enable complete white-label mode', 'smo-social'); ?>
                                 </label>
-                                <p class="description"><?php _e('When enabled, all SMO Social references will be hidden', 'smo-social'); ?></p>
+                                <p class="description"><?php esc_html_e('When enabled, all SMO Social references will be hidden', 'smo-social'); ?></p>
                             </td>
                         </tr>
                     </table>
                 </div>
 
                 <p class="submit">
-                    <input type="submit" name="submit" id="submit" class="button-primary" value="<?php _e('Save Changes', 'smo-social'); ?>">
-                    <button type="button" id="preview_branding" class="button"><?php _e('Preview Changes', 'smo-social'); ?></button>
+                    <input type="submit" name="submit" id="submit" class="button-primary" value="<?php esc_attr_e('Save Changes', 'smo-social'); ?>">
+                    <button type="button" id="preview_branding" class="button"><?php esc_html_e('Preview Changes', 'smo-social'); ?></button>
                 </p>
             </form>
         </div>

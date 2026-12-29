@@ -38,16 +38,16 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     <div class="smo-header-content">
         <h1 class="smo-page-title">
             <span class="smo-icon">🔗</span>
-            <?php _e('Integrations', 'smo-social'); ?>
+            <?php esc_html_e('Integrations', 'smo-social'); ?>
         </h1>
         <p class="smo-page-subtitle">
-            <?php _e('Connect SMO Social with your favorite tools and services', 'smo-social'); ?>
+            <?php esc_html_e('Connect SMO Social with your favorite tools and services', 'smo-social'); ?>
         </p>
     </div>
     <div class="smo-header-actions">
         <button type="button" class="smo-btn smo-btn-secondary" id="smo-refresh-integrations">
             <span class="dashicons dashicons-update"></span>
-            <?php _e('Refresh', 'smo-social'); ?>
+            <?php esc_html_e('Refresh', 'smo-social'); ?>
         </button>
     </div>
 </div>
@@ -61,7 +61,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             </div>
             <div class="smo-stat-content">
                 <h3 class="smo-stat-number">12</h3>
-                <p class="smo-stat-label"><?php _e('Total Integrations', 'smo-social'); ?></p>
+                <p class="smo-stat-label"><?php esc_html_e('Total Integrations', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">🔗 Available</span>
             </div>
         </div>
@@ -72,7 +72,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             </div>
             <div class="smo-stat-content">
                 <h3 class="smo-stat-number">8</h3>
-                <p class="smo-stat-label"><?php _e('Connected', 'smo-social'); ?></p>
+                <p class="smo-stat-label"><?php esc_html_e('Connected', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">✅ Active</span>
             </div>
         </div>
@@ -83,7 +83,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             </div>
             <div class="smo-stat-content">
                 <h3 class="smo-stat-number">4</h3>
-                <p class="smo-stat-label"><?php _e('Disconnected', 'smo-social'); ?></p>
+                <p class="smo-stat-label"><?php esc_html_e('Disconnected', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">⚠️ Needs Setup</span>
             </div>
         </div>
@@ -94,7 +94,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             </div>
             <div class="smo-stat-content">
                 <h3 class="smo-stat-number">2</h3>
-                <p class="smo-stat-label"><?php _e('Recently Added', 'smo-social'); ?></p>
+                <p class="smo-stat-label"><?php esc_html_e('Recently Added', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">🆕 This Week</span>
             </div>
         </div>
@@ -105,19 +105,19 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 <div class="smo-quick-actions">
     <button type="button" class="smo-quick-action-btn" id="smo-quick-connect">
         <span class="dashicons dashicons-admin-plugins"></span>
-        <span><?php _e('Connect New', 'smo-social'); ?></span>
+        <span><?php esc_html_e('Connect New', 'smo-social'); ?></span>
     </button>
     <button type="button" class="smo-quick-action-btn" id="smo-quick-test">
         <span class="dashicons dashicons-admin-tools"></span>
-        <span><?php _e('Test Connections', 'smo-social'); ?></span>
+        <span><?php esc_html_e('Test Connections', 'smo-social'); ?></span>
     </button>
     <button type="button" class="smo-quick-action-btn" id="smo-quick-settings">
         <span class="dashicons dashicons-admin-settings"></span>
-        <span><?php _e('Settings', 'smo-social'); ?></span>
+        <span><?php esc_html_e('Settings', 'smo-social'); ?></span>
     </button>
     <button type="button" class="smo-quick-action-btn" id="smo-quick-logs">
         <span class="dashicons dashicons-list-view"></span>
-        <span><?php _e('View Logs', 'smo-social'); ?></span>
+        <span><?php esc_html_e('View Logs', 'smo-social'); ?></span>
     </button>
 </div>
 
@@ -126,12 +126,12 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     <div class="smo-card-header">
         <h2 class="smo-card-title">
             <span class="smo-icon">🔗</span>
-            <?php _e('Available Integrations', 'smo-social'); ?>
+            <?php esc_html_e('Available Integrations', 'smo-social'); ?>
         </h2>
         <div class="smo-card-actions">
             <button type="button" class="smo-btn smo-btn-sm smo-btn-secondary" id="smo-filter-integrations">
                 <span class="dashicons dashicons-filter"></span>
-                <?php _e('Filter', 'smo-social'); ?>
+                <?php esc_html_e('Filter', 'smo-social'); ?>
             </button>
         </div>
     </div>

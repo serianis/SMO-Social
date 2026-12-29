@@ -57,23 +57,23 @@ foreach ($platforms as $platform_slug => $platform) {
     
     <!-- Overall Health Summary -->
     <div class="smo-health-summary">
-        <h3><?php _e('Overall Platform Health', 'smo-social'); ?></h3>
+        <h3><?php esc_html_e('Overall Platform Health', 'smo-social'); ?></h3>
         <div class="smo-health-stats">
             <div class="smo-stat-card healthy">
                 <span class="smo-stat-number"><?php echo $overall_health['healthy']; ?></span>
-                <span class="smo-stat-label"><?php _e('Healthy', 'smo-social'); ?></span>
+                <span class="smo-stat-label"><?php esc_html_e('Healthy', 'smo-social'); ?></span>
             </div>
             <div class="smo-stat-card warning">
                 <span class="smo-stat-number"><?php echo $overall_health['warning']; ?></span>
-                <span class="smo-stat-label"><?php _e('Warning', 'smo-social'); ?></span>
+                <span class="smo-stat-label"><?php esc_html_e('Warning', 'smo-social'); ?></span>
             </div>
             <div class="smo-stat-card critical">
                 <span class="smo-stat-number"><?php echo $overall_health['critical']; ?></span>
-                <span class="smo-stat-label"><?php _e('Critical', 'smo-social'); ?></span>
+                <span class="smo-stat-label"><?php esc_html_e('Critical', 'smo-social'); ?></span>
             </div>
             <div class="smo-stat-card total">
                 <span class="smo-stat-number"><?php echo $overall_health['total']; ?></span>
-                <span class="smo-stat-label"><?php _e('Total Platforms', 'smo-social'); ?></span>
+                <span class="smo-stat-label"><?php esc_html_e('Total Platforms', 'smo-social'); ?></span>
             </div>
         </div>
     </div>
@@ -106,7 +106,7 @@ foreach ($platforms as $platform_slug => $platform) {
                                         <span class="smo-status-indicator status-unknown">
                                             <span class="dashicons dashicons-clock"></span>
                                         </span>
-                                        <span class="smo-status-text"><?php _e('Checking...', 'smo-social'); ?></span>
+                                        <span class="smo-status-text"><?php esc_html_e('Checking...', 'smo-social'); ?></span>
                                     <?php endif; ?>
                     </div>
                 </div>
@@ -122,17 +122,17 @@ foreach ($platforms as $platform_slug => $platform) {
                     ?>
                     <div class="smo-platform-metrics">
                          <div class="smo-metric">
-                             <span class="smo-metric-label"><?php _e('Response Time', 'smo-social'); ?></span>
+                             <span class="smo-metric-label"><?php esc_html_e('Response Time', 'smo-social'); ?></span>
                              <span class="smo-metric-value"><?php echo $response_time; ?>ms</span>
                          </div>
                          <div class="smo-metric">
-                             <span class="smo-metric-label"><?php _e('Last Check', 'smo-social'); ?></span>
+                             <span class="smo-metric-label"><?php esc_html_e('Last Check', 'smo-social'); ?></span>
                              <span class="smo-metric-value">
                                  <?php echo !empty($last_check) ? human_time_diff(strtotime($last_check)) . ' ago' : __('N/A', 'smo-social'); ?>
                              </span>
                          </div>
                          <div class="smo-metric">
-                             <span class="smo-metric-label"><?php _e('Issues', 'smo-social'); ?></span>
+                             <span class="smo-metric-label"><?php esc_html_e('Issues', 'smo-social'); ?></span>
                              <span class="smo-metric-value"><?php echo $total_issues; ?></span>
                          </div>
                      </div>
@@ -141,13 +141,13 @@ foreach ($platforms as $platform_slug => $platform) {
                          <div class="smo-platform-issues">
                              <?php if ($critical_issues > 0): ?>
                                  <div class="smo-issue critical">
-                                     <strong><?php _e('Critical Issues:', 'smo-social'); ?></strong>
+                                     <strong><?php esc_html_e('Critical Issues:', 'smo-social'); ?></strong>
                                      <span><?php echo $critical_issues; ?></span>
                                  </div>
                              <?php endif; ?>
                              <?php if ($warnings > 0): ?>
                                  <div class="smo-issue warning">
-                                     <strong><?php _e('Warnings:', 'smo-social'); ?></strong>
+                                     <strong><?php esc_html_e('Warnings:', 'smo-social'); ?></strong>
                                      <span><?php echo $warnings; ?></span>
                                  </div>
                              <?php endif; ?>
@@ -157,10 +157,10 @@ foreach ($platforms as $platform_slug => $platform) {
                 
                 <div class="smo-platform-actions">
                     <button class="button smo-refresh-health" data-platform="<?php echo esc_attr($platform_slug); ?>">
-                        <?php _e('Refresh', 'smo-social'); ?>
+                        <?php esc_html_e('Refresh', 'smo-social'); ?>
                     </button>
                     <button class="button smo-view-details" data-platform="<?php echo esc_attr($platform_slug); ?>">
-                        <?php _e('Details', 'smo-social'); ?>
+                        <?php esc_html_e('Details', 'smo-social'); ?>
                     </button>
                 </div>
             </div>
@@ -169,7 +169,7 @@ foreach ($platforms as $platform_slug => $platform) {
 
     <!-- Real-time Updates Notice -->
     <div class="smo-realtime-notice">
-        <p><?php _e('Health data automatically refreshes every 5 minutes. Click "Refresh" to update immediately.', 'smo-social'); ?></p>
+        <p><?php esc_html_e('Health data automatically refreshes every 5 minutes. Click "Refresh" to update immediately.', 'smo-social'); ?></p>
     </div>
 
 </div>
@@ -178,7 +178,7 @@ foreach ($platforms as $platform_slug => $platform) {
 <div id="smo-health-details-modal" class="smo-modal" style="display: none;">
     <div class="smo-modal-content">
         <div class="smo-modal-header">
-            <h3><?php _e('Platform Health Details', 'smo-social'); ?></h3>
+            <h3><?php esc_html_e('Platform Health Details', 'smo-social'); ?></h3>
             <span class="smo-modal-close">&times;</span>
         </div>
         <div class="smo-modal-body">

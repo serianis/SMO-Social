@@ -96,31 +96,31 @@ $initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total
         <div class="smo-platform-categories">
             <button class="smo-btn smo-btn-filter active" data-category="all">
                 <span class="dashicons dashicons-grid-view"></span>
-                <?php _e('All Platforms', 'smo-social'); ?>
+                <?php esc_html_e('All Platforms', 'smo-social'); ?>
             </button>
             <button class="smo-btn smo-btn-filter" data-category="major">
                 <span class="dashicons dashicons-star-filled"></span>
-                <?php _e('Major Networks', 'smo-social'); ?>
+                <?php esc_html_e('Major Networks', 'smo-social'); ?>
             </button>
             <button class="smo-btn smo-btn-filter" data-category="video">
                 <span class="dashicons dashicons-video-alt3"></span>
-                <?php _e('Video Platforms', 'smo-social'); ?>
+                <?php esc_html_e('Video Platforms', 'smo-social'); ?>
             </button>
             <button class="smo-btn smo-btn-filter" data-category="messaging">
                 <span class="dashicons dashicons-email"></span>
-                <?php _e('Messaging', 'smo-social'); ?>
+                <?php esc_html_e('Messaging', 'smo-social'); ?>
             </button>
             <button class="smo-btn smo-btn-filter" data-category="emerging">
                 <span class="dashicons dashicons-trending-up"></span>
-                <?php _e('Emerging', 'smo-social'); ?>
+                <?php esc_html_e('Emerging', 'smo-social'); ?>
             </button>
             <button class="smo-btn smo-btn-filter" data-category="community">
                 <span class="dashicons dashicons-groups"></span>
-                <?php _e('Community', 'smo-social'); ?>
+                <?php esc_html_e('Community', 'smo-social'); ?>
             </button>
             <button class="smo-btn smo-btn-filter" data-category="regional">
                 <span class="dashicons dashicons-location-alt"></span>
-                <?php _e('Regional', 'smo-social'); ?>
+                <?php esc_html_e('Regional', 'smo-social'); ?>
             </button>
         </div>
 
@@ -129,7 +129,7 @@ $initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
                         <span class="smo-icon">⚙️</span>
-                        <?php _e('Available Platforms', 'smo-social'); ?>
+                        <?php esc_html_e('Available Platforms', 'smo-social'); ?>
                     </h2>
                 </div>
                 <div class="smo-card-body">
@@ -211,7 +211,7 @@ $initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total
                                 <p><?php echo esc_html($platform['description']); ?></p>
 
                                 <div class="smo-platform-features">
-                                    <strong><?php _e('Features:', 'smo-social'); ?></strong>
+                                    <strong><?php esc_html_e('Features:', 'smo-social'); ?></strong>
                                     <div class="smo-features-list">
                                         <?php foreach ($platform['features'] as $feature): ?>
                                             <span class="smo-feature-badge"><?php echo esc_html($feature); ?></span>
@@ -222,17 +222,17 @@ $initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total
                                 <div class="smo-platform-actions">
                                     <?php if ($platform['connected']): ?>
                                         <button class="smo-btn smo-btn-secondary smo-test-platform" data-platform="<?php echo esc_attr($slug); ?>">
-                                            <?php _e('Test Connection', 'smo-social'); ?>
+                                            <?php esc_html_e('Test Connection', 'smo-social'); ?>
                                         </button>
                                         <button class="smo-btn smo-btn-secondary smo-configure-platform" data-platform="<?php echo esc_attr($slug); ?>">
-                                            <?php _e('Configure', 'smo-social'); ?>
+                                            <?php esc_html_e('Configure', 'smo-social'); ?>
                                         </button>
                                         <button class="smo-btn smo-btn-secondary smo-disconnect-platform" data-platform="<?php echo esc_attr($slug); ?>">
-                                            <?php _e('Disconnect', 'smo-social'); ?>
+                                            <?php esc_html_e('Disconnect', 'smo-social'); ?>
                                         </button>
                                     <?php else: ?>
                                         <button class="smo-btn smo-btn-primary smo-connect-platform" data-platform="<?php echo esc_attr($slug); ?>">
-                                            <?php _e('Connect', 'smo-social'); ?>
+                                            <?php esc_html_e('Connect', 'smo-social'); ?>
                                         </button>
                                     <?php endif; ?>
                                 </div>
@@ -248,7 +248,7 @@ $initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total
     <div id="smo-platform-modal" class="smo-modal" style="display: none;">
         <div class="smo-modal-content">
             <span class="smo-close">&times;</span>
-            <h2 id="smo-modal-title"><?php _e('Platform Settings', 'smo-social'); ?></h2>
+            <h2 id="smo-modal-title"><?php esc_html_e('Platform Settings', 'smo-social'); ?></h2>
             <div id="smo-modal-content">
                 <!-- Platform-specific settings will be loaded here -->
             </div>

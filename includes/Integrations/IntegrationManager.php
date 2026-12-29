@@ -191,7 +191,7 @@ class IntegrationManager {
         $integration_id = $map[$action] ?? '';
         
         if (empty($integration_id)) {
-            wp_die(__('Invalid integration', 'smo-social'));
+            wp_die(esc_html__('Invalid integration', 'smo-social'));
         }
         
         $code = $_GET['code'] ?? '';
@@ -205,13 +205,13 @@ class IntegrationManager {
         }
         
         if (empty($code)) {
-            wp_die(__('Authorization code missing', 'smo-social'));
+            wp_die(esc_html__('Authorization code missing', 'smo-social'));
         }
         
         $integration = $this->get_integration($integration_id);
         
         if (!$integration) {
-            wp_die(__('Integration not found', 'smo-social'));
+            wp_die(esc_html__('Integration not found', 'smo-social'));
         }
         
         try {

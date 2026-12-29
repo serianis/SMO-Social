@@ -447,7 +447,7 @@ class AiProviderAjax extends BaseAjaxHandler {
             <?php endforeach; ?>
 
             <div class="smo-config-actions">
-                 <button type="submit" class="button button-primary"><?php _e('Save Configuration', 'smo-social'); ?></button>
+                 <button type="submit" class="button button-primary"><?php esc_html_e('Save Configuration', 'smo-social'); ?></button>
             </div>
 
             <script>

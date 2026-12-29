@@ -17,15 +17,15 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
 <div class="smo-import-header">
     <div class="smo-header-content">
-        <h1>🔧 <?php _e('Tools', 'smo-social'); ?></h1>
-        <p><?php _e('Manage system tools and maintenance', 'smo-social'); ?></p>
+        <h1>🔧 <?php esc_html_e('Tools', 'smo-social'); ?></h1>
+        <p><?php esc_html_e('Manage system tools and maintenance', 'smo-social'); ?></p>
     </div>
     <div class="smo-header-actions">
         <button type="button" class="smo-btn smo-btn-secondary" id="smo-quick-clear-cache">
-            <?php _e('Quick Clear Cache', 'smo-social'); ?>
+            <?php esc_html_e('Quick Clear Cache', 'smo-social'); ?>
         </button>
         <button type="button" class="smo-btn smo-btn-primary" id="smo-quick-export">
-            <?php _e('Export Data', 'smo-social'); ?>
+            <?php esc_html_e('Export Data', 'smo-social'); ?>
         </button>
     </div>
 </div>
@@ -35,25 +35,25 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         <div class="smo-stat-card smo-stat-gradient-1">
             <div class="smo-stat-icon">📊</div>
             <div class="smo-stat-number" id="cache-size">0</div>
-            <div class="smo-stat-label"><?php _e('Cache Size', 'smo-social'); ?></div>
+            <div class="smo-stat-label"><?php esc_html_e('Cache Size', 'smo-social'); ?></div>
             <div class="smo-stat-trend">MB</div>
         </div>
         <div class="smo-stat-card smo-stat-gradient-2">
             <div class="smo-stat-icon">🗄️</div>
             <div class="smo-stat-number" id="db-tables">4</div>
-            <div class="smo-stat-label"><?php _e('DB Tables', 'smo-social'); ?></div>
+            <div class="smo-stat-label"><?php esc_html_e('DB Tables', 'smo-social'); ?></div>
             <div class="smo-stat-trend">Active</div>
         </div>
         <div class="smo-stat-card smo-stat-gradient-3">
             <div class="smo-stat-icon">📝</div>
             <div class="smo-stat-number" id="activity-logs">0</div>
-            <div class="smo-stat-label"><?php _e('Activity Logs', 'smo-social'); ?></div>
+            <div class="smo-stat-label"><?php esc_html_e('Activity Logs', 'smo-social'); ?></div>
             <div class="smo-stat-trend">Today</div>
         </div>
         <div class="smo-stat-card smo-stat-gradient-4">
             <div class="smo-stat-icon">⚙️</div>
             <div class="smo-stat-number" id="system-health">95</div>
-            <div class="smo-stat-label"><?php _e('System Health', 'smo-social'); ?></div>
+            <div class="smo-stat-label"><?php esc_html_e('System Health', 'smo-social'); ?></div>
             <div class="smo-stat-trend">%</div>
         </div>
     </div>
@@ -61,10 +61,10 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
 <div class="smo-quick-actions">
     <button type="button" class="smo-btn smo-btn-secondary" id="smo-refresh-system">
-        <?php _e('Refresh System Info', 'smo-social'); ?>
+        <?php esc_html_e('Refresh System Info', 'smo-social'); ?>
     </button>
     <button type="button" class="smo-btn smo-btn-secondary" id="smo-clear-logs">
-        <?php _e('Clear Old Logs', 'smo-social'); ?>
+        <?php esc_html_e('Clear Old Logs', 'smo-social'); ?>
     </button>
 </div>
 
@@ -73,20 +73,20 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         <!-- Cache Management -->
         <div class="smo-card-section">
             <div class="smo-card-header">
-                <h2><?php _e('Cache Management', 'smo-social'); ?></h2>
+                <h2><?php esc_html_e('Cache Management', 'smo-social'); ?></h2>
             </div>
             <div class="smo-card-body">
-                <p><?php _e('Clear various caches to resolve performance or functionality issues.', 'smo-social'); ?></p>
+                <p><?php esc_html_e('Clear various caches to resolve performance or functionality issues.', 'smo-social'); ?></p>
 
                 <div class="smo-cache-actions" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 15px;">
                     <button type="button" id="smo-clear-object-cache" class="smo-btn smo-btn-secondary">
-                        <?php _e('Clear Object Cache', 'smo-social'); ?>
+                        <?php esc_html_e('Clear Object Cache', 'smo-social'); ?>
                     </button>
                     <button type="button" id="smo-clear-transients" class="smo-btn smo-btn-secondary">
-                        <?php _e('Clear Transients', 'smo-social'); ?>
+                        <?php esc_html_e('Clear Transients', 'smo-social'); ?>
                     </button>
                     <button type="button" id="smo-clear-all-cache" class="smo-btn smo-btn-primary">
-                        <?php _e('Clear All Cache', 'smo-social'); ?>
+                        <?php esc_html_e('Clear All Cache', 'smo-social'); ?>
                     </button>
                 </div>
 
@@ -104,40 +104,40 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         <!-- Debug Information -->
         <div class="smo-card-section">
             <div class="smo-card-header">
-                <h2><?php _e('Debug Information', 'smo-social'); ?></h2>
+                <h2><?php esc_html_e('Debug Information', 'smo-social'); ?></h2>
             </div>
             <div class="smo-card-body">
-                <p><?php _e('System information and debugging tools to help troubleshoot issues.', 'smo-social'); ?></p>
+                <p><?php esc_html_e('System information and debugging tools to help troubleshoot issues.', 'smo-social'); ?></p>
 
                 <div class="smo-debug-info">
-                    <h3 style="margin-top: 20px;"><?php _e('System Status', 'smo-social'); ?></h3>
+                    <h3 style="margin-top: 20px;"><?php esc_html_e('System Status', 'smo-social'); ?></h3>
                     <table class="widefat striped">
                         <thead>
                             <tr>
-                                <th><?php _e('Component', 'smo-social'); ?></th>
-                                <th><?php _e('Status', 'smo-social'); ?></th>
-                                <th><?php _e('Details', 'smo-social'); ?></th>
+                                <th><?php esc_html_e('Component', 'smo-social'); ?></th>
+                                <th><?php esc_html_e('Status', 'smo-social'); ?></th>
+                                <th><?php esc_html_e('Details', 'smo-social'); ?></th>
                             </tr>
                         </thead>
                         <tbody id="smo-system-status">
                             <tr>
-                                <td colspan="3"><?php _e('Loading system status...', 'smo-social'); ?></td>
+                                <td colspan="3"><?php esc_html_e('Loading system status...', 'smo-social'); ?></td>
                             </tr>
                         </tbody>
                     </table>
 
-                    <h3 style="margin-top: 20px;"><?php _e('Database Tables', 'smo-social'); ?></h3>
+                    <h3 style="margin-top: 20px;"><?php esc_html_e('Database Tables', 'smo-social'); ?></h3>
                     <table class="widefat striped">
                         <thead>
                             <tr>
-                                <th><?php _e('Table', 'smo-social'); ?></th>
-                                <th><?php _e('Exists', 'smo-social'); ?></th>
-                                <th><?php _e('Records', 'smo-social'); ?></th>
+                                <th><?php esc_html_e('Table', 'smo-social'); ?></th>
+                                <th><?php esc_html_e('Exists', 'smo-social'); ?></th>
+                                <th><?php esc_html_e('Records', 'smo-social'); ?></th>
                             </tr>
                         </thead>
                         <tbody id="smo-db-tables">
                             <tr>
-                                <td colspan="3"><?php _e('Loading database information...', 'smo-social'); ?></td>
+                                <td colspan="3"><?php esc_html_e('Loading database information...', 'smo-social'); ?></td>
                             </tr>
                         </tbody>
                     </table>
@@ -148,36 +148,36 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         <!-- Activity Logs -->
         <div class="smo-card-section" style="grid-column: span 2;">
             <div class="smo-card-header">
-                <h2><?php _e('Activity Logs', 'smo-social'); ?></h2>
+                <h2><?php esc_html_e('Activity Logs', 'smo-social'); ?></h2>
             </div>
             <div class="smo-card-body">
-                <p><?php _e('View recent plugin activity and error logs.', 'smo-social'); ?></p>
+                <p><?php esc_html_e('View recent plugin activity and error logs.', 'smo-social'); ?></p>
 
                 <div class="smo-log-filters" style="margin-bottom: 15px; display: flex; gap: 10px;">
                     <select id="smo-log-filter" class="smo-form-group">
-                        <option value=""><?php _e('All Activities', 'smo-social'); ?></option>
-                        <option value="post_scheduled"><?php _e('Post Scheduled', 'smo-social'); ?></option>
-                        <option value="post_published"><?php _e('Post Published', 'smo-social'); ?></option>
-                        <option value="platform_connected"><?php _e('Platform Connected', 'smo-social'); ?></option>
-                        <option value="error"><?php _e('Errors Only', 'smo-social'); ?></option>
+                        <option value=""><?php esc_html_e('All Activities', 'smo-social'); ?></option>
+                        <option value="post_scheduled"><?php esc_html_e('Post Scheduled', 'smo-social'); ?></option>
+                        <option value="post_published"><?php esc_html_e('Post Published', 'smo-social'); ?></option>
+                        <option value="platform_connected"><?php esc_html_e('Platform Connected', 'smo-social'); ?></option>
+                        <option value="error"><?php esc_html_e('Errors Only', 'smo-social'); ?></option>
                     </select>
                     <button type="button" id="smo-refresh-logs"
-                        class="smo-btn smo-btn-secondary"><?php _e('Refresh', 'smo-social'); ?></button>
+                        class="smo-btn smo-btn-secondary"><?php esc_html_e('Refresh', 'smo-social'); ?></button>
                 </div>
 
                 <div class="smo-activity-log">
                     <table class="widefat striped">
                         <thead>
                             <tr>
-                                <th><?php _e('Time', 'smo-social'); ?></th>
-                                <th><?php _e('Action', 'smo-social'); ?></th>
-                                <th><?php _e('User', 'smo-social'); ?></th>
-                                <th><?php _e('Details', 'smo-social'); ?></th>
+                                <th><?php esc_html_e('Time', 'smo-social'); ?></th>
+                                <th><?php esc_html_e('Action', 'smo-social'); ?></th>
+                                <th><?php esc_html_e('User', 'smo-social'); ?></th>
+                                <th><?php esc_html_e('Details', 'smo-social'); ?></th>
                             </tr>
                         </thead>
                         <tbody id="smo-activity-log-body">
                             <tr>
-                                <td colspan="4"><?php _e('Loading activity logs...', 'smo-social'); ?></td>
+                                <td colspan="4"><?php esc_html_e('Loading activity logs...', 'smo-social'); ?></td>
                             </tr>
                         </tbody>
                     </table>
@@ -188,36 +188,36 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         <!-- Export/Import -->
         <div class="smo-card-section" style="grid-column: span 2;">
             <div class="smo-card-header">
-                <h2><?php _e('Data Management', 'smo-social'); ?></h2>
+                <h2><?php esc_html_e('Data Management', 'smo-social'); ?></h2>
             </div>
             <div class="smo-card-body">
-                <p><?php _e('Export or import your SMO Social data for backup or migration purposes.', 'smo-social'); ?></p>
+                <p><?php esc_html_e('Export or import your SMO Social data for backup or migration purposes.', 'smo-social'); ?></p>
 
                 <div class="smo-data-actions" style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
                     <div class="smo-export-section">
-                        <h3><?php _e('Export Data', 'smo-social'); ?></h3>
+                        <h3><?php esc_html_e('Export Data', 'smo-social'); ?></h3>
                         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                             <button type="button" id="smo-export-posts" class="smo-btn smo-btn-secondary">
-                                <?php _e('Export Posts', 'smo-social'); ?>
+                                <?php esc_html_e('Export Posts', 'smo-social'); ?>
                             </button>
                             <button type="button" id="smo-export-analytics" class="smo-btn smo-btn-secondary">
-                                <?php _e('Export Analytics', 'smo-social'); ?>
+                                <?php esc_html_e('Export Analytics', 'smo-social'); ?>
                             </button>
                             <button type="button" id="smo-export-all" class="smo-btn smo-btn-primary">
-                                <?php _e('Export All Data', 'smo-social'); ?>
+                                <?php esc_html_e('Export All Data', 'smo-social'); ?>
                             </button>
                         </div>
                     </div>
 
                     <div class="smo-import-section">
-                        <h3><?php _e('Import Data', 'smo-social'); ?></h3>
+                        <h3><?php esc_html_e('Import Data', 'smo-social'); ?></h3>
                         <div class="smo-form-group">
                             <input type="file" id="smo-import-data" accept=".json">
                             <button type="button" id="smo-import-data-btn" class="smo-btn smo-btn-secondary">
-                                <?php _e('Import Data', 'smo-social'); ?>
+                                <?php esc_html_e('Import Data', 'smo-social'); ?>
                             </button>
                         </div>
-                        <p class="description"><?php _e('Import previously exported SMO Social data', 'smo-social'); ?></p>
+                        <p class="description"><?php esc_html_e('Import previously exported SMO Social data', 'smo-social'); ?></p>
                     </div>
                 </div>
             </div>

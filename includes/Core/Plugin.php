@@ -192,7 +192,7 @@ class Plugin {
         }
 
         if (!is_user_logged_in()) {
-            wp_die(__('Unauthorized'));
+            wp_die(esc_html__('Unauthorized', 'smo-social'));
         }
 
         // Enhanced logging for debugging
@@ -349,7 +349,7 @@ class Plugin {
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!is_user_logged_in()) {
-            wp_die(__('Unauthorized'));
+            wp_die(esc_html__('Unauthorized', 'smo-social'));
         }
 
         $token = $this->get_websocket_token_for_current_user();

@@ -566,12 +566,12 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         // Validate required POST parameters
         if (!isset($_POST['user_id']) || !isset($_POST['role'])) {
-            wp_send_json_error(__('Missing required parameters'));
+            wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
         $user_id = intval($_POST['user_id']);
@@ -579,7 +579,7 @@ class UserManagementSystem {
         
         try {
             $this->assign_user_role($user_id, $role);
-            wp_send_json_success(__('User role updated successfully'));
+            wp_send_json_success(__('User role updated successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -589,12 +589,12 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         // Validate required POST parameters
         if (!isset($_POST['user_id']) || !isset($_POST['platform'])) {
-            wp_send_json_error(__('Missing required parameters'));
+            wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
         $user_id = intval($_POST['user_id']);
@@ -604,7 +604,7 @@ class UserManagementSystem {
         
         try {
             $this->grant_platform_permission($user_id, $platform, $permissions, $expires_at);
-            wp_send_json_success(__('Platform permission granted successfully'));
+            wp_send_json_success(__('Platform permission granted successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -614,12 +614,12 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         // Validate required POST parameters
         if (!isset($_POST['user_id']) || !isset($_POST['platform'])) {
-            wp_send_json_error(__('Missing required parameters'));
+            wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
         $user_id = intval($_POST['user_id']);
@@ -627,7 +627,7 @@ class UserManagementSystem {
         
         try {
             $this->revoke_platform_permission($user_id, $platform);
-            wp_send_json_success(__('Platform permission revoked successfully'));
+            wp_send_json_success(__('Platform permission revoked successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -637,7 +637,7 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $filters = array(
@@ -654,7 +654,7 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $user_id = intval($_POST['user_id'] ?? get_current_user_id());
@@ -666,12 +666,12 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         // Validate required POST parameters
         if (!isset($_POST['email']) || !isset($_POST['role'])) {
-            wp_send_json_error(__('Missing required parameters'));
+            wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
         $email = sanitize_email($_POST['email']);
@@ -681,7 +681,7 @@ class UserManagementSystem {
         
         try {
             $this->invite_team_member($email, $role, $platforms, $message);
-            wp_send_json_success(__('Team member invitation sent successfully'));
+            wp_send_json_success(__('Team member invitation sent successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -691,19 +691,19 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         // Validate required POST parameters
         if (!isset($_POST['user_id'])) {
-            wp_send_json_error(__('Missing required parameters'));
+            wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
         $user_id = intval($_POST['user_id']);
         
         try {
             $this->remove_team_member($user_id);
-            wp_send_json_success(__('Team member removed successfully'));
+            wp_send_json_success(__('Team member removed successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
@@ -713,12 +713,12 @@ class UserManagementSystem {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         // Validate required POST parameters
         if (!isset($_POST['action']) || !isset($_POST['platform'])) {
-            wp_send_json_error(__('Missing required parameters'));
+            wp_send_json_error(__('Missing required parameters', 'smo-social'));
         }
         
         $user_ids = array_map('intval', $_POST['user_ids'] ?? array());

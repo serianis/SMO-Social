@@ -254,7 +254,7 @@ class PlatformAjax extends BaseAjaxHandler {
             <h4><?php printf(__('Health History for %s', 'smo-social'), esc_html($platform_slug)); ?></h4>
             
             <?php if (empty($health_logs)): ?>
-                <p><?php _e('No health check history available.', 'smo-social'); ?></p>
+                <p><?php esc_html_e('No health check history available.', 'smo-social'); ?></p>
             <?php else: ?>
                 <div class="smo-health-timeline">
                     <?php foreach ($health_logs as $log): ?>
@@ -266,7 +266,7 @@ class PlatformAjax extends BaseAjaxHandler {
                             </div>
                             <?php if (!empty($log->critical_issues)): ?>
                                 <div class="smo-issues">
-                                    <strong><?php _e('Critical Issues:', 'smo-social'); ?></strong>
+                                    <strong><?php esc_html_e('Critical Issues:', 'smo-social'); ?></strong>
                                     <ul>
                                         <?php 
                                         $issues = json_decode($log->critical_issues, true);
@@ -280,7 +280,7 @@ class PlatformAjax extends BaseAjaxHandler {
                             <?php endif; ?>
                             <?php if (!empty($log->warnings)): ?>
                                 <div class="smo-warnings">
-                                    <strong><?php _e('Warnings:', 'smo-social'); ?></strong>
+                                    <strong><?php esc_html_e('Warnings:', 'smo-social'); ?></strong>
                                     <ul>
                                         <?php 
                                         $warnings = json_decode($log->warnings, true);

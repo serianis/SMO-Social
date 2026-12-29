@@ -765,13 +765,13 @@ class BrandedReportsGenerator {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $template_id = isset($_POST['template_id']) ? intval($_POST['template_id']) : 0;
         
         if (empty($template_id)) {
-            wp_send_json_error(__('Template ID not provided'));
+            wp_send_json_error(__('Template ID not provided', 'smo-social'));
         }
         
         $report_config = array(
@@ -795,7 +795,7 @@ class BrandedReportsGenerator {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         wp_send_json_success($this->report_templates);
@@ -806,7 +806,7 @@ class BrandedReportsGenerator {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $config = array(

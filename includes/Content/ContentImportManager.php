@@ -862,7 +862,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $name = sanitize_text_field($_POST['name'] ?? '');
@@ -870,7 +870,7 @@ class ContentImportManager {
         $config = $_POST['config'] ?? array();
         
         if (empty($name) || empty($type)) {
-            wp_send_json_error(__('Name and type are required'));
+            wp_send_json_error(__('Name and type are required', 'smo-social'));
         }
         
         try {
@@ -888,7 +888,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $source_id = intval($_POST['source_id'] ?? 0);
@@ -911,7 +911,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $imported_content_id = intval($_POST['imported_content_id'] ?? 0);
@@ -931,7 +931,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $sources = $this->get_content_sources();
@@ -945,7 +945,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $source_id = intval($_POST['source_id'] ?? 0);
@@ -958,9 +958,9 @@ class ContentImportManager {
         );
         
         if ($result) {
-            wp_send_json_success(__('Content source deleted'));
+            wp_send_json_success(__('Content source deleted', 'smo-social'));
         } else {
-            wp_send_json_error(__('Failed to delete content source'));
+            wp_send_json_error(__('Failed to delete content source', 'smo-social'));
         }
     }
     
@@ -971,13 +971,13 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $url = esc_url_raw($_POST['url'] ?? '');
         
         if (empty($url)) {
-            wp_send_json_error(__('Valid URL is required'));
+            wp_send_json_error(__('Valid URL is required', 'smo-social'));
         }
         
         $config = array('url' => $url);
@@ -996,7 +996,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $name = sanitize_text_field($_POST['name'] ?? '');
@@ -1023,7 +1023,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $rules = $this->get_automation_rules();
@@ -1037,7 +1037,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $rule_id = intval($_POST['rule_id'] ?? 0);
@@ -1059,7 +1059,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $rule_id = intval($_POST['rule_id'] ?? 0);
@@ -1080,7 +1080,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $rule_id = intval($_POST['rule_id'] ?? 0);
@@ -1101,7 +1101,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $platform = sanitize_text_field($_POST['platform'] ?? '');
@@ -1116,7 +1116,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $platform = sanitize_text_field($_POST['platform'] ?? '');
@@ -1138,7 +1138,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $name = sanitize_text_field($_POST['name'] ?? '');
@@ -1162,7 +1162,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $templates = $this->get_transformation_templates();
@@ -1176,7 +1176,7 @@ class ContentImportManager {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
         
         $content_id = intval($_POST['content_id'] ?? 0);

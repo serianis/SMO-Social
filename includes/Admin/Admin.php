@@ -35,7 +35,7 @@ if (!\SMO_Social\Utilities\EnvironmentDetector::isWordPress()) {
 
 // Ensure direct file access is blocked
 if (!defined('ABSPATH')) {
-    wp_die(__('Access denied', 'smo-social'));
+    wp_die(esc_html__('Access denied', 'smo-social'));
 }
 
 /**
@@ -909,7 +909,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!isset($_POST['post_id'])) {
-            wp_send_json_error(__('Post ID not provided'));
+            wp_send_json_error(__('Post ID not provided', 'smo-social'));
         }
 
         $post_id = intval($_POST['post_id']);
@@ -926,7 +926,7 @@ class Admin
         $post = $wpdb_obj->get_row($query, ARRAY_A);
 
         if (!$post) {
-            wp_send_json_error(__('Post not found'));
+            wp_send_json_error(__('Post not found', 'smo-social'));
         }
 
         // Get platforms for this post
@@ -952,26 +952,26 @@ class Admin
         ?>
                 <div class="smo-post-details">
                     <div class="smo-post-meta">
-                        <p><strong><?php _e('Status:', 'smo-social'); ?></strong>
+                        <p><strong><?php esc_html_e('Status:', 'smo-social'); ?></strong>
                             <span class="smo-status-<?php echo esc_attr($post['status']); ?>">
                                 <?php echo esc_html(ucfirst($post['status'])); ?>
                             </span>
                         </p>
 
-                        <p><strong><?php _e('Scheduled Time:', 'smo-social'); ?></strong>
+                        <p><strong><?php esc_html_e('Scheduled Time:', 'smo-social'); ?></strong>
                             <?php echo esc_html(date('F j, Y g:i A', strtotime($post['scheduled_time']))); ?></p>
 
-                        <p><strong><?php _e('Platforms:', 'smo-social'); ?></strong>
+                        <p><strong><?php esc_html_e('Platforms:', 'smo-social'); ?></strong>
                             <?php echo esc_html(implode(', ', $platform_names)); ?></p>
 
                         <?php if ($post['status'] === 'failed' && !empty($post['error_message'])): ?>
-                                <p><strong><?php _e('Error:', 'smo-social'); ?></strong>
+                                <p><strong><?php esc_html_e('Error:', 'smo-social'); ?></strong>
                                     <?php echo esc_html($post['error_message']); ?></p>
                         <?php endif; ?>
                     </div>
 
                     <div class="smo-post-content">
-                        <h4><?php _e('Content', 'smo-social'); ?></h4>
+                        <h4><?php esc_html_e('Content', 'smo-social'); ?></h4>
                         <div class="smo-content-preview">
                         </div>
                     </div>
@@ -979,10 +979,10 @@ class Admin
                     <div class="smo-post-actions">
                         <a href="<?php echo admin_url('admin.php?page=smo-social-create&edit=' . $post_id); ?>"
                             class="button button-primary">
-                            <?php _e('Edit Post', 'smo-social'); ?>
+                            <?php esc_html_e('Edit Post', 'smo-social'); ?>
                         </a>
                         <button type="button" class="button smo-delete-post" data-post-id="<?php echo $post_id; ?>">
-                            <?php _e('Delete Post', 'smo-social'); ?>
+                            <?php esc_html_e('Delete Post', 'smo-social'); ?>
                         </button>
                     </div>
                 </div>
@@ -2140,14 +2140,14 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $content = \sanitize_textarea_field($_POST['content'] ?? '');
         $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
 
         if (empty($content) || empty($platforms)) {
-            wp_send_json_error(__('Content and platforms are required'));
+            wp_send_json_error(__('Content and platforms are required', 'smo-social'));
         }
 
         try {
@@ -2159,7 +2159,7 @@ class Admin
             if (isset($results['success']) && !empty($results['success'])) {
                 wp_send_json_success($results['success']);
             } else {
-                wp_send_json_error(__('AI processing failed: ') . ($results['errors'][0] ?? 'Unknown error'));
+                wp_send_json_error(__('AI processing failed: ', 'smo-social') . ($results['errors'][0] ?? 'Unknown error'));
             }
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -2171,14 +2171,14 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $content = \sanitize_textarea_field($_POST['content'] ?? '');
         $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
 
         if (empty($content)) {
-            wp_send_json_error(__('Content is required'));
+            wp_send_json_error(__('Content is required', 'smo-social'));
         }
 
         try {
@@ -2196,13 +2196,13 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $content = \sanitize_textarea_field($_POST['content'] ?? '');
 
         if (empty($content)) {
-            wp_send_json_error(__('Content is required'));
+            wp_send_json_error(__('Content is required', 'smo-social'));
         }
 
         try {
@@ -2220,13 +2220,13 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $media_ids = array_map('intval', $_POST['media_ids'] ?? array());
 
         if (empty($media_ids)) {
-            wp_send_json_error(__('Media IDs are required'));
+            wp_send_json_error(__('Media IDs are required', 'smo-social'));
         }
 
         try {
@@ -2252,14 +2252,14 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $content = \sanitize_textarea_field($_POST['content'] ?? '');
         $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
 
         if (empty($content) || empty($platforms)) {
-            wp_send_json_error(__('Content and platforms are required'));
+            wp_send_json_error(__('Content and platforms are required', 'smo-social'));
         }
 
         try {
@@ -2277,13 +2277,13 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $platforms = array_map('sanitize_text_field', $_POST['platforms'] ?? array());
 
         if (empty($platforms)) {
-            wp_send_json_error(__('Platforms are required'));
+            wp_send_json_error(__('Platforms are required', 'smo-social'));
         }
 
         try {
@@ -2315,7 +2315,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $enabled = isset($_POST['enabled']) ? (bool) $_POST['enabled'] : false;
@@ -2333,7 +2333,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -2351,7 +2351,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $platform = sanitize_text_field($_POST['platform'] ?? '');
@@ -2359,7 +2359,7 @@ class Admin
         $days = array_map('sanitize_text_field', $_POST['days'] ?? array());
 
         if (empty($platform) || empty($time) || empty($days)) {
-            wp_send_json_error(__('Platform, time, and days are required'));
+            wp_send_json_error(__('Platform, time, and days are required', 'smo-social'));
         }
 
         $settings = get_option('smo_advanced_scheduling', array());
@@ -2387,20 +2387,20 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $slot_id = sanitize_text_field($_POST['slot_id'] ?? '');
 
         if (empty($slot_id)) {
-            wp_send_json_error(__('Slot ID is required'));
+            wp_send_json_error(__('Slot ID is required', 'smo-social'));
         }
 
         $settings = get_option('smo_advanced_scheduling', array());
 
         // Validate that default_slots exists and is an array
         if (!isset($settings['default_slots']) || !is_array($settings['default_slots'])) {
-            wp_send_json_error(__('Invalid scheduling settings'));
+            wp_send_json_error(__('Invalid scheduling settings', 'smo-social'));
             return;
         }
 
@@ -2429,7 +2429,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         /** @var \wpdb $wpdb */
@@ -2456,7 +2456,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         /** @var \wpdb $wpdb */
@@ -2549,7 +2549,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $limit = isset($_POST['limit']) ? absint($_POST['limit']) : 5;
@@ -2614,7 +2614,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         /** @var \wpdb $wpdb */
@@ -2646,7 +2646,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         /** @var \wpdb $wpdb */
@@ -2691,17 +2691,17 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['post_id'])) {
-            wp_send_json_error(__('Post ID not provided'));
+            wp_send_json_error(__('Post ID not provided', 'smo-social'));
         }
 
         $post_id = absint($_POST['post_id']);
 
         if ($post_id <= 0) {
-            wp_send_json_error(__('Invalid post ID'));
+            wp_send_json_error(__('Invalid post ID', 'smo-social'));
         }
 
         /** @var \wpdb $wpdb */
@@ -2716,7 +2716,7 @@ class Admin
         ));
 
         if (!$post) {
-            wp_send_json_error(__('Post not found'));
+            wp_send_json_error(__('Post not found', 'smo-social'));
         }
 
         // Update post status to cancelled
@@ -2729,7 +2729,7 @@ class Admin
         );
 
         if ($updated === false) {
-            wp_send_json_error(__('Failed to cancel post'));
+            wp_send_json_error(__('Failed to cancel post', 'smo-social'));
         }
 
         // Log the cancellation
@@ -2738,7 +2738,7 @@ class Admin
             'cancelled_by' => get_current_user_id()
         ));
 
-        wp_send_json_success(__('Post cancelled successfully'));
+        wp_send_json_success(__('Post cancelled successfully', 'smo-social'));
     }
 
     /**
@@ -2749,17 +2749,17 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['post_id'])) {
-            wp_send_json_error(__('Post ID not provided'));
+            wp_send_json_error(__('Post ID not provided', 'smo-social'));
         }
 
         $post_id = absint($_POST['post_id']);
 
         if ($post_id <= 0) {
-            wp_send_json_error(__('Invalid post ID'));
+            wp_send_json_error(__('Invalid post ID', 'smo-social'));
         }
 
         /** @var \wpdb $wpdb */
@@ -2774,7 +2774,7 @@ class Admin
         ));
 
         if (!$post) {
-            wp_send_json_error(__('Post not found or not in failed status'));
+            wp_send_json_error(__('Post not found or not in failed status', 'smo-social'));
         }
 
         // Update post status to scheduled for retry
@@ -2791,7 +2791,7 @@ class Admin
         );
 
         if ($updated === false) {
-            wp_send_json_error(__('Failed to retry post'));
+            wp_send_json_error(__('Failed to retry post', 'smo-social'));
         }
 
         // Log the retry attempt
@@ -2800,7 +2800,7 @@ class Admin
             'retry_by' => get_current_user_id()
         ));
 
-        wp_send_json_success(__('Post retry initiated successfully'));
+        wp_send_json_success(__('Post retry initiated successfully', 'smo-social'));
     }
 
     /**
@@ -2811,7 +2811,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -2825,7 +2825,7 @@ class Admin
 
             wp_send_json_success($data);
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error getting system status: ') . $e->getMessage());
+            wp_send_json_error(__('Error getting system status: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -2837,7 +2837,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -2869,7 +2869,7 @@ class Admin
 
             wp_send_json_success($data);
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error getting database info: ') . $e->getMessage());
+            wp_send_json_error(__('Error getting database info: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -2881,7 +2881,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -2948,7 +2948,7 @@ class Admin
 
             wp_send_json_success($logs);
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error getting activity logs: ') . $e->getMessage());
+            wp_send_json_error(__('Error getting activity logs: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -2960,7 +2960,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -2981,7 +2981,7 @@ class Admin
 
             wp_send_json_success($data);
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error exporting data: ') . $e->getMessage());
+            wp_send_json_error(__('Error exporting data: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -2993,26 +2993,26 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
             $data = json_decode(stripslashes($_POST['data'] ?? ''), true);
 
             if (json_last_error() !== JSON_ERROR_NONE) {
-                wp_send_json_error(__('Invalid JSON data'));
+                wp_send_json_error(__('Invalid JSON data', 'smo-social'));
                 return;
             }
 
             $result = $this->import_data_from_array($data);
 
             if ($result['success']) {
-                wp_send_json_success(__('Data imported successfully'));
+                wp_send_json_success(__('Data imported successfully', 'smo-social'));
             } else {
-                wp_send_json_error(__('Import failed: ') . implode(', ', $result['errors']));
+                wp_send_json_error(__('Import failed: ', 'smo-social') . implode(', ', $result['errors']));
             }
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error importing data: ') . $e->getMessage());
+            wp_send_json_error(__('Error importing data: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -3024,7 +3024,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3036,9 +3036,9 @@ class Admin
             // Log the action
             $this->log_activity('CACHE_CLEARED', 'cache', 'object_cache');
 
-            wp_send_json_success(__('Object cache cleared successfully'));
+            wp_send_json_success(__('Object cache cleared successfully', 'smo-social'));
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error clearing object cache: ') . $e->getMessage());
+            wp_send_json_error(__('Error clearing object cache: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -3050,7 +3050,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3071,9 +3071,9 @@ class Admin
             // Log the action
             $this->log_activity('CACHE_CLEARED', 'cache', 'transients');
 
-            wp_send_json_success(__('Transients cleared successfully'));
+            wp_send_json_success(__('Transients cleared successfully', 'smo-social'));
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error clearing transients: ') . $e->getMessage());
+            wp_send_json_error(__('Error clearing transients: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -3085,7 +3085,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3104,9 +3104,9 @@ class Admin
             // Log the action
             $this->log_activity('CACHE_CLEARED', 'cache', 'file_cache');
 
-            wp_send_json_success(__('File cache cleared successfully'));
+            wp_send_json_success(__('File cache cleared successfully', 'smo-social'));
         } catch (\Exception $e) {
-            wp_send_json_error(__('Error clearing file cache: ') . $e->getMessage());
+            wp_send_json_error(__('Error clearing file cache: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -3213,7 +3213,7 @@ class Admin
         check_ajax_referer('smo_users_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3332,34 +3332,34 @@ class Admin
         check_ajax_referer('smo_users_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['user_id']) || !isset($_POST['role'])) {
-            wp_send_json_error(__('User ID and role are required'));
+            wp_send_json_error(__('User ID and role are required', 'smo-social'));
         }
 
         $user_id = absint($_POST['user_id']);
         $new_role = sanitize_text_field($_POST['role']);
 
         if ($user_id <= 0) {
-            wp_send_json_error(__('Invalid user ID'));
+            wp_send_json_error(__('Invalid user ID', 'smo-social'));
         }
 
         // Validate role
         $valid_roles = array('administrator', 'editor', 'author', 'contributor');
         if (!in_array($new_role, $valid_roles)) {
-            wp_send_json_error(__('Invalid role'));
+            wp_send_json_error(__('Invalid role', 'smo-social'));
         }
 
         $user = get_userdata($user_id);
         if (!$user) {
-            wp_send_json_error(__('User not found'));
+            wp_send_json_error(__('User not found', 'smo-social'));
         }
 
         // Prevent changing own role
         if ($user_id == get_current_user_id()) {
-            wp_send_json_error(__('Cannot change your own role'));
+            wp_send_json_error(__('Cannot change your own role', 'smo-social'));
         }
 
         // Update user role
@@ -3387,11 +3387,11 @@ class Admin
         check_ajax_referer('smo_users_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['email'])) {
-            wp_send_json_error(__('Email is required'));
+            wp_send_json_error(__('Email is required', 'smo-social'));
         }
 
         $email = sanitize_email($_POST['email']);
@@ -3399,14 +3399,14 @@ class Admin
         $message = sanitize_textarea_field($_POST['message'] ?? '');
 
         if (empty($email) || !is_email($email)) {
-            wp_send_json_error(__('Valid email address is required'));
+            wp_send_json_error(__('Valid email address is required', 'smo-social'));
         }
 
         // Check if user already exists
         if (function_exists('get_user_by')) {
             $existing_user = get_user_by('email', $email);
             if ($existing_user) {
-                wp_send_json_error(__('A user with this email already exists'));
+                wp_send_json_error(__('A user with this email already exists', 'smo-social'));
             }
         } else {
             // Fallback for standalone mode - simulate email check
@@ -3446,27 +3446,27 @@ class Admin
         check_ajax_referer('smo_users_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['user_id'])) {
-            wp_send_json_error(__('User ID is required'));
+            wp_send_json_error(__('User ID is required', 'smo-social'));
         }
 
         $user_id = absint($_POST['user_id']);
 
         if ($user_id <= 0) {
-            wp_send_json_error(__('Invalid user ID'));
+            wp_send_json_error(__('Invalid user ID', 'smo-social'));
         }
 
         // Prevent deleting self
         if ($user_id == get_current_user_id()) {
-            wp_send_json_error(__('Cannot delete your own account'));
+            wp_send_json_error(__('Cannot delete your own account', 'smo-social'));
         }
 
         $user = get_userdata($user_id);
         if (!$user) {
-            wp_send_json_error(__('User not found'));
+            wp_send_json_error(__('User not found', 'smo-social'));
         }
 
         // Remove user (for demo purposes, we'll just log it instead of actually deleting)
@@ -3489,7 +3489,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3540,7 +3540,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3596,7 +3596,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3639,7 +3639,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $period = intval($_POST['period'] ?? 30);
@@ -3713,7 +3713,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3790,14 +3790,14 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $post_id = intval($_POST['post_id'] ?? 0);
         $new_date = sanitize_text_field($_POST['new_date'] ?? '');
 
         if (!$post_id || !$new_date) {
-            wp_send_json_error(__('Invalid post ID or date'));
+            wp_send_json_error(__('Invalid post ID or date', 'smo-social'));
         }
 
         try {
@@ -3815,9 +3815,9 @@ class Admin
             );
 
             if ($updated !== false) {
-                wp_send_json_success(__('Post rescheduled successfully'));
+                wp_send_json_success(__('Post rescheduled successfully', 'smo-social'));
             } else {
-                wp_send_json_error(__('Failed to reschedule post'));
+                wp_send_json_error(__('Failed to reschedule post', 'smo-social'));
             }
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -3832,14 +3832,14 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $post_id = intval($_POST['post_id'] ?? 0);
         $action = sanitize_text_field($_POST['action_type'] ?? '');
 
         if (!$post_id || !$action) {
-            wp_send_json_error(__('Invalid post ID or action'));
+            wp_send_json_error(__('Invalid post ID or action', 'smo-social'));
         }
 
         try {
@@ -3855,7 +3855,7 @@ class Admin
             );
 
             if (!isset($status_map[$action])) {
-                wp_send_json_error(__('Invalid action'));
+                wp_send_json_error(__('Invalid action', 'smo-social'));
             }
 
             $updated = $wpdb->update(
@@ -3867,9 +3867,9 @@ class Admin
             );
 
             if ($updated !== false) {
-                wp_send_json_success(__('Action executed successfully'));
+                wp_send_json_success(__('Action executed successfully', 'smo-social'));
             } else {
-                wp_send_json_error(__('Failed to execute action'));
+                wp_send_json_error(__('Failed to execute action', 'smo-social'));
             }
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -3884,7 +3884,7 @@ class Admin
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3904,7 +3904,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $month = intval($_POST['month'] ?? date('n'));
@@ -3943,7 +3943,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -3989,7 +3989,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -4009,7 +4009,7 @@ class Admin
         check_ajax_referer('smo_calendar_nonce', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_die(__('Insufficient permissions'));
+            wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -4314,7 +4314,7 @@ class Admin
      */
     public function display_integrations_page() {
         if (!current_user_can('manage_options')) {
-            wp_die(__('You do not have sufficient permissions to access this page.', 'smo-social'));
+            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'smo-social'));
         }
         
         // Include the Integrations view
@@ -4892,18 +4892,18 @@ class Admin
         check_ajax_referer('smo_wizard_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
         if (!isset($_POST['config'])) {
-            wp_send_json_error(__('Configuration data not provided'));
+            wp_send_json_error(__('Configuration data not provided', 'smo-social'));
         }
 
         try {
             $config_data = json_decode(stripslashes($_POST['config']), true);
             
             if (json_last_error() !== JSON_ERROR_NONE) {
-                wp_send_json_error(__('Invalid configuration data'));
+                wp_send_json_error(__('Invalid configuration data', 'smo-social'));
             }
 
             $saved_count = 0;
@@ -5000,7 +5000,7 @@ class Admin
 
         } catch (\Exception $e) {
             error_log('SMO Social Wizard Save Error: ' . $e->getMessage());
-            wp_send_json_error(__('Failed to save configuration: ') . $e->getMessage());
+            wp_send_json_error(__('Failed to save configuration: ', 'smo-social') . $e->getMessage());
         }
     }
 
@@ -5014,7 +5014,7 @@ class Admin
         check_ajax_referer('smo_wizard_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
         $wizard_completed = get_option('smo_social_wizard_completed', false);
@@ -5044,7 +5044,7 @@ class Admin
         check_ajax_referer('smo_wizard_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
         // Delete all wizard-related options
@@ -5152,7 +5152,7 @@ class Admin
         check_ajax_referer('smo_wizard_analytics_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
         try {
@@ -5167,7 +5167,7 @@ class Admin
 
             // Validate required fields
             if (empty($event_type)) {
-                wp_send_json_error(__('Event type is required'));
+                wp_send_json_error(__('Event type is required', 'smo-social'));
             }
 
             // Validate event types
@@ -5177,7 +5177,7 @@ class Admin
             );
 
             if (!in_array($event_type, $valid_events)) {
-                wp_send_json_error(__('Invalid event type'));
+                wp_send_json_error(__('Invalid event type', 'smo-social'));
             }
 
             // Prepare analytics data
@@ -5218,13 +5218,13 @@ class Admin
             $this->update_wizard_analytics_summary($event_type, $analytics_data);
 
             wp_send_json_success(array(
-                'message' => __('Analytics data tracked successfully'),
+                'message' => __('Analytics data tracked successfully', 'smo-social'),
                 'event_type' => $event_type
             ));
 
         } catch (\Exception $e) {
             error_log('SMO Social Wizard Analytics Error: ' . $e->getMessage());
-            wp_send_json_error(__('Failed to track analytics: ') . $e->getMessage());
+            wp_send_json_error(__('Failed to track analytics: ', 'smo-social') . $e->getMessage());
         }
     }
 

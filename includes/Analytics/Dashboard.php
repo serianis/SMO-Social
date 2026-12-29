@@ -96,7 +96,7 @@ class Dashboard {
      */
     public function analytics_dashboard_page() {
         if (!current_user_can('edit_posts')) {
-            wp_die(__('You do not have sufficient permissions to access this page.'));
+            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'smo-social'));
         }
 
         // Check if analytics tables exist, create if not
@@ -104,24 +104,24 @@ class Dashboard {
 
         ?>
         <div class="wrap smo-analytics-dashboard">
-            <h1><?php _e('SMO Social Analytics Dashboard', 'smo-social'); ?></h1>
+            <h1><?php esc_html_e('SMO Social Analytics Dashboard', 'smo-social'); ?></h1>
             
             <!-- Dashboard Controls -->
             <div class="smo-dashboard-controls">
                 <div class="smo-control-group">
-                    <label for="date-range"><?php _e('Date Range:', 'smo-social'); ?></label>
+                    <label for="date-range"><?php esc_html_e('Date Range:', 'smo-social'); ?></label>
                     <select id="date-range">
-                        <option value="7"><?php _e('Last 7 days', 'smo-social'); ?></option>
-                        <option value="30" selected><?php _e('Last 30 days', 'smo-social'); ?></option>
-                        <option value="90"><?php _e('Last 90 days', 'smo-social'); ?></option>
-                        <option value="365"><?php _e('Last year', 'smo-social'); ?></option>
+                        <option value="7"><?php esc_html_e('Last 7 days', 'smo-social'); ?></option>
+                        <option value="30" selected><?php esc_html_e('Last 30 days', 'smo-social'); ?></option>
+                        <option value="90"><?php esc_html_e('Last 90 days', 'smo-social'); ?></option>
+                        <option value="365"><?php esc_html_e('Last year', 'smo-social'); ?></option>
                     </select>
                 </div>
                 
                 <div class="smo-control-group">
-                    <label for="platform-filter"><?php _e('Platform:', 'smo-social'); ?></label>
+                    <label for="platform-filter"><?php esc_html_e('Platform:', 'smo-social'); ?></label>
                     <select id="platform-filter">
-                        <option value="all" selected><?php _e('All Platforms', 'smo-social'); ?></option>
+                        <option value="all" selected><?php esc_html_e('All Platforms', 'smo-social'); ?></option>
                         <?php foreach ($this->get_active_platforms() as $platform): ?>
                             <option value="<?php echo esc_attr($platform['slug']); ?>">
                                 <?php echo esc_html($platform['name']); ?>
@@ -131,33 +131,33 @@ class Dashboard {
                 </div>
                 
                 <div class="smo-control-group">
-                    <button id="refresh-analytics" class="button"><?php _e('Refresh Data', 'smo-social'); ?></button>
-                    <button id="export-analytics" class="button button-primary"><?php _e('Export Data', 'smo-social'); ?></button>
+                    <button id="refresh-analytics" class="button"><?php esc_html_e('Refresh Data', 'smo-social'); ?></button>
+                    <button id="export-analytics" class="button button-primary"><?php esc_html_e('Export Data', 'smo-social'); ?></button>
                 </div>
             </div>
 
             <!-- Key Metrics Row -->
             <div class="smo-metrics-row">
                 <div class="smo-metric-card">
-                    <h3><?php _e('Total Posts', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Total Posts', 'smo-social'); ?></h3>
                     <div class="smo-metric-value" id="total-posts">-</div>
                     <div class="smo-metric-change" id="total-posts-change">-</div>
                 </div>
                 
                 <div class="smo-metric-card">
-                    <h3><?php _e('Total Reach', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Total Reach', 'smo-social'); ?></h3>
                     <div class="smo-metric-value" id="total-reach">-</div>
                     <div class="smo-metric-change" id="total-reach-change">-</div>
                 </div>
                 
                 <div class="smo-metric-card">
-                    <h3><?php _e('Engagement Rate', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Engagement Rate', 'smo-social'); ?></h3>
                     <div class="smo-metric-value" id="engagement-rate">-</div>
                     <div class="smo-metric-change" id="engagement-rate-change">-</div>
                 </div>
                 
                 <div class="smo-metric-card">
-                    <h3><?php _e('Best Platform', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Best Platform', 'smo-social'); ?></h3>
                     <div class="smo-metric-value" id="best-platform">-</div>
                     <div class="smo-metric-change" id="best-platform-score">-</div>
                 </div>
@@ -166,19 +166,19 @@ class Dashboard {
             <!-- Charts Row -->
             <div class="smo-charts-row">
                 <div class="smo-chart-container">
-                    <h3><?php _e('Posts Over Time', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Posts Over Time', 'smo-social'); ?></h3>
                     <canvas id="posts-timeline-chart" width="400" height="200"></canvas>
                 </div>
                 
                 <div class="smo-chart-container">
-                    <h3><?php _e('Platform Performance', 'smo-social'); ?></h3>
+                    <h3><?php esc_html_e('Platform Performance', 'smo-social'); ?></h3>
                     <canvas id="platform-performance-chart" width="400" height="200"></canvas>
                 </div>
             </div>
 
             <!-- Engagement Analysis -->
             <div class="smo-engagement-section">
-                <h3><?php _e('Engagement Analysis', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Engagement Analysis', 'smo-social'); ?></h3>
                 <div class="smo-chart-container">
                     <canvas id="engagement-chart" width="400" height="200"></canvas>
                 </div>
@@ -186,7 +186,7 @@ class Dashboard {
 
             <!-- Best Times Analysis -->
             <div class="smo-best-times-section">
-                <h3><?php _e('Best Posting Times', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Best Posting Times', 'smo-social'); ?></h3>
                 <div id="best-times-grid" class="smo-best-times-grid">
                     <!-- Generated by JavaScript -->
                 </div>
@@ -194,16 +194,16 @@ class Dashboard {
 
             <!-- Content Performance Table -->
             <div class="smo-performance-table">
-                <h3><?php _e('Top Performing Content', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Top Performing Content', 'smo-social'); ?></h3>
                 <table class="wp-list-table widefat fixed striped">
                     <thead>
                         <tr>
-                            <th><?php _e('Content', 'smo-social'); ?></th>
-                            <th><?php _e('Platform', 'smo-social'); ?></th>
-                            <th><?php _e('Date', 'smo-social'); ?></th>
-                            <th><?php _e('Reach', 'smo-social'); ?></th>
-                            <th><?php _e('Engagement', 'smo-social'); ?></th>
-                            <th><?php _e('Engagement Rate', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Content', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Platform', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Date', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Reach', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Engagement', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Engagement Rate', 'smo-social'); ?></th>
                         </tr>
                     </thead>
                     <tbody id="performance-table-body">
@@ -214,7 +214,7 @@ class Dashboard {
 
             <!-- Real-time Updates -->
             <div class="smo-realtime-section">
-                <h3><?php _e('Real-time Activity', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Real-time Activity', 'smo-social'); ?></h3>
                 <div id="realtime-activity" class="smo-realtime-activity">
                     <?php
                     global $wpdb;
@@ -241,11 +241,11 @@ class Dashboard {
         <div id="export-modal" class="smo-modal" style="display: none;">
             <div class="smo-modal-content">
                 <span class="smo-modal-close">&times;</span>
-                <h3><?php _e('Export Analytics Data', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Export Analytics Data', 'smo-social'); ?></h3>
                 
                 <div class="smo-export-options">
                     <div class="smo-export-group">
-                        <label for="export-format"><?php _e('Format:', 'smo-social'); ?></label>
+                        <label for="export-format"><?php esc_html_e('Format:', 'smo-social'); ?></label>
                         <select id="export-format">
                             <option value="csv">CSV</option>
                             <option value="json">JSON</option>
@@ -254,7 +254,7 @@ class Dashboard {
                     </div>
                     
                     <div class="smo-export-group">
-                        <label for="export-data"><?php _e('Data Type:', 'smo-social'); ?></label>
+                        <label for="export-data"><?php esc_html_e('Data Type:', 'smo-social'); ?></label>
                         <select id="export-data">
                             <option value="summary">Summary</option>
                             <option value="detailed">Detailed</option>
@@ -263,8 +263,8 @@ class Dashboard {
                     </div>
                     
                     <div class="smo-export-group">
-                        <button id="start-export" class="button button-primary"><?php _e('Export', 'smo-social'); ?></button>
-                        <button id="cancel-export" class="button"><?php _e('Cancel', 'smo-social'); ?></button>
+                        <button id="start-export" class="button button-primary"><?php esc_html_e('Export', 'smo-social'); ?></button>
+                        <button id="cancel-export" class="button"><?php esc_html_e('Cancel', 'smo-social'); ?></button>
                     </div>
                 </div>
                 
@@ -272,7 +272,7 @@ class Dashboard {
                     <div class="smo-progress-bar">
                         <div class="smo-progress-fill"></div>
                     </div>
-                    <div class="smo-progress-text"><?php _e('Preparing export...', 'smo-social'); ?></div>
+                    <div class="smo-progress-text"><?php esc_html_e('Preparing export...', 'smo-social'); ?></div>
                 </div>
             </div>
         </div>

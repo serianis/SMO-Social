@@ -536,7 +536,7 @@ class Posts
             <div class="smo-card-header">
                 <h2 class="smo-card-title">
                     <span class="dashicons dashicons-list-view"></span>
-                    <?php _e('All Posts', 'smo-social'); ?>
+                    <?php esc_html_e('All Posts', 'smo-social'); ?>
                 </h2>
                 <div class="smo-card-actions">
                     <div class="posts-filters-enhanced">
@@ -644,10 +644,10 @@ class Posts
                             <?php else: ?>
                                 <tr>
                                     <td colspan="7" class="smo-empty-state">
-                                        <p><?php _e('No posts found. Create your first post to get started!', 'smo-social'); ?></p>
+                                        <p><?php esc_html_e('No posts found. Create your first post to get started!', 'smo-social'); ?></p>
                                         <a href="<?php echo admin_url('admin.php?page=smo-social-create'); ?>" class="smo-btn smo-btn-primary">
                                             <span class="dashicons dashicons-plus"></span>
-                                            <?php _e('Create Post', 'smo-social'); ?>
+                                            <?php esc_html_e('Create Post', 'smo-social'); ?>
                                         </a>
                                     </td>
                                 </tr>

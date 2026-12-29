@@ -77,7 +77,7 @@ class GoogleDriveIntegration {
         }
         
         if (!isset($_GET['code'])) {
-            wp_die(__('Authorization code not received', 'smo-social'));
+            wp_die(esc_html__('Authorization code not received', 'smo-social'));
         }
         
         $code = sanitize_text_field($_GET['code']);
@@ -96,7 +96,7 @@ class GoogleDriveIntegration {
             
         } catch (\Exception $e) {
             error_log('SMO Social Google Drive OAuth Error: ' . $e->getMessage());
-            wp_die(__('Google Drive authentication failed', 'smo-social'));
+            wp_die(esc_html__('Google Drive authentication failed', 'smo-social'));
         }
     }
     
@@ -338,11 +338,11 @@ class GoogleDriveIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (empty($this->client_id) || empty($this->client_secret)) {
-            wp_send_json_error(__('Google Drive API credentials not configured'));
+            wp_send_json_error(__('Google Drive API credentials not configured', 'smo-social'));
         }
         
         $auth_url = $this->get_auth_url();
@@ -356,11 +356,11 @@ class GoogleDriveIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (!$this->is_connected()) {
-            wp_send_json_error(__('Not connected to Google Drive'));
+            wp_send_json_error(__('Not connected to Google Drive', 'smo-social'));
         }
         
         $folder_id = isset($_POST['folder_id']) ? sanitize_text_field($_POST['folder_id']) : null;
@@ -387,21 +387,21 @@ class GoogleDriveIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         if (!$this->is_connected()) {
-            wp_send_json_error(__('Not connected to Google Drive'));
+            wp_send_json_error(__('Not connected to Google Drive', 'smo-social'));
         }
         
         if (!isset($_POST['file_id'])) {
-            wp_send_json_error(__('File ID not provided'));
+            wp_send_json_error(__('File ID not provided', 'smo-social'));
         }
         
         $file_id = sanitize_text_field($_POST['file_id']);
         
         if (empty($file_id)) {
-            wp_send_json_error(__('Invalid file ID provided'));
+            wp_send_json_error(__('Invalid file ID provided', 'smo-social'));
         }
         
         try {
@@ -423,12 +423,12 @@ class GoogleDriveIntegration {
         check_ajax_referer('smo_social_nonce', 'nonce');
         
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
         
         try {
             $this->refresh_access_token();
-            wp_send_json_success(__('Token refreshed successfully'));
+            wp_send_json_success(__('Token refreshed successfully', 'smo-social'));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }

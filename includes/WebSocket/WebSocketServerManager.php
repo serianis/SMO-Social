@@ -635,7 +635,7 @@ class WebSocketServerManager {
         \check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!\current_user_can('manage_options')) {
-            \wp_die(__('Insufficient permissions'));
+            \wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         \wp_send_json_success($this->get_status());
@@ -648,7 +648,7 @@ class WebSocketServerManager {
         \check_ajax_referer('smo_social_nonce', 'nonce');
 
         if (!\current_user_can('manage_options')) {
-            \wp_die(__('Insufficient permissions'));
+            \wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
         $this->stop_server();

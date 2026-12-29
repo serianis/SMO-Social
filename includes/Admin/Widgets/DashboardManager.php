@@ -76,23 +76,23 @@ class DashboardManager {
             <!-- Dashboard Toolbar -->
             <div class="smo-dashboard-toolbar">
                 <div class="smo-toolbar-left">
-                    <h2><?php _e('Dashboard Widgets', 'smo-social'); ?></h2>
+                    <h2><?php esc_html_e('Dashboard Widgets', 'smo-social'); ?></h2>
                 </div>
 
                 <div class="smo-toolbar-right">
                     <button type="button" class="button" id="smo-add-widget-btn">
                         <span class="dashicons dashicons-plus"></span>
-                        <?php _e('Add Widget', 'smo-social'); ?>
+                        <?php esc_html_e('Add Widget', 'smo-social'); ?>
                     </button>
 
                     <button type="button" class="button" id="smo-dashboard-settings-btn">
                         <span class="dashicons dashicons-admin-settings"></span>
-                        <?php _e('Settings', 'smo-social'); ?>
+                        <?php esc_html_e('Settings', 'smo-social'); ?>
                     </button>
 
                     <button type="button" class="button button-primary" id="smo-save-layout-btn">
                         <span class="dashicons dashicons-saved"></span>
-                        <?php _e('Save Layout', 'smo-social'); ?>
+                        <?php esc_html_e('Save Layout', 'smo-social'); ?>
                     </button>
                 </div>
             </div>
@@ -106,10 +106,10 @@ class DashboardManager {
             <div class="smo-dashboard-empty" id="smo-dashboard-empty" style="display: none;">
                 <div class="smo-empty-content">
                     <span class="dashicons dashicons-layout"></span>
-                    <h3><?php _e('No widgets added yet', 'smo-social'); ?></h3>
-                    <p><?php _e('Add widgets to customize your dashboard', 'smo-social'); ?></p>
+                    <h3><?php esc_html_e('No widgets added yet', 'smo-social'); ?></h3>
+                    <p><?php esc_html_e('Add widgets to customize your dashboard', 'smo-social'); ?></p>
                     <button type="button" class="button button-primary" id="smo-add-first-widget-btn">
-                        <?php _e('Add Your First Widget', 'smo-social'); ?>
+                        <?php esc_html_e('Add Your First Widget', 'smo-social'); ?>
                     </button>
                 </div>
             </div>
@@ -119,7 +119,7 @@ class DashboardManager {
         <div id="smo-widget-library-modal" class="smo-modal" style="display: none;">
             <div class="smo-modal-content large-modal">
                 <span class="smo-modal-close">&times;</span>
-                <h3><?php _e('Add Widget to Dashboard', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Add Widget to Dashboard', 'smo-social'); ?></h3>
                 <div class="smo-modal-body">
                     <div class="smo-widget-categories" id="smo-widget-categories">
                         <!-- Categories will be loaded here -->
@@ -135,12 +135,12 @@ class DashboardManager {
         <div id="smo-dashboard-settings-modal" class="smo-modal" style="display: none;">
             <div class="smo-modal-content">
                 <span class="smo-modal-close">&times;</span>
-                <h3><?php _e('Dashboard Settings', 'smo-social'); ?></h3>
+                <h3><?php esc_html_e('Dashboard Settings', 'smo-social'); ?></h3>
                 <div class="smo-modal-body">
                     <form id="smo-dashboard-settings-form">
                         <div class="smo-form-group">
                             <label for="smo-dashboard-name">
-                                <?php _e('Dashboard Name', 'smo-social'); ?>
+                                <?php esc_html_e('Dashboard Name', 'smo-social'); ?>
                             </label>
                             <input type="text" id="smo-dashboard-name" name="dashboard_name"
                                    value="<?php echo esc_attr(get_user_meta(get_current_user_id(), 'smo_dashboard_name', true) ?: __('My Dashboard', 'smo-social')); ?>">
@@ -148,17 +148,17 @@ class DashboardManager {
 
                         <div class="smo-form-group">
                             <label for="smo-dashboard-columns">
-                                <?php _e('Layout Columns', 'smo-social'); ?>
+                                <?php esc_html_e('Layout Columns', 'smo-social'); ?>
                             </label>
                             <select id="smo-dashboard-columns" name="dashboard_columns">
                                 <option value="1" <?php selected(get_user_meta(get_current_user_id(), 'smo_dashboard_columns', true), '1'); ?>>
-                                    <?php _e('Single Column', 'smo-social'); ?>
+                                    <?php esc_html_e('Single Column', 'smo-social'); ?>
                                 </option>
                                 <option value="2" <?php selected(get_user_meta(get_current_user_id(), 'smo_dashboard_columns', true) ?: '2', '2'); ?>>
-                                    <?php _e('Two Columns', 'smo-social'); ?>
+                                    <?php esc_html_e('Two Columns', 'smo-social'); ?>
                                 </option>
                                 <option value="3" <?php selected(get_user_meta(get_current_user_id(), 'smo_dashboard_columns', true), '3'); ?>>
-                                    <?php _e('Three Columns', 'smo-social'); ?>
+                                    <?php esc_html_e('Three Columns', 'smo-social'); ?>
                                 </option>
                             </select>
                         </div>
@@ -167,16 +167,16 @@ class DashboardManager {
                             <label>
                                 <input type="checkbox" name="auto_refresh" value="1"
                                        <?php checked(get_user_meta(get_current_user_id(), 'smo_dashboard_auto_refresh', true), '1'); ?>>
-                                <?php _e('Auto-refresh widgets', 'smo-social'); ?>
+                                <?php esc_html_e('Auto-refresh widgets', 'smo-social'); ?>
                             </label>
                         </div>
 
                         <div class="smo-form-actions">
                             <button type="submit" class="button button-primary">
-                                <?php _e('Save Settings', 'smo-social'); ?>
+                                <?php esc_html_e('Save Settings', 'smo-social'); ?>
                             </button>
                             <button type="button" class="button" id="smo-reset-dashboard-btn">
-                                <?php _e('Reset to Default', 'smo-social'); ?>
+                                <?php esc_html_e('Reset to Default', 'smo-social'); ?>
                             </button>
                         </div>
                     </form>
@@ -236,13 +236,13 @@ class DashboardManager {
         check_ajax_referer('smo_dashboard_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
         $layout = isset($_POST['layout']) ? json_decode(stripslashes($_POST['layout']), true) : array();
 
         if (empty($layout)) {
-            wp_send_json_error(__('Invalid layout data'));
+            wp_send_json_error(__('Invalid layout data', 'smo-social'));
         }
 
         // Save layout to user meta
@@ -306,19 +306,19 @@ class DashboardManager {
         check_ajax_referer('smo_dashboard_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
         $widget_id = sanitize_text_field($_POST['widget_id'] ?? '');
         $position = isset($_POST['position']) ? intval($_POST['position']) : 0;
 
         if (!$widget_id) {
-            wp_send_json_error(__('Widget ID is required'));
+            wp_send_json_error(__('Widget ID is required', 'smo-social'));
         }
 
         $widget = WidgetManager::get_widget($widget_id);
         if (!$widget || !$widget->is_enabled()) {
-            wp_send_json_error(__('Widget not found or not available'));
+            wp_send_json_error(__('Widget not found or not available', 'smo-social'));
         }
 
         // Get current config
@@ -375,13 +375,13 @@ class DashboardManager {
         check_ajax_referer('smo_dashboard_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions'));
+            wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
         $widget_id = sanitize_text_field($_POST['widget_id'] ?? '');
 
         if (!$widget_id) {
-            wp_send_json_error(__('Widget ID is required'));
+            wp_send_json_error(__('Widget ID is required', 'smo-social'));
         }
 
         // Get current config
