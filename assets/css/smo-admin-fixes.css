@@ -78,7 +78,36 @@
 .smo-ai-assistant #smo-chat-container {
     min-height: 0;
     max-height: 320px;
-    overflow: auto;
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.smo-ai-assistant #smo-chat-container * {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Shared KPI summary cards across Platforms, Posts, Tools, etc. */
+.smo-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+    width: 100%;
+}
+
+.smo-stats-grid .smo-stat-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
 @media (max-width: 1100px) {
