@@ -132,7 +132,8 @@ class UniversalManager {
      * @return array Response
      */
     private function send_request($messages, $options = []) {
-        $endpoint = $this->get_chat_endpoint();
+        $model = $options['model'] ?? $this->get_default_model();
+        $endpoint = $this->get_chat_endpoint($model);
         $headers = $this->get_request_headers();
         $body = $this->format_request_body($messages, $options);
         
@@ -140,7 +141,7 @@ class UniversalManager {
             'headers' => $headers,
             'body' => json_encode($body),
             'timeout' => 60,
-            'sslverify' => false // Disabled for local testing compatibility
+            'sslverify' => ($this->provider_config['type'] ?? 'cloud') !== 'local'
         ]);
         
         if (is_wp_error($response)) {
@@ -165,10 +166,12 @@ class UniversalManager {
     /**
      * Get chat endpoint URL
      * 
+     * @param string|null $model Selected model
      * @return string Endpoint URL
      */
-    private function get_chat_endpoint() {
+    private function get_chat_endpoint($model = null) {
         $base = rtrim($this->base_url, '/');
+        $resolved_model = $model ?: $this->get_default_model();
         
         // Provider-specific endpoint paths
         switch ($this->provider_id) {
@@ -176,6 +179,16 @@ class UniversalManager {
             case 'openrouter':
             case 'together':
             case 'fireworks':
+            case 'groq':
+            case 'mistral':
+            case 'deepseek':
+            case 'perplexity':
+            case 'cohere':
+            case 'xai':
+            case 'qwen':
+            case 'cerebras':
+            case 'sambanova':
+            case 'huggingface':
                 return $base . '/chat/completions';
                 
             case 'anthropic':
@@ -183,7 +196,13 @@ class UniversalManager {
                 
             case 'google':
             case 'gemini':
-                return $base . '/v1beta/models/gemini-pro:generateContent';
+                return $base . '/v1beta/models/' . rawurlencode($resolved_model) . ':generateContent';
+
+            case 'azure-openai':
+                if (strpos($base, 'chat/completions') !== false) {
+                    return $base;
+                }
+                return $base . '/openai/deployments/' . rawurlencode($resolved_model) . '/chat/completions?api-version=2024-10-21';
                 
             case 'ollama':
                 return $base . '/api/chat';
@@ -192,7 +211,9 @@ class UniversalManager {
                 return $base . '/v1/chat/completions';
                 
             default:
-                // Default to OpenAI-compatible endpoint
+                if (strpos($base, '/chat/completions') !== false) {
+                    return $base;
+                }
                 return $base . '/chat/completions';
         }
     }
@@ -217,6 +238,10 @@ class UniversalManager {
                 if ($this->provider_id === 'anthropic') {
                     $headers['x-api-key'] = $this->api_key;
                     $headers['anthropic-version'] = '2023-06-01';
+                } elseif ($this->provider_id === 'google' || $this->provider_id === 'gemini') {
+                    $headers['x-goog-api-key'] = $this->api_key;
+                } elseif ($this->provider_id === 'azure-openai') {
+                    $headers['api-key'] = $this->api_key;
                 } else {
                     $headers['Authorization'] = 'Bearer ' . $this->api_key;
                 }
@@ -256,31 +281,72 @@ class UniversalManager {
         
         // Provider-specific adjustments
         switch ($this->provider_id) {
-            case 'anthropic':
-                // Anthropic uses different format
+            case 'ollama':
                 $body = [
                     'model' => $model,
                     'messages' => $messages,
+                    'stream' => false
+                ];
+                break;
+
+            case 'anthropic':
+                // Anthropic separates system prompt from user/assistant messages
+                $system_prompt = '';
+                $anthropic_messages = [];
+                foreach ($messages as $msg) {
+                    if (($msg['role'] ?? '') === 'system') {
+                        $system_prompt .= ($system_prompt ? "\n" : '') . ($msg['content'] ?? '');
+                    } else {
+                        $anthropic_messages[] = [
+                            'role' => ($msg['role'] ?? 'user') === 'assistant' ? 'assistant' : 'user',
+                            'content' => (string) ($msg['content'] ?? '')
+                        ];
+                    }
+                }
+                if (empty($anthropic_messages)) {
+                    $anthropic_messages[] = ['role' => 'user', 'content' => $system_prompt ?: 'Hello'];
+                    $system_prompt = '';
+                }
+                $body = [
+                    'model' => $model,
+                    'messages' => $anthropic_messages,
                     'max_tokens' => $options['max_tokens'] ?? 1024,
                     'temperature' => $options['temperature'] ?? 0.7
                 ];
+                if ($system_prompt !== '') {
+                    $body['system'] = $system_prompt;
+                }
                 break;
                 
             case 'google':
             case 'gemini':
-                // Google Gemini format
-                $body = [
-                    'contents' => array_map(function($msg) {
-                        return [
-                            'role' => $msg['role'] === 'assistant' ? 'model' : 'user',
-                            'parts' => [['text' => $msg['content']]]
+                // Google Gemini format (extract systemInstruction if present)
+                $system_parts = [];
+                $contents = [];
+                foreach ($messages as $msg) {
+                    if (($msg['role'] ?? '') === 'system') {
+                        $system_parts[] = ['text' => (string) ($msg['content'] ?? '')];
+                    } else {
+                        $contents[] = [
+                            'role' => ($msg['role'] ?? 'user') === 'assistant' ? 'model' : 'user',
+                            'parts' => [['text' => (string) ($msg['content'] ?? '')]]
                         ];
-                    }, $messages),
+                    }
+                }
+                if (empty($contents)) {
+                    $contents[] = ['role' => 'user', 'parts' => $system_parts ?: [['text' => 'Hello']]];
+                    $system_parts = [];
+                }
+                $body = [
+                    'contents' => $contents,
                     'generationConfig' => [
                         'temperature' => $options['temperature'] ?? 0.7,
                         'maxOutputTokens' => $options['max_tokens'] ?? 1024
                     ]
                 ];
+                if (!empty($system_parts)) {
+                    $body['systemInstruction'] = ['parts' => $system_parts];
+                }
                 break;
         }
         
@@ -332,6 +398,12 @@ class UniversalManager {
                     $normalized['finish_reason'] = strtolower($response['candidates'][0]['finishReason']);
                 }
                 break;
+
+            case 'ollama':
+                if (isset($response['message']['content'])) {
+                    $normalized['content'] = $response['message']['content'];
+                }
+                break;
                 
             default:
                 // OpenAI-compatible format
@@ -356,6 +428,12 @@ class UniversalManager {
      * @return string Default model name
      */
     private function get_default_model() {
+        if (function_exists('get_option')) {
+            $saved_model = get_option('smo_social_' . $this->provider_id . '_model', '');
+            if (!empty($saved_model)) {
+                return $saved_model;
+            }
+        }
         if (!empty($this->provider_config['models'])) {
             return $this->provider_config['models'][0];
         }

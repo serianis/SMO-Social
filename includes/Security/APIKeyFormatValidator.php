@@ -11,35 +11,75 @@ class APIKeyFormatValidator {
     private function initialize_validation_patterns() {
         $this->validation_patterns = array(
             'openai' => array(
-                'pattern' => '/^sk-[a-zA-Z0-9]{48,}$/',
-                'example' => 'sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-                'description' => 'OpenAI keys start with "sk-" followed by 48+ alphanumeric characters',
-                'min_length' => 50,
-                'max_length' => 100
+                'pattern' => '/^sk-[a-zA-Z0-9_-]{20,}$/',
+                'example' => 'sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+                'description' => 'OpenAI keys start with "sk-" or "sk-proj-"',
+                'min_length' => 23,
+                'max_length' => 256
             ),
 
             'huggingface' => array(
-                'pattern' => '/^hf_[a-zA-Z0-9]{34,}$/',
+                'pattern' => '/^hf_[a-zA-Z0-9]{20,}$/',
                 'example' => 'hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-                'description' => 'HuggingFace keys start with "hf_" followed by 34+ alphanumeric characters',
-                'min_length' => 37,
-                'max_length' => 50
+                'description' => 'HuggingFace tokens start with "hf_"',
+                'min_length' => 23,
+                'max_length' => 128
             ),
 
             'openrouter' => array(
-                'pattern' => '/^sk-or-v1-[a-zA-Z0-9]{64}$/',
+                'pattern' => '/^sk-or-(v1-)?[a-zA-Z0-9_-]{32,}$/',
                 'example' => 'sk-or-v1-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-                'description' => 'OpenRouter keys start with "sk-or-v1-" followed by 64 alphanumeric characters',
-                'min_length' => 73,
-                'max_length' => 73
+                'description' => 'OpenRouter keys start with "sk-or-"',
+                'min_length' => 40,
+                'max_length' => 160
             ),
 
             'anthropic' => array(
-                'pattern' => '/^sk-ant-api03-[a-zA-Z0-9_-]{95,}$/',
-                'example' => 'sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-                'description' => 'Anthropic keys start with "sk-ant-api03-" followed by 95+ alphanumeric characters and underscores',
-                'min_length' => 110,
-                'max_length' => 150
+                'pattern' => '/^sk-ant-[a-zA-Z0-9_-]{32,}$/',
+                'example' => 'sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+                'description' => 'Anthropic keys start with "sk-ant-"',
+                'min_length' => 40,
+                'max_length' => 256
+            ),
+
+            'google' => array(
+                'pattern' => '/^AIza[a-zA-Z0-9_-]{30,}$/',
+                'example' => 'AIzaSyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+                'description' => 'Google Gemini API keys start with "AIza"',
+                'min_length' => 35,
+                'max_length' => 64
+            ),
+
+            'mistral' => array(
+                'pattern' => '/^[a-zA-Z0-9_-]{24,}$/',
+                'example' => 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+                'description' => 'Mistral AI API keys are 24+ alphanumeric characters',
+                'min_length' => 24,
+                'max_length' => 128
+            ),
+
+            'deepseek' => array(
+                'pattern' => '/^sk-[a-zA-Z0-9_-]{20,}$/',
+                'example' => 'sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+                'description' => 'DeepSeek API keys start with "sk-"',
+                'min_length' => 23,
+                'max_length' => 128
+            ),
+
+            'perplexity' => array(
+                'pattern' => '/^pplx-[a-zA-Z0-9_-]{24,}$/',
+                'example' => 'pplx-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+                'description' => 'Perplexity API keys start with "pplx-"',
+                'min_length' => 29,
+                'max_length' => 128
+            ),
+
+            'xai' => array(
+                'pattern' => '/^(xai-)?[a-zA-Z0-9_-]{20,}$/',
+                'example' => 'xai-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+                'description' => 'xAI Grok API keys (typically starting with "xai-")',
+                'min_length' => 20,
+                'max_length' => 160
             ),
 
             'replicate' => array(

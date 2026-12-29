@@ -252,41 +252,61 @@ jQuery(function ($) {
                 existingChart.destroy();
             }
 
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-                    datasets: [{
-                        label: 'Engagement',
-                        data: [65, 59, 80, 81, 56, 55, 40],
-                        borderColor: '#0073aa',
-                        tension: 0.4,
-                        fill: false
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
+            const renderMainDashboardChart = function (labels, datasets) {
+                var prev = Chart.getChart(ctx);
+                if (prev) {
+                    prev.destroy();
+                }
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: datasets
                     },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: {
-                                display: false
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true
                             }
                         },
-                        x: {
-                            grid: {
-                                display: false
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
                             }
                         }
                     }
-                }
-            });
+                });
+            };
+
+            // Render clean zero baseline immediately, then populate from real backend endpoint
+            renderMainDashboardChart(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], [{
+                label: 'Engagement',
+                data: [0, 0, 0, 0, 0, 0, 0],
+                borderColor: '#4f46e5',
+                tension: 0.4,
+                fill: false
+            }]);
+
+            if (typeof smo_dashboard_ajax !== 'undefined' && smo_dashboard_ajax.ajax_url) {
+                $.post(smo_dashboard_ajax.ajax_url, {
+                    action: 'smo_get_post_analytics',
+                    nonce: smo_dashboard_ajax.nonce
+                }, function (res) {
+                    if (res && res.success && res.data && res.data.labels && res.data.datasets) {
+                        renderMainDashboardChart(res.data.labels, res.data.datasets);
+                    }
+                });
+            }
         } catch (error) {
             console.error('Chart initialization error:', error);
             showErrorNotification('Chart could not be loaded.');
@@ -621,15 +641,13 @@ jQuery(function ($) {
         }
     }
 
-    // Global error recovery mechanism
+    // Log uncaught JS errors to console without spamming disruptive red toasts on unrelated third-party/WP scripts
     window.addEventListener('error', function (event) {
-        console.error('Global error caught:', event.error);
-        showErrorNotification('An unexpected error occurred. Please refresh the page.');
+        console.error('SMO Social diagnostic caught error:', event.error || event.message);
     });
 
     window.addEventListener('unhandledrejection', function (event) {
-        console.error('Unhandled promise rejection:', event.reason);
-        showErrorNotification('An operation failed. Please try again.');
+        console.error('SMO Social diagnostic unhandled promise rejection:', event.reason);
     });
 
     // Cleanup on page unload to prevent memory leaks

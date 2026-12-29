@@ -211,7 +211,7 @@ jobs:
             --dbpass=root \
             --dbhost=127.0.0.1:3306 \
             --allow-root \
-            --extra-php="define('WP_DEBUG', true); define('WP_DEBUG_LOG', true); define('WP_DEBUG_DISPLAY', false); define('SAVEQUERIES', true);"
+            --extra-php="define('WP_DEBUG', true); define('WP_DEBUG_LOG', true); define('WP_DEBUG_DISPLAY', true); define('SAVEQUERIES', true);"
           wp core install \
             --path=/tmp/wp \
             --url="http://localhost" \
@@ -371,6 +371,121 @@ jobs:
               exit(1);
           }
           echo "AJAX Settings Save OK: clean JSON + persisted options + arbitrary option write blocked\n";
+          PHP
+      - name: Verify Draft Save AJAX, All Posts wpdb::prepare, CreatePost scripts & MySQL 8 Analytics under WP_DEBUG_DISPLAY
+        run: |
+          php <<'PHP'
+          <?php
+          $_SERVER['HTTP_HOST'] = 'localhost';
+          $_SERVER['REQUEST_URI'] = '/wp-admin/admin-ajax.php';
+          $_SERVER['REQUEST_METHOD'] = 'POST';
+          define('DOING_AJAX', true);
+          define('WP_ADMIN', true);
+          require '/tmp/wp/wp-load.php';
+
+          class SmoCiAjaxDone extends Error {}
+          wp_set_current_user(1);
+          add_filter('wp_die_ajax_handler', function () {
+              return function ($message = '') {
+                  if (is_scalar($message) && $message !== '' && $message !== '0') {
+                      echo $message;
+                  }
+                  throw new SmoCiAjaxDone();
+              };
+          });
+
+          $notices = [];
+          set_error_handler(function ($errno, $errstr, $errfile, $errline) use (&$notices) {
+              if (!(error_reporting() & $errno)) {
+                  return false;
+              }
+              if (
+                  stripos($errfile, 'smo-social') !== false ||
+                  stripos($errstr, 'jquery-validate') !== false ||
+                  stripos($errstr, 'wpdb::prepare') !== false ||
+                  stripos($errstr, 'WP_Scripts::add') !== false
+              ) {
+                  $notices[] = "[{$errno}] {$errstr} ({$errfile}:{$errline})";
+              }
+              return false;
+          });
+
+          global $wpdb;
+          $wpdb->suppress_errors(false);
+
+          // 1. Create Post asset enqueue (must register jquery-validate cleanly with 0 WP_Scripts::add notices)
+          do_action('admin_enqueue_scripts', 'smo-social_page_smo-social-create');
+          if (!wp_script_is('jquery-validate', 'registered')) {
+              fwrite(STDERR, "Expected jquery-validate to be registered on Create Post screen\n");
+              exit(1);
+          }
+
+          // 2. Draft Save AJAX under strict MySQL 8 (nullable scheduled_time)
+          $_POST = [
+              'action' => 'smo_save_post',
+              'nonce' => wp_create_nonce('smo_social_nonce'),
+              'save_mode' => 'draft',
+              'title' => 'CI MySQL8 Draft',
+              'content' => 'Verifying draft persistence under MySQL 8.0 and PHP ' . PHP_VERSION,
+              'platforms' => ['twitter', 'linkedin'],
+              'schedule_type' => 'now',
+              'scheduled_time' => '',
+          ];
+          $_REQUEST = $_POST;
+
+          ob_start();
+          try {
+              do_action('wp_ajax_smo_save_post');
+          } catch (SmoCiAjaxDone $e) {
+              // Expected wp_die signal
+          }
+          $raw = ob_get_clean();
+          $json = json_decode($raw, true);
+          if (!is_array($json) || empty($json['success']) || empty($json['data']['post_id'])) {
+              fwrite(STDERR, "Draft save AJAX failed:\n{$raw}\nLast DB error: {$wpdb->last_error}\n");
+              exit(1);
+          }
+          if ($wpdb->last_error !== '') {
+              fwrite(STDERR, "MySQL error during draft save: {$wpdb->last_error}\n");
+              exit(1);
+          }
+
+          // 3. All Posts count & listing (must return 1 with 0 wpdb::prepare notices)
+          $postsView = new \SMO_Social\Admin\Views\Posts();
+          $count = $postsView->get_posts_count();
+          $rows = $postsView->get_posts();
+          if ((int) $count !== 1 || count($rows) !== 1) {
+              fwrite(STDERR, "Expected 1 persisted draft in All Posts, got count={$count}, rows=" . count($rows) . "\n");
+              exit(1);
+          }
+
+          // 4. Analytics Dashboard & IntegrationSchema index creation on MySQL 8.0 (idempotent, 0 syntax errors)
+          $analytics = new \SMO_Social\Analytics\Dashboard();
+          ob_start();
+          $analytics->analytics_dashboard_page();
+          $analyticsHtml = ob_get_clean();
+          if ($wpdb->last_error !== '') {
+              fwrite(STDERR, "MySQL 8 error during Analytics Dashboard load: {$wpdb->last_error}\n");
+              exit(1);
+          }
+          if (stripos($analyticsHtml, 'WordPress database error') !== false) {
+              fwrite(STDERR, "WordPress database error rendered in Analytics HTML\n");
+              exit(1);
+          }
+
+          \SMO_Social\Database\IntegrationSchema::maybe_create_tables();
+          \SMO_Social\Database\IntegrationSchema::add_indexes();
+          \SMO_Social\Database\IntegrationSchema::add_indexes();
+          if ($wpdb->last_error !== '') {
+              fwrite(STDERR, "MySQL 8 error during IntegrationSchema::add_indexes(): {$wpdb->last_error}\n");
+              exit(1);
+          }
+
+          if (!empty($notices)) {
+              fwrite(STDERR, "PHP notices/warnings triggered under WP_DEBUG_DISPLAY:\n" . implode("\n", $notices) . "\n");
+              exit(1);
+          }
+          echo "WP_DEBUG_DISPLAY E2E OK: CreatePost scripts + Draft Save + All Posts + MySQL 8 Analytics indexes all clean\n";
           PHP
       - name: Run WordPress Plugin Check (security audit report)
         run: |

@@ -551,22 +551,26 @@
 /* Notification styles */
 .smo-notification {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
-    padding: 15px 25px;
-    border-radius: 8px;
+    top: 46px;
+    bottom: auto;
+    right: 24px;
+    height: auto;
+    max-width: min(400px, calc(100vw - 48px));
+    padding: 14px 20px;
+    border-radius: 10px;
     color: white;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-    transform: translateY(100px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+    transform: translateX(calc(100% + 32px));
     opacity: 0;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: 10000;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    z-index: 999999;
     font-weight: 600;
     font-size: 14px;
+    box-sizing: border-box;
 }
 
 .smo-notification.smo-notification-show {
-    transform: translateY(0);
+    transform: translateX(0);
     opacity: 1;
 }
 

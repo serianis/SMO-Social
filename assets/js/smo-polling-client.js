@@ -30,6 +30,7 @@ class SMOPollingClient {
         this.onErrorCallback = options.onError || null;
         
         // Feature-specific handlers
+        this.messageHandlers = new Set();
         this.commentHandlers = new Set();
         this.collaborationHandlers = new Set();
         this.activityHandlers = new Set();
@@ -86,14 +87,16 @@ class SMOPollingClient {
      */
     async createPollingSession() {
         const channels = Array.from(this.channels);
-        
-        const response = await this.makeRequest('/wp-json/smo-social/v1/realtime/subscribe', {
+        const initialChannel = channels.length > 0 ? channels[0] : 'general';
+        this.channels.add(initialChannel);
+
+        const response = await this.makeRequest(this.resolveRestEndpoint('subscribe'), {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                channels: channels,
+                channel: initialChannel,
                 token: this.token
             })
         });
@@ -102,7 +105,24 @@ class SMOPollingClient {
             throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }
 
-        return await response.json();
+        const json = await response.json();
+        if (!json.session_id) {
+            json.session_id = 'smo_poll_' + Date.now();
+        }
+        return json;
+    }
+
+    /**
+     * Resolve full WordPress REST endpoint URL
+     */
+    resolveRestEndpoint(path) {
+        if (typeof window.smoRealTimeConfig !== 'undefined' && window.smoRealTimeConfig.restUrl) {
+            return window.smoRealTimeConfig.restUrl.replace(/\/$/, '') + '/' + path.replace(/^\//, '');
+        }
+        if (typeof window.wpApiSettings !== 'undefined' && window.wpApiSettings.root) {
+            return window.wpApiSettings.root.replace(/\/$/, '') + '/smo-social/v1/realtime/' + path.replace(/^\//, '');
+        }
+        return '/wp-json/smo-social/v1/realtime/' + path.replace(/^\//, '');
     }
 
     /**
@@ -152,7 +172,8 @@ class SMOPollingClient {
         }
 
         try {
-            const url = `/wp-json/smo-social/v1/realtime/messages?session_id=${this.sessionId}`;
+            const firstChannel = Array.from(this.channels)[0] || 'general';
+            let url = this.resolveRestEndpoint('messages') + `?channel=${encodeURIComponent(firstChannel)}`;
             if (this.lastMessageTime) {
                 url += `&since=${encodeURIComponent(this.lastMessageTime)}`;
             }
@@ -220,7 +241,7 @@ class SMOPollingClient {
         try {
             this.channels.add(channel);
             
-            const response = await this.makeRequest('/wp-json/smo-social/v1/realtime/subscribe', {
+            const response = await this.makeRequest(this.resolveRestEndpoint('subscribe'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -250,7 +271,7 @@ class SMOPollingClient {
         }
 
         try {
-            const response = await this.makeRequest('/wp-json/smo-social/v1/realtime/unsubscribe', {
+            const response = await this.makeRequest(this.resolveRestEndpoint('unsubscribe'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -279,7 +300,7 @@ class SMOPollingClient {
      */
     async publish(channel, data, type = 'message') {
         try {
-            const response = await this.makeRequest('/wp-json/smo-social/v1/realtime/publish', {
+            const response = await this.makeRequest(this.resolveRestEndpoint('publish'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -304,6 +325,14 @@ class SMOPollingClient {
      * Handle incoming messages
      */
     handleMessage(message) {
+        this.messageHandlers.forEach((handler) => {
+            try {
+                handler(message);
+            } catch (err) {
+                console.error('SMO RealTime message handler error:', err);
+            }
+        });
+
         // Route message to appropriate handlers
         switch (message.type) {
             case 'new_comment':
@@ -442,14 +471,20 @@ class SMOPollingClient {
             return;
         }
 
+        const firstChannel = Array.from(this.channels)[0];
+        if (!firstChannel) {
+            this.sessionId = null;
+            return;
+        }
+
         try {
-            await this.makeRequest(`/wp-json/smo-social/v1/realtime/unsubscribe`, {
+            await this.makeRequest(this.resolveRestEndpoint('unsubscribe'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    session_id: this.sessionId
+                    channel: firstChannel
                 })
             });
         } catch (error) {
@@ -463,19 +498,26 @@ class SMOPollingClient {
      * Make HTTP request with error handling
      */
     async makeRequest(url, options = {}) {
-        const defaultOptions = {
-            credentials: 'same-origin',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
+        const mergedHeaders = {
+            'X-Requested-With': 'XMLHttpRequest',
+            ...(options.headers || {})
         };
 
-        // Add nonce if available
-        if (typeof window.smo_ajax_object !== 'undefined' && window.smo_ajax_object.nonce) {
-            defaultOptions.headers['X-WP-Nonce'] = window.smo_ajax_object.nonce;
+        // Always attach a valid WordPress wp_rest nonce (never smo_social_nonce, which fails X-WP-Nonce verification!)
+        const restNonce = (typeof window.wpApiSettings !== 'undefined' && window.wpApiSettings.nonce)
+            || (typeof window.smoRealTimeConfig !== 'undefined' && window.smoRealTimeConfig.restNonce)
+            || (typeof window.smoChatConfig !== 'undefined' && window.smoChatConfig.restNonce)
+            || '';
+
+        if (restNonce) {
+            mergedHeaders['X-WP-Nonce'] = restNonce;
         }
 
-        const finalOptions = { ...defaultOptions, ...options };
+        const finalOptions = {
+            credentials: 'same-origin',
+            ...options,
+            headers: mergedHeaders
+        };
         
         return fetch(url, finalOptions);
     }
@@ -517,6 +559,16 @@ class SMOPollingClient {
     }
 
     // Event handler registration methods
+    onMessage(handler) {
+        if (typeof handler === 'function') {
+            this.messageHandlers.add(handler);
+        }
+    }
+
+    offMessage(handler) {
+        this.messageHandlers.delete(handler);
+    }
+
     onComment(handler) {
         this.commentHandlers.add(handler);
     }

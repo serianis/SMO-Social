@@ -11,6 +11,23 @@ if (!defined('ABSPATH')) {
 
 // Get admin instance to check platform connections
 $admin_instance = new \SMO_Social\Admin\Admin();
+$all_platform_slugs = array(
+    'facebook', 'instagram', 'twitter', 'linkedin',
+    'youtube', 'tiktok', 'snapchat',
+    'telegram', 'discord', 'whatsapp', 'signal', 'viber', 'line', 'wechat',
+    'threads', 'bluesky', 'mastodon', 'bereal', 'lemon8', 'nostr', 'lemmy', 'flipboard',
+    'reddit', 'pinterest', 'quora', 'tumblr', 'medium',
+    'discord_communities', 'facebook_groups', 'linkedin_groups', 'youtube_communities',
+    'vkontakte', 'weibo', 'kakaotalk',
+);
+$initial_connected_total = 0;
+foreach ($all_platform_slugs as $p_slug) {
+    if ($admin_instance->is_platform_connected($p_slug)) {
+        $initial_connected_total++;
+    }
+}
+$initial_total_platforms = count($all_platform_slugs);
+$initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total);
 ?>
 
 <div class="smo-content-import-wrap">
@@ -44,30 +61,30 @@ $admin_instance = new \SMO_Social\Admin\Admin();
         \SMO_Social\Admin\Views\Common\AppLayout::render_stats_dashboard([
             [
                 'icon' => 'admin-links',
-                'value' => '-',
+                'value' => (string) $initial_connected_total,
                 'label' => __('Connected Platforms', 'smo-social'),
-                'trend' => '🔗 Active',
+                'trend' => __('Active', 'smo-social'),
                 'id' => 'connected-platforms'
             ],
             [
                 'icon' => 'grid-view',
-                'value' => '-',
+                'value' => (string) $initial_total_platforms,
                 'label' => __('Total Platforms', 'smo-social'),
-                'trend' => '📊 Available',
+                'trend' => __('Available', 'smo-social'),
                 'id' => 'total-platforms'
             ],
             [
                 'icon' => 'warning',
-                'value' => '-',
+                'value' => (string) $initial_need_setup,
                 'label' => __('Need Setup', 'smo-social'),
-                'trend' => '⚠️ Pending',
+                'trend' => __('Pending', 'smo-social'),
                 'id' => 'platforms-needing-setup'
             ],
             [
                 'icon' => 'heart',
-                'value' => '-',
+                'value' => (string) $initial_connected_total,
                 'label' => __('Healthy Connections', 'smo-social'),
-                'trend' => '✅ Working',
+                'trend' => __('Working', 'smo-social'),
                 'id' => 'healthy-platforms'
             ]
         ]);
@@ -107,7 +124,7 @@ $admin_instance = new \SMO_Social\Admin\Admin();
             </button>
         </div>
 
-        <div class="smo-platforms-grid">
+        <div class="smo-platforms-wrapper">
             <div class="smo-card">
                 <div class="smo-card-header">
                     <h2 class="smo-card-title">
@@ -168,14 +185,20 @@ $admin_instance = new \SMO_Social\Admin\Admin();
                             'kakaotalk' => array('name' => 'KakaoTalk', 'description' => 'Korean messaging.', 'icon' => 'kakao', 'type' => 'messaging', 'features' => array('text'), 'category' => 'regional'),
                         );
 
-                        // Add connection status
-                        $platforms_with_status = array();
-                        foreach ($platforms_base as $slug => $platform) {
-                            $platform['connected'] = $admin_instance->is_platform_connected($slug);
-                            $platforms_with_status[$slug] = $platform;
-                        }
+        // Addconnection stats & connection status
+        $platforms_with_status = array();
+        $connected_total = 0;
+        foreach ($platforms_base as $slug => $platform) {
+            $platform['connected'] = $admin_instance->is_platform_connected($slug);
+            if ($platform['connected']) {
+                $connected_total++;
+            }
+            $platforms_with_status[$slug] = $platform;
+        }
+        $total_platforms_count = count($platforms_with_status);
+        $need_setup_count = max(0, $total_platforms_count - $connected_total);
 
-                        foreach ($platforms_with_status as $slug => $platform):
+        foreach ($platforms_with_status as $slug => $platform):
                         ?>
                             <div class="smo-platform-card <?php echo $platform['connected'] ? 'connected' : 'disconnected'; ?> category-<?php echo esc_attr($platform['category']); ?>">
                                 <div class="smo-platform-header">
@@ -240,6 +263,16 @@ $admin_instance = new \SMO_Social\Admin\Admin();
 
     <script>
     jQuery(document).ready(function($) {
+        // Populate real platform summary counters
+        $('#connected-platforms').text('<?php echo (int) $connected_total; ?>');
+        $('#total-platforms').text('<?php echo (int) $total_platforms_count; ?>');
+        $('#platforms-needing-setup').text('<?php echo (int) $need_setup_count; ?>');
+        $('#healthy-platforms').text('<?php echo (int) $connected_total; ?>');
+
+        $('#smo-refresh-platforms').on('click', function() {
+            location.reload();
+        });
+
         // Category filter
         $('.smo-btn-filter').click(function() {
             var category = $(this).data('category');

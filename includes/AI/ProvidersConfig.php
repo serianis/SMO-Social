@@ -26,28 +26,28 @@ class ProvidersConfig {
                 'type' => 'cloud',
                 'auth_type' => 'bearer',
                 'base_url' => 'https://api.openai.com/v1',
-                'models' => ['gpt-4.1', 'gpt-4o', 'gpt-4-turbo', 'gpt-4', 'gpt-3.5-turbo', 'o3-mini', 'o3'],
+                'models' => ['gpt-4.1', 'gpt-4.1-mini', 'gpt-4o', 'gpt-4o-mini', 'o3-mini', 'o3', 'gpt-4-turbo'],
                 'capabilities' => ['chat', 'completion', 'embedding', 'vision', 'function-calling'],
                 'requires_key' => true,
                 'key_option' => 'smo_social_openai_api_key',
-                'docs_url' => 'https://platform.openai.com/docs',
+                'docs_url' => 'https://platform.openai.com/api-keys',
                 'icon' => 'openai.svg',
-                'description' => 'GPT-4o, GPT-4.1, o3 and more'
+                'description' => 'GPT-4.1, GPT-4o, o3 and more'
             ],
             
             'anthropic' => [
                 'id' => 'anthropic',
-                'name' => 'Anthropic',
+                'name' => 'Anthropic (Claude)',
                 'type' => 'cloud',
                 'auth_type' => 'api_key',
                 'base_url' => 'https://api.anthropic.com',
-                'models' => ['claude-3-opus', 'claude-3-sonnet', 'claude-3-haiku', 'claude-3.5-sonnet', 'claude-3.5-haiku'],
+                'models' => ['claude-3-7-sonnet-latest', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest', 'claude-3-opus-latest'],
                 'capabilities' => ['chat', 'analysis', 'long-context', 'vision'],
                 'requires_key' => true,
                 'key_option' => 'smo_social_anthropic_api_key',
-                'docs_url' => 'https://docs.anthropic.com',
+                'docs_url' => 'https://console.anthropic.com/settings/keys',
                 'icon' => 'anthropic.svg',
-                'description' => 'Claude 3.x family'
+                'description' => 'Claude 3.7 & 3.5 Sonnet / Haiku'
             ],
             
             'google' => [
@@ -56,13 +56,73 @@ class ProvidersConfig {
                 'type' => 'cloud',
                 'auth_type' => 'api_key',
                 'base_url' => 'https://generativelanguage.googleapis.com',
-                'models' => ['gemini-2.0-flash-exp', 'gemini-1.5-pro', 'gemini-1.5-flash', 'gemini-1.0-pro'],
+                'models' => ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-pro', 'gemini-1.5-flash'],
                 'capabilities' => ['chat', 'multimodal', 'vision', 'long-context'],
                 'requires_key' => true,
                 'key_option' => 'smo_social_gemini_api_key',
-                'docs_url' => 'https://ai.google.dev/docs',
+                'docs_url' => 'https://aistudio.google.com/app/apikey',
                 'icon' => 'google.svg',
-                'description' => 'Gemini 1.x / 2.x models'
+                'description' => 'Gemini 2.5 Flash & Pro (Free tier available)'
+            ],
+
+            'groq' => [
+                'id' => 'groq',
+                'name' => 'Groq (Ultra-Fast LPU)',
+                'type' => 'cloud',
+                'auth_type' => 'bearer',
+                'base_url' => 'https://api.groq.com/openai/v1',
+                'models' => ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'deepseek-r1-distill-llama-70b', 'mixtral-8x7b-32768', 'gemma2-9b-it'],
+                'capabilities' => ['chat', 'ultra-fast', 'open-models'],
+                'requires_key' => true,
+                'key_option' => 'smo_social_groq_api_key',
+                'docs_url' => 'https://console.groq.com/keys',
+                'icon' => 'groq.svg',
+                'description' => 'Ultra-fast Llama 3.3 & DeepSeek inference (Free tier available)'
+            ],
+
+            'mistral' => [
+                'id' => 'mistral',
+                'name' => 'Mistral AI',
+                'type' => 'cloud',
+                'auth_type' => 'bearer',
+                'base_url' => 'https://api.mistral.ai/v1',
+                'models' => ['mistral-large-latest', 'mistral-medium-latest', 'mistral-small-latest', 'ministral-8b-latest', 'open-mixtral-8x22b'],
+                'capabilities' => ['chat', 'multilingual', 'function-calling'],
+                'requires_key' => true,
+                'key_option' => 'smo_social_mistral_api_key',
+                'docs_url' => 'https://console.mistral.ai/api-keys/',
+                'icon' => 'mistral.svg',
+                'description' => 'Mistral Large, Small & Ministral (EU-hosted option)'
+            ],
+
+            'perplexity' => [
+                'id' => 'perplexity',
+                'name' => 'Perplexity (Sonar Web Search)',
+                'type' => 'cloud',
+                'auth_type' => 'bearer',
+                'base_url' => 'https://api.perplexity.ai',
+                'models' => ['sonar', 'sonar-pro', 'sonar-reasoning', 'sonar-reasoning-pro'],
+                'capabilities' => ['chat', 'real-time-search', 'citations'],
+                'requires_key' => true,
+                'key_option' => 'smo_social_perplexity_api_key',
+                'docs_url' => 'https://www.perplexity.ai/settings/api',
+                'icon' => 'perplexity.svg',
+                'description' => 'Real-time web-grounded Sonar models'
+            ],
+
+            'cohere' => [
+                'id' => 'cohere',
+                'name' => 'Cohere',
+                'type' => 'cloud',
+                'auth_type' => 'bearer',
+                'base_url' => 'https://api.cohere.com/compatibility/v1',
+                'models' => ['command-a-03-2025', 'command-r-plus-08-2024', 'command-r-08-2024', 'command-r7b-12-2024'],
+                'capabilities' => ['chat', 'multilingual', 'rag'],
+                'requires_key' => true,
+                'key_option' => 'smo_social_cohere_api_key',
+                'docs_url' => 'https://dashboard.cohere.com/api-keys',
+                'icon' => 'cohere.svg',
+                'description' => 'Command A & Command R+ enterprise models'
             ],
             
             'vertex-ai' => [
@@ -101,47 +161,63 @@ class ProvidersConfig {
             
             'xai' => [
                 'id' => 'xai',
-                'name' => 'XAI (Grok)',
+                'name' => 'xAI (Grok)',
                 'type' => 'cloud',
-                'auth_type' => 'api_key',
-                'base_url' => 'https://api.x.ai',
-                'models' => ['grok-1', 'grok-1.5', 'grok-2', 'grok-beta'],
+                'auth_type' => 'bearer',
+                'base_url' => 'https://api.x.ai/v1',
+                'models' => ['grok-3', 'grok-3-mini', 'grok-2-latest'],
                 'capabilities' => ['chat', 'real-time'],
                 'requires_key' => true,
                 'key_option' => 'smo_social_xai_api_key',
-                'docs_url' => 'https://docs.x.ai',
+                'docs_url' => 'https://console.x.ai',
                 'icon' => 'xai.svg',
-                'description' => 'Grok-1, Grok-1.5, Grok-2'
+                'description' => 'Grok 3 & Grok 2 models'
             ],
             
             'qwen' => [
                 'id' => 'qwen',
-                'name' => 'Alibaba Qwen',
+                'name' => 'Alibaba Qwen (DashScope)',
                 'type' => 'cloud',
-                'auth_type' => 'api_key',
-                'base_url' => 'https://dashscope.aliyuncs.com',
-                'models' => ['qwen-turbo', 'qwen-plus', 'qwen-max', 'qwen-2.5'],
+                'auth_type' => 'bearer',
+                'base_url' => 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',
+                'models' => ['qwen-max', 'qwen-plus', 'qwen-turbo', 'qwen2.5-72b-instruct'],
                 'capabilities' => ['chat', 'multilingual'],
                 'requires_key' => true,
                 'key_option' => 'smo_social_qwen_api_key',
-                'docs_url' => 'https://help.aliyun.com/zh/dashscope',
+                'docs_url' => 'https://www.alibabacloud.com/help/en/model-studio/',
                 'icon' => 'qwen.svg',
-                'description' => 'Qwen models from Alibaba'
+                'description' => 'Qwen multilingual models'
             ],
             
             'deepseek' => [
                 'id' => 'deepseek',
                 'name' => 'DeepSeek',
                 'type' => 'cloud',
-                'auth_type' => 'api_key',
-                'base_url' => 'https://api.deepseek.com',
-                'models' => ['deepseek-chat', 'deepseek-coder', 'deepseek-v2'],
-                'capabilities' => ['chat', 'coding'],
+                'auth_type' => 'bearer',
+                'base_url' => 'https://api.deepseek.com/v1',
+                'models' => ['deepseek-chat', 'deepseek-reasoner'],
+                'capabilities' => ['chat', 'reasoning', 'coding'],
                 'requires_key' => true,
                 'key_option' => 'smo_social_deepseek_api_key',
-                'docs_url' => 'https://platform.deepseek.com/docs',
+                'docs_url' => 'https://platform.deepseek.com/api_keys',
                 'icon' => 'deepseek.svg',
-                'description' => 'Strong coding models'
+                'description' => 'DeepSeek V3 & R1 reasoning models'
+            ],
+
+            'azure-openai' => [
+                'id' => 'azure-openai',
+                'name' => 'Azure OpenAI',
+                'type' => 'cloud',
+                'auth_type' => 'api_key',
+                'base_url' => '',
+                'models' => ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1'],
+                'capabilities' => ['chat', 'enterprise'],
+                'requires_key' => true,
+                'key_option' => 'smo_social_azure_openai_api_key',
+                'url_option' => 'smo_social_azure_openai_url',
+                'docs_url' => 'https://learn.microsoft.com/en-us/azure/ai-services/openai/',
+                'icon' => 'azure.svg',
+                'description' => 'Microsoft Azure OpenAI Service endpoint'
             ],
             
             // ========================================
@@ -152,60 +228,60 @@ class ProvidersConfig {
                 'id' => 'fireworks',
                 'name' => 'Fireworks AI',
                 'type' => 'cloud',
-                'auth_type' => 'api_key',
-                'base_url' => 'https://api.fireworks.ai',
-                'models' => ['llama-3-70b', 'llama-3-8b', 'mixtral-8x7b', 'mixtral-8x22b', 'mistral-7b'],
+                'auth_type' => 'bearer',
+                'base_url' => 'https://api.fireworks.ai/inference/v1',
+                'models' => ['accounts/fireworks/models/llama-v3p3-70b-instruct', 'accounts/fireworks/models/deepseek-v3', 'accounts/fireworks/models/mixtral-8x22b-instruct'],
                 'capabilities' => ['chat', 'fast-inference', 'open-models'],
                 'requires_key' => true,
                 'key_option' => 'smo_social_fireworks_api_key',
-                'docs_url' => 'https://docs.fireworks.ai',
+                'docs_url' => 'https://fireworks.ai/account/api-keys',
                 'icon' => 'fireworks.svg',
-                'description' => 'Llama, Mistral, Mixtral optimized'
+                'description' => 'Llama 3.3, DeepSeek & Mixtral optimized'
             ],
             
             'cerebras' => [
                 'id' => 'cerebras',
                 'name' => 'Cerebras',
                 'type' => 'cloud',
-                'auth_type' => 'api_key',
-                'base_url' => 'https://api.cerebras.ai',
-                'models' => ['llama-3.3-70b', 'llama-3.1-70b', 'llama-3.1-8b'],
+                'auth_type' => 'bearer',
+                'base_url' => 'https://api.cerebras.ai/v1',
+                'models' => ['llama-3.3-70b', 'llama3.1-8b'],
                 'capabilities' => ['chat', 'ultra-fast'],
                 'requires_key' => true,
                 'key_option' => 'smo_social_cerebras_api_key',
-                'docs_url' => 'https://docs.cerebras.ai',
+                'docs_url' => 'https://cloud.cerebras.ai',
                 'icon' => 'cerebras.svg',
-                'description' => 'Ultra-fast inference'
+                'description' => 'Ultra-fast wafer-scale inference'
             ],
             
             'sambanova' => [
                 'id' => 'sambanova',
                 'name' => 'SambaNova',
                 'type' => 'cloud',
-                'auth_type' => 'api_key',
-                'base_url' => 'https://api.sambanova.ai',
-                'models' => ['llama-3-70b', 'llama-3-8b', 'llama-3.2-90b'],
+                'auth_type' => 'bearer',
+                'base_url' => 'https://api.sambanova.ai/v1',
+                'models' => ['Meta-Llama-3.3-70B-Instruct', 'Meta-Llama-3.1-8B-Instruct', 'DeepSeek-R1-Distill-Llama-70B'],
                 'capabilities' => ['chat', 'enterprise'],
                 'requires_key' => true,
                 'key_option' => 'smo_social_sambanova_api_key',
-                'docs_url' => 'https://docs.sambanova.ai',
+                'docs_url' => 'https://cloud.sambanova.ai/apis',
                 'icon' => 'sambanova.svg',
-                'description' => 'Enterprise inference'
+                'description' => 'Enterprise fast Llama & DeepSeek inference'
             ],
             
             'together' => [
                 'id' => 'together',
                 'name' => 'Together AI',
                 'type' => 'cloud',
-                'auth_type' => 'api_key',
-                'base_url' => 'https://api.together.xyz',
-                'models' => ['llama-3-70b', 'llama-3-8b', 'mixtral-8x22b', 'qwen-72b', 'deepseek-coder'],
+                'auth_type' => 'bearer',
+                'base_url' => 'https://api.together.xyz/v1',
+                'models' => ['meta-llama/Llama-3.3-70B-Instruct-Turbo', 'mistralai/Mixtral-8x22B-Instruct-v0.1', 'Qwen/Qwen2.5-72B-Instruct-Turbo', 'deepseek-ai/DeepSeek-V3'],
                 'capabilities' => ['chat', 'multi-model', 'open-source'],
                 'requires_key' => true,
                 'key_option' => 'smo_social_together_api_key',
-                'docs_url' => 'https://docs.together.ai',
+                'docs_url' => 'https://api.together.ai/settings/api-keys',
                 'icon' => 'together.svg',
-                'description' => 'Llama, Mixtral, Qwen and more'
+                'description' => 'Llama 3.3, Mixtral, Qwen & DeepSeek'
             ],
             
             // ========================================
@@ -248,17 +324,17 @@ class ProvidersConfig {
             
             'openrouter' => [
                 'id' => 'openrouter',
-                'name' => 'OpenRouter',
+                'name' => 'OpenRouter (300+ Models)',
                 'type' => 'router',
-                'auth_type' => 'api_key',
+                'auth_type' => 'bearer',
                 'base_url' => 'https://openrouter.ai/api/v1',
-                'models' => ['auto', 'gpt-4', 'claude-3-opus', 'llama-3-70b', 'gemini-pro'],
+                'models' => ['openrouter/auto', 'openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet', 'google/gemini-2.0-flash-001', 'meta-llama/llama-3.3-70b-instruct', 'deepseek/deepseek-chat'],
                 'capabilities' => ['chat', 'multi-provider', 'routing'],
                 'requires_key' => true,
                 'key_option' => 'smo_social_openrouter_api_key',
-                'docs_url' => 'https://openrouter.ai/docs',
+                'docs_url' => 'https://openrouter.ai/keys',
                 'icon' => 'openrouter.svg',
-                'description' => 'Router for dozens of models'
+                'description' => 'Unified router for 300+ free & paid AI models'
             ],
             
             'requesty' => [
@@ -331,17 +407,17 @@ class ProvidersConfig {
             
             'huggingface' => [
                 'id' => 'huggingface',
-                'name' => 'HuggingFace',
+                'name' => 'HuggingFace Inference',
                 'type' => 'cloud',
-                'auth_type' => 'api_key',
-                'base_url' => 'https://api-inference.huggingface.co',
-                'models' => ['mistral-7b', 'llama-2-7b', 'falcon-7b', 'zephyr-7b'],
+                'auth_type' => 'bearer',
+                'base_url' => 'https://router.huggingface.co/v1',
+                'models' => ['Qwen/Qwen2.5-72B-Instruct', 'meta-llama/Llama-3.3-70B-Instruct', 'mistralai/Mistral-7B-Instruct-v0.3', 'HuggingFaceH4/zephyr-7b-beta'],
                 'capabilities' => ['chat', 'inference'],
                 'requires_key' => true,
                 'key_option' => 'smo_social_huggingface_api_key',
-                'docs_url' => 'https://huggingface.co/docs',
+                'docs_url' => 'https://huggingface.co/settings/tokens',
                 'icon' => 'huggingface.svg',
-                'description' => 'Open-source model inference'
+                'description' => 'Open-source model inference router'
             ],
             
             'localhost' => [

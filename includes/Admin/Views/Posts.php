@@ -12,11 +12,31 @@ class Posts
         $this->platforms = $platforms;
     }
 
+    private function resolve_posts_table()
+    {
+        global $wpdb;
+        $scheduled_table = $wpdb->prefix . 'smo_scheduled_posts';
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $scheduled_table)) === $scheduled_table) {
+            return $scheduled_table;
+        }
+        return $wpdb->prefix . 'smo_posts';
+    }
+
     public function get_posts($filters = array(), $limit = 50, $offset = 0)
     {
         global $wpdb;
 
-        $table_name = $wpdb->prefix . 'smo_posts';
+        $table_name = $this->resolve_posts_table();
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table_name)) !== $table_name) {
+            return array();
+        }
+
+        $columns = $wpdb->get_col("SHOW COLUMNS FROM `{$table_name}`", 0);
+        $platform_col = in_array('platforms', $columns, true)
+            ? 'platforms'
+            : (in_array('platform_slug', $columns, true) ? 'platform_slug' : 'platform');
+        $user_col = in_array('created_by', $columns, true) ? 'created_by' : 'user_id';
+
         $where_clauses = array();
         $params = array();
 
@@ -26,14 +46,21 @@ class Posts
             $params[] = $filters['status'];
         }
 
-        if (!empty($filters['platform'])) {
-            $where_clauses[] = 'platform_slug = %s';
-            $params[] = $filters['platform'];
+        if (!empty($filters['platform']) && in_array($platform_col, $columns, true)) {
+            $where_clauses[] = "`{$platform_col}` LIKE %s";
+            $params[] = '%' . $wpdb->esc_like($filters['platform']) . '%';
         }
 
-        if (!empty($filters['user_id'])) {
-            $where_clauses[] = 'user_id = %d';
-            $params[] = $filters['user_id'];
+        if (!empty($filters['search'])) {
+            $like = '%' . $wpdb->esc_like($filters['search']) . '%';
+            $where_clauses[] = '(title LIKE %s OR content LIKE %s)';
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        if (!empty($filters['user_id']) && in_array($user_col, $columns, true)) {
+            $where_clauses[] = "`{$user_col}` = %d";
+            $params[] = (int) $filters['user_id'];
         }
 
         if (!empty($filters['date_from'])) {
@@ -49,19 +76,28 @@ class Posts
         $where_sql = !empty($where_clauses) ? 'WHERE ' . implode(' AND ', $where_clauses) : '';
 
         $query = $wpdb->prepare(
-            "SELECT * FROM $table_name $where_sql ORDER BY created_at DESC LIMIT %d OFFSET %d",
-            array_merge($params, array($limit, $offset))
+            "SELECT * FROM `{$table_name}` {$where_sql} ORDER BY created_at DESC LIMIT %d OFFSET %d",
+            array_merge($params, array((int) $limit, (int) $offset))
         );
 
-        $posts = $wpdb->get_results($query, ARRAY_A);
+        $posts = $wpdb->get_results($query, ARRAY_A) ?: array();
 
-        // Add platform information
+        // Normalize platform_slug across schemas
         foreach ($posts as &$post) {
-            $post['platform_info'] = $this->get_platform_info($post['platform_slug']);
-            $post['analytics'] = $this->get_post_analytics($post['id']);
+            $raw_platforms = $post['platforms'] ?? ($post['platform_slug'] ?? ($post['platform'] ?? ''));
+            if (is_string($raw_platforms) && strpos($raw_platforms, '[') === 0) {
+                $decoded = json_decode($raw_platforms, true);
+                if (is_array($decoded)) {
+                    $raw_platforms = implode(',', $decoded);
+                }
+            }
+            $post['platform_slug'] = (string) $raw_platforms;
+            $first_platform = trim(explode(',', (string) $raw_platforms)[0] ?? '');
+            $post['platform_info'] = $this->get_platform_info($first_platform);
+            $post['analytics'] = array();
         }
 
-        return $posts ?: array();
+        return $posts;
     }
 
     public function get_post($post_id)
@@ -366,7 +402,16 @@ class Posts
     {
         global $wpdb;
 
-        $table_name = $wpdb->prefix . 'smo_posts';
+        $table_name = $this->resolve_posts_table();
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table_name)) !== $table_name) {
+            return 0;
+        }
+
+        $columns = $wpdb->get_col("SHOW COLUMNS FROM `{$table_name}`", 0);
+        $platform_col = in_array('platforms', $columns, true)
+            ? 'platforms'
+            : (in_array('platform_slug', $columns, true) ? 'platform_slug' : 'platform');
+
         $where_clauses = array();
         $params = array();
 
@@ -376,15 +421,19 @@ class Posts
             $params[] = $filters['status'];
         }
 
-        if (!empty($filters['platform'])) {
-            $where_clauses[] = 'platform_slug = %s';
-            $params[] = $filters['platform'];
+        if (!empty($filters['platform']) && in_array($platform_col, $columns, true)) {
+            $where_clauses[] = "`{$platform_col}` LIKE %s";
+            $params[] = '%' . $wpdb->esc_like($filters['platform']) . '%';
         }
 
-        $where_sql = !empty($where_clauses) ? 'WHERE ' . implode(' AND ', $where_clauses) : '';
+        if (empty($where_clauses)) {
+            // Never call $wpdb->prepare() with 0 placeholders — avoids WordPress PHP Notice
+            return (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$table_name}`");
+        }
 
-        $query = $wpdb->prepare("SELECT COUNT(*) FROM $table_name $where_sql", $params);
-        return $wpdb->get_var($query) ?: 0;
+        $where_sql = 'WHERE ' . implode(' AND ', $where_clauses);
+        $query = $wpdb->prepare("SELECT COUNT(*) FROM `{$table_name}` {$where_sql}", $params);
+        return (int) $wpdb->get_var($query);
     }
 
     /**
@@ -400,8 +449,8 @@ class Posts
         $scheduled_posts = $this->get_posts_count(['status' => 'scheduled']);
         $published_posts = $this->get_posts_count(['status' => 'published']);
         
-        // Get recent posts
-        $recent_posts = $this->get_posts([], 20, 0);
+        // Get recent posts (up to 100 so client-side instant filter works smoothly)
+        $recent_posts = $this->get_posts([], 100, 0);
         
         // Normalize posts
         $recent_posts = array_map(function($post) use ($sanitizer) {
@@ -561,15 +610,25 @@ class Posts
                                             $status_icon = '📝';
                                     }
                                     ?>
-                                    <tr data-post-id="<?php echo esc_attr($post_id); ?>">
+                                    <tr data-post-id="<?php echo esc_attr($post_id); ?>"
+                                        data-status="<?php echo esc_attr($status); ?>"
+                                        data-platforms="<?php echo esc_attr(strtolower($platform_slug)); ?>">
                                         <td><input type="checkbox" class="post-checkbox" value="<?php echo esc_attr($post_id); ?>"></td>
                                         <td>
                                             <strong><?php echo esc_html($title); ?></strong>
-                                            <br><small><?php echo esc_html(wp_trim_words($content, 10)); ?></small>
+                                            <br><small><?php echo esc_html(wp_trim_words($content, 12)); ?></small>
                                         </td>
                                         <td>
-                                            <span class="dashicons dashicons-<?php echo esc_attr($platform_slug); ?>"></span>
-                                            <?php echo esc_html(ucfirst($platform_slug)); ?>
+                                            <?php
+                                            $platform_list = array_values(array_filter(array_map('trim', explode(',', (string) $platform_slug))));
+                                            if (!empty($platform_list)) {
+                                                foreach ($platform_list as $p_slug) {
+                                                    echo '<span class="smo-status-badge" style="margin:2px;display:inline-block;background:#eef2ff;color:#4338ca;padding:2px 8px;border-radius:10px;font-size:12px;">' . esc_html(ucfirst($p_slug)) . '</span>';
+                                                }
+                                            } else {
+                                                echo '<span style="color:#94a3b8;">' . esc_html__('Unassigned', 'smo-social') . '</span>';
+                                            }
+                                            ?>
                                         </td>
                                         <td>
                                             <span class="smo-status-badge <?php echo esc_attr($status_class); ?>">
@@ -608,10 +667,35 @@ class Posts
 
         <script>
         jQuery(document).ready(function($) {
+            const postsNonce = '<?php echo esc_js(wp_create_nonce('smo_posts_nonce')); ?>';
+
             // Select all posts
             $('#select-all-posts').on('change', function() {
-                $('.post-checkbox').prop('checked', $(this).is(':checked'));
+                $('.post-checkbox:visible').prop('checked', $(this).is(':checked'));
             });
+
+            // Live search + status + platform filtering
+            function applyPostsFilters() {
+                const search = ($('#smo-search-posts').val() || '').toLowerCase().trim();
+                const status = ($('#smo-status-filter').val() || '').toLowerCase();
+                const platform = ($('#smo-platform-filter').val() || '').toLowerCase();
+
+                $('.posts-table tbody tr[data-post-id]').each(function() {
+                    const $row = $(this);
+                    const rowStatus = ($row.attr('data-status') || '').toLowerCase();
+                    const rowPlatforms = ($row.attr('data-platforms') || '').toLowerCase();
+                    const rowText = ($row.text() || '').toLowerCase();
+
+                    const matchStatus = !status || rowStatus === status;
+                    const matchPlatform = !platform || rowPlatforms.indexOf(platform) !== -1;
+                    const matchSearch = !search || rowText.indexOf(search) !== -1;
+
+                    $row.toggle(matchStatus && matchPlatform && matchSearch);
+                });
+            }
+
+            $('#smo-search-posts').on('input', applyPostsFilters);
+            $('#smo-status-filter, #smo-platform-filter').on('change', applyPostsFilters);
 
             // Quick filter buttons
             $('.smo-quick-action-btn').on('click', function() {
@@ -625,15 +709,48 @@ class Posts
                 $('#smo-status-filter').val(filterValue).trigger('change');
             });
 
+            // Bulk delete action
+            $('#smo-bulk-actions').on('click', function() {
+                const selectedIds = $('.post-checkbox:checked').map(function() {
+                    return $(this).val();
+                }).get();
+
+                if (!selectedIds.length) {
+                    if (window.smoShowNotification) {
+                        window.smoShowNotification('<?php echo esc_js(__('Select at least one post first.', 'smo-social')); ?>', 'info');
+                    } else {
+                        alert('<?php echo esc_js(__('Select at least one post first.', 'smo-social')); ?>');
+                    }
+                    return;
+                }
+
+                if (!confirm('<?php echo esc_js(__('Delete selected posts?', 'smo-social')); ?>')) {
+                    return;
+                }
+
+                $.post(ajaxurl, {
+                    action: 'smo_bulk_posts_action',
+                    bulk_action: 'delete',
+                    post_ids: selectedIds,
+                    nonce: postsNonce
+                }, function(response) {
+                    if (response && response.success) {
+                        location.reload();
+                    } else {
+                        alert((response && response.data && response.data.message) || '<?php echo esc_js(__('Bulk action failed.', 'smo-social')); ?>');
+                    }
+                });
+            });
+
             // Edit post
             $('.smo-edit-post').on('click', function() {
                 const postId = $(this).data('post-id');
-                window.location.href = '<?php echo admin_url('admin.php?page=smo-social-create&post_id='); ?>' + postId;
+                window.location.href = '<?php echo esc_url(admin_url('admin.php?page=smo-social-create')); ?>&post_id=' + encodeURIComponent(postId);
             });
 
             // Delete post
             $('.smo-delete-post').on('click', function() {
-                if (!confirm('<?php _e('Are you sure you want to delete this post?', 'smo-social'); ?>')) {
+                if (!confirm('<?php echo esc_js(__('Are you sure you want to delete this post?', 'smo-social')); ?>')) {
                     return;
                 }
                 
@@ -646,19 +763,18 @@ class Posts
                     data: {
                         action: 'smo_delete_post',
                         post_id: postId,
-                        nonce: '<?php echo wp_create_nonce('smo_posts_nonce'); ?>'
+                        nonce: postsNonce
                     },
                     success: function(response) {
-                        if (response.success) {
-                            if (window.smoPrefersReducedMotion && window.smoPrefersReducedMotion()) {
-                                row.remove();
-                            } else {
-                                row.fadeOut(300, function() {
-                                    $(this).remove();
-                                });
+                        if (response && response.success) {
+                            row.fadeOut(200, function() {
+                                $(this).remove();
+                            });
+                            if (window.smoShowNotification) {
+                                window.smoShowNotification('<?php echo esc_js(__('Post deleted.', 'smo-social')); ?>', 'success');
                             }
                         } else {
-                            alert('<?php _e('Error deleting post', 'smo-social'); ?>');
+                            alert((response && response.data && response.data.message) || '<?php echo esc_js(__('Error deleting post', 'smo-social')); ?>');
                         }
                     }
                 });

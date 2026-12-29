@@ -82,6 +82,20 @@ class AssetManager
         if ($hook === 'toplevel_page_smo-social') {
             $this->enqueue_dashboard_styles();
         }
+
+        // CSS - Cross-page layout fixes (loaded last, uses filemtime for reliable cache-busting on upgrades)
+        add_action('admin_enqueue_scripts', function () {
+            if (!wp_style_is('smo-social-layout-fixes', 'enqueued')) {
+                $fixes_path = SMO_SOCIAL_PLUGIN_DIR . 'assets/css/smo-admin-fixes.css';
+                $fixes_ver = file_exists($fixes_path) ? (string) filemtime($fixes_path) : SMO_SOCIAL_VERSION;
+                wp_enqueue_style(
+                    'smo-social-layout-fixes',
+                    $this->plugin_url . 'assets/css/smo-admin-fixes.css',
+                    array(),
+                    $fixes_ver
+                );
+            }
+        }, 999);
         
         // CSS - API Management
         if (strpos($hook, 'smo-social-api') !== false) {
@@ -94,13 +108,21 @@ class AssetManager
             $this->enqueue_monitoring_styles();
         }
         
-        // CSS - Media Library
+        // CSS & JS - Media Library (matches both smo-social-media and smo-social-media-library hooks)
         if (strpos($hook, 'smo-social-media') !== false) {
             $this->enqueue_media_library_styles();
         }
         
-        // CSS - Enhanced Create Post
+        // CSS & JS - Enhanced Create Post
         if (strpos($hook, 'smo-social-create') !== false) {
+            // Register jquery-validate BEFORE any dependent scripts so WP_Scripts never emits an unregistered dependency notice
+            wp_register_script(
+                'jquery-validate',
+                $this->plugin_url . 'assets/vendor/jquery-validation/jquery.validate.min.js',
+                array('jquery'),
+                '1.19.5',
+                true
+            );
             $this->enqueue_create_post_styles();
         }
 
@@ -308,7 +330,7 @@ class AssetManager
             $this->get_css_version('smo-media-library.css')
         );
         
-        // Also enqueue media library JS
+        // Also enqueue media library JS and localize configuration so AJAX loads reliably
         wp_enqueue_script(
             'smo-media-library',
             $this->plugin_url . 'assets/js/smo-media-library.js',
@@ -316,6 +338,27 @@ class AssetManager
             SMO_SOCIAL_VERSION,
             true
         );
+
+        wp_localize_script('smo-media-library', 'smoMediaLibrary', array(
+            'ajax_url' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('smo_social_nonce'),
+            'strings' => array(
+                'select_images' => __('Select Images', 'smo-social'),
+                'share_selected' => __('Share Selected', 'smo-social'),
+                'add_to_queue' => __('Add to Queue', 'smo-social'),
+                'schedule_posts' => __('Schedule Posts', 'smo-social'),
+                'bulk_schedule' => __('Bulk Schedule', 'smo-social'),
+                'preview' => __('Preview', 'smo-social'),
+                'edit_image' => __('Edit Image', 'smo-social'),
+                'delete_image' => __('Delete', 'smo-social'),
+                'loading' => __('Loading...', 'smo-social'),
+                'no_images_found' => __('No images found in your WordPress Media Library.', 'smo-social'),
+                'select_at_least_one' => __('Please select at least one image', 'smo-social'),
+                'processing' => __('Processing...', 'smo-social'),
+                'success' => __('Success!', 'smo-social'),
+                'error' => __('Error occurred', 'smo-social')
+            )
+        ));
     }
 
     /**
@@ -330,15 +373,26 @@ class AssetManager
             array('smo-social-admin'),
             $this->get_css_version('smo-enhanced-create-post.css')
         );
-        
-        // Also enqueue enhanced create post JS
-        wp_enqueue_script(
-            'smo-enhanced-create-post',
-            $this->plugin_url . 'assets/js/smo-enhanced-create-post.js',
-            array('jquery', 'jquery-validate', 'wp-api'),
-            SMO_SOCIAL_VERSION,
-            true
+
+        // Enqueue shared gradient header/stats card styles used by CreatePost
+        wp_enqueue_style(
+            'smo-content-import-enhanced',
+            $this->plugin_url . 'assets/css/smo-content-import-enhanced.css',
+            array('smo-social-admin'),
+            $this->get_css_version('smo-content-import-enhanced.css')
         );
+
+        // Enqueue chat modern styles for AI Assistant panel
+        wp_enqueue_style(
+            'smo-chat-modern',
+            $this->plugin_url . 'assets/css/smo-chat-modern.css',
+            array('smo-social-admin'),
+            $this->get_css_version('smo-chat-modern.css')
+        );
+        
+        // Note: CreatePost.php handles form interactions cleanly via its unified composer script;
+        // we enqueue jquery-validate here so validation is ready without duplicate submit handlers.
+        wp_enqueue_script('jquery-validate');
     }
 
     /**
@@ -357,7 +411,7 @@ class AssetManager
             );
         }
 
-        // Settings CSS (if on settings page)
+        // Settings CSS & JS (if on settings page)
         if (strpos($hook, 'smo-social-settings') !== false) {
             $settings_css_url = $this->plugin_url . 'assets/css/smo-settings-modern.css';
             Logger::debug('Enqueuing settings CSS: ' . $settings_css_url);
@@ -367,6 +421,38 @@ class AssetManager
                 array('smo-social-admin'),
                 $this->get_css_version('smo-settings-modern.css')
             );
+
+            wp_enqueue_style(
+                'smo-content-import-enhanced',
+                $this->plugin_url . 'assets/css/smo-content-import-enhanced.css',
+                array('smo-social-admin'),
+                $this->get_css_version('smo-content-import-enhanced.css')
+            );
+
+            wp_enqueue_script(
+                'smo-content-import-enhanced',
+                $this->plugin_url . 'assets/js/smo-content-import-enhanced.js',
+                array('jquery', 'wp-util', 'smo-social-admin'),
+                SMO_SOCIAL_VERSION,
+                true
+            );
+
+            wp_localize_script('smo-content-import-enhanced', 'smoContentImportEnhanced', array(
+                'ajaxUrl' => admin_url('admin-ajax.php'),
+                'nonce' => wp_create_nonce('smo_content_import_enhanced'),
+                'strings' => array(
+                    'importing' => __('Importing...', 'smo-social'),
+                    'loading' => __('Loading...', 'smo-social'),
+                    'success' => __('Success!', 'smo-social'),
+                    'error' => __('Error occurred', 'smo-social'),
+                    'confirmDelete' => __('Are you sure you want to delete this item?', 'smo-social'),
+                    'processing' => __('Processing...', 'smo-social'),
+                    'completed' => __('Completed', 'smo-social'),
+                    'failed' => __('Failed', 'smo-social'),
+                    'running' => __('Running', 'smo-social'),
+                    'paused' => __('Paused', 'smo-social')
+                )
+            ));
         }
 
         // Integrations CSS/JS (if on integrations page)

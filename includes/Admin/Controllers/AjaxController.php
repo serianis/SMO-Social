@@ -40,7 +40,7 @@ class AjaxController {
             \SMO_Social\Admin\Ajax\AiProviderAjax::class,
             \SMO_Social\Admin\Ajax\ContentOrganizerAjax::class,
             \SMO_Social\Admin\Ajax\WorkflowAjax::class,
-            // Add more handlers here as we create them
+            \SMO_Social\Admin\Ajax\PostAjax::class,
         ];
 
         foreach ($handlers as $handler_class) {

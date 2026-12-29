@@ -274,6 +274,19 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             }
         });
 
+        // Individual cache buttons
+        $('#smo-clear-object-cache').click(function () {
+            $.post(ajaxurl, { action: 'smo_clear_object_cache', nonce: smo_social_ajax.nonce }, function () {
+                if (window.smoShowNotification) window.smoShowNotification('<?php echo esc_js(__("Object cache cleared.", "smo-social")); ?>', 'success');
+            });
+        });
+
+        $('#smo-clear-transients').click(function () {
+            $.post(ajaxurl, { action: 'smo_clear_transients', nonce: smo_social_ajax.nonce }, function () {
+                if (window.smoShowNotification) window.smoShowNotification('<?php echo esc_js(__("Transients cleared.", "smo-social")); ?>', 'success');
+            });
+        });
+
         // Cache clearing
         $('#smo-clear-all-cache').click(function () {
             if (confirm('<?php _e("Are you sure you want to clear all caches? This may temporarily slow down your site.", "smo-social"); ?>')) {
@@ -395,14 +408,19 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 action: 'smo_get_database_info',
                 nonce: smo_social_ajax.nonce
             }, function (response) {
-                if (response.success) {
+                if (response && response.success) {
                     displayDatabaseInfo(response.data);
+                } else {
+                    $('#smo-db-tables').html('<tr><td colspan="3"><?php echo esc_js(__("Unable to load database tables.", "smo-social")); ?></td></tr>');
                 }
+            }).fail(function () {
+                $('#smo-db-tables').html('<tr><td colspan="3"><?php echo esc_js(__("Unable to load database tables.", "smo-social")); ?></td></tr>');
             });
         }
 
         function displayDatabaseInfo(data) {
             let html = '';
+            let existingTablesCount = 0;
 
             const tables = [
                 { name: 'smo_scheduled_posts', label: '<?php _e("Scheduled Posts", "smo-social"); ?>' },
@@ -412,8 +430,12 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             ];
 
             tables.forEach(function (table) {
-                const count = data[table.name] || 0;
-                const exists = count !== null;
+                const rawVal = data ? data[table.name] : null;
+                const exists = rawVal !== null && typeof rawVal !== 'undefined';
+                const count = exists ? rawVal : 0;
+                if (exists) {
+                    existingTablesCount++;
+                }
 
                 html += '<tr>';
                 html += '<td>' + table.label + '</td>';
@@ -423,6 +445,10 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             });
 
             $('#smo-db-tables').html(html);
+            $('#db-tables').text(existingTablesCount);
+            if (data && typeof data.smo_activity_logs === 'number') {
+                $('#activity-logs').text(data.smo_activity_logs);
+            }
         }
 
         function loadActivityLogs() {

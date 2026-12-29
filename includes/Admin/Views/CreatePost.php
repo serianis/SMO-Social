@@ -32,11 +32,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-// Include WordPress function stubs for Intelephense compatibility
-if (defined('WP_DEBUG') && WP_DEBUG) {
-    error_log('SMO Social Debug: Including WordPress function stubs');
+// Include WordPress function stubs only in standalone mode outside WordPress
+if (!defined('WPINC') && file_exists(__DIR__ . '/../../wordpress-functions.php')) {
+    require_once __DIR__ . '/../../wordpress-functions.php';
 }
-require_once __DIR__ . '/../../wordpress-functions.php';
 
 // Check if we're in a WordPress environment and safely enqueue scripts
 if (defined('WP_DEBUG') && WP_DEBUG) {
@@ -47,24 +46,26 @@ if (defined('WP_DEBUG') && WP_DEBUG) {
 }
 
 if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script')) {
-    wp_enqueue_media();
-    wp_enqueue_script('jquery');
-    wp_enqueue_script('jquery-validate', SMO_SOCIAL_PLUGIN_URL . 'assets/vendor/jquery-validation/jquery.validate.min.js', ['jquery'], '1.19.5', true);
     // Define plugin URL constant if not available
     if (!defined('SMO_SOCIAL_PLUGIN_URL')) {
-        define('SMO_SOCIAL_PLUGIN_URL', plugin_dir_url(__FILE__) . '../../..//');
+        define('SMO_SOCIAL_PLUGIN_URL', plugin_dir_url(__FILE__) . '../../../');
     }
 
     // Define plugin version constant if not available
     if (!defined('SMO_SOCIAL_VERSION')) {
-        define('SMO_SOCIAL_VERSION', '2.0.0-debug');
+        define('SMO_SOCIAL_VERSION', '2.0.0');
     }
 
-    // Add timestamp for cache busting
-    $timestamp = time();
+    wp_enqueue_media();
+    wp_enqueue_script('jquery');
+    if (!wp_script_is('jquery-validate', 'registered')) {
+        wp_register_script('jquery-validate', SMO_SOCIAL_PLUGIN_URL . 'assets/vendor/jquery-validation/jquery.validate.min.js', ['jquery'], '1.19.5', true);
+    }
+    wp_enqueue_script('jquery-validate');
+
     wp_enqueue_script('wp-api'); // Ensure WordPress REST API nonce is available
-    wp_enqueue_script('smo-polling-client', SMO_SOCIAL_PLUGIN_URL . 'assets/js/smo-polling-client.js?v=' . $timestamp, ['jquery'], SMO_SOCIAL_VERSION, true);
-    wp_enqueue_script('smo-chat-interface', SMO_SOCIAL_PLUGIN_URL . 'assets/js/smo-chat-interface.js?v=' . $timestamp, ['jquery', 'jquery-validate', 'wp-api', 'smo-polling-client'], SMO_SOCIAL_VERSION, true);
+    wp_enqueue_script('smo-polling-client', SMO_SOCIAL_PLUGIN_URL . 'assets/js/smo-polling-client.js', ['jquery'], SMO_SOCIAL_VERSION, true);
+    wp_enqueue_script('smo-chat-interface', SMO_SOCIAL_PLUGIN_URL . 'assets/js/smo-chat-interface.js', ['jquery', 'jquery-validate', 'wp-api', 'smo-polling-client'], SMO_SOCIAL_VERSION, true);
     // CSS and JS enqueuing moved to AssetManager for centralized management
 
     // Localize WebSocket script safely
@@ -106,8 +107,63 @@ if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script'))
             'method' => 'rest_api_polling',
             'pollInterval' => 5000,
             'ajaxUrl' => admin_url('admin-ajax.php'),
-            'restUrl' => rest_url('smo-social/v1/realtime/')
+            'restUrl' => rest_url('smo-social/v1/realtime/'),
+            'restNonce' => $rest_nonce
         ]);
+    }
+}
+
+// Load editing post or pre-filled WordPress post when post_id or wp_post_id is passed
+$editing_post = null;
+$editing_post_id = isset($_GET['post_id']) ? absint($_GET['post_id']) : 0;
+$prefill_wp_post_id = isset($_GET['wp_post_id']) ? absint($_GET['wp_post_id']) : 0;
+$posts_today_count = 0;
+$scheduled_today_count = 0;
+
+if (isset($GLOBALS['wpdb'])) {
+    global $wpdb;
+    $sched_table = $wpdb->prefix . 'smo_scheduled_posts';
+    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $sched_table)) === $sched_table) {
+        if ($editing_post_id > 0) {
+            $editing_post = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$sched_table} WHERE id = %d", $editing_post_id), ARRAY_A);
+        }
+        $today_date = current_time('Y-m-d');
+        $posts_today_count = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$sched_table} WHERE DATE(created_at) = %s",
+            $today_date
+        ));
+        $scheduled_today_count = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$sched_table} WHERE status = %s AND DATE(scheduled_time) = %s",
+            'scheduled',
+            $today_date
+        ));
+    }
+}
+
+$prefill_title = $editing_post['title'] ?? '';
+$prefill_content = $editing_post['content'] ?? '';
+$prefill_type = $editing_post['post_type'] ?? 'text';
+$prefill_priority = $editing_post['priority'] ?? 'normal';
+$prefill_platforms = !empty($editing_post['platforms'])
+    ? array_values(array_filter(array_map('trim', explode(',', (string) $editing_post['platforms']))))
+    : [];
+$prefill_scheduled_time = '';
+if (!empty($editing_post['scheduled_time']) && $editing_post['scheduled_time'] !== '0000-00-00 00:00:00') {
+    $ts = strtotime($editing_post['scheduled_time']);
+    if ($ts) {
+        $prefill_scheduled_time = date('Y-m-d\TH:i', $ts);
+    }
+}
+$prefill_link_url = '';
+if (!$editing_post && $prefill_wp_post_id > 0 && function_exists('get_post')) {
+    $wp_post = get_post($prefill_wp_post_id);
+    if ($wp_post) {
+        $prefill_title = $wp_post->post_title;
+        $excerpt = $wp_post->post_excerpt ?: wp_trim_words(wp_strip_all_tags($wp_post->post_content), 35);
+        $permalink = get_permalink($wp_post->ID);
+        $prefill_content = trim($wp_post->post_title . "\n\n" . $excerpt . ($permalink ? "\n\n" . $permalink : ''));
+        $prefill_link_url = $permalink ?: '';
+        $prefill_type = $permalink ? 'link' : 'text';
     }
 }
 
@@ -338,9 +394,9 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             <span class="dashicons dashicons-visibility"></span>
             <?php _e('Preview', 'smo-social'); ?>
         </button>
-        <button type="submit" name="submit" id="submit" class="smo-btn smo-btn-primary">
+        <button type="button" class="smo-btn smo-btn-primary" id="smo-header-schedule-btn">
             <span class="dashicons dashicons-calendar-alt"></span>
-            <?php _e('Schedule Post', 'smo-social'); ?>
+            <?php echo $editing_post ? esc_html__('Update Post', 'smo-social') : esc_html__('Schedule Post', 'smo-social'); ?>
         </button>
     </div>
 </div>
@@ -375,7 +431,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <span class="dashicons dashicons-admin-post"></span>
             </div>
             <div class="smo-stat-content">
-                <h3 class="smo-stat-number">0</h3>
+                <h3 class="smo-stat-number"><?php echo esc_html($posts_today_count); ?></h3>
                 <p class="smo-stat-label"><?php _e('Posts Today', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">📈 Today</span>
             </div>
@@ -386,7 +442,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <span class="dashicons dashicons-clock"></span>
             </div>
             <div class="smo-stat-content">
-                <h3 class="smo-stat-number">0</h3>
+                <h3 class="smo-stat-number"><?php echo esc_html($scheduled_today_count); ?></h3>
                 <p class="smo-stat-label"><?php _e('Scheduled Today', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">⏰ Upcoming</span>
             </div>
@@ -416,14 +472,14 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
 <form id="smo-enhanced-create-post-form" method="post">
         <?php
-        // Enhanced CSRF protection
         echo '<input type="hidden" name="csrf_token" value="' . esc_attr($csrf_token) . '">';
+        echo '<input type="hidden" name="post_id" id="smo_editing_post_id" value="' . esc_attr($editing_post_id) . '">';
         ?>
 
         <div class="smo-content-body">
             <div class="smo-create-post-layout">
                 <!-- Main Content Area -->
-                <div class="smo-main-content">
+                <div class="smo-composer-primary">
                     <div class="smo-card">
                         <div class="smo-card-header">
                             <h2 class="smo-card-title">
@@ -431,7 +487,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                                 <?php _e('Post Configuration', 'smo-social'); ?>
                             </h2>
                             <div class="smo-card-actions">
-                                <button type="button" class="smo-btn smo-btn-sm smo-btn-secondary" id="smo-ai-optimize">
+                                <button type="button" class="smo-btn smo-btn-sm smo-btn-secondary" id="smo-ai-optimize-header">
                                     <span class="dashicons dashicons-admin-tools"></span>
                                     <?php _e('AI Optimize', 'smo-social'); ?>
                                 </button>
@@ -442,12 +498,12 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                                 <label class="smo-field-label"><?php _e('Post Type', 'smo-social'); ?></label>
                                 <div class="smo-post-types">
                         <label class="smo-post-type">
-                            <input type="radio" name="post_type" value="text" checked>
+                            <input type="radio" name="post_type" value="text" <?php checked($prefill_type, 'text'); ?>>
                             <span class="smo-type-icon">📝</span>
                             <span class="smo-type-label"><?php _e('Text Post', 'smo-social'); ?></span>
                         </label>
                         <label class="smo-post-type">
-                            <input type="radio" name="post_type" value="link">
+                            <input type="radio" name="post_type" value="link" <?php checked($prefill_type, 'link'); ?>>
                             <span class="smo-type-icon">🔗</span>
                             <span class="smo-type-label"><?php _e('Link Post', 'smo-social'); ?></span>
                         </label>
@@ -497,16 +553,17 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <div class="smo-form-group">
                         <label for="post_title"><?php _e('Title (Optional)', 'smo-social'); ?></label>
                         <input type="text" id="post_title" name="post_title" class="large-text"
+                            value="<?php echo esc_attr($prefill_title); ?>"
                             placeholder="<?php _e('Internal title for your reference', 'smo-social'); ?>">
                     </div>
 
                     <!-- Main Content -->
                     <div class="smo-form-group">
                         <label for="post_content"><?php _e('Post Content', 'smo-social'); ?></label>
-                        <textarea id="post_content" name="post_content" class="large-text" rows="8" required
-                            placeholder="<?php _e('Write your engaging post content here...', 'smo-social'); ?>"></textarea>
+                        <textarea id="post_content" name="post_content" class="large-text" rows="8"
+                            placeholder="<?php _e('Write your engaging post content here...', 'smo-social'); ?>"><?php echo esc_textarea($prefill_content); ?></textarea>
                         <div class="smo-character-counter">
-                            <span id="char-count">0</span> <?php _e('characters', 'smo-social'); ?>
+                            <span id="char-count">0 <?php _e('characters', 'smo-social'); ?></span>
                         </div>
 
                         <!-- Content Tools -->
@@ -528,6 +585,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                                 <div id="smo-links-list">
                                     <div class="smo-link-item">
                                         <input type="url" name="post_links[]" class="smo-link-input regular-text"
+                                            value="<?php echo esc_attr($prefill_link_url); ?>"
                                             placeholder="<?php _e('https://example.com', 'smo-social'); ?>">
                                         <button type="button" class="smo-btn smo-btn-secondary smo-remove-link"
                                             style="display: none;">&times;</button>
@@ -662,7 +720,9 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         </select>
                     </div>
                 </div>
-            </div>
+                        </div><!-- .smo-card-body -->
+                    </div><!-- .smo-card -->
+                </div><!-- .smo-composer-primary -->
 
             <!-- Sidebar -->
             <div class="smo-post-sidebar">
@@ -711,18 +771,25 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <fieldset>
                         <?php
                         $platforms = array(
-                            'twitter' => 'Twitter',
+                            'twitter' => 'Twitter / X',
                             'facebook' => 'Facebook',
                             'linkedin' => 'LinkedIn',
                             'instagram' => 'Instagram',
                             'youtube' => 'YouTube',
-                            'tiktok' => 'TikTok'
+                            'tiktok' => 'TikTok',
+                            'threads' => 'Threads',
+                            'bluesky' => 'Bluesky',
+                            'mastodon' => 'Mastodon',
+                            'pinterest' => 'Pinterest',
+                            'telegram' => 'Telegram',
+                            'discord' => 'Discord'
                         );
 
                         foreach ($platforms as $slug => $name) {
+                            $is_checked = in_array($slug, $prefill_platforms, true);
                             ?>
                             <label class="smo-platform-option">
-                                <input type="checkbox" name="post_platforms[]" value="<?php echo esc_attr($slug); ?>">
+                                <input type="checkbox" name="post_platforms[]" value="<?php echo esc_attr($slug); ?>" <?php checked($is_checked); ?>>
                                 <span class="smo-platform-name"><?php echo esc_html($name); ?></span>
                                 <?php if (isset($best_times[$slug])): ?>
                                     <span
@@ -740,11 +807,11 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <h3><?php _e('Scheduling', 'smo-social'); ?></h3>
                     <div class="smo-schedule-options">
                         <label>
-                            <input type="radio" name="schedule_type" value="now" checked>
+                            <input type="radio" name="schedule_type" value="now" <?php checked(empty($prefill_scheduled_time)); ?>>
                             <?php _e('Post Now', 'smo-social'); ?>
                         </label>
                         <label>
-                            <input type="radio" name="schedule_type" value="scheduled">
+                            <input type="radio" name="schedule_type" value="scheduled" <?php checked(!empty($prefill_scheduled_time)); ?>>
                             <?php _e('Schedule for Later', 'smo-social'); ?>
                         </label>
                         <label>
@@ -753,14 +820,14 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         </label>
                     </div>
 
-                    <div class="smo-schedule-fields" style="display: none;">
+                    <div class="smo-schedule-fields" style="<?php echo !empty($prefill_scheduled_time) ? '' : 'display: none;'; ?>">
                         <div class="smo-form-group">
                             <label for="scheduled_time"><?php _e('Schedule Time', 'smo-social'); ?></label>
-                            <input type="datetime-local" id="scheduled_time" name="scheduled_time">
+                            <input type="datetime-local" id="scheduled_time" name="scheduled_time" value="<?php echo esc_attr($prefill_scheduled_time); ?>">
                         </div>
 
                         <div class="smo-best-time-suggestions">
-                            <h4><?php _e('AI Suggestions', 'smo-social'); ?></h4>
+                            <h4><?php _e('Recommended Posting Windows', 'smo-social'); ?></h4>
                             <div id="smo-time-suggestions"></div>
                         </div>
                     </div>
@@ -770,10 +837,10 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <div class="smo-priority">
                     <h3><?php _e('Priority', 'smo-social'); ?></h3>
                     <select id="post_priority" name="post_priority">
-                        <option value="low"><?php _e('Low', 'smo-social'); ?></option>
-                        <option value="normal" selected><?php _e('Normal', 'smo-social'); ?></option>
-                        <option value="high"><?php _e('High', 'smo-social'); ?></option>
-                        <option value="urgent"><?php _e('Urgent', 'smo-social'); ?></option>
+                        <option value="low" <?php selected($prefill_priority, 'low'); ?>><?php _e('Low', 'smo-social'); ?></option>
+                        <option value="normal" <?php selected($prefill_priority, 'normal'); ?>><?php _e('Normal', 'smo-social'); ?></option>
+                        <option value="high" <?php selected($prefill_priority, 'high'); ?>><?php _e('High', 'smo-social'); ?></option>
+                        <option value="urgent" <?php selected($prefill_priority, 'urgent'); ?>><?php _e('Urgent', 'smo-social'); ?></option>
                     </select>
                 </div>
 
@@ -790,7 +857,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <div class="smo-ai-assistant">
                     <h3><?php _e('AI Assistant', 'smo-social'); ?></h3>
                     <div id="smo-chat-container" class="smo-chat-embedded"></div>
-                    <div class="smo-ai-tools">
+                    <div class="smo-ai-tools" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
                         <button type="button" class="smo-btn smo-btn-sm smo-btn-secondary"
                             id="smo-ai-generate"><?php _e('Generate Content', 'smo-social'); ?></button>
                         <button type="button" class="smo-btn smo-btn-sm smo-btn-secondary"
@@ -799,19 +866,24 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                             id="smo-ai-translate"><?php _e('Translate', 'smo-social'); ?></button>
                     </div>
                 </div>
-            </div>
-        </div>
+                    </div><!-- .smo-card-body -->
+                </div><!-- .smo-card -->
+            </div><!-- .smo-post-sidebar -->
+            </div><!-- .smo-create-post-layout -->
 
         <!-- Action Buttons -->
         <div class="smo-form-actions">
-            <input type="submit" name="submit" id="submit" class="smo-btn smo-btn-primary"
-                value="<?php _e('Schedule Post', 'smo-social'); ?>">
-            <input type="submit" name="save_draft" id="save_draft" class="smo-btn smo-btn-secondary"
-                value="<?php _e('Save as Draft', 'smo-social'); ?>">
+            <button type="button" id="smo-submit-schedule-btn" class="smo-btn smo-btn-primary">
+                <?php echo $editing_post ? esc_html__('Update & Schedule Post', 'smo-social') : esc_html__('Schedule Post', 'smo-social'); ?>
+            </button>
+            <button type="button" name="save_draft" id="save_draft" class="smo-btn smo-btn-secondary">
+                <?php _e('Save as Draft', 'smo-social'); ?>
+            </button>
             <button type="button" class="smo-btn smo-btn-secondary" id="smo-reset-form"><?php _e('Reset Form', 'smo-social'); ?></button>
-            <a href="<?php echo admin_url('admin.php?page=smo-social-posts'); ?>"
+            <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-posts')); ?>"
                 class="smo-btn smo-btn-secondary"><?php _e('Cancel', 'smo-social'); ?></a>
         </div>
+        </div><!-- .smo-content-body -->
     </form>
 
 <!-- Preview Modal -->
@@ -873,17 +945,25 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         bindEvents: function () {
             const $ = jQuery;
 
-            // Quick actions
+            // Quick actions & header actions
             $('#smo-quick-load-template').on('click', function() { $('#smo-load-template').click(); });
-            $('#smo-quick-ai-optimize').on('click', function() { $('#smo-ai-optimize').click(); });
+            $('#smo-quick-ai-optimize, #smo-ai-optimize-header').on('click', function() { SMOEnhancedCreatePost.optimizeContent(); });
             $('#smo-quick-preview').on('click', function() { $('#smo-preview-post').click(); });
-            $('#smo-quick-save-draft').on('click', function() { $('#save_draft').click(); });
+            $('#smo-quick-save-draft, #save_draft').on('click', function(e) {
+                e.preventDefault();
+                SMOEnhancedCreatePost.submitPost('draft');
+            });
+            $('#smo-header-schedule-btn, #smo-submit-schedule-btn').on('click', function(e) {
+                e.preventDefault();
+                SMOEnhancedCreatePost.submitPost('schedule');
+            });
 
             // Post type selection
             $('input[name="post_type"]').on('change', this.handlePostTypeChange);
 
-            // Content editing
+            // Content & platform editing
             $('#post_content').on('input', this.updateCharacterCount);
+            $('input[name="post_platforms[]"]').on('change', this.updateCharacterCount);
             $('#smo-add-emoji').on('click', this.showEmojiPicker);
 
             // Link management
@@ -900,10 +980,13 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             // Gallery management
             $('#smo-add-gallery-images').on('click', this.openGalleryLibrary);
 
-            // AI features
+            // AI features & AI Assistant quick tools
             $('#smo-ai-optimize').on('click', this.optimizeContent);
             $('#smo-generate-hashtags').on('click', this.generateHashtags);
             $('#smo-best-time').on('click', this.getBestTimes);
+            $('#smo-ai-generate').on('click', function() { SMOEnhancedCreatePost.runAiTool('generate'); });
+            $('#smo-ai-improve').on('click', function() { SMOEnhancedCreatePost.runAiTool('improve'); });
+            $('#smo-ai-translate').on('click', function() { SMOEnhancedCreatePost.runAiTool('translate'); });
 
             // Scheduling
             $('input[name="schedule_type"]').on('change', this.handleScheduleTypeChange);
@@ -915,7 +998,10 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             // Form actions
             $('#smo-preview-post').on('click', this.previewPost);
             $('#smo-reset-form').on('click', this.resetForm);
-            $('#smo-enhanced-create-post-form').on('submit', this.handleFormSubmit);
+            $('#smo-enhanced-create-post-form').on('submit', function(e) {
+                e.preventDefault();
+                SMOEnhancedCreatePost.submitPost('schedule');
+            });
 
             // Modal close
             $('.smo-modal').on('click', function (e) {
@@ -943,35 +1029,16 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         },
 
         setupValidation: function () {
-            // Debug: Check if jQuery validate is available
-            console.log('SMO Debug: jQuery validate available:', typeof jQuery.fn.validate);
-            console.log('SMO Debug: jQuery version:', jQuery.fn.jquery);
+            // Note: jQuery Validation uses lowercase 'minlength', NOT 'minLength'.
+            // Using camelCase 'minLength' crashes jquery.validate on every checkbox/input interaction!
+            // We perform explicit, draft-aware validation in submitPost() so drafts can be saved without forcing platform selection.
+        },
 
-            // Set up form validation rules
-            const rules = {
-                post_content: {
-                    required: true,
-                    minLength: 10
-                },
-                'post_platforms[]': {
-                    required: true,
-                    minLength: 1
-                }
-            };
-
-            // Add validation to form
-            try {
-                jQuery('#smo-enhanced-create-post-form').validate({
-                    rules: rules,
-                    messages: {
-                        'post_platforms[]': {
-                            required: 'Please select at least one platform'
-                        }
-                    }
-                });
-                console.log('SMO Debug: Form validation setup successful');
-            } catch (error) {
-                console.error('SMO Debug: Form validation setup failed:', error);
+        notify: function (message, type) {
+            if (typeof window.smoShowNotification === 'function') {
+                window.smoShowNotification(message, type || 'info', 4000);
+            } else {
+                alert(message);
             }
         },
 
@@ -1425,6 +1492,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
         collectFormData: function () {
             const formData = {
+                post_id: jQuery('#smo_editing_post_id').val() || 0,
                 title: jQuery('#post_title').val(),
                 content: jQuery('#post_content').val(),
                 post_type: jQuery('input[name="post_type"]:checked').val(),
@@ -1438,7 +1506,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 priority: jQuery('#post_priority').val(),
                 links: jQuery('input[name="post_links[]"]').map(function () {
                     return this.value;
-                }).get(),
+                }).get().filter(Boolean),
                 video_url: jQuery('#video_url').val(),
                 media_ids: jQuery('input[name="media_ids[]"]').map(function () {
                     return this.value;
@@ -1451,9 +1519,55 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             return formData;
         },
 
+        runAiTool: function (tool) {
+            const content = (jQuery('#post_content').val() || '').trim();
+            let topic = '';
+            let language = 'English';
+
+            if (tool === 'generate') {
+                topic = prompt('What topic should the AI write a post about?', jQuery('#post_title').val() || content);
+                if (!topic) return;
+            } else if (tool === 'translate') {
+                if (!content) {
+                    this.notify('Please enter content to translate first.', 'error');
+                    return;
+                }
+                language = prompt('Translate post into which language?', 'English');
+                if (!language) return;
+            } else if (!content) {
+                this.notify('Please enter content to improve first.', 'error');
+                return;
+            }
+
+            const nonce = (window.smoChatConfig && window.smoChatConfig.nonce)
+                || (window.smo_social_ajax && window.smo_social_ajax.nonce) || '';
+
+            this.notify('Running AI assistant...', 'info');
+            jQuery.post(ajaxurl, {
+                action: 'smo_ai_assistant_tool',
+                nonce: nonce,
+                tool: tool,
+                content: content,
+                topic: topic,
+                language: language
+            }, function (response) {
+                if (response && response.success && response.data && response.data.content) {
+                    jQuery('#post_content').val(response.data.content);
+                    SMOEnhancedCreatePost.updateCharacterCount();
+                    SMOEnhancedCreatePost.notify('Content updated by AI!', 'success');
+                } else {
+                    const msg = (response && response.data && response.data.message) || 'AI request failed.';
+                    SMOEnhancedCreatePost.notify(msg, 'error');
+                }
+            }).fail(function () {
+                SMOEnhancedCreatePost.notify('Network error while contacting AI assistant.', 'error');
+            });
+        },
+
         resetForm: function () {
             if (confirm('Are you sure you want to reset the form? All unsaved changes will be lost.')) {
                 jQuery('#smo-enhanced-create-post-form')[0].reset();
+                jQuery('#smo_editing_post_id').val('0');
                 jQuery('#smo-media-list, #smo-gallery-list').empty();
                 SMOEnhancedCreatePost.updateCharacterCount();
                 SMOEnhancedCreatePost.handlePostTypeChange();
@@ -1461,27 +1575,81 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             }
         },
 
-        handleFormSubmit: function (e) {
-            // Validate form before submission
+        submitPost: function (saveMode) {
             const formData = SMOEnhancedCreatePost.collectFormData();
+            const isDraft = (saveMode === 'draft');
 
-            if (!formData.content) {
-                alert('Please enter post content.');
-                e.preventDefault();
+            if (!formData.content.trim() && !formData.title.trim()) {
+                this.notify('Please enter post content or a title before saving.', 'error');
+                jQuery('#post_content').focus();
                 return false;
             }
 
-            if (formData.platforms.length === 0) {
-                alert('Please select at least one platform.');
-                e.preventDefault();
+            if (!isDraft && formData.platforms.length === 0) {
+                this.notify('Please select at least one platform to schedule or publish.', 'error');
                 return false;
             }
 
-            // Add loading state
-            jQuery('#submit').prop('disabled', true).val('Scheduling...');
+            if (!isDraft && formData.schedule_type === 'scheduled' && !formData.scheduled_time) {
+                this.notify('Please pick a date and time for your scheduled post.', 'error');
+                jQuery('#scheduled_time').focus();
+                return false;
+            }
 
-            // Continue with normal form submission
-            return true;
+            const $buttons = jQuery('#smo-submit-schedule-btn, #smo-header-schedule-btn, #save_draft, #smo-quick-save-draft');
+            $buttons.prop('disabled', true);
+
+            const nonce = (window.smoChatConfig && window.smoChatConfig.nonce)
+                || (window.smo_social_ajax && window.smo_social_ajax.nonce) || '';
+
+            jQuery.ajax({
+                url: ajaxurl,
+                type: 'POST',
+                data: {
+                    action: 'smo_save_post',
+                    nonce: nonce,
+                    save_mode: isDraft ? 'draft' : 'schedule',
+                    post_id: formData.post_id,
+                    title: formData.title,
+                    content: formData.content,
+                    post_type: formData.post_type,
+                    platforms: formData.platforms,
+                    hashtags: formData.hashtags,
+                    mentions: formData.mentions,
+                    schedule_type: formData.schedule_type,
+                    scheduled_time: formData.scheduled_time,
+                    priority: formData.priority,
+                    links: formData.links,
+                    video_url: formData.video_url,
+                    media_ids: formData.media_ids
+                },
+                success: function (response) {
+                    if (response && response.success && response.data) {
+                        jQuery('#smo_editing_post_id').val(response.data.post_id);
+                        SMOEnhancedCreatePost.notify(response.data.message || (isDraft ? 'Draft saved!' : 'Post scheduled!'), 'success');
+                        if (!isDraft && response.data.posts_url) {
+                            setTimeout(function () {
+                                window.location.href = response.data.posts_url;
+                            }, 900);
+                        }
+                    } else {
+                        const errMsg = (response && response.data && (response.data.message || response.data)) || 'Failed to save post.';
+                        SMOEnhancedCreatePost.notify(errMsg, 'error');
+                    }
+                },
+                error: function (xhr) {
+                    let errMsg = 'Failed to save post. Please try again.';
+                    if (xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) {
+                        errMsg = xhr.responseJSON.data.message;
+                    }
+                    SMOEnhancedCreatePost.notify(errMsg, 'error');
+                },
+                complete: function () {
+                    $buttons.prop('disabled', false);
+                }
+            });
+
+            return false;
         }
     };
 

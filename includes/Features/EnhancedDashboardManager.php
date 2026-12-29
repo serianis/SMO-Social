@@ -257,7 +257,7 @@ class EnhancedDashboardManager {
      * @param string $hook Current admin page hook
      */
     public function enqueue_dashboard_scripts($hook) {
-        if (strpos($hook, 'smo-social') === false) {
+        if ($hook !== 'toplevel_page_smo-social') {
             return;
         }
         

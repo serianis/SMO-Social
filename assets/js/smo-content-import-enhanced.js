@@ -1044,8 +1044,8 @@
         saveSettings: function(e) {
             e.preventDefault();
 
-            const $button = $(e.target);
-            const originalText = $button.text();
+            const $button = $(e.currentTarget);
+            const originalHtml = $button.html();
 
             // Show loading state
             $button.prop('disabled', true).html('<span class="dashicons dashicons-update"></span> Validating...');
@@ -1058,7 +1058,7 @@
                 if (failedValidations.length > 0) {
                     // Show validation errors
                     this.showValidationErrors(failedValidations);
-                    $button.prop('disabled', false).html(originalText);
+                    $button.prop('disabled', false).html(originalHtml);
                     this.showNotification('Please fix the validation errors before saving.', 'error');
                     return;
                 }
@@ -1068,6 +1068,10 @@
                 this.performSettingsSave().then(saveResult => {
                     if (saveResult.success) {
                         this.showNotification('Settings saved successfully!', 'success');
+                        const enabledNow = $('#smo_social_enabled').is(':checked');
+                        if ($('#system-status').length) {
+                            $('#system-status').text(enabledNow ? 'Enabled' : 'Standby');
+                        }
                         // Refresh provider statuses after save
                         this.checkAllProviderStatuses();
                     } else {
@@ -1076,12 +1080,12 @@
                 }).catch(error => {
                     this.showNotification('Error saving settings: ' + error, 'error');
                 }).finally(() => {
-                    $button.prop('disabled', false).html(originalText);
+                    $button.prop('disabled', false).html(originalHtml);
                 });
 
             }).catch(error => {
                 this.showNotification('Validation error: ' + error, 'error');
-                $button.prop('disabled', false).html(originalText);
+                $button.prop('disabled', false).html(originalHtml);
             });
         },
 
@@ -1239,17 +1243,22 @@
          * Show notification
          */
         showNotification: function(message, type) {
+            if (typeof window.smoShowNotification === 'function') {
+                window.smoShowNotification(message, type || 'info', 3500);
+                return;
+            }
+            $('.smo-notification').remove();
             const $notification = $('<div class="smo-notification smo-notification-' + type + '">' + message + '</div>');
             $('body').append($notification);
 
             setTimeout(() => {
                 $notification.addClass('smo-notification-show');
-            }, 100);
+            }, 30);
 
             setTimeout(() => {
                 $notification.removeClass('smo-notification-show');
                 setTimeout(() => $notification.remove(), 300);
-            }, 3000);
+            }, 3500);
         },
 
         /**

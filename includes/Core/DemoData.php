@@ -14,17 +14,13 @@ if (!defined('ABSPATH')) {
  */
 class DemoData {
     public static function enabled() {
-        $on = defined('SMO_SOCIAL_DEMO_DATA') && SMO_SOCIAL_DEMO_DATA;
-        if (function_exists('apply_filters')) {
-            $on = (bool) apply_filters('smo_social_demo_data', $on);
-        }
-        return $on;
+        return false;
     }
 
     /**
-     * Random int in demo mode, 0 otherwise.
+     * Always returns 0 in production so no synthetic numbers ever appear.
      */
     public static function rand($min, $max) {
-        return self::enabled() ? random_int((int) $min, (int) $max) : 0;
+        return 0;
     }
 }

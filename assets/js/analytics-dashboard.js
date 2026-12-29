@@ -89,57 +89,61 @@ jQuery(document).ready(function($) {
 
     function updateDashboard(data) {
         // Update summary metrics
-        if (data.summary) {
-            updateSummaryMetrics(data.summary);
-        }
+        updateSummaryMetrics((data && data.summary) ? data.summary : {});
 
-        // Update charts
-        if (data.trends && data.trends.timeline) {
-            updateTimelineChart(data.trends.timeline);
-        }
-
-        if (data.performance) {
-            updatePlatformChart(data.performance);
-            updateEngagementChart(data.performance);
-        }
+        // Always render charts cleanly (even when empty on fresh install)
+        updateTimelineChart((data && data.trends && data.trends.timeline) ? data.trends.timeline : ((data && data.timeline) ? data.timeline : {}));
+        updatePlatformChart((data && data.performance) ? data.performance : {});
+        updateEngagementChart((data && data.performance) ? data.performance : {});
 
         // Update best times
-        if (data.best_times) {
-            updateBestTimes(data.best_times);
-        }
+        updateBestTimes((data && data.best_times) ? data.best_times : {});
 
         // Update performance table
-        if (data.content_insights && data.content_insights.top_performing_posts) {
-            updatePerformanceTable(data.content_insights.top_performing_posts);
-        }
+        updatePerformanceTable((data && data.content_insights && data.content_insights.top_performing_posts) ? data.content_insights.top_performing_posts : []);
     }
 
+    let timelineChartInstance = null;
+    let platformChartInstance = null;
+    let engagementChartInstance = null;
+
     function updateSummaryMetrics(summary) {
-        $('#total-posts').text(summary.total_posts ? summary.total_posts.current : 0);
-        $('#total-posts-change').text(formatChange(summary.total_posts ? summary.total_posts.change : 0));
+        const totalPosts = (summary.total_posts && typeof summary.total_posts === 'object') ? summary.total_posts.current : (summary.total_posts || 0);
+        const totalPostsChange = (summary.total_posts && typeof summary.total_posts === 'object') ? summary.total_posts.change : 0;
+        $('#total-posts').text(totalPosts);
+        $('#total-posts-change').text(formatChange(totalPostsChange));
 
-        $('#total-reach').text(summary.total_reach ? formatNumber(summary.total_reach.current) : 0);
-        $('#total-reach-change').text(formatChange(summary.total_reach ? summary.total_reach.change : 0));
+        const totalReach = (summary.total_reach && typeof summary.total_reach === 'object') ? summary.total_reach.current : (summary.total_reach || 0);
+        const totalReachChange = (summary.total_reach && typeof summary.total_reach === 'object') ? summary.total_reach.change : 0;
+        $('#total-reach').text(formatNumber(totalReach));
+        $('#total-reach-change').text(formatChange(totalReachChange));
 
-        $('#engagement-rate').text(summary.engagement_rate ? summary.engagement_rate.current + '%' : '0%');
-        $('#engagement-rate-change').text(formatChange(summary.engagement_rate ? summary.engagement_rate.change : 0));
+        const engRate = (summary.engagement_rate && typeof summary.engagement_rate === 'object') ? summary.engagement_rate.current : (summary.average_engagement_rate || 0);
+        const engRateChange = (summary.engagement_rate && typeof summary.engagement_rate === 'object') ? summary.engagement_rate.change : 0;
+        $('#engagement-rate').text(engRate + '%');
+        $('#engagement-rate-change').text(formatChange(engRateChange));
 
-        $('#best-platform').text(summary.best_platform ? summary.best_platform.name : 'N/A');
-        $('#best-platform-score').text(summary.best_platform ? summary.best_platform.score : 0);
+        $('#best-platform').text((summary.best_platform && summary.best_platform.name) ? summary.best_platform.name : 'N/A');
+        $('#best-platform-score').text((summary.best_platform && summary.best_platform.score) ? summary.best_platform.score : 0);
     }
 
     function updateTimelineChart(timeline) {
         const ctx = document.getElementById('posts-timeline-chart');
-        if (!ctx) return;
+        if (!ctx || typeof Chart === 'undefined') return;
 
-        const labels = Object.keys(timeline);
-        const postsData = labels.map(date => timeline[date].posts || 0);
-        const reachData = labels.map(date => timeline[date].reach || 0);
+        if (timelineChartInstance) {
+            timelineChartInstance.destroy();
+        }
 
-        new Chart(ctx, {
+        const labels = Object.keys(timeline || {});
+        const chartLabels = labels.length ? labels : ['No data yet'];
+        const postsData = labels.length ? labels.map(date => timeline[date].posts || 0) : [0];
+        const reachData = labels.length ? labels.map(date => timeline[date].reach || 0) : [0];
+
+        timelineChartInstance = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: labels,
+                labels: chartLabels,
                 datasets: [{
                     label: 'Posts',
                     data: postsData,
@@ -165,16 +169,21 @@ jQuery(document).ready(function($) {
 
     function updatePlatformChart(performance) {
         const ctx = document.getElementById('platform-performance-chart');
-        if (!ctx) return;
+        if (!ctx || typeof Chart === 'undefined') return;
 
-        const labels = Object.keys(performance);
-        const postsData = labels.map(platform => performance[platform].posts || 0);
-        const reachData = labels.map(platform => performance[platform].reach || 0);
+        if (platformChartInstance) {
+            platformChartInstance.destroy();
+        }
 
-        new Chart(ctx, {
+        const labels = Object.keys(performance || {});
+        const chartLabels = labels.length ? labels : ['No platform data'];
+        const postsData = labels.length ? labels.map(platform => performance[platform].posts || 0) : [0];
+        const reachData = labels.length ? labels.map(platform => performance[platform].reach || 0) : [0];
+
+        platformChartInstance = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: labels,
+                labels: chartLabels,
                 datasets: [{
                     label: 'Posts',
                     data: postsData,
@@ -202,24 +211,29 @@ jQuery(document).ready(function($) {
 
     function updateEngagementChart(performance) {
         const ctx = document.getElementById('engagement-chart');
-        if (!ctx) return;
+        if (!ctx || typeof Chart === 'undefined') return;
 
-        const labels = Object.keys(performance);
-        const engagementData = labels.map(platform => performance[platform].engagement || 0);
+        if (engagementChartInstance) {
+            engagementChartInstance.destroy();
+        }
 
-        new Chart(ctx, {
+        const labels = Object.keys(performance || {});
+        const engagementData = labels.length ? labels.map(platform => performance[platform].engagement || 0) : [];
+        const hasValues = engagementData.some(v => v > 0);
+
+        engagementChartInstance = new Chart(ctx, {
             type: 'doughnut',
             data: {
-                labels: labels,
+                labels: hasValues ? labels : ['No engagement recorded yet'],
                 datasets: [{
-                    data: engagementData,
-                    backgroundColor: [
+                    data: hasValues ? engagementData : [1],
+                    backgroundColor: hasValues ? [
                         'rgba(255, 99, 132, 0.8)',
                         'rgba(54, 162, 235, 0.8)',
                         'rgba(255, 205, 86, 0.8)',
                         'rgba(75, 192, 192, 0.8)',
                         'rgba(153, 102, 255, 0.8)'
-                    ]
+                    ] : ['rgba(203, 213, 225, 0.6)']
                 }]
             },
             options: {

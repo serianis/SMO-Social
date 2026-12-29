@@ -202,29 +202,27 @@ class AppLayout
                 // =============================================
                 // Notification System
                 // =============================================
-                window.smoShowNotification = function(message, type = 'info', duration = 3000) {
-                    const $notification = $('<div class="smo-notification smo-notification-' + type + '">' + message + '</div>');
+                window.smoShowNotification = function(message, type = 'info', duration = 3500) {
+                    $('.smo-notification').remove();
+                    const $notification = $('<div class="smo-notification smo-notification-' + type + '" role="status" aria-live="polite"></div>').text(message);
                     $('body').append($notification);
 
-                    // Check for reduced motion preference
                     const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
                     if (prefersReducedMotion) {
-                        // Instant show and hide without animation
                         $notification.addClass('smo-notification-show');
                         setTimeout(() => {
                             $notification.removeClass('smo-notification-show');
                             $notification.remove();
                         }, duration);
                     } else {
-                        // Normal animated behavior
                         setTimeout(() => {
                             $notification.addClass('smo-notification-show');
-                        }, 10);
+                        }, 15);
 
                         setTimeout(() => {
                             $notification.removeClass('smo-notification-show');
-                            setTimeout(() => $notification.remove(), 300);
+                            setTimeout(() => $notification.remove(), 280);
                         }, duration);
                     }
                 };

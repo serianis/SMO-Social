@@ -151,17 +151,11 @@ class IntegrationSchema {
     }
     
     /**
-     * Add indexes for better performance
+     * Add indexes for better performance (idempotent & MySQL 8 compatible)
      */
     public static function add_indexes() {
         global $wpdb;
-        
-        $tables = [
-            $wpdb->prefix . 'smo_imported_content',
-            $wpdb->prefix . 'smo_integration_logs'
-        ];
-        
-        // Additional indexes for performance
+
         $indexes = [
             'smo_imported_content' => [
                 'idx_integration_user' => '(integration_id, user_id)',
@@ -172,11 +166,27 @@ class IntegrationSchema {
                 'idx_date_status' => '(created_at, status)'
             ]
         ];
-        
-        foreach ($indexes as $table_name => $table_indexes) {
+
+        foreach ($indexes as $table_suffix => $table_indexes) {
+            $full_table = $wpdb->prefix . $table_suffix;
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $full_table)) !== $full_table) {
+                continue;
+            }
+            $existing = [];
+            $rows = $wpdb->get_results("SHOW INDEX FROM `{$full_table}`", ARRAY_A);
+            if (is_array($rows)) {
+                foreach ($rows as $r) {
+                    if (!empty($r['Key_name'])) {
+                        $existing[$r['Key_name']] = true;
+                    }
+                }
+            }
             foreach ($table_indexes as $index_name => $columns) {
-                $full_index_name = $table_name . '_' . $index_name;
-                $wpdb->query("CREATE INDEX $full_index_name ON $table_name $columns");
+                $full_index_name = $table_suffix . '_' . $index_name;
+                if (isset($existing[$full_index_name])) {
+                    continue;
+                }
+                $wpdb->query("CREATE INDEX `{$full_index_name}` ON `{$full_table}` {$columns}");
             }
         }
     }
