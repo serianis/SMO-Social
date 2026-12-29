@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T21:40:07+00:00\n"
+"POT-Creation-Date: 2026-12-29T21:43:08+00:00\n"
 "Project-Id-Version: SMO Social 2.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/SMO-Social\n"
 "X-Domain: smo-social\n"
@@ -50,69 +50,69 @@ msgstr ""
 msgid "Access denied"
 msgstr ""
 
-#: includes/Admin/Admin.php:786
+#: includes/Admin/Admin.php:784
 #, php-format
 msgid "Authorization failed: %s"
 msgstr ""
 
-#: includes/Admin/Admin.php:795
+#: includes/Admin/Admin.php:793
 msgid "Missing required OAuth parameters"
 msgstr ""
 
-#: includes/Admin/Admin.php:807
+#: includes/Admin/Admin.php:805
 msgid "Platform credentials not configured. Please add your OAuth credentials in the platform settings."
 msgstr ""
 
-#: includes/Admin/Admin.php:827
+#: includes/Admin/Admin.php:825
 #, php-format
 msgid "%s connected successfully!"
 msgstr ""
 
-#: includes/Admin/Admin.php:832
+#: includes/Admin/Admin.php:830
 #, php-format
 msgid "Failed to connect %s: %s"
 msgstr ""
 
-#: includes/Admin/Admin.php:845
+#: includes/Admin/Admin.php:843
 #, php-format
 msgid "OAuth error: %s"
 msgstr ""
 
-#: includes/Admin/Admin.php:912
-#: includes/Admin/Admin.php:2698
-#: includes/Admin/Admin.php:2756
+#: includes/Admin/Admin.php:910
+#: includes/Admin/Admin.php:2694
+#: includes/Admin/Admin.php:2752
 msgid "Post ID not provided"
 msgstr ""
 
-#: includes/Admin/Admin.php:929
-#: includes/Admin/Admin.php:2719
+#: includes/Admin/Admin.php:927
+#: includes/Admin/Admin.php:2715
 #: includes/AI/ContentOptimizer.php:71
 #: includes/AI/PlatformAdvisor.php:52
 #: includes/AI/PlatformAdvisor.php:415
 msgid "Post not found"
 msgstr ""
 
-#: includes/Admin/Admin.php:955
+#: includes/Admin/Admin.php:953
 #: includes/Admin/Views/CommentManagementModal.php:108
 #: includes/Admin/Views/ContentIdeasModal.php:59
 #: includes/Admin/Views/ContentIdeasModal.php:356
 msgid "Status:"
 msgstr ""
 
-#: includes/Admin/Admin.php:961
+#: includes/Admin/Admin.php:959
 msgid "Scheduled Time:"
 msgstr ""
 
-#: includes/Admin/Admin.php:964
+#: includes/Admin/Admin.php:962
 #: includes/Admin/Views/TeamManagement.php:215
 msgid "Platforms:"
 msgstr ""
 
-#: includes/Admin/Admin.php:968
+#: includes/Admin/Admin.php:966
 msgid "Error:"
 msgstr ""
 
-#: includes/Admin/Admin.php:974
+#: includes/Admin/Admin.php:972
 #: includes/Admin/Views/Analytics.php:161
 #: includes/Admin/Views/ContentOrganizer.php:549
 #: includes/Admin/Views/CreatePost.php:434
@@ -123,144 +123,144 @@ msgstr ""
 msgid "Content"
 msgstr ""
 
-#: includes/Admin/Admin.php:982
+#: includes/Admin/Admin.php:980
 msgid "Edit Post"
 msgstr ""
 
-#: includes/Admin/Admin.php:985
+#: includes/Admin/Admin.php:983
 msgid "Delete Post"
 msgstr ""
 
-#: includes/Admin/Admin.php:1057
-#: includes/Admin/Admin.php:1068
-#: includes/Admin/Admin.php:3232
-#: includes/Admin/Admin.php:3246
+#: includes/Admin/Admin.php:1055
+#: includes/Admin/Admin.php:1066
+#: includes/Admin/Admin.php:3228
+#: includes/Admin/Admin.php:3242
 msgid "No recent activity to display."
 msgstr ""
 
-#: includes/Admin/Admin.php:1090
+#: includes/Admin/Admin.php:1088
 msgid "Unable to load recent activity."
 msgstr ""
 
-#: includes/Admin/Admin.php:1099
+#: includes/Admin/Admin.php:1097
 #: includes/Admin/Widgets/OverviewWidget.php:16
 msgid "SMO Social Overview"
 msgstr ""
 
-#: includes/Admin/Admin.php:1106
+#: includes/Admin/Admin.php:1104
 msgid "Quick Setup"
 msgstr ""
 
-#: includes/Admin/Admin.php:1132
+#: includes/Admin/Admin.php:1130
 #: includes/Admin/Views/MagicWizard.php:702
 msgid "Setup Complete!"
 msgstr ""
 
-#: includes/Admin/Admin.php:1133
+#: includes/Admin/Admin.php:1131
 msgid "Your SMO Social plugin has been configured successfully."
 msgstr ""
 
-#: includes/Admin/Admin.php:1137
+#: includes/Admin/Admin.php:1135
 #, php-format
 msgid "Completed on %s"
 msgstr ""
 
-#: includes/Admin/Admin.php:1145
+#: includes/Admin/Admin.php:1143
 msgid "Re-run Setup"
 msgstr ""
 
-#: includes/Admin/Admin.php:1154
+#: includes/Admin/Admin.php:1152
 msgid "🚀 Get Started with SMO Social"
 msgstr ""
 
-#: includes/Admin/Admin.php:1155
+#: includes/Admin/Admin.php:1153
 msgid "Complete our quick setup wizard to configure your plugin and start creating amazing content!"
 msgstr ""
 
-#: includes/Admin/Admin.php:1160
+#: includes/Admin/Admin.php:1158
 msgid "✓ Configure AI providers"
 msgstr ""
 
-#: includes/Admin/Admin.php:1161
+#: includes/Admin/Admin.php:1159
 msgid "✓ Connect social platforms"
 msgstr ""
 
-#: includes/Admin/Admin.php:1162
+#: includes/Admin/Admin.php:1160
 msgid "✓ Set content preferences"
 msgstr ""
 
-#: includes/Admin/Admin.php:1163
+#: includes/Admin/Admin.php:1161
 msgid "✓ Ready to post in minutes!"
 msgstr ""
 
-#: includes/Admin/Admin.php:1169
+#: includes/Admin/Admin.php:1167
 msgid "🪄 Start Setup Wizard"
 msgstr ""
 
-#: includes/Admin/Admin.php:1174
+#: includes/Admin/Admin.php:1172
 msgid "⏱️ Takes only 2-3 minutes"
 msgstr ""
 
-#: includes/Admin/Admin.php:1725
+#: includes/Admin/Admin.php:1721
 msgid "Sun"
 msgstr ""
 
-#: includes/Admin/Admin.php:1726
+#: includes/Admin/Admin.php:1722
 msgid "Mon"
 msgstr ""
 
-#: includes/Admin/Admin.php:1727
+#: includes/Admin/Admin.php:1723
 msgid "Tue"
 msgstr ""
 
-#: includes/Admin/Admin.php:1728
+#: includes/Admin/Admin.php:1724
 msgid "Wed"
 msgstr ""
 
-#: includes/Admin/Admin.php:1729
+#: includes/Admin/Admin.php:1725
 msgid "Thu"
 msgstr ""
 
-#: includes/Admin/Admin.php:1730
+#: includes/Admin/Admin.php:1726
 msgid "Fri"
 msgstr ""
 
-#: includes/Admin/Admin.php:1731
+#: includes/Admin/Admin.php:1727
 msgid "Sat"
 msgstr ""
 
-#: includes/Admin/Admin.php:1822
+#: includes/Admin/Admin.php:1818
 #: includes/Admin/Views/UserPermissionsModal.php:107
 msgid "Administrator"
 msgstr ""
 
-#: includes/Admin/Admin.php:1823
+#: includes/Admin/Admin.php:1819
 #: includes/Admin/Views/UserPermissionsModal.php:109
 msgid "Editor"
 msgstr ""
 
-#: includes/Admin/Admin.php:1824
+#: includes/Admin/Admin.php:1820
 msgid "Author"
 msgstr ""
 
-#: includes/Admin/Admin.php:1825
+#: includes/Admin/Admin.php:1821
 #: includes/Admin/Views/UserPermissionsModal.php:110
 msgid "Contributor"
 msgstr ""
 
-#: includes/Admin/Admin.php:1888
+#: includes/Admin/Admin.php:1884
 #: includes/Admin/Views/EnhancedDashboard.php:755
 #, php-format
 msgid "%s ago"
 msgstr ""
 
-#: includes/Admin/Admin.php:1891
+#: includes/Admin/Admin.php:1887
 #: includes/Admin/Views/HealthMonitoring.php:131
 #: includes/Admin/Views/Tools.php:443
 msgid "N/A"
 msgstr ""
 
-#: includes/Admin/Admin.php:1895
+#: includes/Admin/Admin.php:1891
 #: includes/Admin/Views/Calendar.php:25
 #: includes/Admin/Views/MediaLibrary.php:130
 #: includes/Admin/Views/Notifications.php:111
@@ -271,28 +271,28 @@ msgstr ""
 msgid "Today"
 msgstr ""
 
-#: includes/Admin/Admin.php:1897
+#: includes/Admin/Admin.php:1893
 msgid "Yesterday"
 msgstr ""
 
-#: includes/Admin/Admin.php:1899
+#: includes/Admin/Admin.php:1895
 #, php-format
 msgid "%d days ago"
 msgstr ""
 
-#: includes/Admin/Admin.php:1914
+#: includes/Admin/Admin.php:1910
 msgid "Post Published Successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:1915
+#: includes/Admin/Admin.php:1911
 msgid "Your post to Twitter has been published successfully."
 msgstr ""
 
-#: includes/Admin/Admin.php:1917
+#: includes/Admin/Admin.php:1913
 msgid "2 hours ago"
 msgstr ""
 
-#: includes/Admin/Admin.php:2004
+#: includes/Admin/Admin.php:2000
 #: includes/Admin/Helpers/ViewDataSanitizer.php:201
 #: includes/Admin/Views/AdvancedScheduling.php:159
 #: includes/Admin/Views/EnhancedDashboard.php:624
@@ -300,148 +300,148 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: includes/Admin/Admin.php:2021
+#: includes/Admin/Admin.php:2017
 msgid "Clear Old Posts"
 msgstr ""
 
-#: includes/Admin/Admin.php:2022
+#: includes/Admin/Admin.php:2018
 msgid "Remove posts older than the retention period"
 msgstr ""
 
-#: includes/Admin/Admin.php:2024
+#: includes/Admin/Admin.php:2020
 #: includes/Admin/Helpers/ViewDataSanitizer.php:131
 msgid "Never"
 msgstr ""
 
-#: includes/Admin/Admin.php:2028
+#: includes/Admin/Admin.php:2024
 msgid "Optimize Database"
 msgstr ""
 
-#: includes/Admin/Admin.php:2029
+#: includes/Admin/Admin.php:2025
 #: includes/Admin/Views/Maintenance.php:177
 msgid "Optimize database tables for better performance"
 msgstr ""
 
-#: includes/Admin/Admin.php:2031
+#: includes/Admin/Admin.php:2027
 msgid "2 days ago"
 msgstr ""
 
-#: includes/Admin/Admin.php:2035
+#: includes/Admin/Admin.php:2031
 msgid "Check Platform Connections"
 msgstr ""
 
-#: includes/Admin/Admin.php:2036
+#: includes/Admin/Admin.php:2032
 msgid "Verify all platform connections are working"
 msgstr ""
 
-#: includes/Admin/Admin.php:2038
+#: includes/Admin/Admin.php:2034
 msgid "1 week ago"
 msgstr ""
 
-#: includes/Admin/Admin.php:2042
+#: includes/Admin/Admin.php:2038
 msgid "Update Templates"
 msgstr ""
 
-#: includes/Admin/Admin.php:2043
+#: includes/Admin/Admin.php:2039
 msgid "Check for template updates from the marketplace"
 msgstr ""
 
-#: includes/Admin/Admin.php:2045
+#: includes/Admin/Admin.php:2041
 msgid "Running now"
 msgstr ""
 
-#: includes/Admin/Admin.php:2067
+#: includes/Admin/Admin.php:2063
 msgid "Marketing Team"
 msgstr ""
 
-#: includes/Admin/Admin.php:2072
+#: includes/Admin/Admin.php:2068
 msgid "Social Media"
 msgstr ""
 
-#: includes/Admin/Admin.php:2077
+#: includes/Admin/Admin.php:2073
 msgid "Business"
 msgstr ""
 
-#: includes/Admin/Admin.php:2090
+#: includes/Admin/Admin.php:2086
 #: includes/Admin/Views/CreatePost.php:492
 #: includes/Admin/Views/EnhancedCreatePost.php:438
 msgid "Bitly"
 msgstr ""
 
-#: includes/Admin/Admin.php:2095
+#: includes/Admin/Admin.php:2091
 #: includes/Admin/Views/CreatePost.php:493
 #: includes/Admin/Views/EnhancedCreatePost.php:439
 msgid "Rebrandly"
 msgstr ""
 
-#: includes/Admin/Admin.php:2100
+#: includes/Admin/Admin.php:2096
 #: includes/Admin/Views/CreatePost.php:494
 #: includes/Admin/Views/EnhancedCreatePost.php:440
 msgid "Sniply"
 msgstr ""
 
-#: includes/Admin/Admin.php:2143
-#: includes/Admin/Admin.php:2174
-#: includes/Admin/Admin.php:2199
-#: includes/Admin/Admin.php:2223
-#: includes/Admin/Admin.php:2255
-#: includes/Admin/Admin.php:2280
-#: includes/Admin/Admin.php:2305
-#: includes/Admin/Admin.php:2318
-#: includes/Admin/Admin.php:2336
-#: includes/Admin/Admin.php:2354
-#: includes/Admin/Admin.php:2390
-#: includes/Admin/Admin.php:2432
-#: includes/Admin/Admin.php:2459
-#: includes/Admin/Admin.php:2552
-#: includes/Admin/Admin.php:2617
-#: includes/Admin/Admin.php:2649
-#: includes/Admin/Admin.php:2694
-#: includes/Admin/Admin.php:2752
-#: includes/Admin/Admin.php:2814
-#: includes/Admin/Admin.php:2840
-#: includes/Admin/Admin.php:2884
-#: includes/Admin/Admin.php:2963
-#: includes/Admin/Admin.php:2996
-#: includes/Admin/Admin.php:3027
-#: includes/Admin/Admin.php:3053
-#: includes/Admin/Admin.php:3088
-#: includes/Admin/Admin.php:3216
-#: includes/Admin/Admin.php:3335
-#: includes/Admin/Admin.php:3390
-#: includes/Admin/Admin.php:3449
-#: includes/Admin/Admin.php:3492
-#: includes/Admin/Admin.php:3543
-#: includes/Admin/Admin.php:3599
-#: includes/Admin/Admin.php:3642
-#: includes/Admin/Admin.php:3716
-#: includes/Admin/Admin.php:3793
-#: includes/Admin/Admin.php:3835
-#: includes/Admin/Admin.php:3887
-#: includes/Admin/Admin.php:3907
-#: includes/Admin/Admin.php:3946
-#: includes/Admin/Admin.php:3992
-#: includes/Admin/Admin.php:4012
-#: includes/Admin/Admin.php:4057
-#: includes/Admin/Admin.php:4085
-#: includes/Admin/Admin.php:4148
-#: includes/Admin/Admin.php:4212
-#: includes/Admin/Admin.php:4346
-#: includes/Admin/Admin.php:4396
-#: includes/Admin/Admin.php:4431
-#: includes/Admin/Admin.php:4463
-#: includes/Admin/Admin.php:4499
-#: includes/Admin/Admin.php:4535
-#: includes/Admin/Admin.php:4564
-#: includes/Admin/Admin.php:4594
-#: includes/Admin/Admin.php:4629
-#: includes/Admin/Admin.php:4666
-#: includes/Admin/Admin.php:4695
-#: includes/Admin/Admin.php:4895
-#: includes/Admin/Admin.php:5017
-#: includes/Admin/Admin.php:5047
-#: includes/Admin/Admin.php:5155
-#: includes/Admin/Admin.php:5408
+#: includes/Admin/Admin.php:2139
+#: includes/Admin/Admin.php:2170
+#: includes/Admin/Admin.php:2195
+#: includes/Admin/Admin.php:2219
+#: includes/Admin/Admin.php:2251
+#: includes/Admin/Admin.php:2276
+#: includes/Admin/Admin.php:2301
+#: includes/Admin/Admin.php:2314
+#: includes/Admin/Admin.php:2332
+#: includes/Admin/Admin.php:2350
+#: includes/Admin/Admin.php:2386
+#: includes/Admin/Admin.php:2428
+#: includes/Admin/Admin.php:2455
+#: includes/Admin/Admin.php:2548
+#: includes/Admin/Admin.php:2613
+#: includes/Admin/Admin.php:2645
+#: includes/Admin/Admin.php:2690
+#: includes/Admin/Admin.php:2748
+#: includes/Admin/Admin.php:2810
+#: includes/Admin/Admin.php:2836
+#: includes/Admin/Admin.php:2880
+#: includes/Admin/Admin.php:2959
+#: includes/Admin/Admin.php:2992
+#: includes/Admin/Admin.php:3023
+#: includes/Admin/Admin.php:3049
+#: includes/Admin/Admin.php:3084
+#: includes/Admin/Admin.php:3212
+#: includes/Admin/Admin.php:3331
+#: includes/Admin/Admin.php:3386
+#: includes/Admin/Admin.php:3445
+#: includes/Admin/Admin.php:3488
+#: includes/Admin/Admin.php:3539
+#: includes/Admin/Admin.php:3595
+#: includes/Admin/Admin.php:3638
+#: includes/Admin/Admin.php:3712
+#: includes/Admin/Admin.php:3789
+#: includes/Admin/Admin.php:3831
+#: includes/Admin/Admin.php:3883
+#: includes/Admin/Admin.php:3903
+#: includes/Admin/Admin.php:3942
+#: includes/Admin/Admin.php:3988
+#: includes/Admin/Admin.php:4008
+#: includes/Admin/Admin.php:4053
+#: includes/Admin/Admin.php:4081
+#: includes/Admin/Admin.php:4144
+#: includes/Admin/Admin.php:4208
+#: includes/Admin/Admin.php:4342
+#: includes/Admin/Admin.php:4392
+#: includes/Admin/Admin.php:4427
+#: includes/Admin/Admin.php:4459
+#: includes/Admin/Admin.php:4495
+#: includes/Admin/Admin.php:4531
+#: includes/Admin/Admin.php:4560
+#: includes/Admin/Admin.php:4590
+#: includes/Admin/Admin.php:4625
+#: includes/Admin/Admin.php:4662
+#: includes/Admin/Admin.php:4691
+#: includes/Admin/Admin.php:4891
+#: includes/Admin/Admin.php:5013
+#: includes/Admin/Admin.php:5043
+#: includes/Admin/Admin.php:5151
+#: includes/Admin/Admin.php:5404
 #: includes/Admin/Ajax/AiProviderAjax.php:37
 #: includes/Admin/Ajax/ContentOrganizerAjax.php:289
 #: includes/Admin/Ajax/ContentOrganizerAjax.php:564
@@ -562,224 +562,224 @@ msgstr ""
 msgid "Insufficient permissions"
 msgstr ""
 
-#: includes/Admin/Admin.php:2150
-#: includes/Admin/Admin.php:2262
+#: includes/Admin/Admin.php:2146
+#: includes/Admin/Admin.php:2258
 msgid "Content and platforms are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:2162
+#: includes/Admin/Admin.php:2158
 msgid "AI processing failed: "
 msgstr ""
 
-#: includes/Admin/Admin.php:2181
-#: includes/Admin/Admin.php:2205
+#: includes/Admin/Admin.php:2177
+#: includes/Admin/Admin.php:2201
 msgid "Content is required"
 msgstr ""
 
-#: includes/Admin/Admin.php:2229
+#: includes/Admin/Admin.php:2225
 msgid "Media IDs are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:2286
+#: includes/Admin/Admin.php:2282
 msgid "Platforms are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:2327
+#: includes/Admin/Admin.php:2323
 msgid "Auto-publish enabled successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:2327
+#: includes/Admin/Admin.php:2323
 msgid "Auto-publish disabled successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:2343
+#: includes/Admin/Admin.php:2339
 msgid "Queue processing started successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:2362
+#: includes/Admin/Admin.php:2358
 msgid "Platform, time, and days are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:2381
+#: includes/Admin/Admin.php:2377
 msgid "Time slot added successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:2396
+#: includes/Admin/Admin.php:2392
 msgid "Slot ID is required"
 msgstr ""
 
-#: includes/Admin/Admin.php:2403
+#: includes/Admin/Admin.php:2399
 msgid "Invalid scheduling settings"
 msgstr ""
 
-#: includes/Admin/Admin.php:2424
+#: includes/Admin/Admin.php:2420
 msgid "Time slot removed successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:2474
+#: includes/Admin/Admin.php:2470
 msgid "No recent queue activity."
 msgstr ""
 
-#: includes/Admin/Admin.php:2704
-#: includes/Admin/Admin.php:2762
-#: includes/Admin/Admin.php:4220
+#: includes/Admin/Admin.php:2700
+#: includes/Admin/Admin.php:2758
+#: includes/Admin/Admin.php:4216
 #: includes/Features/EnhancedDashboardManager.php:132
 #: includes/Features/EnhancedDashboardManager.php:192
 msgid "Invalid post ID"
 msgstr ""
 
-#: includes/Admin/Admin.php:2732
+#: includes/Admin/Admin.php:2728
 msgid "Failed to cancel post"
 msgstr ""
 
-#: includes/Admin/Admin.php:2741
+#: includes/Admin/Admin.php:2737
 msgid "Post cancelled successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:2777
+#: includes/Admin/Admin.php:2773
 msgid "Post not found or not in failed status"
 msgstr ""
 
-#: includes/Admin/Admin.php:2794
+#: includes/Admin/Admin.php:2790
 msgid "Failed to retry post"
 msgstr ""
 
-#: includes/Admin/Admin.php:2803
+#: includes/Admin/Admin.php:2799
 msgid "Post retry initiated successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:2828
+#: includes/Admin/Admin.php:2824
 msgid "Error getting system status: "
 msgstr ""
 
-#: includes/Admin/Admin.php:2872
+#: includes/Admin/Admin.php:2868
 msgid "Error getting database info: "
 msgstr ""
 
-#: includes/Admin/Admin.php:2951
+#: includes/Admin/Admin.php:2947
 msgid "Error getting activity logs: "
 msgstr ""
 
-#: includes/Admin/Admin.php:2984
+#: includes/Admin/Admin.php:2980
 msgid "Error exporting data: "
 msgstr ""
 
-#: includes/Admin/Admin.php:3003
+#: includes/Admin/Admin.php:2999
 msgid "Invalid JSON data"
 msgstr ""
 
-#: includes/Admin/Admin.php:3010
+#: includes/Admin/Admin.php:3006
 msgid "Data imported successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:3012
+#: includes/Admin/Admin.php:3008
 msgid "Import failed: "
 msgstr ""
 
-#: includes/Admin/Admin.php:3015
+#: includes/Admin/Admin.php:3011
 msgid "Error importing data: "
 msgstr ""
 
-#: includes/Admin/Admin.php:3039
+#: includes/Admin/Admin.php:3035
 msgid "Object cache cleared successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:3041
+#: includes/Admin/Admin.php:3037
 msgid "Error clearing object cache: "
 msgstr ""
 
-#: includes/Admin/Admin.php:3074
+#: includes/Admin/Admin.php:3070
 msgid "Transients cleared successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:3076
+#: includes/Admin/Admin.php:3072
 msgid "Error clearing transients: "
 msgstr ""
 
-#: includes/Admin/Admin.php:3107
+#: includes/Admin/Admin.php:3103
 msgid "File cache cleared successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:3109
+#: includes/Admin/Admin.php:3105
 msgid "Error clearing file cache: "
 msgstr ""
 
-#: includes/Admin/Admin.php:3323
+#: includes/Admin/Admin.php:3319
 msgid "Unable to load activity feed."
 msgstr ""
 
-#: includes/Admin/Admin.php:3339
+#: includes/Admin/Admin.php:3335
 msgid "User ID and role are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:3346
-#: includes/Admin/Admin.php:3459
+#: includes/Admin/Admin.php:3342
+#: includes/Admin/Admin.php:3455
 msgid "Invalid user ID"
 msgstr ""
 
-#: includes/Admin/Admin.php:3352
+#: includes/Admin/Admin.php:3348
 msgid "Invalid role"
 msgstr ""
 
-#: includes/Admin/Admin.php:3357
-#: includes/Admin/Admin.php:3469
+#: includes/Admin/Admin.php:3353
+#: includes/Admin/Admin.php:3465
 msgid "User not found"
 msgstr ""
 
-#: includes/Admin/Admin.php:3362
+#: includes/Admin/Admin.php:3358
 msgid "Cannot change your own role"
 msgstr ""
 
-#: includes/Admin/Admin.php:3379
+#: includes/Admin/Admin.php:3375
 #: includes/Team/UserManagementSystem.php:582
 msgid "User role updated successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:3394
+#: includes/Admin/Admin.php:3390
 msgid "Email is required"
 msgstr ""
 
-#: includes/Admin/Admin.php:3402
+#: includes/Admin/Admin.php:3398
 msgid "Valid email address is required"
 msgstr ""
 
-#: includes/Admin/Admin.php:3409
+#: includes/Admin/Admin.php:3405
 msgid "A user with this email already exists"
 msgstr ""
 
-#: includes/Admin/Admin.php:3438
+#: includes/Admin/Admin.php:3434
 msgid "Invitation sent successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:3453
+#: includes/Admin/Admin.php:3449
 msgid "User ID is required"
 msgstr ""
 
-#: includes/Admin/Admin.php:3464
+#: includes/Admin/Admin.php:3460
 msgid "Cannot delete your own account"
 msgstr ""
 
-#: includes/Admin/Admin.php:3481
+#: includes/Admin/Admin.php:3477
 msgid "User removed successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:3800
+#: includes/Admin/Admin.php:3796
 msgid "Invalid post ID or date"
 msgstr ""
 
-#: includes/Admin/Admin.php:3818
+#: includes/Admin/Admin.php:3814
 msgid "Post rescheduled successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:3820
+#: includes/Admin/Admin.php:3816
 msgid "Failed to reschedule post"
 msgstr ""
 
-#: includes/Admin/Admin.php:3842
+#: includes/Admin/Admin.php:3838
 msgid "Invalid post ID or action"
 msgstr ""
 
-#: includes/Admin/Admin.php:3858
+#: includes/Admin/Admin.php:3854
 #: includes/Integrations/CanvaIntegration.php:98
 #: includes/Integrations/DropboxIntegration.php:82
 #: includes/Integrations/FeedlyIntegration.php:84
@@ -794,50 +794,50 @@ msgstr ""
 msgid "Invalid action"
 msgstr ""
 
-#: includes/Admin/Admin.php:3870
+#: includes/Admin/Admin.php:3866
 msgid "Action executed successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:3872
+#: includes/Admin/Admin.php:3868
 msgid "Failed to execute action"
 msgstr ""
 
-#: includes/Admin/Admin.php:4092
+#: includes/Admin/Admin.php:4088
 msgid "Invalid or restricted URL"
 msgstr ""
 
-#: includes/Admin/Admin.php:4162
+#: includes/Admin/Admin.php:4158
 msgid "URL and platforms are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:4200
+#: includes/Admin/Admin.php:4196
 msgid "Failed to create link post"
 msgstr ""
 
-#: includes/Admin/Admin.php:4232
+#: includes/Admin/Admin.php:4228
 msgid "Failed to delete link post"
 msgstr ""
 
-#: includes/Admin/Admin.php:4249
-#: includes/Admin/Admin.php:4267
+#: includes/Admin/Admin.php:4245
+#: includes/Admin/Admin.php:4263
 msgid "Permission denied"
 msgstr ""
 
-#: includes/Admin/Admin.php:4272
+#: includes/Admin/Admin.php:4268
 msgid "No changes to save"
 msgstr ""
 
-#: includes/Admin/Admin.php:4309
+#: includes/Admin/Admin.php:4305
 #: includes/Admin/Views/UserPermissionsModal.php:398
 msgid "Permissions saved successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4317
+#: includes/Admin/Admin.php:4313
 #: includes/Analytics/Dashboard.php:99
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
-#: includes/Admin/Admin.php:4325
+#: includes/Admin/Admin.php:4321
 #: includes/Admin/MenuManager.php:198
 #: includes/Admin/MenuManager.php:199
 #: includes/Admin/Views/Integrations.php:32
@@ -845,187 +845,187 @@ msgstr ""
 msgid "Integrations"
 msgstr ""
 
-#: includes/Admin/Admin.php:4326
+#: includes/Admin/Admin.php:4322
 msgid "Integrations view file not found."
 msgstr ""
 
-#: includes/Admin/Admin.php:4359
+#: includes/Admin/Admin.php:4355
 msgid "Name and email are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:4382
+#: includes/Admin/Admin.php:4378
 msgid "Team member added successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4384
+#: includes/Admin/Admin.php:4380
 msgid "Failed to add team member"
 msgstr ""
 
-#: includes/Admin/Admin.php:4417
+#: includes/Admin/Admin.php:4413
 msgid "Team member updated successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4419
+#: includes/Admin/Admin.php:4415
 msgid "Failed to update team member"
 msgstr ""
 
-#: includes/Admin/Admin.php:4449
+#: includes/Admin/Admin.php:4445
 #: includes/Team/UserManagementSystem.php:706
 msgid "Team member removed successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4451
+#: includes/Admin/Admin.php:4447
 msgid "Failed to remove team member"
 msgstr ""
 
-#: includes/Admin/Admin.php:4479
+#: includes/Admin/Admin.php:4475
 msgid "Name and user are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:4485
+#: includes/Admin/Admin.php:4481
 msgid "Assignment created successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4487
+#: includes/Admin/Admin.php:4483
 msgid "Failed to create assignment"
 msgstr ""
 
-#: includes/Admin/Admin.php:4521
+#: includes/Admin/Admin.php:4517
 msgid "Assignment updated successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4523
+#: includes/Admin/Admin.php:4519
 msgid "Failed to update assignment"
 msgstr ""
 
-#: includes/Admin/Admin.php:4550
+#: includes/Admin/Admin.php:4546
 msgid "Assignment deleted successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4552
+#: includes/Admin/Admin.php:4548
 msgid "Failed to delete assignment"
 msgstr ""
 
-#: includes/Admin/Admin.php:4574
+#: includes/Admin/Admin.php:4570
 msgid "User ID and permission key are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:4580
+#: includes/Admin/Admin.php:4576
 msgid "Permission updated successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4582
+#: includes/Admin/Admin.php:4578
 msgid "Failed to update permission"
 msgstr ""
 
-#: includes/Admin/Admin.php:4609
+#: includes/Admin/Admin.php:4605
 msgid "Group name is required"
 msgstr ""
 
-#: includes/Admin/Admin.php:4615
+#: includes/Admin/Admin.php:4611
 msgid "Network group created successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4617
+#: includes/Admin/Admin.php:4613
 msgid "Failed to create network group"
 msgstr ""
 
-#: includes/Admin/Admin.php:4652
+#: includes/Admin/Admin.php:4648
 msgid "Network group updated successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4654
+#: includes/Admin/Admin.php:4650
 msgid "Failed to update network group"
 msgstr ""
 
-#: includes/Admin/Admin.php:4681
+#: includes/Admin/Admin.php:4677
 msgid "Network group deleted successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4683
+#: includes/Admin/Admin.php:4679
 msgid "Failed to delete network group"
 msgstr ""
 
-#: includes/Admin/Admin.php:4720
+#: includes/Admin/Admin.php:4716
 msgid "Insufficient permissions or multisite not enabled"
 msgstr ""
 
-#: includes/Admin/Admin.php:4730
+#: includes/Admin/Admin.php:4726
 msgid "User ID and site ID are required"
 msgstr ""
 
-#: includes/Admin/Admin.php:4736
+#: includes/Admin/Admin.php:4732
 msgid "Multisite access granted successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:4738
+#: includes/Admin/Admin.php:4734
 msgid "Failed to grant multisite access"
 msgstr ""
 
-#: includes/Admin/Admin.php:4899
+#: includes/Admin/Admin.php:4895
 msgid "Configuration data not provided"
 msgstr ""
 
-#: includes/Admin/Admin.php:4906
+#: includes/Admin/Admin.php:4902
 msgid "Invalid configuration data"
 msgstr ""
 
-#: includes/Admin/Admin.php:4996
+#: includes/Admin/Admin.php:4992
 #, php-format
 msgid "Configuration saved successfully (%d settings)"
 msgstr ""
 
-#: includes/Admin/Admin.php:5003
+#: includes/Admin/Admin.php:4999
 msgid "Failed to save configuration: "
 msgstr ""
 
-#: includes/Admin/Admin.php:5063
+#: includes/Admin/Admin.php:5059
 msgid "Wizard has been reset. You can start the setup process again."
 msgstr ""
 
-#: includes/Admin/Admin.php:5170
+#: includes/Admin/Admin.php:5166
 msgid "Event type is required"
 msgstr ""
 
-#: includes/Admin/Admin.php:5180
+#: includes/Admin/Admin.php:5176
 msgid "Invalid event type"
 msgstr ""
 
-#: includes/Admin/Admin.php:5221
+#: includes/Admin/Admin.php:5217
 msgid "Analytics data tracked successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:5227
+#: includes/Admin/Admin.php:5223
 msgid "Failed to track analytics: "
 msgstr ""
 
-#: includes/Admin/Admin.php:5389
+#: includes/Admin/Admin.php:5385
 msgid "Compose and schedule a social post for this content"
 msgstr ""
 
-#: includes/Admin/Admin.php:5390
+#: includes/Admin/Admin.php:5386
 msgid "Share via SMO Social"
 msgstr ""
 
-#: includes/Admin/Admin.php:5404
+#: includes/Admin/Admin.php:5400
 msgid "Security check failed. Please refresh the page and try again."
 msgstr ""
 
-#: includes/Admin/Admin.php:5433
+#: includes/Admin/Admin.php:5429
 #, php-format
 msgid "Failed to save %s"
 msgstr ""
 
-#: includes/Admin/Admin.php:5446
+#: includes/Admin/Admin.php:5442
 msgid "All settings saved successfully"
 msgstr ""
 
-#: includes/Admin/Admin.php:5451
+#: includes/Admin/Admin.php:5447
 #, php-format
 msgid "Settings saved with %d warnings"
 msgstr ""
 
-#: includes/Admin/Admin.php:5459
+#: includes/Admin/Admin.php:5455
 msgid "Failed to save settings: "
 msgstr ""
 
@@ -1811,34 +1811,34 @@ msgid "SMO Social Auto-Share"
 msgstr ""
 
 #: includes/Admin/AutoShare.php:40
-#: includes/Admin/AutoShare.php:85
+#: includes/Admin/AutoShare.php:89
 msgid "Connect and enable a platform first."
 msgstr ""
 
-#: includes/Admin/AutoShare.php:61
+#: includes/Admin/AutoShare.php:65
 msgid "Caption (defaults to title)"
 msgstr ""
 
-#: includes/Admin/AutoShare.php:62
+#: includes/Admin/AutoShare.php:66
 #: includes/Admin/Views/CreatePost.php:552
 #: includes/Admin/Views/EnhancedCreatePost.php:508
 #: includes/Admin/Views/MediaLibrary.php:296
 msgid "Hashtags"
 msgstr ""
 
-#: includes/Admin/AutoShare.php:63
+#: includes/Admin/AutoShare.php:67
 msgid "Share at (site time, blank for publish)"
 msgstr ""
 
-#: includes/Admin/AutoShare.php:103
+#: includes/Admin/AutoShare.php:107
 msgid "UTM campaign link builder"
 msgstr ""
 
-#: includes/Admin/AutoShare.php:104
+#: includes/Admin/AutoShare.php:108
 msgid "Destination URL"
 msgstr ""
 
-#: includes/Admin/AutoShare.php:108
+#: includes/Admin/AutoShare.php:112
 msgid "Insert tracked link"
 msgstr ""
 
@@ -9629,8 +9629,8 @@ msgstr ""
 msgid "Configuration backup is older than 7 days"
 msgstr ""
 
-#: includes/Core/Plugin.php:195
-#: includes/Core/Plugin.php:352
+#: includes/Core/Plugin.php:197
+#: includes/Core/Plugin.php:354
 msgid "Unauthorized"
 msgstr ""
 
@@ -10185,5 +10185,5 @@ msgstr[1] ""
 
 #: smo-social.php:129
 #, php-format
-msgid "SMO Social requires WordPress 5.0 or higher. Current version: %s"
+msgid "SMO Social requires WordPress 5.9 or higher. Current version: %s"
 msgstr ""

@@ -189,6 +189,7 @@ class Scheduler {
         
         // Add platform-specific options
         $data['options']['scheduled_time'] = $scheduled_post->scheduled_time;
+        $data['options']['user_id'] = (int) $scheduled_post->created_by;
         
         return $data;
     }

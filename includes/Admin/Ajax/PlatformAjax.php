@@ -323,11 +323,6 @@ class PlatformAjax extends BaseAjaxHandler {
     }
 
     private function is_platform_connected($slug) {
-        global $wpdb;
-        $token = $wpdb->get_var($wpdb->prepare(
-            "SELECT access_token FROM {$wpdb->prefix}smo_platform_tokens WHERE platform_slug = %s AND status = 'active'",
-            $slug
-        ));
-        return !empty($token);
+        return in_array($slug, \SMO_Social\Admin\AutoShare::platforms(), true);
     }
 }

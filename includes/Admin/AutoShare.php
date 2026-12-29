@@ -16,7 +16,7 @@ final class AutoShare {
         add_action('init', static function () {
             foreach (['post', 'page'] as $type) {
                 register_post_meta($type, self::KEY, [
-                    'type' => 'string', 'single' => true, 'show_in_rest' => true,
+                    'type' => 'string', 'single' => true, 'show_in_rest' => ['schema' => ['type' => 'string', 'context' => ['edit']]],
                     'auth_callback' => static function ($allowed, $key, $id) {
                         return current_user_can('manage_options') && current_user_can('edit_post', $id);
                     },
@@ -44,16 +44,20 @@ final class AutoShare {
         add_action('wp_after_insert_post', [self::class, 'save'], 20, 4);
     }
 
-    public static function platforms() {
+    public static function platforms($user = null) {
         global $wpdb;
         static $cache = [];
-        return $cache[$wpdb->prefix] ??= $wpdb->get_col(
-            "SELECT DISTINCT platform_slug FROM {$wpdb->prefix}smo_platform_tokens WHERE status = 'active' AND access_token <> '' ORDER BY platform_slug"
-        );
+        $owner = $user ?? get_current_user_id();
+        $key = $wpdb->prefix . ':' . $owner;
+        return $cache[$key] ??= $wpdb->get_col($wpdb->prepare(
+            "SELECT DISTINCT platform_slug FROM {$wpdb->prefix}smo_platform_tokens
+             WHERE status = 'active' AND access_token <> '' AND (user_id = %d OR user_id IS NULL)
+             ORDER BY platform_slug", $owner
+        ));
     }
 
-    private static function available() {
-        return array_values(array_intersect(self::platforms(), (array) get_option('smo_social_enabled_platforms', [])));
+    private static function available($user = null) {
+        return array_values(array_intersect(self::platforms($user), (array) get_option('smo_social_enabled_platforms', [])));
     }
 
     private static function labels() {
@@ -70,7 +74,7 @@ final class AutoShare {
 
     public static function sanitize($raw) {
         $data = json_decode((string) $raw, true);
-        $clean = ['platforms' => array_values(array_unique(array_filter(array_map('sanitize_key', (array) ($data['platforms'] ?? [])))))];
+        $clean = ['owner' => get_current_user_id(), 'platforms' => array_values(array_unique(array_filter(array_map('sanitize_key', (array) ($data['platforms'] ?? [])))))];
         foreach (self::labels() as $key => $label) {
             $clean[$key] = sanitize_textarea_field($data[$key] ?? '');
         }
@@ -127,7 +131,13 @@ final class AutoShare {
         if (empty($data['platforms']) || get_post_meta($id, '_smo_scheduled_id', true)) {
             return;
         }
-        $platforms = array_intersect($data['platforms'], self::available());
+        // Scheduled WP publications run without a logged-in user. Only use the
+        // account that authorized the share, even when another admin publishes.
+        $owner = absint($data['owner'] ?? 0);
+        if (!$owner || !user_can($owner, 'manage_options') || !user_can($owner, 'edit_post', $id)) {
+            return;
+        }
+        $platforms = array_intersect($data['platforms'], self::available($owner));
         if (!$platforms) {
             return;
         }
@@ -154,7 +164,7 @@ final class AutoShare {
         }
         $ok = $wpdb->insert($wpdb->prefix . 'smo_scheduled_posts', [
             'title' => $post->post_title, 'content' => $body, 'platforms' => implode(',', $platforms),
-            'created_by' => $post->post_author, 'status' => 'scheduled', 'scheduled_time' => $time->format('Y-m-d H:i:s'),
+            'created_by' => $owner, 'status' => 'scheduled', 'scheduled_time' => $time->format('Y-m-d H:i:s'),
             'created_at' => current_time('mysql'),
         ]);
         if (!$ok) {

@@ -94,13 +94,6 @@ class Admin
     private $content_organizer;
 
     /**
-     * Content Import instance
-     * 
-     * @var \SMO_Social\Admin\Views\ContentImport
-     */
-    private $content_import;
-
-    /**
      * Integration Manager instance
      * 
      * @var \SMO_Social\Integrations\IntegrationManager
@@ -1356,8 +1349,6 @@ class Admin
     public function is_platform_connected($platform_slug)
     {
         /** @var \wpdb $wpdb */
-        global $wpdb;
-
         return in_array($platform_slug, AutoShare::platforms(), true);
     }
 

@@ -203,8 +203,8 @@ class OAuthManager {
         
         $table_name = $wpdb->prefix . 'smo_platform_tokens';
         $token_record = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE platform_slug = %s",
-            $platform
+            "SELECT * FROM $table_name WHERE platform_slug = %s AND user_id = %d AND status = 'active'",
+            $platform, get_current_user_id()
         ));
         
         if (!$token_record || !$token_record->refresh_token) {

@@ -76,7 +76,7 @@ class Platform {
             $formatted_content = $this->format_content($content, $options);
             
             // Get authentication
-            $auth_headers = $this->get_auth_headers();
+            $auth_headers = $this->get_auth_headers($options['user_id'] ?? null);
             if (!$auth_headers['valid']) {
                 return array(
                     'success' => false,
@@ -239,8 +239,8 @@ class Platform {
     }
 
     // Enhanced authentication
-    private function get_auth_headers() {
-        $token_data = $this->get_stored_token();
+    private function get_auth_headers($owner = null) {
+        $token_data = $this->get_stored_token($owner);
         
         if (empty($token_data['access_token'])) {
             return array(
@@ -269,13 +269,14 @@ class Platform {
         );
     }
 
-    protected function get_stored_token() {
+    protected function get_stored_token($owner = null) {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_platform_tokens';
         $result = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE platform_slug = %s AND status = 'active' ORDER BY updated_at DESC LIMIT 1",
-            $this->get_slug()
+            "SELECT * FROM $table_name WHERE platform_slug = %s AND status = 'active'
+             AND (user_id = %d OR user_id IS NULL) ORDER BY user_id IS NULL, updated_at DESC LIMIT 1",
+            $this->get_slug(), $owner ?? get_current_user_id()
         ));
 
         if ($result) {
