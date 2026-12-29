@@ -83,14 +83,16 @@ class AssetManager
             $this->enqueue_dashboard_styles();
         }
 
-        // CSS - Cross-page layout fixes (loaded last, depends on every other SMO stylesheet that may be present)
+        // CSS - Cross-page layout fixes (loaded last, uses filemtime for reliable cache-busting on upgrades)
         add_action('admin_enqueue_scripts', function () {
             if (!wp_style_is('smo-social-layout-fixes', 'enqueued')) {
+                $fixes_path = SMO_SOCIAL_PLUGIN_DIR . 'assets/css/smo-admin-fixes.css';
+                $fixes_ver = file_exists($fixes_path) ? (string) filemtime($fixes_path) : SMO_SOCIAL_VERSION;
                 wp_enqueue_style(
                     'smo-social-layout-fixes',
                     $this->plugin_url . 'assets/css/smo-admin-fixes.css',
                     array(),
-                    SMO_SOCIAL_VERSION
+                    $fixes_ver
                 );
             }
         }, 999);

@@ -89,11 +89,56 @@
     box-sizing: border-box;
 }
 
-/* Shared KPI summary cards across Platforms, Posts, Tools, etc. */
+/* Shared AppLayout Header, KPI Stats Dashboard & Quick Actions across all SMO pages */
+.smo-import-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    padding: 28px 32px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.25);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.smo-import-header .smo-page-title {
+    font-size: 26px;
+    line-height: 1.25;
+    margin: 0 0 6px 0;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.smo-import-header .smo-icon {
+    font-size: 30px;
+}
+
+.smo-import-header .smo-page-subtitle {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 15px;
+}
+
+.smo-header-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.smo-import-dashboard {
+    margin-bottom: 24px;
+}
+
 .smo-stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
     margin-bottom: 24px;
     width: 100%;
 }
@@ -102,12 +147,99 @@
     background: #fff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 16px 20px;
+    padding: 20px 22px;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     box-sizing: border-box;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    position: relative;
+    overflow: hidden;
+}
+
+.smo-stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+
+.smo-stat-gradient-1::before { background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); }
+.smo-stat-gradient-2::before { background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%); }
+.smo-stat-gradient-3::before { background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%); }
+.smo-stat-gradient-4::before { background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%); }
+
+.smo-stat-icon {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.smo-stat-icon .dashicons {
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+}
+
+.smo-stat-gradient-1 .smo-stat-icon { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.smo-stat-gradient-2 .smo-stat-icon { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+.smo-stat-gradient-3 .smo-stat-icon { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.smo-stat-gradient-4 .smo-stat-icon { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+
+.smo-stat-number {
+    font-size: 28px;
+    line-height: 1.15;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    color: #1e293b;
+}
+
+.smo-stat-label {
+    margin: 0 0 2px 0;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.smo-stat-trend {
+    font-size: 12px;
+    color: #16a34a;
+    font-weight: 500;
+}
+
+.smo-quick-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.smo-quick-action-btn {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #334155;
+    transition: all 0.2s ease;
+}
+
+.smo-quick-action-btn:hover {
+    border-color: #667eea;
+    color: #667eea;
 }
 
 @media (max-width: 1100px) {

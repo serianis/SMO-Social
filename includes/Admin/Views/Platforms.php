@@ -11,6 +11,23 @@ if (!defined('ABSPATH')) {
 
 // Get admin instance to check platform connections
 $admin_instance = new \SMO_Social\Admin\Admin();
+$all_platform_slugs = array(
+    'facebook', 'instagram', 'twitter', 'linkedin',
+    'youtube', 'tiktok', 'snapchat',
+    'telegram', 'discord', 'whatsapp', 'signal', 'viber', 'line', 'wechat',
+    'threads', 'bluesky', 'mastodon', 'bereal', 'lemon8', 'nostr', 'lemmy', 'flipboard',
+    'reddit', 'pinterest', 'quora', 'tumblr', 'medium',
+    'discord_communities', 'facebook_groups', 'linkedin_groups', 'youtube_communities',
+    'vkontakte', 'weibo', 'kakaotalk',
+);
+$initial_connected_total = 0;
+foreach ($all_platform_slugs as $p_slug) {
+    if ($admin_instance->is_platform_connected($p_slug)) {
+        $initial_connected_total++;
+    }
+}
+$initial_total_platforms = count($all_platform_slugs);
+$initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total);
 ?>
 
 <div class="smo-content-import-wrap">
@@ -44,30 +61,30 @@ $admin_instance = new \SMO_Social\Admin\Admin();
         \SMO_Social\Admin\Views\Common\AppLayout::render_stats_dashboard([
             [
                 'icon' => 'admin-links',
-                'value' => '-',
+                'value' => (string) $initial_connected_total,
                 'label' => __('Connected Platforms', 'smo-social'),
-                'trend' => '🔗 Active',
+                'trend' => __('Active', 'smo-social'),
                 'id' => 'connected-platforms'
             ],
             [
                 'icon' => 'grid-view',
-                'value' => '-',
+                'value' => (string) $initial_total_platforms,
                 'label' => __('Total Platforms', 'smo-social'),
-                'trend' => '📊 Available',
+                'trend' => __('Available', 'smo-social'),
                 'id' => 'total-platforms'
             ],
             [
                 'icon' => 'warning',
-                'value' => '-',
+                'value' => (string) $initial_need_setup,
                 'label' => __('Need Setup', 'smo-social'),
-                'trend' => '⚠️ Pending',
+                'trend' => __('Pending', 'smo-social'),
                 'id' => 'platforms-needing-setup'
             ],
             [
                 'icon' => 'heart',
-                'value' => '-',
+                'value' => (string) $initial_connected_total,
                 'label' => __('Healthy Connections', 'smo-social'),
-                'trend' => '✅ Working',
+                'trend' => __('Working', 'smo-social'),
                 'id' => 'healthy-platforms'
             ]
         ]);
