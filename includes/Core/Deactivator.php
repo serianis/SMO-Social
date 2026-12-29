@@ -15,6 +15,9 @@ class Deactivator {
         return array(
             'smo_social_process_queue',
             'smo_process_queue',
+            'smo_ai_cache_optimization',
+            'smo_ai_cache_warming',
+            'smo_ai_statistics_collection',
             'smo_cleanup_failed_posts',
             'smo_check_post_schedules',
             'smo_auto_publish_cron',

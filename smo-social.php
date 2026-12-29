@@ -296,7 +296,7 @@ function smo_social_init() {
     }
     
     // Schedule AI optimizations if class exists
-    if ($load_services && class_exists('SMO_Social\\Performance\\AI\\AIoptimizations')) {
+    if ($load_services && !get_transient('smo_cron_checked') && class_exists('SMO_Social\\Performance\\AI\\AIoptimizations')) {
         try {
             \SMO_Social\Performance\AI\AIoptimizations::schedule_ai_optimizations();
         } catch (Exception $e) {

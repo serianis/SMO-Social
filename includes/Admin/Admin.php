@@ -160,8 +160,13 @@ class Admin
         // $this->auto_publish_manager = new AutoPublishManager(); // REMOVED THIS
 
         if (\SMO_Social\Core\Plugin::needs_services()) {
-            $this->init_content_views();
-            $this->init_integration_manager();
+            $page = sanitize_key(wp_unslash($_GET['page'] ?? ''));
+            if ($page === 'smo-social-content-organizer' || wp_doing_ajax()) {
+                $this->init_content_views();
+            }
+            if ($page === 'smo-social-integrations' || wp_doing_ajax()) {
+                $this->init_integration_manager();
+            }
         }
 
         // Initialize Menu Manager

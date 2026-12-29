@@ -65,7 +65,7 @@ class MediaLibraryManager
     /**
      * Add Media Library menu item
      */
-    public function add_media_library_menu()
+    public static function add_media_library_menu()
     {
         // Add to main SMO Social menu
         \add_submenu_page(
@@ -74,7 +74,7 @@ class MediaLibraryManager
             __('Media Library', 'smo-social'),
             'edit_posts',
             'smo-social-media-library',
-            array($this, 'render_media_library_page')
+            static function () { (new self())->render_media_library_page(); }
         );
     }
 

@@ -33,7 +33,6 @@ class DataManager {
      */
     public function initialize() {
         $this->load_data();
-        error_log('SMO RealTime: DataManager initialized');
     }
 
     /**

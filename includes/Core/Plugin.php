@@ -39,27 +39,29 @@ class Plugin {
 
         add_action('admin_post_smo_workspace', [\SMO_Social\Admin\Workspace::class, 'submit']);
         add_action('admin_enqueue_scripts', [\SMO_Social\Admin\Workspace::class, 'assets']);
-        if (self::needs_services()) {
+        $page = sanitize_key(wp_unslash($_GET['page'] ?? ''));
+        $ajax = function_exists('wp_doing_ajax') && wp_doing_ajax() && self::needs_services();
+        $cron = function_exists('wp_doing_cron') && wp_doing_cron();
+        $cli = defined('WP_CLI') && WP_CLI;
+
+        if ($cron || $cli || $ajax || (self::needs_services() && !get_transient('smo_cron_checked'))) {
             new \SMO_Social\Scheduling\Scheduler();
-            if (function_exists('wp_doing_cron') && wp_doing_cron()) {
-                new \SMO_Social\Analytics\Dashboard();
-            }
-        } elseif ($is_admin_or_ajax) {
-            // Keep navigation visible without booting collectors and marketplace services.
-            add_action('admin_menu', [\SMO_Social\Analytics\Dashboard::class, 'add_analytics_menu']);
-            add_action('admin_menu', [\SMO_Social\Admin\CommunityMarketplace::class, 'add_admin_menu']);
         }
-
-        if ($is_admin_or_ajax && self::needs_services()) {
-            // Initialize analytics, community, media, and branding in admin/AJAX only
+        if ($cron || $cli || $ajax || $page === 'smo-social-analytics') {
             new \SMO_Social\Analytics\Dashboard();
-            new \SMO_Social\Community\TemplateManager();
-            new \SMO_Social\Community\ReputationManager();
-            new \SMO_Social\Community\ValidationPipeline();
-            new \SMO_Social\Admin\CommunityMarketplace();
-
-            if (class_exists('\SMO_Social\Content\MediaLibraryManager')) {
+        } elseif ($is_admin_or_ajax) {
+            add_action('admin_menu', [\SMO_Social\Analytics\Dashboard::class, 'add_analytics_menu']);
+        }
+        if ($is_admin_or_ajax) {
+            if ($ajax || in_array($page, ['smo-community', 'smo-reputation'], true)) {
+                new \SMO_Social\Admin\CommunityMarketplace();
+            } else {
+                add_action('admin_menu', [\SMO_Social\Admin\CommunityMarketplace::class, 'add_admin_menu']);
+            }
+            if ($ajax || $page === 'smo-social-media-library') {
                 new \SMO_Social\Content\MediaLibraryManager();
+            } else {
+                add_action('admin_menu', [\SMO_Social\Content\MediaLibraryManager::class, 'add_media_library_menu']);
             }
         }
 

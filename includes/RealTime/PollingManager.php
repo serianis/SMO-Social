@@ -37,7 +37,6 @@ class PollingManager {
      */
     public function initialize() {
         $this->load_sessions();
-        error_log('SMO RealTime: PollingManager initialized');
     }
 
     /**

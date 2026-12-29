@@ -172,7 +172,6 @@ class RESTAPIManager {
         // Initialize polling manager
         $this->polling_manager->initialize();
         
-        error_log('SMO RealTime: REST API system initialized');
     }
 
     /**
