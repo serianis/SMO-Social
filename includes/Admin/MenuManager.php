@@ -67,7 +67,7 @@ class MenuManager
             'smo-social',
             __('Create Post', 'smo-social'),
             __('Create Post', 'smo-social'),
-            'edit_smo_posts',
+            current_user_can('manage_options') ? 'manage_options' : 'edit_smo_posts',
             'smo-social-create',
             array($this->admin, 'display_create_post_page')
         );
@@ -77,7 +77,7 @@ class MenuManager
             'smo-social',
             __('All Posts', 'smo-social'),
             __('All Posts', 'smo-social'),
-            'edit_smo_posts',
+            current_user_can('manage_options') ? 'manage_options' : 'edit_smo_posts',
             'smo-social-posts',
             array($this->admin, 'display_posts_page')
         );
@@ -87,7 +87,7 @@ class MenuManager
             'smo-social',
             __('Calendar', 'smo-social'),
             __('Calendar', 'smo-social'),
-            'edit_smo_posts',
+            current_user_can('manage_options') ? 'manage_options' : 'edit_smo_posts',
             'smo-social-calendar',
             array($this->admin, 'display_calendar_page')
         );
@@ -127,7 +127,7 @@ class MenuManager
             'smo-social',
             __('Reports', 'smo-social'),
             __('Reports', 'smo-social'),
-            'view_smo_analytics',
+            current_user_can('manage_options') ? 'manage_options' : 'view_smo_analytics',
             'smo-social-reports',
             array($this->admin, 'display_reports_page')
         );
@@ -137,7 +137,7 @@ class MenuManager
             'smo-social',
             __('Templates', 'smo-social'),
             __('Templates', 'smo-social'),
-            'edit_smo_posts',
+            current_user_can('manage_options') ? 'manage_options' : 'edit_smo_posts',
             'smo-social-templates',
             array($this->admin, 'display_templates_page')
         );

@@ -59,14 +59,14 @@ class Dashboard {
     /**
      * Add analytics menu page
      */
-    public function add_analytics_menu() {
+    public static function add_analytics_menu() {
         add_submenu_page(
             'smo-social',
             __('Analytics', 'smo-social'),
             __('Analytics', 'smo-social'),
             'edit_posts',
             'smo-social-analytics',
-            array($this, 'analytics_dashboard_page')
+            static function () { (new self())->analytics_dashboard_page(); }
         );
     }
 

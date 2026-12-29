@@ -39,6 +39,9 @@ class Deactivator {
     }
 
     public static function deactivate() {
+        if (function_exists('delete_transient')) {
+            delete_transient('smo_cron_checked');
+        }
         if (function_exists('wp_clear_scheduled_hook')) {
             foreach (self::get_cron_hooks() as $hook) {
                 wp_clear_scheduled_hook($hook);

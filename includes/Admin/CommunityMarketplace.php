@@ -36,14 +36,14 @@ class CommunityMarketplace {
     /**
      * Add admin menu pages
      */
-    public function add_admin_menu() {
+    public static function add_admin_menu() {
         add_submenu_page(
             'smo-social',
             __('Community Marketplace', 'smo-social'),
             __('Community', 'smo-social'),
             'manage_options',
             'smo-community',
-            array($this, 'marketplace_page')
+            static function () { (new self())->marketplace_page(); }
         );
         
         add_submenu_page(
@@ -52,7 +52,7 @@ class CommunityMarketplace {
             __('Reputation', 'smo-social'),
             'manage_options',
             'smo-reputation',
-            array($this, 'reputation_page')
+            static function () { (new self())->reputation_page(); }
         );
     }
     

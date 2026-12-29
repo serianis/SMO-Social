@@ -45,17 +45,17 @@ class Scheduler {
             return;
         }
         
-        error_log('SMO Social: init_hooks called successfully');
-        
         try {
             // WordPress cron hooks
             \add_action('smo_process_queue', array($this, 'process_queue'));
             \add_action('smo_cleanup_failed_posts', array($this, 'cleanup_failed_posts'));
             \add_action('smo_check_post_schedules', array($this, 'check_post_schedules'));
             
-            // Schedule cron events
-            \add_action('wp', array($this, 'schedule_cron_events'));
-            
+            if (!get_transient('smo_cron_checked')) {
+                $this->schedule_cron_events();
+                set_transient('smo_cron_checked', 1, HOUR_IN_SECONDS);
+            }
+
             // AJAX handlers
             \add_action('wp_ajax_smo_schedule_post', array($this, 'ajax_schedule_post'));
             \add_action('wp_ajax_smo_save_draft', array($this, 'ajax_save_draft'));
@@ -63,11 +63,6 @@ class Scheduler {
             \add_action('wp_ajax_smo_cancel_scheduled_post', array($this, 'ajax_cancel_scheduled_post'));
             \add_action('wp_ajax_smo_retry_failed_post', array($this, 'ajax_retry_failed_post'));
             \add_action('wp_ajax_smo_bulk_action', array($this, 'ajax_bulk_action'));
-            
-            // WordPress hooks
-            \add_action('save_post', array($this, 'auto_schedule_from_post'), 10, 2);
-            
-            error_log('SMO Social: All hooks registered successfully');
             
         } catch (\Exception $e) {
             error_log('SMO Social: Error initializing hooks: ' . $e->getMessage());
@@ -94,15 +89,13 @@ class Scheduler {
         $this->log_activity('QUEUE_PROCESS_START');
         
         try {
+            $this->process_scheduled_posts();
             // Get pending items from queue
             $pending_items = $this->queue_manager->get_pending_items(10);
             
             foreach ($pending_items as $item) {
                 $this->process_queue_item($item);
             }
-            
-            // Process scheduled posts
-            $this->process_scheduled_posts();
             
             $this->log_activity('QUEUE_PROCESS_COMPLETE', null, null, array(
                 'processed_items' => count($pending_items)
@@ -117,7 +110,9 @@ class Scheduler {
 
     private function process_queue_item($queue_item) {
         // Update status to processing
-        $this->queue_manager->update_status($queue_item->id, 'processing');
+        if (!$this->queue_manager->update_status($queue_item->id, 'processing')) {
+            return;
+        }
         
         try {
             // Get the scheduled post
@@ -241,12 +236,13 @@ class Scheduler {
         ));
         
         foreach ($scheduled_posts as $post) {
-            // Update post status to publishing
-            $wpdb->update(
+            if (!$wpdb->update(
                 $posts_table,
                 array('status' => 'publishing'),
-                array('id' => $post->id)
-            );
+                array('id' => $post->id, 'status' => 'scheduled')
+            )) {
+                continue;
+            }
             
             // Create queue entries for each platform
             $platforms = explode(',', $post->platforms);

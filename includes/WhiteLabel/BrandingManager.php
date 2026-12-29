@@ -125,41 +125,7 @@ class BrandingManager {
      * Get branding setting
      */
     public function get_setting($key, $default = null) {
-        $cached = \wp_cache_get('smo_branding_' . $key, 'smo_social');
-        if ($cached !== false) {
-            return $cached;
-        }
-
-        $result = $this->wpdb->get_var($this->wpdb->prepare(
-            "SELECT setting_value, setting_type FROM {$this->settings_table} WHERE setting_key = %s",
-            $key
-        ));
-
-        if ($result === null) {
-            return $default ?? $this->default_settings[$key] ?? null;
-        }
-
-        // Decode based on type
-        $value = $result;
-        $stored_type = $this->wpdb->get_var($this->wpdb->prepare(
-            "SELECT setting_type FROM {$this->settings_table} WHERE setting_key = %s",
-            $key
-        ));
-
-        switch ($stored_type) {
-            case 'json':
-                $value = json_decode($result, true);
-                break;
-            case 'boolean':
-                $value = (bool) $result;
-                break;
-            case 'integer':
-                $value = (int) $result;
-                break;
-        }
-
-        \wp_cache_set('smo_branding_' . $key, $value, 'smo_social', $this->cache_duration);
-        return $value;
+        return $this->stored_settings()[$key] ?? $default ?? $this->default_settings[$key] ?? null;
     }
 
     /**
@@ -212,7 +178,7 @@ class BrandingManager {
 
         if ($result !== false) {
             // Clear cache
-            \wp_cache_delete('smo_branding_' . $key, 'smo_social');
+            \wp_cache_delete('branding_settings', 'smo_social');
             
             // Fire action for external integrations
             \do_action('smo_branding_setting_updated', $key, $value);
@@ -225,6 +191,14 @@ class BrandingManager {
      * Get all branding settings
      */
     public function get_all_settings() {
+        return $this->stored_settings() + $this->default_settings;
+    }
+
+    private function stored_settings() {
+        $cached = wp_cache_get('branding_settings', 'smo_social');
+        if (is_array($cached)) {
+            return $cached;
+        }
         $settings = array();
         $results = $this->wpdb->get_results(
             "SELECT setting_key, setting_value, setting_type FROM {$this->settings_table}"
@@ -248,13 +222,7 @@ class BrandingManager {
             $settings[$result->setting_key] = $value;
         }
 
-        // Fill in defaults for missing settings
-        foreach ($this->default_settings as $key => $default_value) {
-            if (!isset($settings[$key])) {
-                $settings[$key] = $default_value;
-            }
-        }
-
+        wp_cache_set('branding_settings', $settings, 'smo_social', $this->cache_duration);
         return $settings;
     }
 

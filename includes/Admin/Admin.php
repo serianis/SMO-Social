@@ -159,12 +159,10 @@ class Admin
         // $this->posts_per_day_manager = new PostsPerDayManager(); // REMOVED THIS
         // $this->auto_publish_manager = new AutoPublishManager(); // REMOVED THIS
 
-        // Initialize Content Organizer and Content Import early
-        // This ensures their AJAX handlers are registered before pages load
-        $this->init_content_views();
-        
-        // Initialize Integration Manager
-        $this->init_integration_manager();
+        if (\SMO_Social\Core\Plugin::needs_services()) {
+            $this->init_content_views();
+            $this->init_integration_manager();
+        }
 
         // Initialize Menu Manager
         if (file_exists(__DIR__ . '/MenuManager.php')) {
@@ -253,13 +251,6 @@ class Admin
             }
         }
 
-        // Include and instantiate Content Import
-        if (file_exists($this->plugin_path . 'includes/Admin/Views/ContentImport.php')) {
-            require_once $this->plugin_path . 'includes/Admin/Views/ContentImport.php';
-            if (class_exists('\\SMO_Social\\Admin\\Views\\ContentImport')) {
-                $this->content_import = new \SMO_Social\Admin\Views\ContentImport();
-            }
-        }
     }
 
     public function get_plugin_path()
@@ -539,7 +530,7 @@ class Admin
     // Templates page
     public function display_templates_page()
     {
-        include_once $this->plugin_path . 'includes/Admin/Views/Templates.php';
+        Workspace::render('templates');
     }
 
     // Settings page
@@ -575,45 +566,13 @@ class Admin
     // Content Calendar page
     public function display_calendar_page()
     {
-        Logger::debug('Starting display_calendar_page()');
-
-        try {
-            include_once $this->plugin_path . 'includes/Admin/Views/Calendar.php';
-            Logger::debug('Calendar view included successfully');
-
-            // Instantiate and render the calendar
-            if (class_exists('\SMO_Social\Admin\Views\Calendar')) {
-                $calendar = new \SMO_Social\Admin\Views\Calendar();
-                echo $calendar->render();
-                Logger::debug('Calendar rendered successfully');
-            } else {
-                Logger::error('Calendar class not found');
-                echo '<div class="wrap"><p>Calendar class not found</p></div>';
-            }
-        } catch (\Exception $e) {
-            Logger::error('Error loading calendar page: ' . $e->getMessage());
-            echo '<div class="wrap"><p>Error loading calendar page: ' . esc_html($e->getMessage()) . '</p></div>';
-        }
+        Workspace::render('calendar');
     }
 
     // Content Import & Automation page
     public function display_content_import_page()
     {
-        Logger::debug('Starting display_content_import_page()');
-
-        try {
-            // Use the existing instance that was created in constructor
-            if ($this->content_import && is_object($this->content_import)) {
-                $this->content_import->render();
-                Logger::debug('Content Import page rendered successfully using existing instance');
-            } else {
-                Logger::error('ContentImport instance not available');
-                echo '<div class="wrap"><p>Content Import class not initialized</p></div>';
-            }
-        } catch (\Exception $e) {
-            Logger::error('Error loading content import page: ' . $e->getMessage());
-            echo '<div class="wrap"><p>Error loading content import page: ' . esc_html($e->getMessage()) . '</p></div>';
-        }
+        Workspace::render('content-import');
     }
 
     // Content Organizer page
@@ -657,7 +616,7 @@ class Admin
     // Advanced Reports page
     public function display_reports_page()
     {
-        include_once $this->plugin_path . 'includes/Admin/Views/Reports.php';
+        Workspace::render('reports');
     }
 
     // User Management page
@@ -1083,11 +1042,8 @@ class Admin
 
         try {
             // DIAGNOSTIC: Log wpdb class availability and methods
-            error_log('SMO Social: $wpdb class exists: ' . (class_exists('\wpdb') ? 'YES' : 'NO'));
-            error_log('SMO Social: $wpdb global exists: ' . (isset($GLOBALS['wpdb']) ? 'YES' : 'NO'));
             if (isset($GLOBALS['wpdb'])) {
                 $wpdb_methods = get_class_methods($GLOBALS['wpdb']);
-                error_log('SMO Social: $wpdb methods: ' . implode(', ', $wpdb_methods));
             }
 
             /** @var \wpdb $wpdb */
@@ -1397,13 +1353,7 @@ class Admin
         /** @var \wpdb $wpdb */
         global $wpdb;
 
-        $table_name = $wpdb->prefix . 'smo_platform_tokens';
-        $count = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $table_name WHERE platform_slug = %s AND status = 'active'",
-            $platform_slug
-        ));
-
-        return $count > 0;
+        return in_array($platform_slug, AutoShare::platforms(), true);
     }
 
     public function get_dashboard_stats()
@@ -1411,7 +1361,11 @@ class Admin
         /** @var \wpdb $wpdb */
         global $wpdb;
 
-        error_log('SMO Social: Starting get_dashboard_stats()');
+        static $cache = [];
+        $key = $wpdb->prefix . get_current_user_id();
+        if (isset($cache[$key])) {
+            return $cache[$key];
+        }
 
         $stats = array(
             'total_reach' => '0',
@@ -1426,41 +1380,20 @@ class Admin
         );
 
         try {
-            // Validate database schema before querying
-            $this->validate_database_schema();
-
             // Get scheduled posts count
             $scheduled_table = $wpdb->prefix . 'smo_scheduled_posts';
             $scheduled_count = $wpdb->get_var("SELECT COUNT(*) FROM $scheduled_table WHERE status = 'scheduled'");
             $stats['scheduled'] = $scheduled_count ? intval($scheduled_count) : 0;
             $stats['scheduled_posts'] = $stats['scheduled'];
             
-            // Get connected platforms count
-            $platforms_table = $wpdb->prefix . 'smo_platform_tokens';
-            $platforms_count = $wpdb->get_var("SELECT COUNT(DISTINCT platform_slug) FROM $platforms_table WHERE status = 'active'");
-            $stats['connected_platforms'] = $platforms_count ? intval($platforms_count) : 0;
-            
-            // Get total reach from analytics
-            $analytics_table = $wpdb->prefix . 'smo_post_analytics';
-            // Check if table exists first
-            if ($wpdb->get_var("SHOW TABLES LIKE '$analytics_table'") === $analytics_table) {
-                $total_reach = $wpdb->get_var("SELECT SUM(reach) FROM $analytics_table WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
-                $stats['total_reach'] = $total_reach ? number_format($total_reach) : '0';
-                
-                // Get engagement rate
-                $avg_engagement = $wpdb->get_var("SELECT AVG(engagement_rate) FROM $analytics_table WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)");
-                $stats['engagement'] = $avg_engagement ? number_format($avg_engagement, 1) . '%' : '0%';
-            }
-            
-            // Get pending approvals
-            $approvals_table = $wpdb->prefix . 'smo_approval_queue';
-            if ($wpdb->get_var("SHOW TABLES LIKE '$approvals_table'") === $approvals_table) {
-                $pending_count = $wpdb->get_var("SELECT COUNT(*) FROM $approvals_table WHERE status = 'pending'");
-                $stats['pending_approvals'] = $pending_count ? intval($pending_count) : 0;
-            }
-            
-            // Calculate average response time (mock for now)
-            $stats['response_time'] = '2.5h';
+            $stats['connected_platforms'] = count(AutoShare::platforms());
+            $metrics = $wpdb->get_row(
+                "SELECT SUM(CASE WHEN metric_type = 'reach' THEN metric_value END) AS reach,
+                        AVG(CASE WHEN metric_type = 'engagement_rate' THEN metric_value END) AS engagement
+                 FROM {$wpdb->prefix}smo_analytics WHERE fetched_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
+            );
+            $stats['total_reach'] = number_format_i18n($metrics->reach ?? 0);
+            $stats['engagement'] = number_format_i18n($metrics->engagement ?? 0, 1) . '%';
 
             // Add enhanced posts per day analytics from the new manager
             if (class_exists('\SMO_Social\Admin\Managers\PostsPerDayManager')) {
@@ -1475,7 +1408,7 @@ class Admin
             // Keep legacy compatibility
             $stats = array_merge($stats, $this->get_posts_per_day_stats());
 
-            error_log('SMO Social: Enhanced stats computed: ' . print_r($stats, true));
+            $cache[$key] = $stats;
             return $stats;
 
         } catch (\Exception $e) {
@@ -1497,43 +1430,6 @@ class Admin
         }
     }
 
-    private function validate_database_schema()
-    {
-        /** @var \wpdb $wpdb */
-        global $wpdb;
-
-        $required_tables = array(
-            'smo_scheduled_posts',
-            'smo_platform_tokens',
-            'smo_analytics',
-            'smo_content_variants',
-            'smo_activity_logs',
-            'smo_content_templates',
-            'smo_queue',
-            'smo_post_platforms'
-        );
-
-        $missing_tables = array();
-
-        foreach ($required_tables as $table) {
-            $full_table_name = $wpdb->prefix . $table;
-            $table_exists = $wpdb->get_var("SHOW TABLES LIKE '" . \esc_sql($full_table_name) . "'");
-
-            if (empty($table_exists)) {
-                error_log("SMO Social: Database validation failed - table $table does not exist");
-                $missing_tables[] = $table;
-            }
-        }
-
-        if (!empty($missing_tables)) {
-            error_log('SMO Social: Missing tables: ' . implode(', ', $missing_tables));
-            return false;
-        }
-
-        error_log('SMO Social: Database validation passed - all required tables exist');
-        return true;
-    }
-
     private function log_component_initialization($component)
     {
         static $initialized_components = array();
@@ -1544,7 +1440,6 @@ class Admin
         }
 
         $initialized_components[] = $component;
-        error_log("SMO Social: Initialized component: $component");
     }
 
     private function log_activity($action, $resource_type = null, $resource_id = null, $details = array())
@@ -2182,27 +2077,7 @@ class Admin
      */
     public function get_available_templates()
     {
-        // Mock data - in real implementation, this would fetch from database
-        return array(
-            array(
-                'id' => 1,
-                'name' => __('Product Launch', 'smo-social'),
-                'content_template' => __('🚀 Exciting news! We\'re launching our new product...', 'smo-social'),
-                'platforms' => array('twitter', 'facebook', 'linkedin')
-            ),
-            array(
-                'id' => 2,
-                'name' => __('Blog Promotion', 'smo-social'),
-                'content_template' => __('📝 Check out our latest blog post about...', 'smo-social'),
-                'platforms' => array('twitter', 'linkedin')
-            ),
-            array(
-                'id' => 3,
-                'name' => __('Behind the Scenes', 'smo-social'),
-                'content_template' => __('👥 Take a look behind the scenes at our office...', 'smo-social'),
-                'platforms' => array('instagram', 'facebook')
-            )
-        );
+        return Workspace::templates();
     }
 
     /**
@@ -2275,11 +2150,9 @@ class Admin
      */
     public function display_enhanced_create_post_page()
     {
-        error_log('SMO Social: Starting enhanced create post page display');
 
         try {
             include_once $this->plugin_path . 'includes/Admin/Views/EnhancedCreatePost.php';
-            error_log('SMO Social: Enhanced create post page included successfully');
         } catch (\Exception $e) {
             error_log('SMO Social: Error loading enhanced create post page: ' . $e->getMessage());
             echo '<div class="wrap"><p>Error loading enhanced create post page: ' . esc_html($e->getMessage()) . '</p></div>';
@@ -5475,7 +5348,6 @@ class Admin
                 $provider = ProvidersConfig::get_provider($provider_key);
                 if ($provider) {
                     $current_config = $provider;
-                    error_log("SMO_AI_SETTINGS: Current provider config: " . print_r($current_config, true));
                 }
             }
 
@@ -5483,7 +5355,6 @@ class Admin
             $field_name = str_replace('smo_social_' . $provider_key . '_', '', $option);
             $current_config[$field_name] = $new_value;
 
-            error_log("SMO_AI_SETTINGS: Updated config with new value: " . print_r($current_config, true));
 
             // Sync to both storage layers
             $this->sync_provider_configuration($provider_key, $current_config);

@@ -2,6 +2,15 @@
 namespace SMO_Social\Core;
 
 class Plugin {
+    public static function needs_services() {
+        if (!function_exists('wp_doing_cron') || wp_doing_cron() || (defined('WP_CLI') && WP_CLI)) {
+            return true;
+        }
+        $page = sanitize_key(wp_unslash($_GET['page'] ?? ''));
+        $action = sanitize_key(wp_unslash($_REQUEST['action'] ?? ''));
+        return strpos($page, 'smo') === 0 || strpos($action, 'smo') === 0;
+    }
+
     public function init() {
         $is_admin_or_ajax = !function_exists('is_admin')
             || is_admin()
@@ -28,10 +37,20 @@ class Plugin {
         // Platforms\Manager and AI\Manager::getInstance() are already lazy-loaded on demand;
         // do not instantiate them eagerly on every request.
 
-        // Initialize scheduling (cron hooks)
-        new \SMO_Social\Scheduling\Scheduler();
+        add_action('admin_post_smo_workspace', [\SMO_Social\Admin\Workspace::class, 'submit']);
+        add_action('admin_enqueue_scripts', [\SMO_Social\Admin\Workspace::class, 'assets']);
+        if (self::needs_services()) {
+            new \SMO_Social\Scheduling\Scheduler();
+            if (function_exists('wp_doing_cron') && wp_doing_cron()) {
+                new \SMO_Social\Analytics\Dashboard();
+            }
+        } elseif ($is_admin_or_ajax) {
+            // Keep navigation visible without booting collectors and marketplace services.
+            add_action('admin_menu', [\SMO_Social\Analytics\Dashboard::class, 'add_analytics_menu']);
+            add_action('admin_menu', [\SMO_Social\Admin\CommunityMarketplace::class, 'add_admin_menu']);
+        }
 
-        if ($is_admin_or_ajax) {
+        if ($is_admin_or_ajax && self::needs_services()) {
             // Initialize analytics, community, media, and branding in admin/AJAX only
             new \SMO_Social\Analytics\Dashboard();
             new \SMO_Social\Community\TemplateManager();
@@ -144,7 +163,6 @@ class Plugin {
             $rest_nonce = wp_create_nonce('wp_rest');
             if (wp_verify_nonce($nonce, 'wp_rest') || wp_verify_nonce($ajax_nonce, 'wp_rest')) {
                 $nonce_valid = true;
-                error_log('SMO WebSocket: REST API nonce validation successful');
             }
         }
         
@@ -153,9 +171,7 @@ class Plugin {
             try {
                 check_ajax_referer('smo_social_nonce', 'nonce');
                 $nonce_valid = true;
-                error_log('SMO WebSocket: AJAX nonce validation successful');
             } catch (\Exception $e) {
-                error_log('SMO WebSocket: AJAX nonce validation failed: ' . $e->getMessage());
             }
         }
         
@@ -163,12 +179,10 @@ class Plugin {
         if (!$nonce_valid && function_exists('wp_verify_nonce')) {
             if (wp_verify_nonce($nonce, 'smo_social_nonce') || wp_verify_nonce($ajax_nonce, 'smo_social_nonce')) {
                 $nonce_valid = true;
-                error_log('SMO WebSocket: General nonce validation successful');
             }
         }
         
         if (!$nonce_valid) {
-            error_log('SMO WebSocket: All nonce validation strategies failed');
             wp_send_json(array(
                 'success' => false,
                 'message' => 'Nonce validation failed',
@@ -178,15 +192,10 @@ class Plugin {
         }
 
         if (!is_user_logged_in()) {
-            error_log('SMO WebSocket: User not logged in');
             wp_die(__('Unauthorized'));
         }
 
         // Enhanced logging for debugging
-        error_log('SMO WebSocket: ajax_get_websocket_config called successfully');
-        error_log('SMO WebSocket: User ID: ' . get_current_user_id());
-        error_log('SMO WebSocket: User agent: ' . ($_SERVER['HTTP_USER_AGENT'] ?? 'Unknown'));
-        error_log('SMO WebSocket: HTTP Host: ' . ($_SERVER['HTTP_HOST'] ?? 'Unknown'));
         
         // Try multiple fallback options with logging
         $config = array('url' => null);
@@ -195,10 +204,8 @@ class Plugin {
         // Attempt 1: Try local WebSocket server (WordPress-based)
         try {
             if (class_exists('\SMO_Social\WebSocket\WebSocketServerManager')) {
-                error_log('SMO WebSocket: WebSocketServerManager class exists, trying to instantiate');
                 $ws_manager = new \SMO_Social\WebSocket\WebSocketServerManager();
                 $status = $ws_manager->get_status();
-                error_log('SMO WebSocket: Server status: ' . json_encode($status));
                 
                 if (!empty($status['config']['port']) && $status['running']) {
                     $protocol = !empty($status['config']['ssl']) ? 'wss' : 'ws';
@@ -211,7 +218,6 @@ class Plugin {
                     $local_url = "{$protocol}://{$host}:{$port}";
                     $config['url'] = $local_url;
                     $attempts[] = "WordPress server: {$local_url}";
-                    error_log('SMO WebSocket: Using WordPress server: ' . $local_url);
                 }
             }
         } catch (\Exception $e) {
@@ -227,10 +233,8 @@ class Plugin {
                 if (!empty($custom_ws_config) && !empty($custom_ws_config['url'])) {
                     $config['url'] = $custom_ws_config['url'];
                     $attempts[] = "Custom WebSocket: " . $custom_ws_config['url'];
-                    error_log('SMO WebSocket: Using custom WebSocket configuration');
                 }
             } catch (\Exception $e) {
-                error_log('SMO WebSocket: Custom WebSocket check failed: ' . $e->getMessage());
                 $attempts[] = "Custom WebSocket check failed: " . $e->getMessage();
             }
         }
@@ -250,7 +254,6 @@ class Plugin {
                     $option_url = "{$protocol}://{$host}:{$port}";
                     $config['url'] = $option_url;
                     $attempts[] = "WP option: {$option_url}";
-                    error_log('SMO WebSocket: Using WP option: ' . $option_url);
                 }
             } catch (\Exception $e) {
                 error_log('SMO WebSocket: WP option error: ' . $e->getMessage());
@@ -263,12 +266,9 @@ class Plugin {
             // Public fallback removed to prevent connection errors to unreliable services
             // The client will handle null URL by disabling real-time features gracefully
             $config['url'] = null;
-            error_log('SMO WebSocket: No valid WebSocket configuration found');
         }
 
         // Log all attempted URLs for debugging
-        error_log('SMO WebSocket: Configuration attempts: ' . json_encode($attempts));
-        error_log('SMO WebSocket: Final URL: ' . $config['url']);
 
         // Return success response with proper structure
         $config['success'] = true;

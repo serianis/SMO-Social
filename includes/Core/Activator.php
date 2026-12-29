@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) {
 
 class Activator {
     public static function activate() {
+        global $wpdb;
         // Include required schema classes
         require_once dirname(__FILE__) . '/../Database/DatabaseSchema.php';
         require_once dirname(__FILE__) . '/../Database/IntegrationSchema.php';
@@ -239,7 +240,7 @@ class Activator {
     /**
      * Schema version written after a successful create/migrate run.
      */
-    const DB_VERSION = '1.3.0';
+    const DB_VERSION = '1.4.0';
 
     /**
      * Tables created only when absent. Definitions are compact; they are split
@@ -264,6 +265,8 @@ class Activator {
      */
     private static function expected_columns() {
         return array(
+            'smo_platform_tokens' => ['status' => "varchar(20) DEFAULT 'active'"],
+            'smo_queue' => ['updated_at' => 'datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'],
             'smo_posts' => array(
                 'title'          => "varchar(255) DEFAULT ''",
                 'platform'       => "varchar(100) DEFAULT ''",

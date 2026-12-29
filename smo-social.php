@@ -158,6 +158,10 @@ function smo_social_init() {
         return;
     }
     
+    if (smo_social_is_wordpress()) {
+        \SMO_Social\Admin\AutoShare::register();
+    }
+
     // Fast-path for public frontend visitor requests: zero DB queries & lazy REST-only boot.
     $is_wp_backend = !smo_social_is_wordpress()
         || (function_exists('is_admin') && is_admin())
@@ -247,18 +251,11 @@ function smo_social_init() {
         }
     }
     
-    // Initialize Integration System
-    if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php')) {
-        try {
-            require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php';
-            if (class_exists('SMO_Social\\Integrations\\IntegrationActivator')) {
-                \SMO_Social\Integrations\IntegrationActivator::init();
-            }
-        } catch (Exception $e) {
-            error_log("SMO Social: Error initializing integration system: " . $e->getMessage());
-        }
+    $load_services = \SMO_Social\Core\Plugin::needs_services();
+    if ($load_services && class_exists('SMO_Social\Integrations\IntegrationActivator')) {
+        \SMO_Social\Integrations\IntegrationActivator::init();
     }
-    
+
     // Initialize core class with error handling
     if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Core/Plugin.php')) {
         try {
@@ -279,7 +276,7 @@ function smo_social_init() {
     }
     
     // Initialize Real-Time system (replaces WebSocket with REST API polling)
-    if (smo_social_is_wordpress()) {
+    if ($load_services && smo_social_is_wordpress()) {
         if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php')) {
             try {
                 require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/RealTimeManager.php';
@@ -290,7 +287,7 @@ function smo_social_init() {
                     // Store instance globally for access
                     $GLOBALS['smo_real_time_manager'] = $real_time_manager;
                     
-                    error_log("SMO Social: Real-Time system initialized successfully");
+
                 }
             } catch (Exception $e) {
                 error_log("SMO Social: Error initializing Real-Time system: " . $e->getMessage());
@@ -299,7 +296,7 @@ function smo_social_init() {
     }
     
     // Schedule AI optimizations if class exists
-    if (class_exists('SMO_Social\\Performance\\AI\\AIoptimizations')) {
+    if ($load_services && class_exists('SMO_Social\\Performance\\AI\\AIoptimizations')) {
         try {
             \SMO_Social\Performance\AI\AIoptimizations::schedule_ai_optimizations();
         } catch (Exception $e) {

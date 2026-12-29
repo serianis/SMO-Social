@@ -17,7 +17,7 @@ class QueueManager {
         
         return $wpdb->get_results($wpdb->prepare(
             "SELECT * FROM {$this->table_name} 
-             WHERE status = 'pending' 
+             WHERE status IN ('pending','retry') 
              AND scheduled_for <= %s
              ORDER BY priority DESC, created_at ASC 
              LIMIT %d",
@@ -58,6 +58,12 @@ class QueueManager {
     public function update_status($queue_id, $status, $error_message = null, $processed_at = null) {
         global $wpdb;
         
+        if ($status === 'processing') {
+            return $wpdb->query($wpdb->prepare(
+                "UPDATE {$this->table_name} SET status = 'processing' WHERE id = %d AND status IN ('pending','retry') AND scheduled_for <= %s",
+                $queue_id, current_time('mysql')
+            ));
+        }
         $data = array('status' => $status);
         $format = array('%s');
         
@@ -67,7 +73,7 @@ class QueueManager {
         }
         
         if ($processed_at !== null) {
-            $data['processed_at'] = $processed_at;
+            $data[$status === 'retry' ? 'scheduled_for' : 'processed_at'] = $processed_at;
             $format[] = '%s';
         }
         

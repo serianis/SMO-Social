@@ -141,6 +141,7 @@ jobs:
           required = [
               'smo-social/smo-social.php',
               'smo-social/uninstall.php',
+              'smo-social/languages/smo-social.pot',
               'smo-social/readme.txt',
               'smo-social/LICENSE',
               'smo-social/vendor/autoload.php',
@@ -173,7 +174,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['8.2', '8.5']
+        php-version: ['8.2', '8.3', '8.4', '8.5', '8.6']
     services:
       mysql:
         image: mysql:8.0
@@ -188,6 +189,7 @@ jobs:
           --health-timeout=5s
           --health-retries=15
     steps:
+      - uses: actions/checkout@v4
       - name: Setup PHP and WP-CLI
         uses: shivammathur/setup-php@v2
         with:
@@ -487,10 +489,17 @@ jobs:
           }
           echo "WP_DEBUG_DISPLAY E2E OK: CreatePost scripts + Draft Save + All Posts + MySQL 8 Analytics indexes all clean\n";
           PHP
+      - name: WordPress editor, content workspace and dashboard query benchmark
+        run: php tests/wp-workspace.php
       - name: Run WordPress Plugin Check (security audit report)
         run: |
           wp plugin install plugin-check --activate --path=/tmp/wp --allow-root
-          wp plugin check smo-social --categories=plugin_repo --format=table --path=/tmp/wp --allow-root || true
+          wp plugin check smo-social --categories=plugin_repo --format=json --path=/tmp/wp --allow-root > plugin-check.json || test -s plugin-check.json
+          python3 -c 'import json; data=json.load(open("plugin-check.json")); print(str(data)[:3000])'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-check-${{ matrix.php-version }}
+          path: plugin-check.json
       - name: Verify clean deactivation and uninstall.php cleanup
         run: |
           php <<'PHP'
