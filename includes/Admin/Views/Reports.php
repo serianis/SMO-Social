@@ -1,6 +1,9 @@
 <?php
 defined('ABSPATH') || exit;
-[$smosocial_start, $smosocial_end] = self::range($_GET);
+[$smosocial_start, $smosocial_end] = self::range([
+    'start_date' => filter_input(INPUT_GET, 'start_date'),
+    'end_date' => filter_input(INPUT_GET, 'end_date'),
+]);
 $smosocial_rows = self::report($smosocial_start, $smosocial_end);
 ?>
 <form method="get" action="<?php echo esc_url(admin_url('admin.php')); ?>">

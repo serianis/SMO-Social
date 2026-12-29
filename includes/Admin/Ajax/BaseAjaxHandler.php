@@ -46,32 +46,17 @@ abstract class BaseAjaxHandler {
      */
     abstract public function register();
 
-    /**
-     * Verify request security (nonce and permissions)
-     * 
-     * REFACTORED: Now uses AjaxSecurityHelper for consistent validation
-     * 
-     * @param bool $check_nonce Whether to verify nonce
-     * @return bool True if valid, sends JSON error and dies if invalid
-     */
+    /** Request fields are only available after nonce and capability validation. */
+    protected array $fields = [];
+
     protected function verify_request($check_nonce = true) {
-        try {
-            // Use AjaxSecurityHelper for consistent validation
-            // This replaces 233+ instances of duplicated check_ajax_referer() calls
-            AjaxSecurityHelper::validateAjaxRequest(
-                $this->nonce_action,
-                'nonce',
-                $this->capability,
-                true // Die on failure
-            );
-            
-            return true;
-            
-        } catch (\Exception $e) {
-            // ErrorHandler already logs the exception
-            // Json response already sent by AjaxSecurityHelper
+        $this->fields = [];
+        check_ajax_referer($this->nonce_action, 'nonce');
+        if (!AjaxSecurityHelper::checkPermission($this->capability, true)) {
             return false;
         }
+        $this->fields = map_deep(wp_unslash($_REQUEST), 'wp_kses_post');
+        return true;
     }
 
     /**
@@ -84,7 +69,7 @@ abstract class BaseAjaxHandler {
      * @return string Sanitized text
      */
     protected function get_text($key, $default = '') {
-        $value = sanitize_text_field(wp_unslash($_REQUEST[$key] ?? $default));
+        $value = $this->fields[$key] ?? $default;
         return WordPressCompatibilityHelper::sanitizeText($value);
     }
 
@@ -96,7 +81,7 @@ abstract class BaseAjaxHandler {
      * @return int Sanitized integer
      */
     protected function get_int($key, $default = 0) {
-        return absint($_REQUEST[$key] ?? $default);
+        return absint($this->fields[$key] ?? $default);
     }
 
     /**
@@ -107,7 +92,7 @@ abstract class BaseAjaxHandler {
      * @return bool Boolean value
      */
     protected function get_bool($key, $default = false) {
-        $value = sanitize_text_field(wp_unslash($_REQUEST[$key] ?? $default));
+        $value = $this->fields[$key] ?? $default;
         return filter_var($value, FILTER_VALIDATE_BOOLEAN);
     }
 
@@ -119,7 +104,7 @@ abstract class BaseAjaxHandler {
      * @return array Array value
      */
     protected function get_array($key, $default = []) {
-        $value = sanitize_text_field(wp_unslash($_REQUEST[$key] ?? null));
+        $value = $this->fields[$key] ?? null;
         
         if ($value === null) {
             return $default;
@@ -171,7 +156,7 @@ abstract class BaseAjaxHandler {
         $missing = [];
         
         foreach ($required_params as $param) {
-            if (!isset($_REQUEST[$param]) || $_REQUEST[$param] === '') {
+            if (!isset($this->fields[$param]) || $this->fields[$param] === '') {
                 $missing[] = $param;
             }
         }

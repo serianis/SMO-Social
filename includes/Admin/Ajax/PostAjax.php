@@ -29,7 +29,7 @@ class PostAjax extends BaseAjaxHandler {
     /**
      * Verify post composer / management nonce across SMO views.
      */
-    private function check_post_permissions() {
+    private function verified_post_data(): ?array {
         $nonce = isset($_REQUEST['nonce']) ? sanitize_text_field(wp_unslash($_REQUEST['nonce'])) : '';
         $valid = wp_verify_nonce($nonce, 'smo_social_nonce')
             || wp_verify_nonce($nonce, 'smo_posts_nonce')
@@ -37,22 +37,22 @@ class PostAjax extends BaseAjaxHandler {
 
         if (!$valid) {
             wp_send_json_error(['message' => __('Security check failed. Please refresh the page.', 'smo-social')], 403);
-            return false;
+            return null;
         }
 
         if (!current_user_can('edit_smo_posts') && !current_user_can('edit_posts') && !current_user_can('manage_options')) {
             wp_send_json_error(['message' => __('Insufficient permissions.', 'smo-social')], 403);
-            return false;
+            return null;
         }
 
-        return true;
+        return map_deep(wp_unslash($_POST), 'wp_kses_post');
     }
 
     /**
      * Save post as draft, scheduled, or immediate queue item.
      */
     public function save_post() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
@@ -63,21 +63,21 @@ class PostAjax extends BaseAjaxHandler {
             \SMOSocial\Core\Activator::maybe_upgrade();
         }
 
-        $post_id = isset($_POST['post_id']) ? absint($_POST['post_id']) : 0;
-        $save_mode = sanitize_key(wp_unslash($_POST['save_mode'] ?? ($_POST['status'] ?? 'schedule')));
-        $title = sanitize_text_field(wp_unslash($_POST['title'] ?? ($_POST['post_title'] ?? '')));
-        $content = sanitize_textarea_field(wp_unslash($_POST['content'] ?? ($_POST['post_content'] ?? '')));
-        $post_type = isset($_POST['post_type']) ? sanitize_key(wp_unslash($_POST['post_type'])) : 'text';
-        $hashtags = sanitize_text_field(wp_unslash($_POST['hashtags'] ?? ($_POST['post_hashtags'] ?? '')));
-        $mentions = sanitize_text_field(wp_unslash($_POST['mentions'] ?? ($_POST['post_mentions'] ?? '')));
-        $schedule_type = isset($_POST['schedule_type']) ? sanitize_key(wp_unslash($_POST['schedule_type'])) : 'now';
-        $raw_scheduled_time = isset($_POST['scheduled_time']) ? sanitize_text_field(wp_unslash($_POST['scheduled_time'])) : '';
-        $priority = sanitize_key(wp_unslash($_POST['priority'] ?? ($_POST['post_priority'] ?? 'normal')));
+        $post_id = isset($fields['post_id']) ? absint($fields['post_id']) : 0;
+        $save_mode = sanitize_key($fields['save_mode'] ?? ($fields['status'] ?? 'schedule'));
+        $title = sanitize_text_field($fields['title'] ?? ($fields['post_title'] ?? ''));
+        $content = sanitize_textarea_field($fields['content'] ?? ($fields['post_content'] ?? ''));
+        $post_type = isset($fields['post_type']) ? sanitize_key($fields['post_type']) : 'text';
+        $hashtags = sanitize_text_field($fields['hashtags'] ?? ($fields['post_hashtags'] ?? ''));
+        $mentions = sanitize_text_field($fields['mentions'] ?? ($fields['post_mentions'] ?? ''));
+        $schedule_type = isset($fields['schedule_type']) ? sanitize_key($fields['schedule_type']) : 'now';
+        $raw_scheduled_time = isset($fields['scheduled_time']) ? sanitize_text_field($fields['scheduled_time']) : '';
+        $priority = sanitize_key($fields['priority'] ?? ($fields['post_priority'] ?? 'normal'));
         if (!in_array($priority, ['low', 'normal', 'high', 'urgent'], true)) {
             $priority = 'normal';
         }
 
-        $raw_platforms_input = map_deep(wp_unslash($_POST['platforms'] ?? ($_POST['post_platforms'] ?? [])), 'sanitize_key');
+        $raw_platforms_input = map_deep($fields['platforms'] ?? ($fields['post_platforms'] ?? []), 'sanitize_key');
         $raw_platforms = is_array($raw_platforms_input) ? $raw_platforms_input : [];
         $platforms = array_values(array_filter(array_map('sanitize_key', $raw_platforms)));
 
@@ -131,8 +131,8 @@ class PostAjax extends BaseAjaxHandler {
 
         // Collect media & links metadata
         $media_payload = [];
-        if (!empty($_POST['media_ids']) && is_array($_POST['media_ids'])) {
-            foreach (sanitize_text_field(wp_unslash($_POST['media_ids'])) as $mid) {
+        if (!empty($fields['media_ids']) && is_array($fields['media_ids'])) {
+            foreach ($fields['media_ids'] as $mid) {
                 $mid = absint($mid);
                 if ($mid > 0) {
                     $url = wp_get_attachment_url($mid);
@@ -140,16 +140,16 @@ class PostAjax extends BaseAjaxHandler {
                 }
             }
         }
-        if (!empty($_POST['links']) && is_array($_POST['links'])) {
-            foreach (sanitize_text_field(wp_unslash($_POST['links'])) as $lnk) {
-                $clean_lnk = esc_url_raw(wp_unslash($lnk));
+        if (!empty($fields['links']) && is_array($fields['links'])) {
+            foreach ($fields['links'] as $lnk) {
+                $clean_lnk = esc_url_raw($lnk);
                 if ($clean_lnk !== '') {
                     $media_payload[] = ['type' => 'link', 'url' => $clean_lnk];
                 }
             }
         }
-        if (!empty($_POST['video_url'])) {
-            $vurl = esc_url_raw(wp_unslash($_POST['video_url']));
+        if (!empty($fields['video_url'])) {
+            $vurl = esc_url_raw($fields['video_url']);
             if ($vurl !== '') {
                 $media_payload[] = ['type' => 'video', 'url' => $vurl];
             }
@@ -251,12 +251,12 @@ class PostAjax extends BaseAjaxHandler {
      * Delete a post from smo_scheduled_posts (and smo_posts if legacy ID exists).
      */
     public function delete_post() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
         global $wpdb;
-        $post_id = isset($_POST['post_id']) ? absint($_POST['post_id']) : 0;
+        $post_id = isset($fields['post_id']) ? absint($fields['post_id']) : 0;
         if ($post_id <= 0) {
             wp_send_json_error(['message' => __('Invalid post ID.', 'smo-social')], 400);
             return;
@@ -292,13 +292,13 @@ class PostAjax extends BaseAjaxHandler {
      * Bulk actions on All Posts (delete, mark draft).
      */
     public function bulk_posts_action() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
         global $wpdb;
-        $bulk_action = isset($_POST['bulk_action']) ? sanitize_key(wp_unslash($_POST['bulk_action'])) : '';
-        $raw_ids = isset($_POST['post_ids']) && is_array($_POST['post_ids']) ? $_POST['post_ids'] : [];
+        $bulk_action = isset($fields['bulk_action']) ? sanitize_key($fields['bulk_action']) : '';
+        $raw_ids = isset($fields['post_ids']) && is_array($fields['post_ids']) ? $fields['post_ids'] : [];
         $post_ids = array_values(array_filter(array_map('absint', $raw_ids)));
 
         if (empty($post_ids) || !in_array($bulk_action, ['delete', 'draft'], true)) {
@@ -330,11 +330,11 @@ class PostAjax extends BaseAjaxHandler {
      * Render clean HTML preview for Create Post modal.
      */
     public function preview_post() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
-        $data = isset($_POST['data']) && is_array($_POST['data']) ? wp_unslash($_POST['data']) : [];
+        $data = isset($fields['data']) && is_array($fields['data']) ? $fields['data'] : [];
         $title = sanitize_text_field($data['title'] ?? '');
         $content = sanitize_textarea_field($data['content'] ?? '');
         $hashtags = sanitize_text_field($data['hashtags'] ?? '');
@@ -370,11 +370,11 @@ class PostAjax extends BaseAjaxHandler {
      * Fetch OpenGraph / title metadata for a link in Create Post.
      */
     public function get_link_preview() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
-        $url = isset($_POST['url']) ? esc_url_raw(wp_unslash($_POST['url'])) : '';
+        $url = isset($fields['url']) ? esc_url_raw($fields['url']) : '';
         if ($url === '' || !wp_http_validate_url($url)) {
             wp_send_json_error(['message' => __('Please enter a valid public URL.', 'smo-social')], 400);
             return;
@@ -408,12 +408,12 @@ class PostAjax extends BaseAjaxHandler {
      * Return recommended posting windows per platform (based on published post history or industry baseline).
      */
     public function get_best_posting_times() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
-        $platforms = isset($_POST['platforms']) && is_array($_POST['platforms'])
-            ? array_map('sanitize_key', wp_unslash($_POST['platforms']))
+        $platforms = isset($fields['platforms']) && is_array($fields['platforms'])
+            ? array_map('sanitize_key', $fields['platforms'])
             : [];
 
         $defaults = [
@@ -446,12 +446,12 @@ class PostAjax extends BaseAjaxHandler {
      * Load a saved post template.
      */
     public function load_template() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
         global $wpdb;
-        $template_id = isset($_POST['template_id']) ? absint($_POST['template_id']) : 0;
+        $template_id = isset($fields['template_id']) ? absint($fields['template_id']) : 0;
         if ($template_id <= 0) {
             wp_send_json_error(['message' => __('Invalid template ID.', 'smo-social')], 400);
             return;
@@ -486,15 +486,15 @@ class PostAjax extends BaseAjaxHandler {
      * Save a new reusable post template.
      */
     public function save_template() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
         global $wpdb;
-        $name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
-        $content = isset($_POST['content']) ? sanitize_textarea_field(wp_unslash($_POST['content'])) : '';
-        $platforms = isset($_POST['platforms']) && is_array($_POST['platforms'])
-            ? array_map('sanitize_key', wp_unslash($_POST['platforms']))
+        $name = isset($fields['name']) ? sanitize_text_field($fields['name']) : '';
+        $content = isset($fields['content']) ? sanitize_textarea_field($fields['content']) : '';
+        $platforms = isset($fields['platforms']) && is_array($fields['platforms'])
+            ? array_map('sanitize_key', $fields['platforms'])
             : [];
 
         if ($name === '' || $content === '') {
@@ -531,13 +531,13 @@ class PostAjax extends BaseAjaxHandler {
      * Optimize post content using the configured AI provider (with smart local fallback if unconfigured).
      */
     public function ai_optimize_content() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
-        $content = isset($_POST['content']) ? sanitize_textarea_field(wp_unslash($_POST['content'])) : '';
-        $platforms = isset($_POST['platforms']) && is_array($_POST['platforms'])
-            ? array_map('sanitize_key', wp_unslash($_POST['platforms']))
+        $content = isset($fields['content']) ? sanitize_textarea_field($fields['content']) : '';
+        $platforms = isset($fields['platforms']) && is_array($fields['platforms'])
+            ? array_map('sanitize_key', $fields['platforms'])
             : [];
 
         if (trim($content) === '') {
@@ -575,11 +575,11 @@ class PostAjax extends BaseAjaxHandler {
      * Generate relevant hashtags from post content.
      */
     public function ai_generate_hashtags() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
-        $content = isset($_POST['content']) ? sanitize_textarea_field(wp_unslash($_POST['content'])) : '';
+        $content = isset($fields['content']) ? sanitize_textarea_field($fields['content']) : '';
         if (trim($content) === '') {
             wp_send_json_error(['message' => __('Please enter content first.', 'smo-social')], 400);
             return;
@@ -620,14 +620,14 @@ class PostAjax extends BaseAjaxHandler {
      * AI Assistant quick tools (Generate Content, Improve Content, Translate).
      */
     public function ai_assistant_tool() {
-        if (!$this->check_post_permissions()) {
+        if (null === ($fields = $this->verified_post_data())) {
             return;
         }
 
-        $tool = isset($_POST['tool']) ? sanitize_key(wp_unslash($_POST['tool'])) : 'improve';
-        $content = isset($_POST['content']) ? sanitize_textarea_field(wp_unslash($_POST['content'])) : '';
-        $topic = isset($_POST['topic']) ? sanitize_text_field(wp_unslash($_POST['topic'])) : '';
-        $language = isset($_POST['language']) ? sanitize_text_field(wp_unslash($_POST['language'])) : 'English';
+        $tool = isset($fields['tool']) ? sanitize_key($fields['tool']) : 'improve';
+        $content = isset($fields['content']) ? sanitize_textarea_field($fields['content']) : '';
+        $topic = isset($fields['topic']) ? sanitize_text_field($fields['topic']) : '';
+        $language = isset($fields['language']) ? sanitize_text_field($fields['language']) : 'English';
 
         if ($tool === 'generate') {
             $seed = $topic !== '' ? $topic : $content;

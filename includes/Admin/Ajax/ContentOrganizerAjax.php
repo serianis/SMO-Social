@@ -111,7 +111,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         
         $url = $this->get_text('url');
         $name = $this->get_text('name');
-        $auto_import = isset($_POST['auto_import']) ? (bool)$_POST['auto_import'] : false;
+        $auto_import = isset($this->fields['auto_import']) ? (bool)$this->fields['auto_import'] : false;
         
         if (empty($url)) {
             $this->send_error(__('Feed URL is required', 'smo-social'));
@@ -178,7 +178,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         
         $id = $this->get_int('id');
         $name = $this->get_text('name');
-        $description = isset($_POST['description']) ? sanitize_textarea_field(wp_unslash($_POST['description'])) : '';
+        $description = isset($this->fields['description']) ? sanitize_textarea_field($this->fields['description']) : '';
         $color = $this->get_text('color', '#667eea');
         $icon = $this->get_text('icon', '📁');
         
@@ -351,7 +351,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         $table = $wpdb->prefix . 'smo_content_ideas';
         
         $title = $this->get_text('title');
-        $description = isset($_POST['description']) ? sanitize_textarea_field(wp_unslash($_POST['description'])) : '';
+        $description = isset($this->fields['description']) ? sanitize_textarea_field($this->fields['description']) : '';
         $category = $this->get_int('category');
         $priority = $this->get_text('priority', 'medium');
         
@@ -395,7 +395,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         
         $id = $this->get_int('id');
         $title = $this->get_text('title');
-        $content = wp_kses_post(wp_unslash($_POST['content'] ?? ''));
+        $content = wp_kses_post($this->fields['content'] ?? '');
         $category = $this->get_int('category');
         $priority = $this->get_text('priority', 'medium');
         $status = $this->get_text('status', 'idea');

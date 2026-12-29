@@ -231,7 +231,7 @@ class CSRFManager
             session_start();
         }
         
-        return $_SESSION['smo_csrf_tokens'] ?? [];
+        return map_deep($_SESSION['smo_csrf_tokens'] ?? [], 'sanitize_text_field');
     }
     
     /**
@@ -287,7 +287,8 @@ class CSRFManager
             return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
         };
         
-        return '<input type="hidden" name="smo_csrf_token" value="' . $escaper($token) . '">' .
+        return wp_nonce_field('smosocial_csrf_' . $action, 'smosocial_form_nonce', false, false) .
+               '<input type="hidden" name="smo_csrf_token" value="' . $escaper($token) . '">' .
                '<input type="hidden" name="smo_csrf_action" value="' . $escaper($action) . '">';
     }
     
@@ -302,6 +303,12 @@ class CSRFManager
         // Log CSRF validation attempt
         SecurityAuditLogger::logCSRFValidation($action, false, ['method' => 'POST']);
         
+        if (!isset($_POST['smosocial_form_nonce']) || !wp_verify_nonce(
+            sanitize_text_field(wp_unslash($_POST['smosocial_form_nonce'])),
+            'smosocial_csrf_' . $action
+        )) {
+            return ['valid' => false, 'error' => 'Invalid form nonce'];
+        }
         if (empty($_POST['smo_csrf_token']) || empty($_POST['smo_csrf_action'])) {
             $error = 'Missing CSRF token';
             SecurityAuditLogger::logCSRFValidation($action, false, [
@@ -457,7 +464,7 @@ class CSRFManager
             }
             
             $session_key = 'smo_form_submissions';
-            $submissions = $_SESSION[$session_key] ?? [];
+            $submissions = array_map('absint', $_SESSION[$session_key] ?? []);
             
             if (isset($submissions[$form_id]) && (time() - $submissions[$form_id]) < $timeout) {
                 $error = 'Form already submitted recently';

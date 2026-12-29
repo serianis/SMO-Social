@@ -100,6 +100,11 @@ class RealTimeSettings {
 
         $action = sanitize_text_field(wp_unslash($_POST['smo_realtime_action']));
 
+        $allowed = ['migrate' => 'migration', 'rollback' => 'rollback', 'cleanup' => 'cleanup', 'test' => 'test'];
+        if (!isset($allowed[$action])) {
+            wp_die(esc_html__('Unknown action.', 'smo-social'));
+        }
+        check_admin_referer('smo_realtime_' . $allowed[$action]);
         switch ($action) {
             case 'migrate':
                 $this->handle_migration();

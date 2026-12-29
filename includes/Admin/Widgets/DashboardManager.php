@@ -238,7 +238,7 @@ class DashboardManager {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
         }
 
-        $layout = isset($_POST['layout']) ? json_decode(wp_unslash($_POST['layout']), true) : array();
+        $layout = isset($_POST['layout']) ? \SMOSocial\Core\Request::json('layout') : array();
 
         if (empty($layout)) {
             wp_send_json_error(__('Invalid layout data', 'smo-social'));

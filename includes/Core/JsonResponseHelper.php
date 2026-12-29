@@ -367,7 +367,7 @@ class JsonResponseHelper {
         
         return strpos($accept, 'application/json') !== false 
             || strpos($content_type, 'application/json') !== false
-            || (isset($_REQUEST['format']) && $_REQUEST['format'] === 'json');
+            || (filter_input(INPUT_GET, 'format') === 'json' || filter_input(INPUT_POST, 'format') === 'json');
     }
     
     /**
@@ -392,7 +392,7 @@ class JsonResponseHelper {
             header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
             header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
             
-            if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+            if (sanitize_key(wp_unslash($_SERVER['REQUEST_METHOD'] ?? '')) === 'options') {
                 exit;
             }
             

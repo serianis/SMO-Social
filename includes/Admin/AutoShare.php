@@ -122,7 +122,7 @@ final class AutoShare {
         }
         if (isset($_POST['smo_share_nonce']) && current_user_can('manage_options') && current_user_can('edit_post', $id)
             && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['smo_share_nonce'])), 'smo_share_' . $id)) {
-            update_post_meta($id, self::KEY, wp_slash(wp_json_encode(wp_unslash($_POST['smo_share'] ?? []))));
+            update_post_meta($id, self::KEY, wp_slash(wp_json_encode(map_deep(wp_unslash($_POST['smo_share'] ?? []), 'sanitize_textarea_field'))));
         }
         if ($post->post_status !== 'publish' || ($before && $before->post_status === 'publish') || $post->post_password !== '') {
             return;

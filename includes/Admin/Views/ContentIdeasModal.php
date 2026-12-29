@@ -429,7 +429,9 @@ class ContentIdeasModal {
                 
                 $.post(ajaxurl, {
                     action: action,
-                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
+                    nonce: formData.id
+                        ? '<?php echo esc_js(wp_create_nonce("smosocial_idea_update")); ?>'
+                        : '<?php echo esc_js(wp_create_nonce("smosocial_idea_create")); ?>',
                     data: formData
                 }, function(response) {
                     if (response.success) {
@@ -449,7 +451,7 @@ class ContentIdeasModal {
                 
                 $.post(ajaxurl, {
                     action: 'smo_delete_content_idea',
-                    nonce: '<?php echo esc_js(wp_create_nonce("smo_social_nonce")); ?>',
+                    nonce: '<?php echo esc_js(wp_create_nonce("smosocial_idea_delete")); ?>',
                     id: id
                 }, function(response) {
                     if (response.success) {
@@ -554,10 +556,8 @@ class ContentIdeasModal {
      * AJAX: Create content idea
      */
     public function ajax_create_idea() {
-        // Enhanced CSRF validation
-        if (!\SMOSocial\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_create')) {
-            wp_send_json_error('Security validation failed', 403);
-        }
+        check_ajax_referer('smosocial_idea_create', 'nonce');
+
         
         if (!current_user_can('edit_posts')) {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
@@ -599,10 +599,8 @@ class ContentIdeasModal {
      * AJAX: Update content idea
      */
     public function ajax_update_idea() {
-        // Enhanced CSRF validation
-        if (!\SMOSocial\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_update')) {
-            wp_send_json_error('Security validation failed', 403);
-        }
+        check_ajax_referer('smosocial_idea_update', 'nonce');
+
         
         if (!current_user_can('edit_posts')) {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
@@ -646,10 +644,8 @@ class ContentIdeasModal {
      * AJAX: Delete content idea
      */
     public function ajax_delete_idea() {
-        // Enhanced CSRF validation
-        if (!\SMOSocial\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_delete')) {
-            wp_send_json_error('Security validation failed', 403);
-        }
+        check_ajax_referer('smosocial_idea_delete', 'nonce');
+
         
         if (!current_user_can('edit_posts')) {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));
@@ -677,10 +673,8 @@ class ContentIdeasModal {
      * AJAX: Bulk actions on ideas
      */
     public function ajax_bulk_action() {
-        // Enhanced CSRF validation
-        if (!\SMOSocial\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_bulk')) {
-            wp_send_json_error('Security validation failed', 403);
-        }
+        check_ajax_referer('smosocial_idea_bulk', 'nonce');
+
         
         if (!current_user_can('edit_posts')) {
             wp_send_json_error(__('Insufficient permissions', 'smo-social'));

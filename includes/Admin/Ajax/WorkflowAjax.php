@@ -68,9 +68,9 @@ class WorkflowAjax extends BaseAjaxHandler {
         
         $id = $this->get_int('workflow_id');
         $name = $this->get_text('name');
-        $description = isset($_POST['description']) ? sanitize_textarea_field(wp_unslash($_POST['description'])) : '';
+        $description = isset($this->fields['description']) ? sanitize_textarea_field($this->fields['description']) : '';
         $required = $this->get_int('required_approvals', 1);
-        $approvers = isset($_POST['approvers']) ? array_map('intval', $_POST['approvers']) : [];
+        $approvers = isset($this->fields['approvers']) ? array_map('intval', $this->fields['approvers']) : [];
         
         if (empty($name) || empty($approvers)) {
             $this->send_error(__('Name and at least one approver are required', 'smo-social'));

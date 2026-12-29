@@ -183,7 +183,8 @@ $smosocial_statistics = $smosocial_real_time_manager ? $smosocial_real_time_mana
             <input type="submit" class="button button-secondary" value="<?php esc_attr_e('Test Real-Time System', 'smo-social'); ?>">
         </form>
 
-        <?php if (isset($_POST['smo_realtime_action']) && $_POST['smo_realtime_action'] === 'test'): ?>
+        <?php if (isset($_POST['smo_realtime_action'], $_POST['_wpnonce']) && $_POST['smo_realtime_action'] === 'test' &&
+                wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'smo_realtime_test')): ?>
         <div style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-left: 4px solid #0073aa;">
             <h3><?php esc_html_e('Test Results:', 'smo-social'); ?></h3>
             <?php

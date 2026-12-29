@@ -43,7 +43,7 @@ final class Workspace {
         AppLayout::render_start($page, $titles[$page]);
         AppLayout::render_header(['title' => $titles[$page], 'icon' => ['calendar'=>'📅','content-import'=>'📥','templates'=>'📋','reports'=>'📊'][$page]]);
         echo '<div class="smo-workspace">';
-        if (isset($_GET['saved'])) {
+        if (filter_input(INPUT_GET, 'saved', FILTER_VALIDATE_BOOLEAN)) {
             echo '<p role="status">' . esc_html__('Saved successfully.', 'smo-social') . '</p>';
         }
         require __DIR__ . '/Views/' . self::VIEWS[$page] . '.php';
@@ -74,7 +74,7 @@ final class Workspace {
         $args = ['page' => 'smo-social-' . $page, 'saved' => 1];
         $ok = false;
         if ($op === 'export') {
-            self::export();
+            self::export(self::range($_POST), sanitize_key(wp_unslash($_POST['format'] ?? '')));
         } elseif ($op === 'import') {
             $ok = Importer::import(esc_url_raw(wp_unslash($_POST['url'] ?? ''), ['http','https']));
             if (is_wp_error($ok)) {
@@ -127,9 +127,9 @@ final class Workspace {
     }
 
     public static function prefill($fallback) {
-        if (!empty($_GET['template_id']) && empty($_GET['post_id'])) {
+        if (filter_input(INPUT_GET, 'template_id', FILTER_VALIDATE_INT) && !filter_input(INPUT_GET, 'post_id', FILTER_VALIDATE_INT)) {
             foreach (self::templates() as $row) {
-                if ((int) $row['id'] === absint($_GET['template_id'])) {
+                if ((int) $row['id'] === absint(filter_input(INPUT_GET, 'template_id', FILTER_VALIDATE_INT))) {
                     return $row['content_template'];
                 }
             }
@@ -170,9 +170,9 @@ final class Workspace {
         }
     }
 
-    private static function export() {
-        $rows = self::report(...self::range($_POST));
-        $json = (sanitize_text_field(wp_unslash($_POST['format'] ?? ''))) === 'json';
+    private static function export(array $dates, string $format) {
+        $rows = self::report(...$dates);
+        $json = $format === 'json';
         nocache_headers();
         header('Content-Type: ' . ($json ? 'application/json' : 'text/csv') . '; charset=UTF-8');
         header('Content-Disposition: attachment; filename="smo-report.' . ($json ? 'json' : 'csv') . '"');

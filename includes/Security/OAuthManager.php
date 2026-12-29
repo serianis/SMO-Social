@@ -41,6 +41,7 @@ class OAuthManager {
             );
         }
         
+        unset($_SESSION['oauth_state'], $_SESSION['oauth_platform']);
         // Exchange code for token
         $token_response = $this->exchange_code_for_token($platform, $code);
         

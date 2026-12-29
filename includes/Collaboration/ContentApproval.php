@@ -512,7 +512,8 @@ class ContentApproval {
      * AJAX: Submit content for approval
      */
     public function ajax_submit_for_approval() {
-        AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
+        check_ajax_referer('smo_collaboration_nonce', 'nonce');
+        AjaxSecurityHelper::checkPermission('edit_posts', true);
 
         $post_id = isset($_POST['post_id']) ? intval($_POST['post_id'] ?? 0) : 0;
         
@@ -552,7 +553,8 @@ class ContentApproval {
      * AJAX: Approve content
      */
     public function ajax_approve_content() {
-        AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
+        check_ajax_referer('smo_collaboration_nonce', 'nonce');
+        AjaxSecurityHelper::checkPermission('edit_posts', true);
 
         $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id'] ?? 0) : 0;
         $notes = WordPressCompatibilityHelper::sanitizeText(sanitize_text_field(wp_unslash($_POST['notes'] ?? '')));
@@ -570,7 +572,8 @@ class ContentApproval {
      * AJAX: Reject content
      */
     public function ajax_reject_content() {
-        AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
+        check_ajax_referer('smo_collaboration_nonce', 'nonce');
+        AjaxSecurityHelper::checkPermission('edit_posts', true);
 
         $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id'] ?? 0) : 0;
         $reason = WordPressCompatibilityHelper::sanitizeText(sanitize_text_field(wp_unslash($_POST['reason'] ?? '')));
@@ -588,7 +591,8 @@ class ContentApproval {
      * AJAX: Get approval queue
      */
     public function ajax_get_approval_queue() {
-        AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
+        check_ajax_referer('smo_collaboration_nonce', 'nonce');
+        AjaxSecurityHelper::checkPermission('edit_posts', true);
 
         $status = WordPressCompatibilityHelper::sanitizeText(sanitize_text_field(wp_unslash($_POST['status'] ?? self::STATUS_PENDING)));
         $queue = $this->get_approval_queue($status);
@@ -600,7 +604,8 @@ class ContentApproval {
      * AJAX: Get content details
      */
     public function ajax_get_content_details() {
-        AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
+        check_ajax_referer('smo_collaboration_nonce', 'nonce');
+        AjaxSecurityHelper::checkPermission('edit_posts', true);
 
         $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id'] ?? 0) : 0;
         $approval = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowBound(
@@ -620,7 +625,8 @@ class ContentApproval {
      * AJAX: Bulk approve
      */
     public function ajax_bulk_approve() {
-        AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
+        check_ajax_referer('smo_collaboration_nonce', 'nonce');
+        AjaxSecurityHelper::checkPermission('edit_posts', true);
 
         $approval_ids = isset($_POST['approval_ids']) && is_array($_POST['approval_ids']) ? array_map('intval', $_POST['approval_ids']) : [];
         $notes = WordPressCompatibilityHelper::sanitizeText(sanitize_text_field(wp_unslash($_POST['notes'] ?? '')));

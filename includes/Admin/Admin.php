@@ -153,7 +153,7 @@ class Admin
         // $this->auto_publish_manager = new AutoPublishManager(); // REMOVED THIS
 
         if (\SMOSocial\Core\Plugin::needs_services()) {
-            $page = sanitize_key(wp_unslash($_GET['page'] ?? ''));
+            $page = sanitize_key((string) filter_input(INPUT_GET, 'page'));
             if ($page === 'smo-social-content-organizer' || wp_doing_ajax()) {
                 $this->init_content_views();
             }
@@ -769,14 +769,16 @@ class Admin
      * Handle OAuth callback from platforms
      */
     public function handle_oauth_callback() {
-        // Don't verify nonce for OAuth callbacks - they come from external platforms
-        // Instead, we'll verify the state parameter
-        
-        $platform = sanitize_text_field(wp_unslash($_GET['platform'] ?? ''));
-        $code = sanitize_text_field(wp_unslash($_GET['code'] ?? ''));
-        $state = sanitize_text_field(wp_unslash($_GET['state'] ?? ''));
-        $error = sanitize_text_field(wp_unslash($_GET['error'] ?? ''));
-        $error_description = sanitize_text_field(wp_unslash($_GET['error_description'] ?? ''));
+        // External callbacks carry the single-use state from the authorization flow.
+        $platform = sanitize_key((string) filter_input(INPUT_GET, 'platform'));
+        $code = sanitize_text_field((string) filter_input(INPUT_GET, 'code'));
+        $state = sanitize_text_field((string) filter_input(INPUT_GET, 'state'));
+        $error = sanitize_text_field((string) filter_input(INPUT_GET, 'error'));
+        $error_description = sanitize_text_field((string) filter_input(INPUT_GET, 'error_description'));
+        if (!current_user_can('manage_options') || !$state || !isset($_SESSION['oauth_state'], $_SESSION['oauth_platform'])
+            || $_SESSION['oauth_platform'] !== $platform || $_SESSION['oauth_state'] !== $state) {
+            wp_die(esc_html__('Invalid authorization state.', 'smo-social'), '', ['response' => 403]);
+        }
 
         // Check if user denied authorization
         if (!empty($error)) {
@@ -858,9 +860,7 @@ class Admin
      */
     public function check_oauth_callback() {
         // Check if this is an OAuth callback request
-        if (isset($_GET['action']) && $_GET['action'] === 'oauth_callback' && 
-            isset($_GET['platform']) && !empty($_GET['platform'])) {
-            
+        if (filter_input(INPUT_GET, 'action') === 'oauth_callback' && filter_has_var(INPUT_GET, 'platform')) {
             $this->handle_oauth_callback();
         }
     }
@@ -2996,7 +2996,7 @@ class Admin
         }
 
         try {
-            $data = json_decode(wp_unslash($_POST['data'] ?? ''), true);
+            $data = \SMOSocial\Core\Request::json('data');
 
             if (json_last_error() !== JSON_ERROR_NONE) {
                 wp_send_json_error(__('Invalid JSON data', 'smo-social'));
@@ -4897,7 +4897,7 @@ class Admin
         }
 
         try {
-            $config_data = json_decode(wp_unslash($_POST['config']), true);
+            $config_data = \SMOSocial\Core\Request::json('config');
             
             if (json_last_error() !== JSON_ERROR_NONE) {
                 wp_send_json_error(__('Invalid configuration data', 'smo-social'));

@@ -52,6 +52,7 @@ class DropboxIntegration {
         $params = array(
             'client_id' => $this->client_id,
             'redirect_uri' => $this->redirect_uri,
+            'state' => wp_create_nonce('smosocial_dropbox_connect'),
             'response_type' => 'code',
             'token_access_type' => 'offline'
         );
@@ -67,6 +68,10 @@ class DropboxIntegration {
             return;
         }
         
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('Insufficient permissions.', 'smo-social'), '', ['response' => 403]);
+        }
+        check_admin_referer('smosocial_dropbox_connect', 'state');
         if (!isset($_GET['code'])) {
             wp_die(esc_html__('Authorization code not received', 'smo-social'));
         }

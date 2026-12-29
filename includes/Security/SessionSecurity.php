@@ -83,14 +83,14 @@ class SessionSecurity {
         
         // Check user agent consistency
         $current_ua = sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'] ?? ''));
-        if (($_SESSION['user_agent'] ?? '') !== $current_ua) {
+        if (sanitize_text_field($_SESSION['user_agent'] ?? '') !== $current_ua) {
             $this->destroy_session();
             return false;
         }
         
         // Check session timeout
         $current_time = time();
-        if ($current_time - ($_SESSION['last_activity'] ?? 0) > $this->session_timeout) {
+        if ($current_time - absint($_SESSION['last_activity'] ?? 0) > $this->session_timeout) {
             $this->destroy_session();
             return false;
         }
@@ -113,7 +113,7 @@ class SessionSecurity {
         
         // Regenerate session ID periodically
         if (!isset($_SESSION['last_regeneration']) || 
-            ($current_time - $_SESSION['last_regeneration']) > $this->regenerate_interval) {
+            ($current_time - absint($_SESSION['last_regeneration'])) > $this->regenerate_interval) {
             session_regenerate_id(true);
             $_SESSION['last_regeneration'] = $current_time;
         }
@@ -139,7 +139,7 @@ class SessionSecurity {
         
         /** @var array $_SESSION */
         
-        return $_SESSION[$key] ?? $default;
+        return isset($_SESSION[$key]) ? map_deep($_SESSION[$key], 'sanitize_text_field') : $default;
     }
     
     public function destroy_session() {
@@ -190,7 +190,7 @@ class SessionSecurity {
         }
         
         $current_session = session_id();
-        $user_sessions = $_SESSION[$session_key];
+        $user_sessions = map_deep($_SESSION[$session_key], 'sanitize_text_field');
         
         // Remove expired sessions
         $current_time = time();
@@ -248,7 +248,7 @@ class SessionSecurity {
         
         /** @var array $stored_token */
         /** @var array $_SESSION */
-        $stored_token = $_SESSION[$token_key];
+        $stored_token = sanitize_text_field($_SESSION[$token_key]);
         
         // Check if token matches
         if (!\hash_equals($stored_token['token'], $token)) {

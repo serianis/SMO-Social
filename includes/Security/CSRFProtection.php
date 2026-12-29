@@ -60,11 +60,18 @@ class CSRFProtection {
     public function get_form_token_field($action = '') {
         $token = $this->generate_token($action);
         
-        return '<input type="hidden" name="smo_csrf_token" value="' . esc_attr($token) . '">' .
+        return wp_nonce_field('smosocial_csrf_' . $action, 'smosocial_form_nonce', false, false) .
+               '<input type="hidden" name="smo_csrf_token" value="' . esc_attr($token) . '">' .
                '<input type="hidden" name="smo_csrf_action" value="' . esc_attr($action) . '">';
     }
     
     public function check_request_token() {
+        if (!isset($_POST['smosocial_form_nonce']) || !wp_verify_nonce(
+            sanitize_text_field(wp_unslash($_POST['smosocial_form_nonce'])),
+            'smosocial_csrf_' . sanitize_text_field(wp_unslash($_POST['smo_csrf_action'] ?? ''))
+        )) {
+            return ['valid' => false, 'error' => 'Invalid form nonce'];
+        }
         if (empty($_POST['smo_csrf_token']) || empty($_POST['smo_csrf_action'])) {
             return array(
                 'valid' => false,

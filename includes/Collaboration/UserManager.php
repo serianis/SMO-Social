@@ -6,12 +6,6 @@ if (!defined('ABSPATH')) {
 }
 
 // PHP Superglobal variables (for Intelephense compatibility) - Direct declarations
-global $_POST, $_SERVER, $_GET, $_COOKIE, $_FILES;
-if (!isset($_POST)) $_POST = array();
-if (!isset($_SERVER)) $_SERVER = array('REMOTE_ADDR' => '127.0.0.1');
-if (!isset($_GET)) $_GET = array();
-if (!isset($_COOKIE)) $_COOKIE = array();
-if (!isset($_FILES)) $_FILES = array();
 
 /**
  * SMO_UserManager - Multi-user Collaboration System
@@ -600,6 +594,7 @@ class UserManager {
             <tr>
                 <th><label for="smo_role">SMO Role</label></th>
                 <td>
+                    <?php wp_nonce_field('smosocial_role_' . $user->ID, 'smosocial_role_nonce', false); ?>
                     <select name="smo_role" id="smo_role">
                         <option value="">Not in SMO Team</option>
                         <option value="<?php echo esc_attr(self::ROLE_ADMIN); ?>" <?php selected($role, self::ROLE_ADMIN); ?>>Admin</option>
@@ -619,6 +614,11 @@ class UserManager {
     public function save_smo_user_fields($user_id) {
         /** @var array $_POST */
         if (!current_user_can('manage_options')) {
+            return;
+        }
+
+        if (!isset($_POST['smo_role'], $_POST['smosocial_role_nonce']) ||
+            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['smosocial_role_nonce'])), 'smosocial_role_' . $user_id)) {
             return;
         }
 

@@ -5,7 +5,6 @@ namespace SMOSocial\Greenfield\Adapters;
 
 use SMOSocial\Greenfield\AnalyticsHookInterface;
 use SMOSocial\Analytics\Collector;
-use RuntimeException;
 use Throwable;
 
 class LegacyAnalyticsAdapter implements AnalyticsHookInterface {
@@ -27,7 +26,8 @@ class LegacyAnalyticsAdapter implements AnalyticsHookInterface {
             
             $this->collector->collect_post_data((int)$postId, [$platform], $platform_results);
         } catch (Throwable $e) {
-            throw new RuntimeException("Analytics success hook failed: " . htmlspecialchars($e->getMessage()), 0, $e);
+            $failure = AdapterFailure::fromProvider("Analytics success hook failed: " . $e->getMessage(), $e);
+            throw $failure;
         }
     }
 
@@ -42,7 +42,8 @@ class LegacyAnalyticsAdapter implements AnalyticsHookInterface {
             
             $this->collector->collect_post_data((int)$postId, [$platform], $platform_results);
         } catch (Throwable $e) {
-            throw new RuntimeException("Analytics failure hook failed: " . htmlspecialchars($e->getMessage()), 0, $e);
+            $failure = AdapterFailure::fromProvider("Analytics failure hook failed: " . $e->getMessage(), $e);
+            throw $failure;
         }
     }
 }

@@ -88,8 +88,8 @@ if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script'))
 
 // Load editing post or pre-filled WordPress post when post_id or wp_post_id is passed
 $smosocial_editing_post = null;
-$smosocial_editing_post_id = isset($_GET['post_id']) ? absint($_GET['post_id']) : 0;
-$smosocial_prefill_wp_post_id = isset($_GET['wp_post_id']) ? absint($_GET['wp_post_id']) : 0;
+$smosocial_editing_post_id = absint(filter_input(INPUT_GET, 'post_id', FILTER_VALIDATE_INT));
+$smosocial_prefill_wp_post_id = absint(filter_input(INPUT_GET, 'wp_post_id', FILTER_VALIDATE_INT));
 $smosocial_posts_today_count = 0;
 $smosocial_scheduled_today_count = 0;
 

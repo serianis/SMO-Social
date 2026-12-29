@@ -1,6 +1,6 @@
 <?php
 defined('ABSPATH') || exit;
-$smosocial_month = sanitize_text_field(wp_unslash($_GET['month'] ?? wp_date('Y-m')));
+$smosocial_month = sanitize_text_field(filter_input(INPUT_GET, 'month') ?? wp_date('Y-m'));
 $smosocial_first = DateTimeImmutable::createFromFormat('!Y-m', $smosocial_month, wp_timezone());
 if (!$smosocial_first || $smosocial_first->format('Y-m') !== $smosocial_month) {
     $smosocial_first = current_datetime()->modify('first day of this month')->setTime(0, 0);

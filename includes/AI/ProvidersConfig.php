@@ -15,6 +15,11 @@ class ProvidersConfig {
      * @return array Array of provider configurations
      */
     public static function get_all_providers() {
+        $region = (string) get_option('smosocial_bedrock_region', 'us-east-1');
+        if (!preg_match('/^[a-z]{2}(?:-gov)?-[a-z]+-[0-9]+$/D', $region)) {
+            $region = 'us-east-1';
+        }
+        $aws_domain = str_starts_with($region, 'cn-') ? 'amazonaws.com.cn' : 'amazonaws.com';
         return [
             // ========================================
             // 🌐 MAJOR CLOUD AI PROVIDERS
@@ -145,7 +150,7 @@ class ProvidersConfig {
                 'name' => 'AWS Bedrock',
                 'type' => 'cloud',
                 'auth_type' => 'aws_credentials',
-                'base_url' => 'https://bedrock-runtime.{region}.amazonaws.com',
+                'base_url' => sprintf('https://bedrock-runtime.%s.%s', $region, $aws_domain),
                 'models' => ['claude-3-opus', 'claude-3-sonnet', 'llama-3-70b', 'mistral-large', 'titan'],
                 'capabilities' => ['chat', 'enterprise', 'multi-model'],
                 'requires_key' => true,

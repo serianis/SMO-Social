@@ -60,6 +60,7 @@ class GoogleDriveIntegration {
             'client_id' => $this->client_id,
             'redirect_uri' => $this->redirect_uri,
             'scope' => implode(' ', $scopes),
+            'state' => wp_create_nonce('smosocial_googledrive_connect'),
             'response_type' => 'code',
             'access_type' => 'offline',
             'prompt' => 'consent'
@@ -76,6 +77,10 @@ class GoogleDriveIntegration {
             return;
         }
         
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('Insufficient permissions.', 'smo-social'), '', ['response' => 403]);
+        }
+        check_admin_referer('smosocial_googledrive_connect', 'state');
         if (!isset($_GET['code'])) {
             wp_die(esc_html__('Authorization code not received', 'smo-social'));
         }

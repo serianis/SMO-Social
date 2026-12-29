@@ -6,8 +6,8 @@ class Plugin {
         if (!function_exists('wp_doing_cron') || wp_doing_cron() || (defined('WP_CLI') && WP_CLI)) {
             return true;
         }
-        $page = sanitize_key(wp_unslash($_GET['page'] ?? ''));
-        $action = sanitize_key(wp_unslash($_REQUEST['action'] ?? ''));
+        $page = sanitize_key((string) filter_input(INPUT_GET, 'page'));
+        $action = sanitize_key((string) (filter_input(INPUT_POST, 'action') ?? filter_input(INPUT_GET, 'action')));
         return strpos($page, 'smo') === 0 || strpos($action, 'smo') === 0;
     }
 
@@ -39,7 +39,7 @@ class Plugin {
 
         add_action('admin_post_smo_workspace', [\SMOSocial\Admin\Workspace::class, 'submit']);
         add_action('admin_enqueue_scripts', [\SMOSocial\Admin\Workspace::class, 'assets']);
-        $page = sanitize_key(wp_unslash($_GET['page'] ?? ''));
+        $page = sanitize_key((string) filter_input(INPUT_GET, 'page'));
         $ajax = function_exists('wp_doing_ajax') && wp_doing_ajax() && self::needs_services();
         $cron = function_exists('wp_doing_cron') && wp_doing_cron();
         $cli = defined('WP_CLI') && WP_CLI;

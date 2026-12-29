@@ -556,7 +556,7 @@ class TemplateManager {
             exit;
         }
         
-        $template_data = json_decode(wp_unslash($_POST['template_data']), true);
+        $template_data = \SMOSocial\Core\Request::json('template_data');
         $result = $this->validate_template($template_data);
         \wp_send_json($result);
     }
@@ -574,7 +574,7 @@ class TemplateManager {
             exit;
         }
         
-        $template_data = json_decode(wp_unslash($_POST['template_data']), true);
+        $template_data = \SMOSocial\Core\Request::json('template_data');
         $result = $this->create_template_file($template_data);
         \wp_send_json($result);
     }

@@ -5,7 +5,6 @@ namespace SMOSocial\Greenfield\Adapters;
 
 use SMOSocial\Greenfield\AIGeneratorInterface;
 use SMOSocial\AI\ContentGenerator;
-use RuntimeException;
 use Throwable;
 
 class LegacyAIAdapter implements AIGeneratorInterface {
@@ -52,7 +51,8 @@ class LegacyAIAdapter implements AIGeneratorInterface {
                     $payload['content'] = $result; // Fallback to raw text
                 }
             } elseif (is_array($result) && isset($result['error'])) {
-                throw new RuntimeException("AI Generation Error: " . ($result['error']['message'] ?? 'Unknown'));
+                $failure = AdapterFailure::fromProvider("AI Generation Error: " . ($result['error']['message'] ?? 'Unknown'));
+                throw $failure;
             } elseif (is_array($result) && isset($result['content'])) {
                 $payload['content'] = $result['content'];
                 if (isset($result['hashtags'])) {
@@ -64,7 +64,8 @@ class LegacyAIAdapter implements AIGeneratorInterface {
             return $payload;
 
         } catch (Throwable $e) {
-            throw new RuntimeException("Failed to enhance payload via AI: " . htmlspecialchars($e->getMessage()), 0, $e);
+            $failure = AdapterFailure::fromProvider("Failed to enhance payload via AI: " . $e->getMessage(), $e);
+            throw $failure;
         }
     }
 }

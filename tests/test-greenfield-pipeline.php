@@ -2,7 +2,7 @@
 // Offline tests for the new Greenfield SMO-Social Pipeline (Feature Parity Update)
 // Can be executed directly via CLI: php tests/test-greenfield-pipeline.php
 
-require_once dirname(__DIR__) . '/includes/greenfield/Pipeline.php';
+require_once dirname(__DIR__) . '/vendor/autoload.php';
 
 use SMOSocial\Greenfield\FileDeduplicator;
 use SMOSocial\Greenfield\MockAdapter;

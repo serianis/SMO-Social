@@ -453,7 +453,7 @@ class ErrorHandler {
         static $request_id = null;
         
         if ($request_id === null) {
-            $request_id = $_SERVER['HTTP_X_REQUEST_ID'] ?? 
+            $request_id = sanitize_text_field(wp_unslash($_SERVER['HTTP_X_REQUEST_ID'] ?? '')) ?:
                          sanitize_text_field(wp_unslash($_SERVER['HTTP_X_REQUESTID'] ?? 
                          uniqid('req_', true)));
         }

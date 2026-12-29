@@ -660,18 +660,16 @@ class BrandingManager {
             require_once(\ABSPATH . 'wp-admin/includes/file.php');
         }
 
-        $uploadedfile = $_FILES['logo'];
-        $upload_overrides = array('test_form' => false);
-        $movefile = \wp_handle_upload($uploadedfile, $upload_overrides);
-
-        if ($movefile && !isset($movefile['error'])) {
-            \wp_send_json_success(array(
-                'url' => $movefile['url'],
-                'file' => $movefile['file']
-            ));
-        } else {
-            \wp_send_json_error($movefile['error'] ?? 'Upload failed');
+        require_once ABSPATH . 'wp-admin/includes/media.php';
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        $id = media_handle_upload('logo', 0, [], [
+            'test_form' => false,
+            'mimes' => ['jpg|jpeg|jpe' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'],
+        ]);
+        if (is_wp_error($id)) {
+            wp_send_json_error($id->get_error_message());
         }
+        wp_send_json_success(['id' => $id, 'url' => wp_get_attachment_url($id)]);
     }
 
     /**

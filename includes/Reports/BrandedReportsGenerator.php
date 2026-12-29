@@ -11,12 +11,6 @@ if (!defined('ABSPATH')) {
 }
 
 // PHP Superglobal variables (for Intelephense compatibility) - Direct declarations
-global $_POST, $_SERVER, $_GET, $_COOKIE, $_FILES;
-if (!isset($_POST)) $_POST = array();
-if (!isset($_SERVER)) $_SERVER = array('REMOTE_ADDR' => '127.0.0.1');
-if (!isset($_GET)) $_GET = array();
-if (!isset($_COOKIE)) $_COOKIE = array();
-if (!isset($_FILES)) $_FILES = array();
 
 if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
 if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }

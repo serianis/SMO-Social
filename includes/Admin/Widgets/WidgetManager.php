@@ -281,7 +281,7 @@ class WidgetManager
         check_ajax_referer('smo_social_nonce', 'nonce');
 
         $widget_id = sanitize_text_field(wp_unslash($_POST['widget_id'] ?? ''));
-        $settings = isset($_POST['settings']) ? json_decode(wp_unslash($_POST['settings']), true) : array();
+        $settings = isset($_POST['settings']) ? \SMOSocial\Core\Request::json('settings') : array();
 
         if (!$widget_id) {
             wp_send_json_error('Widget ID is required');
@@ -302,7 +302,7 @@ class WidgetManager
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $config = isset($_POST['config']) ? json_decode(wp_unslash($_POST['config']), true) : array();
+        $config = isset($_POST['config']) ? \SMOSocial\Core\Request::json('config') : array();
 
         if (empty($config)) {
             wp_send_json_error('Configuration is required');

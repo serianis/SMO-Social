@@ -181,7 +181,10 @@ class URLShortener {
      * Shorten with TinyURL (no API key required)
      */
     private static function shorten_with_tinyurl($url, $options = array()) {
-        $response = wp_remote_get('https://tinyurl.com/api-create.php?url=' . urlencode($url), array(
+        $host = 'tinyurl.com';
+        $endpoint = add_query_arg('url', rawurlencode($url), 'https://' . $host . '/api-create.php');
+        $response = wp_safe_remote_get($endpoint, array(
+            'redirection' => 0,
             'timeout' => 15
         ));
         
@@ -189,7 +192,11 @@ class URLShortener {
             return $response;
         }
         
-        $short_url = wp_remote_retrieve_body($response);
+        $short_url = trim(wp_remote_retrieve_body($response));
+        if (wp_remote_retrieve_response_code($response) !== 200 ||
+            wp_parse_url($short_url, PHP_URL_HOST) !== $host || wp_parse_url($short_url, PHP_URL_SCHEME) !== 'https') {
+            return new \WP_Error('tinyurl_error', 'Invalid TinyURL API response');
+        }
         
         if (!empty($short_url) && filter_var($short_url, FILTER_VALIDATE_URL)) {
             return array(

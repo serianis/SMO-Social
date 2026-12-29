@@ -764,7 +764,7 @@ class PreviewSystem {
      * Add preview JavaScript with enhanced features
      */
     public function add_preview_javascript() {
-        if (!\is_admin() || !isset($_GET['page']) || strpos(sanitize_text_field(wp_unslash($_GET['page'])), 'smo-social') === false) {
+        if (!\is_admin() || !str_starts_with(sanitize_key((string) filter_input(INPUT_GET, 'page')), 'smo-social')) {
             return;
         }
         ?>
