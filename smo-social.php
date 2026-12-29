@@ -9,7 +9,7 @@
  * License: GPL-3.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: smo-social
- * Requires at least: 5.0
+ * Requires at least: 5.9
  * Requires PHP: 8.2
  */
 
@@ -125,8 +125,8 @@ function smo_social_init() {
         // Validate WordPress version
         if (function_exists('get_bloginfo')) {
             $wp_version = get_bloginfo('version');
-            if (version_compare($wp_version, '5.0', '<')) {
-                $errors[] = sprintf(__('SMO Social requires WordPress 5.0 or higher. Current version: %s', 'smo-social'), $wp_version);
+            if (version_compare($wp_version, '5.9', '<')) {
+                $errors[] = sprintf(__('SMO Social requires WordPress 5.9 or higher. Current version: %s', 'smo-social'), $wp_version);
             }
         }
     } else {

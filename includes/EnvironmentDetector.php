@@ -250,9 +250,9 @@ class EnvironmentDetector {
             
             // Check WordPress version
             $wp_version = self::getWordPressVersion();
-            if ($wp_version && version_compare($wp_version, '5.0', '<')) {
+            if ($wp_version && version_compare($wp_version, '5.9', '<')) {
                 $results['warnings'][] = sprintf(
-                    'WordPress version %s is below recommended 5.0+',
+                    'WordPress version %s is below recommended 5.9+',
                     $wp_version
                 );
             }
