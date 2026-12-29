@@ -56,11 +56,11 @@ class BoundedRedisCache {
                 if ($redis_instance->ping()) {
                     $this->redis = $redis_instance;
                     $this->redis_available = true;
-                    error_log('SMO Social BoundedRedisCache: Redis connection established');
+                    \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Redis connection established');
                 }
             } catch (\Exception $e) {
                 // Redis connection failed, fall back to WordPress cache
-                error_log('SMO Social BoundedRedisCache: Redis connection failed - ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Redis connection failed - ' . $e->getMessage());
             }
         }
 
@@ -210,13 +210,13 @@ class BoundedRedisCache {
                 $this->stats['size_evictions']++;
             }
 
-            error_log("SMO BoundedRedisCache: LRU eviction completed. Evicted $evicted_count Redis keys");
+            \SMO_Social\Core\Logger::error("SMO BoundedRedisCache: LRU eviction completed. Evicted $evicted_count Redis keys");
 
             // Update current cache size estimate
             $this->current_cache_size = $this->estimate_redis_cache_size();
 
         } catch (\Exception $e) {
-            error_log('SMO Social BoundedRedisCache: LRU eviction error - ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: LRU eviction error - ' . $e->getMessage());
             $this->stats['errors']++;
         }
     }
@@ -236,7 +236,7 @@ class BoundedRedisCache {
                 return $info['used_memory'];
             }
         } catch (\Exception $e) {
-            error_log('SMO Social BoundedRedisCache: Failed to get Redis memory info - ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Failed to get Redis memory info - ' . $e->getMessage());
         }
 
         // Fallback: estimate based on key count
@@ -244,7 +244,7 @@ class BoundedRedisCache {
             $key_count = $this->redis->dbsize();
             return $key_count * 1024; // Average 1KB per key
         } catch (\Exception $e) {
-            error_log('SMO Social BoundedRedisCache: Failed to get Redis key count - ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Failed to get Redis key count - ' . $e->getMessage());
         }
 
         return 0;
@@ -276,7 +276,7 @@ class BoundedRedisCache {
                     return json_decode($cached, true);
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social BoundedRedisCache: Redis get error - ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Redis get error - ' . $e->getMessage());
                 $this->stats['errors']++;
             }
         }
@@ -322,7 +322,7 @@ class BoundedRedisCache {
                     }
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social BoundedRedisCache: Redis set error - ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Redis set error - ' . $e->getMessage());
                 $success = false;
                 $this->stats['errors']++;
             }
@@ -357,7 +357,7 @@ class BoundedRedisCache {
                     $this->current_cache_size = max(0, $this->current_cache_size - $key_size);
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social BoundedRedisCache: Redis delete error - ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Redis delete error - ' . $e->getMessage());
                 $success = false;
                 $this->stats['errors']++;
             }
@@ -393,7 +393,7 @@ class BoundedRedisCache {
                     return true;
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social BoundedRedisCache: Redis exists error - ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Redis exists error - ' . $e->getMessage());
                 $this->stats['errors']++;
             }
         }
@@ -426,7 +426,7 @@ class BoundedRedisCache {
                     $this->initialize_lru_cache();
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social BoundedRedisCache: Redis clear error - ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Redis clear error - ' . $e->getMessage());
                 $success = false;
                 $this->stats['errors']++;
             }
@@ -463,7 +463,7 @@ class BoundedRedisCache {
                     }
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social BoundedRedisCache: Redis mget error - ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Redis mget error - ' . $e->getMessage());
                 $missing_keys = $keys; // Fall back to individual gets
                 $this->stats['errors']++;
             }
@@ -523,7 +523,7 @@ class BoundedRedisCache {
                     }
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social BoundedRedisCache: Redis mset error - ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Redis mset error - ' . $e->getMessage());
                 // Fall back to individual sets
                 foreach ($data as $key => $value) {
                     $results[$key] = $this->set($key, $value, $ttl);
@@ -603,7 +603,7 @@ class BoundedRedisCache {
                     return $info['used_memory'];
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social BoundedRedisCache: Failed to get Redis memory info - ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Failed to get Redis memory info - ' . $e->getMessage());
             }
         }
 
@@ -730,7 +730,7 @@ class BoundedRedisCache {
                 $this->current_cache_size = $this->estimate_redis_cache_size();
 
             } catch (\Exception $e) {
-                error_log('SMO Social BoundedRedisCache: Enhanced cleanup error - ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Enhanced cleanup error - ' . $e->getMessage());
                 $this->stats['errors']++;
             }
         }
@@ -773,7 +773,7 @@ class BoundedRedisCache {
                 'keys' => $this->redis->dbsize() ?? 0
             ];
         } catch (\Exception $e) {
-            error_log('SMO Social BoundedRedisCache: Failed to get Redis info - ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social BoundedRedisCache: Failed to get Redis info - ' . $e->getMessage());
             return null;
         }
     }

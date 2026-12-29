@@ -50,7 +50,7 @@ class HashtagOptimizer {
             return $hashtags;
             
         } catch (\Exception $e) {
-            error_log("SMO Social HashtagOptimizer Error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social HashtagOptimizer Error: " . $e->getMessage());
             return $this->generate_fallback_hashtags($content);
         }
     }

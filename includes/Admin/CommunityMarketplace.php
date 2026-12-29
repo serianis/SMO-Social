@@ -598,25 +598,32 @@ class CommunityMarketplace {
                 <div class="smo-stat-card">
                     <h4><?php esc_html_e('Overview', 'smo-social'); ?></h4>
                     <ul>
-                        <li><?php printf(__('Total Items: %d', 'smo-social'), $stats['total_items']); ?></li>
-                        <li><?php printf(__('Verified Items: %d', 'smo-social'), $stats['verified_items']); ?></li>
-                        <li><?php printf(__('Verification Rate: %s%%', 'smo-social'), round(($stats['verified_items'] / max($stats['total_items'], 1)) * 100, 1)); ?></li>
+                        <li><?php printf(/* translators: %d: Item count. */
+                            __('Total Items: %d', 'smo-social'), $stats['total_items']); ?></li>
+                        <li><?php printf(/* translators: %d: Verified item count. */
+                            __('Verified Items: %d', 'smo-social'), $stats['verified_items']); ?></li>
+                        <li><?php printf(/* translators: %s: Verification percentage. */
+                            __('Verification Rate: %s%%', 'smo-social'), round(($stats['verified_items'] / max($stats['total_items'], 1)) * 100, 1)); ?></li>
                     </ul>
                 </div>
                 
                 <div class="smo-stat-card">
                     <h4><?php esc_html_e('Installs', 'smo-social'); ?></h4>
                     <ul>
-                        <li><?php printf(__('Total Installs: %d', 'smo-social'), $stats['total_installs']); ?></li>
-                        <li><?php printf(__('Average per Item: %s', 'smo-social'), round($stats['total_installs'] / max($stats['total_items'], 1), 1)); ?></li>
+                        <li><?php printf(/* translators: %d: Install count. */
+                            __('Total Installs: %d', 'smo-social'), $stats['total_installs']); ?></li>
+                        <li><?php printf(/* translators: %s: Average installs. */
+                            __('Average per Item: %s', 'smo-social'), round($stats['total_installs'] / max($stats['total_items'], 1), 1)); ?></li>
                     </ul>
                 </div>
                 
                 <div class="smo-stat-card">
                     <h4><?php esc_html_e('Quality Metrics', 'smo-social'); ?></h4>
                     <ul>
-                        <li><?php printf(__('Average Success Rate: %s%%', 'smo-social'), $stats['average_success_rate']); ?></li>
-                        <li><?php printf(__('Total Errors: %d', 'smo-social'), $stats['total_errors']); ?></li>
+                        <li><?php printf(/* translators: %s: Success percentage. */
+                            __('Average Success Rate: %s%%', 'smo-social'), $stats['average_success_rate']); ?></li>
+                        <li><?php printf(/* translators: %d: Error count. */
+                            __('Total Errors: %d', 'smo-social'), $stats['total_errors']); ?></li>
                     </ul>
                 </div>
             </div>

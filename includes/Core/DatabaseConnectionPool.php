@@ -134,7 +134,7 @@ class DatabaseConnectionPool {
     /**
      * Create a new database connection
      *
-     * @return \mysqli|null Database connection
+     * @return \wpdb|null Database connection
      */
     private function create_new_connection() {
         if ($this->current_pool_size >= $this->max_pool_size) {
@@ -145,33 +145,12 @@ class DatabaseConnectionPool {
             // Track memory before connection
             $memory_before = memory_get_usage(true);
 
-            $connection = mysqli_init();
-
-            if (!$connection) {
-                throw new \Exception('Failed to initialize MySQL connection');
-            }
-
-            // Set connection options
-            mysqli_options($connection, MYSQLI_OPT_CONNECT_TIMEOUT, 10);
-            mysqli_options($connection, MYSQLI_OPT_READ_TIMEOUT, $this->connection_timeout);
-
-            // Establish connection
-            if (!mysqli_real_connect(
-                $connection,
-                $this->config['host'],
-                $this->config['user'],
-                $this->config['password'],
-                $this->config['database'],
-                null,
-                null,
-                MYSQLI_CLIENT_FOUND_ROWS
-            )) {
-                throw new \Exception('Connection failed: ' . mysqli_connect_error());
-            }
-
-            // Set character set
-            if (!mysqli_set_charset($connection, $this->config['charset'])) {
-                throw new \Exception('Failed to set character set');
+            $connection = new \wpdb(
+                $this->config['user'], $this->config['password'],
+                $this->config['database'], $this->config['host']
+            );
+            if (!$connection->ready) {
+                throw new \RuntimeException('Could not establish a WordPress database connection.');
             }
 
             // Track memory after connection
@@ -200,7 +179,7 @@ class DatabaseConnectionPool {
             return $connection;
 
         } catch (\Exception $e) {
-            error_log('SMO Social DatabaseConnectionPool: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social DatabaseConnectionPool: ' . $e->getMessage());
             $this->stats['connection_errors']++;
             return null;
         }
@@ -209,7 +188,7 @@ class DatabaseConnectionPool {
     /**
      * Get a connection from the pool
      *
-     * @return \mysqli|null Database connection
+     * @return \wpdb|null Database connection
      */
     public function get_connection() {
         $this->stats['total_requests'] = ($this->stats['total_requests'] ?? 0) + 1;
@@ -262,26 +241,12 @@ class DatabaseConnectionPool {
     /**
      * Validate a database connection
      *
-     * @param \mysqli $connection Database connection
+     * @param \wpdb $connection Database connection
      * @return bool True if connection is valid
      */
     private function validate_connection($connection) {
         try {
-            // Check if connection is a valid mysqli object
-            if (!($connection instanceof \mysqli)) {
-                return false;
-            }
-
-            // Test connection with a simple query instead of deprecated mysqli_ping
-            // This is more reliable and not deprecated
-            $result = mysqli_query($connection, 'SELECT 1');
-            if ($result !== false) {
-                mysqli_free_result($result);
-                return true;
-            }
-
-            // Check if connection is still alive using errno
-            return $connection->errno === 0;
+            return $connection instanceof \wpdb && $connection->check_connection(false);
         } catch (\Exception $e) {
             return false;
         }
@@ -290,7 +255,7 @@ class DatabaseConnectionPool {
     /**
      * Release a connection back to the pool
      *
-     * @param \mysqli $connection Database connection
+     * @param \wpdb $connection Database connection
      * @return bool True if connection was released successfully
      */
     public function release_connection($connection) {
@@ -317,8 +282,8 @@ class DatabaseConnectionPool {
         if (isset($this->pool[$connection_id])) {
             $connection_data = $this->pool[$connection_id];
 
-            // Close the connection (works with mysqli objects)
-            if ($connection_data['connection'] instanceof \mysqli) {
+            // Close the connection (works with wpdb objects)
+            if ($connection_data['connection'] instanceof \wpdb) {
                 $connection_data['connection']->close();
             }
 
@@ -526,7 +491,7 @@ class DatabaseConnectionPool {
                     ]
                 );
             } catch (\Exception $e) {
-                error_log('SMO Social DatabaseConnectionPool: Failed to trigger exhaustion alert: ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social DatabaseConnectionPool: Failed to trigger exhaustion alert: ' . $e->getMessage());
             }
         }
     }

@@ -152,11 +152,13 @@ class RealTimeSettings {
 
             if ($error_count === 0) {
                 echo '<div class="notice notice-success is-dismissible">';
-                echo '<p>' . sprintf(__('Migration completed successfully! %d steps completed.', 'smo-social'), $success_count) . '</p>';
+                echo '<p>' . sprintf(/* translators: %d: Completed steps. */
+                    __('Migration completed successfully! %d steps completed.', 'smo-social'), $success_count) . '</p>';
                 echo '</div>';
             } else {
                 echo '<div class="notice notice-error is-dismissible">';
-                echo '<p>' . sprintf(__('Migration completed with %d errors and %d successes.', 'smo-social'), $error_count, $success_count) . '</p>';
+                echo '<p>' . sprintf(/* translators: 1: Error count, 2: success count. */
+                    __('Migration completed with %1$d errors and %2$d successes.', 'smo-social'), $error_count, $success_count) . '</p>';
                 echo '</div>';
             }
         });
@@ -202,7 +204,8 @@ class RealTimeSettings {
         add_action('admin_notices', function() use ($removed_files) {
             if (!empty($removed_files)) {
                 echo '<div class="notice notice-success is-dismissible">';
-                echo '<p>' . sprintf(__('Cleanup completed. Removed %d files.', 'smo-social'), count($removed_files)) . '</p>';
+                echo '<p>' . sprintf(/* translators: %d: Removed file count. */
+                    __('Cleanup completed. Removed %d files.', 'smo-social'), count($removed_files)) . '</p>';
                 echo '<ul>';
                 foreach ($removed_files as $file) {
                     echo '<li>' . esc_html($file) . '</li>';

@@ -83,7 +83,7 @@ class Collector {
     private function cleanup_resources() {
         gc_collect_cycles();
         if (function_exists('error_log')) {
-            error_log('SMO Analytics Collector: Garbage collection completed. Current memory usage: ' . $this->current_memory_usage . 'MB');
+            \SMO_Social\Core\Logger::error('SMO Analytics Collector: Garbage collection completed. Current memory usage: ' . $this->current_memory_usage . 'MB');
         }
     }
 
@@ -98,7 +98,7 @@ class Collector {
 
         // Build query
         $table_name = $this->wpdb->prefix . 'smo_analytics';
-        $date_from = date('Y-m-d H:i:s', strtotime("-{$date_range} days"));
+        $date_from = gmdate('Y-m-d H:i:s', strtotime("-{$date_range} days"));
 
         $where_clause = "WHERE post_date >= %s";
         $query_params = array($date_from);
@@ -129,7 +129,7 @@ class Collector {
         }
 
         $table_name = $this->wpdb->prefix . 'smo_analytics';
-        $today = date('Y-m-d');
+        $today = gmdate('Y-m-d');
         
         // Get today's metrics
         $today_stats = $this->wpdb->get_results($this->wpdb->prepare(
@@ -146,7 +146,7 @@ class Collector {
              WHERE post_date >= %s 
              ORDER BY created_at DESC 
              LIMIT 20",
-            date('Y-m-d H:i:s', strtotime('-24 hours'))
+            gmdate('Y-m-d H:i:s', strtotime('-24 hours'))
         ));
 
         $stats = array(
@@ -359,7 +359,7 @@ class Collector {
             // Process this batch
             foreach ($results as $result) {
                 $platform = $result->platform;
-                $date = date('Y-m-d', strtotime($result->post_date));
+                $date = gmdate('Y-m-d', strtotime($result->post_date));
 
                 // Initialize platform if not exists
                 if (!isset($platform_totals[$platform])) {
@@ -448,7 +448,7 @@ class Collector {
 
         foreach ($results as $result) {
             $platform = $result->platform;
-            $date = date('Y-m-d', strtotime($result->post_date));
+            $date = gmdate('Y-m-d', strtotime($result->post_date));
 
             // Initialize platform if not exists
             if (!isset($platform_totals[$platform])) {

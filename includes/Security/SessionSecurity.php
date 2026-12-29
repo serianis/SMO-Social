@@ -18,8 +18,8 @@ if (!defined('ABSPATH')) {
  */
 
 // Include global declarations for Intelephense compatibility
-require_once __DIR__ . '/../global-declarations.php';
-require_once __DIR__ . '/../type-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../global-declarations.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../type-stubs.php'; }
 
 // Note: random_bytes and random_int functions are now defined in global-declarations.php
 
@@ -37,21 +37,19 @@ class SessionSecurity {
     }
     
     private function initialize_session_security() {
-        // Start session if not already started
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            session_start([
+                'use_cookies' => 1,
+                'use_only_cookies' => 1,
+                'cookie_httponly' => 1,
+                'cookie_secure' => is_ssl(),
+                'cookie_samesite' => 'Strict',
+            ]);
+        }
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return;
         }
 
-        // Set secure session configuration
-        /** @var array $_SERVER */
-        /** @var array $_SESSION */
-        
-        ini_set('session.use_cookies', 1);
-        ini_set('session.use_only_cookies', 1);
-        ini_set('session.cookie_httponly', 1);
-        ini_set('session.cookie_secure', isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on');
-        ini_set('session.cookie_samesite', 'Strict');
-        
         // Regenerate session ID on first visit
         if (!isset($_SESSION['initiated'])) {
             session_regenerate_id(true);
@@ -289,7 +287,7 @@ class SessionSecurity {
             'session_id' => session_id(),
             'ip_address' => $this->get_client_ip(),
             'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? '',
-            'timestamp' => date('Y-m-d H:i:s'),
+            'timestamp' => gmdate('Y-m-d H:i:s'),
             'details' => $details
         );
         

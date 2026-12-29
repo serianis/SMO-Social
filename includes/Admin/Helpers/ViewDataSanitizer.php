@@ -136,7 +136,7 @@ class ViewDataSanitizer {
             if ($time === false) {
                 return '-';
             }
-            return date($format, $time);
+            return gmdate($format, $time);
         } catch (\Exception $e) {
             return '-';
         }
@@ -159,7 +159,7 @@ class ViewDataSanitizer {
             if ($time === false) {
                 return '-';
             }
-            return date($format, $time);
+            return gmdate($format, $time);
         } catch (\Exception $e) {
             return '-';
         }

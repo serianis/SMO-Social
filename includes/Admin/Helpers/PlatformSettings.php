@@ -41,7 +41,8 @@ class PlatformSettings {
         ob_start();
         ?>
         <div class="smo-platform-credentials-form">
-            <h3><?php echo esc_html(sprintf(__('%s OAuth Credentials', 'smo-social'), $platform_name)); ?></h3>
+            <h3><?php echo esc_html(sprintf(/* translators: %s: Platform. */
+                __('%s OAuth Credentials', 'smo-social'), $platform_name)); ?></h3>
             
             <form id="smo-credentials-form-<?php echo esc_attr($platform_slug); ?>" class="smo-credentials-form">
                 <input type="hidden" name="platform" value="<?php echo esc_attr($platform_slug); ?>">

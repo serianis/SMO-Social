@@ -108,7 +108,7 @@ class Manager {
             if (empty($primary_provider_id)) {
                 Logger::info('AI Manager: No primary provider configured - checking all configured providers');
                 $configured_providers = $this->get_available_providers();
-                Logger::debug('AI Manager: Available configured providers: ' . print_r(array_keys($configured_providers), true));
+                Logger::debug('AI Manager: Available configured providers: ' . implode(', ', array_keys($configured_providers)));
             }
 
             $provider_manager = $this->get_provider_manager($primary_provider_id);
@@ -648,7 +648,7 @@ class Manager {
 
     private function generate_fallback_caption($content, $platform) {
         $max_length = $this->get_platform_max_length($platform);
-        return substr(strip_tags($content), 0, $max_length - 3) . '...';
+        return substr(wp_strip_all_tags($content), 0, $max_length - 3) . '...';
     }
 
     private function extract_basic_hashtags($content) {
@@ -829,7 +829,7 @@ class Manager {
             try {
                 return $this->alt_text_generator->generate($image_url, 'image processing context');
             } catch (\Exception $e) {
-                error_log('SMO Social AI Manager: Failed to generate image description: ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social AI Manager: Failed to generate image description: ' . $e->getMessage());
             }
         }
 
@@ -898,13 +898,13 @@ class Manager {
      */
     private function fetch_platform_trends($platform, $timeframe, $options) {
         try {
-            error_log('SMO Social AI Manager: fetch_platform_trends() called for platform: ' . $platform);
-            error_log('SMO Social AI Manager: fetch_platform_trends() timeframe: ' . $timeframe);
+            \SMO_Social\Core\Logger::error('SMO Social AI Manager: fetch_platform_trends() called for platform: ' . $platform);
+            \SMO_Social\Core\Logger::error('SMO Social AI Manager: fetch_platform_trends() timeframe: ' . $timeframe);
 
             // Check if we have a valid AI provider
             $provider_manager = $this->get_ai_provider('trend_analysis');
             if (!$provider_manager) {
-                error_log('SMO Social AI Manager: No AI provider available for trend analysis');
+                \SMO_Social\Core\Logger::error('SMO Social AI Manager: No AI provider available for trend analysis');
                 return [
                     'trends' => $this->get_fallback_trends($platform),
                     'message' => 'Using fallback trends - no AI provider available'
@@ -929,11 +929,11 @@ class Manager {
             // Parse AI response
             $trends_data = $this->parse_trend_analysis_result($result, $platform);
 
-            error_log('SMO Social AI Manager: Platform trend analysis completed successfully');
+            \SMO_Social\Core\Logger::error('SMO Social AI Manager: Platform trend analysis completed successfully');
             return $trends_data;
 
         } catch (\Exception $e) {
-            error_log('SMO Social AI Manager: Platform trend analysis failed: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social AI Manager: Platform trend analysis failed: ' . $e->getMessage());
             return [
                 'trends' => $this->get_fallback_trends($platform),
                 'message' => 'Using fallback trends due to error: ' . $e->getMessage()
@@ -1014,7 +1014,7 @@ class Manager {
                     ];
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social AI Manager: Failed to parse AI trend analysis result: ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social AI Manager: Failed to parse AI trend analysis result: ' . $e->getMessage());
             }
         }
 
@@ -1063,12 +1063,12 @@ class Manager {
      */
     private function aggregate_cross_platform_trends($trends) {
         try {
-            error_log('SMO Social AI Manager: aggregate_cross_platform_trends() called with trends data');
+            \SMO_Social\Core\Logger::error('SMO Social AI Manager: aggregate_cross_platform_trends() called with trends data');
 
             // Check if we have a valid AI provider
             $provider_manager = $this->get_ai_provider('trend_aggregation');
             if (!$provider_manager) {
-                error_log('SMO Social AI Manager: No AI provider available for trend aggregation');
+                \SMO_Social\Core\Logger::error('SMO Social AI Manager: No AI provider available for trend aggregation');
                 return $this->aggregate_trends_basic($trends);
             }
 
@@ -1090,11 +1090,11 @@ class Manager {
             // Parse AI response
             $aggregated_data = $this->parse_aggregation_result($result, $trends);
 
-            error_log('SMO Social AI Manager: Cross-platform trend aggregation completed successfully');
+            \SMO_Social\Core\Logger::error('SMO Social AI Manager: Cross-platform trend aggregation completed successfully');
             return $aggregated_data;
 
         } catch (\Exception $e) {
-            error_log('SMO Social AI Manager: Cross-platform trend aggregation failed: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social AI Manager: Cross-platform trend aggregation failed: ' . $e->getMessage());
             return $this->aggregate_trends_basic($trends);
         }
     }
@@ -1183,7 +1183,7 @@ class Manager {
                     ];
                 }
             } catch (\Exception $e) {
-                error_log('SMO Social AI Manager: Failed to parse AI aggregation result: ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social AI Manager: Failed to parse AI aggregation result: ' . $e->getMessage());
             }
         }
 
@@ -1300,7 +1300,7 @@ class Manager {
      */
     private function generate_smart_caption($content, $platform, $options = []) {
         $max_length = $this->get_platform_max_length($platform);
-        $clean_content = strip_tags($content);
+        $clean_content = wp_strip_all_tags($content);
         
         // Basic optimization based on platform
         if (strlen($clean_content) > $max_length) {
@@ -1330,7 +1330,7 @@ class Manager {
      */
     private function generate_smart_hashtags($content, $platform, $options = []) {
         $max_hashtags = $options['max_hashtags'] ?? 10;
-        $words = explode(' ', strtolower(strip_tags($content)));
+        $words = explode(' ', strtolower(wp_strip_all_tags($content)));
         
         // Extract potential hashtags from content
         $hashtags = [];
@@ -1417,13 +1417,13 @@ class Manager {
         // Check if provider exists
         $provider_config = ProvidersConfig::get_provider($provider_id);
         if (!$provider_config) {
-            error_log("SMO Social AI Manager: Unknown provider: {$provider_id}");
+            \SMO_Social\Core\Logger::error("SMO Social AI Manager: Unknown provider: {$provider_id}");
             return null;
         }
         
         // Check if provider is configured
         if (!ProvidersConfig::is_provider_configured($provider_id)) {
-            error_log("SMO Social AI Manager: Provider {$provider_id} is not configured");
+            \SMO_Social\Core\Logger::error("SMO Social AI Manager: Provider {$provider_id} is not configured");
             return null;
         }
         
@@ -1433,7 +1433,7 @@ class Manager {
             $managers[$provider_id] = $manager;
             return $manager;
         } catch (\Exception $e) {
-            error_log("SMO Social AI Manager: Failed to create manager for {$provider_id}: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social AI Manager: Failed to create manager for {$provider_id}: " . $e->getMessage());
             return null;
         }
     }
@@ -1453,22 +1453,22 @@ class Manager {
 
         // If no providers are configured, try to find at least one that can work
         if (empty($configured)) {
-            error_log('SMO Social AI Manager: No providers configured, attempting to find available providers');
+            \SMO_Social\Core\Logger::error('SMO Social AI Manager: No providers configured, attempting to find available providers');
 
             // Try to find providers that don't require keys or have default configurations
             $available_providers = $this->find_available_fallback_providers();
             if (!empty($available_providers)) {
-                error_log('SMO Social AI Manager: Found fallback providers: ' . implode(', ', $available_providers));
+                \SMO_Social\Core\Logger::error('SMO Social AI Manager: Found fallback providers: ' . implode(', ', $available_providers));
                 return $available_providers[0]; // Use first available
             }
 
             // If still nothing, check if we should try localhost/Ollama as last resort
             if ($this->can_use_localhost_fallback()) {
-                error_log('SMO Social AI Manager: Using localhost as ultimate fallback');
+                \SMO_Social\Core\Logger::error('SMO Social AI Manager: Using localhost as ultimate fallback');
                 return 'localhost';
             }
 
-            error_log('SMO Social AI Manager: No providers available at all');
+            \SMO_Social\Core\Logger::error('SMO Social AI Manager: No providers available at all');
             return null;
         }
 
@@ -1508,21 +1508,8 @@ class Manager {
         // Check if Ollama URL is set or if we can use default
         $ollama_url = get_option('smo_social_ollama_url', 'http://localhost:11434');
 
-        // Simple connectivity check (non-blocking)
-        if (function_exists('fsockopen')) {
-            $parsed = parse_url($ollama_url);
-            $host = $parsed['host'] ?? 'localhost';
-            $port = $parsed['port'] ?? 11434;
-
-            $socket = @fsockopen($host, $port, $errno, $errstr, 0.5);
-            if ($socket) {
-                fclose($socket);
-                return true;
-            }
-        }
-
-        // If we can't check, assume it might be available for fallback
-        return true;
+        $result = wp_remote_head($ollama_url, ['timeout' => 0.5, 'redirection' => 0]);
+        return !is_wp_error($result);
     }
 
     /**
@@ -1531,20 +1518,8 @@ class Manager {
     private function is_localhost_available() {
         $localhost_url = get_option('smo_social_localhost_api_url', 'http://localhost:8000');
 
-        // Simple connectivity check (non-blocking)
-        if (function_exists('fsockopen')) {
-            $parsed = parse_url($localhost_url);
-            $host = $parsed['host'] ?? 'localhost';
-            $port = $parsed['port'] ?? 8000;
-
-            $socket = @fsockopen($host, $port, $errno, $errstr, 0.5);
-            if ($socket) {
-                fclose($socket);
-                return true;
-            }
-        }
-
-        return false;
+        $result = wp_remote_head($localhost_url, ['timeout' => 0.5, 'redirection' => 0]);
+        return !is_wp_error($result);
     }
 
     /**
@@ -1578,27 +1553,27 @@ class Manager {
      * Auto-configure Ollama with default settings
      */
     private function auto_configure_ollama() {
-        error_log('SMO Social AI Manager: Attempting to auto-configure Ollama');
+        \SMO_Social\Core\Logger::error('SMO Social AI Manager: Attempting to auto-configure Ollama');
 
         // Set default Ollama URL if not already set
         $current_url = get_option('smo_social_ollama_url', '');
         if (empty($current_url)) {
             if (function_exists('update_option')) {
                 update_option('smo_social_ollama_url', 'http://localhost:11434');
-                error_log('SMO Social AI Manager: Set default Ollama URL: http://localhost:11434');
+                \SMO_Social\Core\Logger::error('SMO Social AI Manager: Set default Ollama URL: http://localhost:11434');
             } else {
                 // Mock the option for non-WordPress context
-                error_log('SMO Social AI Manager: Mocking Ollama URL for non-WordPress context');
+                \SMO_Social\Core\Logger::error('SMO Social AI Manager: Mocking Ollama URL for non-WordPress context');
             }
         }
 
         // Check if Ollama is now configured
         if (\SMO_Social\AI\ProvidersConfig::is_provider_configured('ollama')) {
-            error_log('SMO Social AI Manager: Ollama auto-configuration successful');
+            \SMO_Social\Core\Logger::error('SMO Social AI Manager: Ollama auto-configuration successful');
             return 'ollama';
         }
 
-        error_log('SMO Social AI Manager: Ollama auto-configuration failed');
+        \SMO_Social\Core\Logger::error('SMO Social AI Manager: Ollama auto-configuration failed');
         return null;
     }
 
@@ -1606,24 +1581,24 @@ class Manager {
      * Auto-configure localhost with default settings
      */
     private function auto_configure_localhost() {
-        error_log('SMO Social AI Manager: Attempting to auto-configure localhost');
+        \SMO_Social\Core\Logger::error('SMO Social AI Manager: Attempting to auto-configure localhost');
 
         // Set default localhost URL if not already set
         $current_url = get_option('smo_social_localhost_api_url', '');
         if (empty($current_url)) {
             if (function_exists('update_option')) {
                 update_option('smo_social_localhost_api_url', 'http://localhost:8000/v1/chat/completions');
-                error_log('SMO Social AI Manager: Set default localhost URL: http://localhost:8000/v1/chat/completions');
+                \SMO_Social\Core\Logger::error('SMO Social AI Manager: Set default localhost URL: http://localhost:8000/v1/chat/completions');
             }
         }
 
         // Check if localhost is now configured
         if (\SMO_Social\AI\ProvidersConfig::is_provider_configured('localhost')) {
-            error_log('SMO Social AI Manager: Localhost auto-configuration successful');
+            \SMO_Social\Core\Logger::error('SMO Social AI Manager: Localhost auto-configuration successful');
             return 'localhost';
         }
 
-        error_log('SMO Social AI Manager: Localhost auto-configuration failed');
+        \SMO_Social\Core\Logger::error('SMO Social AI Manager: Localhost auto-configuration failed');
         return null;
     }
 }

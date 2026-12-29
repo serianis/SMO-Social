@@ -156,7 +156,7 @@ class GoogleDriveIntegration extends BaseIntegration {
             $attachment_id = \media_handle_sideload($file_array, 0);
             
             if (\is_wp_error($attachment_id)) {
-                @unlink($temp_file);
+                @wp_delete_file($temp_file);
                 throw new \Exception($attachment_id->get_error_message());
             }
             

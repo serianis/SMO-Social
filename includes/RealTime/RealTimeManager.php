@@ -80,7 +80,7 @@ class RealTimeManager {
             
 
         } catch (\Exception $e) {
-            error_log('SMO RealTime: Initialization failed: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO RealTime: Initialization failed: ' . $e->getMessage());
             $this->config['enabled'] = false;
         }
     }
@@ -315,7 +315,7 @@ class RealTimeManager {
         $this->config['enabled'] = (bool) $enabled;
         update_option('smo_realtime_config', $this->config);
         
-        error_log('SMO RealTime: System ' . ($enabled ? 'enabled' : 'disabled'));
+        \SMO_Social\Core\Logger::error('SMO RealTime: System ' . ($enabled ? 'enabled' : 'disabled'));
         
         return $this->config['enabled'];
     }
@@ -389,7 +389,7 @@ class RealTimeManager {
             $this->polling_manager->force_cleanup();
         }
         
-        error_log('SMO RealTime: Cleanup completed on deactivation');
+        \SMO_Social\Core\Logger::error('SMO RealTime: Cleanup completed on deactivation');
     }
 
     /**
@@ -399,7 +399,7 @@ class RealTimeManager {
         $this->initialized = false;
         $this->initialize();
         
-        error_log('SMO RealTime: System restarted');
+        \SMO_Social\Core\Logger::error('SMO RealTime: System restarted');
         
         return $this->initialized;
     }

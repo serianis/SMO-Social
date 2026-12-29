@@ -34,7 +34,7 @@ class ChatSession {
         
         $session_data = [
             'user_id' => $user_id,
-            'session_name' => $options['session_name'] ?? 'Chat Session ' . date('Y-m-d H:i:s'),
+            'session_name' => $options['session_name'] ?? 'Chat Session ' . gmdate('Y-m-d H:i:s'),
             'provider_id' => $options['provider_id'] ?? $this->get_default_provider_id(),
             'model_name' => $options['model_name'] ?? 'microsoft/DialoGPT-medium',
             'system_prompt' => $options['system_prompt'] ?? $this->get_default_system_prompt(),
@@ -327,7 +327,7 @@ class ChatSession {
      * Clean up old sessions
      */
     public function cleanup_old_sessions($days = 90) {
-        $cutoff_date = date('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $cutoff_date = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         $deleted_count = $this->db->query($this->db->prepare("
             UPDATE {$this->get_table_name('sessions')}
@@ -377,7 +377,7 @@ class ChatSession {
             'estimated_cost' => 0.000000,
             'cost_breakdown' => [],
             'remaining_quota' => 1000,
-            'quota_reset_date' => date('Y-m-d', strtotime('+1 month'))
+            'quota_reset_date' => gmdate('Y-m-d', strtotime('+1 month'))
         ];
     }
     

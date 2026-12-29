@@ -149,7 +149,7 @@ class AdvancedAnalytics {
      * Calculate performance percentile
      */
     private function calculate_percentile($content, $historical_data) {
-        return mt_rand(25, 95);
+        return wp_rand(25, 95);
     }
     
     /**
@@ -203,7 +203,7 @@ class AdvancedAnalytics {
      * Calculate competitive score
      */
     private function calculate_competitive_score($content, $historical_data) {
-        return mt_rand(40, 85);
+        return wp_rand(40, 85);
     }
     
     /**
@@ -253,7 +253,7 @@ class AdvancedAnalytics {
      */
     private function align_content_with_trends($trend_predictions) {
         return [
-            'alignment_score' => mt_rand(30, 90),
+            'alignment_score' => wp_rand(30, 90),
             'suggested_topics' => ['technology', 'innovation', 'social_media'],
             'content_themes' => ['educational', 'informative', 'trending']
         ];
@@ -338,15 +338,15 @@ class AdvancedAnalytics {
             'emoji_count' => preg_match_all('/[\x{1F600}-\x{1F64F}]/u', $content),
             'question_count' => substr_count($content, '?'),
             'exclamation_count' => substr_count($content, '!'),
-            'time_of_day' => date('H'),
-            'day_of_week' => date('w'),
+            'time_of_day' => gmdate('H'),
+            'day_of_week' => gmdate('w'),
             'platform_specific' => $options['platform_features'] ?? []
         ];
     }
     
     private function generate_prediction($model_type, $features, $platform_data) {
         // Simulate local AI prediction (would use actual model in production)
-        $base_score = mt_rand(30, 90) / 100;
+        $base_score = wp_rand(30, 90) / 100;
         
         // Adjust based on features
         $engagement_factors = [
@@ -361,10 +361,10 @@ class AdvancedAnalytics {
         
         return [
             'predicted_engagement_rate' => round($adjusted_score * 100, 1),
-            'reach_estimate' => mt_rand(1000, 50000),
-            'impression_estimate' => mt_rand(2000, 100000),
-            'interaction_estimate' => mt_rand(50, 2000),
-            'confidence_score' => mt_rand(60, 95) / 100,
+            'reach_estimate' => wp_rand(1000, 50000),
+            'impression_estimate' => wp_rand(2000, 100000),
+            'interaction_estimate' => wp_rand(50, 2000),
+            'confidence_score' => wp_rand(60, 95) / 100,
             'factors' => $engagement_factors
         ];
     }
@@ -416,15 +416,15 @@ class AdvancedAnalytics {
     }
     
     private function predict_engagement_score($content, $platform) {
-        return mt_rand(30, 85);
+        return wp_rand(30, 85);
     }
     
     private function predict_viral_potential($content, $platform) {
-        return mt_rand(10, 70);
+        return wp_rand(10, 70);
     }
     
     private function predict_audience_match($content, $platform) {
-        return mt_rand(40, 90);
+        return wp_rand(40, 90);
     }
     
     private function generate_strategy_recommendations($content, $platform) {
@@ -481,7 +481,7 @@ class AdvancedAnalytics {
         $detected = [];
         
         foreach ($emotions as $emotion) {
-            $score = mt_rand(0, 100) / 100;
+            $score = wp_rand(0, 100) / 100;
             if ($score > 0.3) {
                 $detected[$emotion] = $score;
             }
@@ -490,7 +490,7 @@ class AdvancedAnalytics {
         return [
             'emotions' => $detected,
             'dominant_emotion' => !empty($detected) ? array_keys($detected, max($detected))[0] : 'neutral',
-            'confidence' => mt_rand(40, 85) / 100
+            'confidence' => wp_rand(40, 85) / 100
         ];
     }
     
@@ -517,7 +517,7 @@ class AdvancedAnalytics {
         
         return [
             'tone' => !empty($detected_tones) ? array_keys($detected_tones, max($detected_tones))[0] : 'neutral',
-            'confidence' => mt_rand(30, 90) / 100,
+            'confidence' => wp_rand(30, 90) / 100,
             'all_tones' => $detected_tones
         ];
     }
@@ -527,7 +527,7 @@ class AdvancedAnalytics {
         
         return [
             'intent' => $intents[array_rand($intents)],
-            'confidence' => mt_rand(40, 85) / 100
+            'confidence' => wp_rand(40, 85) / 100
         ];
     }
     

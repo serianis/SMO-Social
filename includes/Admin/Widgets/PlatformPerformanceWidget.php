@@ -90,30 +90,30 @@ class PlatformPerformanceWidget extends BaseWidget {
             $platforms = array(
                 array(
                     'name' => 'facebook',
-                    'posts' => rand(50, 200),
-                    'engagement' => rand(1000, 5000),
-                    'reach' => rand(5000, 25000),
+                    'posts' => wp_rand(50, 200),
+                    'engagement' => wp_rand(1000, 5000),
+                    'reach' => wp_rand(5000, 25000),
                     'score' => 'A'
                 ),
                 array(
                     'name' => 'instagram',
-                    'posts' => rand(30, 150),
-                    'engagement' => rand(800, 4000),
-                    'reach' => rand(3000, 20000),
+                    'posts' => wp_rand(30, 150),
+                    'engagement' => wp_rand(800, 4000),
+                    'reach' => wp_rand(3000, 20000),
                     'score' => 'A-'
                 ),
                 array(
                     'name' => 'twitter',
-                    'posts' => rand(40, 180),
-                    'engagement' => rand(600, 3000),
-                    'reach' => rand(2000, 15000),
+                    'posts' => wp_rand(40, 180),
+                    'engagement' => wp_rand(600, 3000),
+                    'reach' => wp_rand(2000, 15000),
                     'score' => 'B+'
                 ),
                 array(
                     'name' => 'linkedin',
-                    'posts' => rand(20, 100),
-                    'engagement' => rand(400, 2000),
-                    'reach' => rand(1000, 8000),
+                    'posts' => wp_rand(20, 100),
+                    'engagement' => wp_rand(400, 2000),
+                    'reach' => wp_rand(1000, 8000),
                     'score' => 'B'
                 )
             );

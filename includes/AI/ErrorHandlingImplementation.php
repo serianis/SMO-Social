@@ -13,7 +13,7 @@ class ErrorHandlingImplementation {
      * Initialize comprehensive error handling system
      */
     public static function initialize() {
-        error_log('SMO Social: Initializing comprehensive error handling system');
+        \SMO_Social\Core\Logger::error('SMO Social: Initializing comprehensive error handling system');
 
         // Register error handlers
         self::register_global_error_handlers();
@@ -24,23 +24,19 @@ class ErrorHandlingImplementation {
         // Set up monitoring
         self::setup_error_monitoring();
 
-        error_log('SMO Social: Error handling system initialized successfully');
+        \SMO_Social\Core\Logger::error('SMO Social: Error handling system initialized successfully');
     }
 
     /**
      * Register global error handlers
      */
     private static function register_global_error_handlers() {
-        // Set error handler for non-fatal errors
-        set_error_handler([__CLASS__, 'handle_php_errors']);
 
-        // Set exception handler
-        set_exception_handler([__CLASS__, 'handle_uncaught_exceptions']);
 
         // Register shutdown function for fatal errors
         register_shutdown_function([__CLASS__, 'handle_fatal_errors']);
 
-        error_log('SMO Social: Global error handlers registered');
+        \SMO_Social\Core\Logger::error('SMO Social: Global error handlers registered');
     }
 
     /**
@@ -67,7 +63,7 @@ class ErrorHandlingImplementation {
         $error_type = $error_types[$errno] ?? 'UNKNOWN_ERROR';
 
         // Log the error
-        error_log("SMO Social PHP Error: [{$error_type}] {$errstr} in {$errfile} on line {$errline}");
+        \SMO_Social\Core\Logger::error("SMO Social PHP Error: [{$error_type}] {$errstr} in {$errfile} on line {$errline}");
 
         // For user errors, we might want to throw an exception
         if ($errno == E_USER_ERROR) {
@@ -82,7 +78,7 @@ class ErrorHandlingImplementation {
      * Handle uncaught exceptions
      */
     public static function handle_uncaught_exceptions(\Throwable $exception) {
-        error_log('SMO Social: Uncaught Exception - ' . get_class($exception) . ': ' . $exception->getMessage());
+        \SMO_Social\Core\Logger::error('SMO Social: Uncaught Exception - ' . get_class($exception) . ': ' . $exception->getMessage());
 
         // Log comprehensive error information
         ComprehensiveErrorHandler::log_comprehensive_error(
@@ -94,7 +90,7 @@ class ErrorHandlingImplementation {
 
         // Try to provide graceful degradation if possible
         if (method_exists($exception, 'getCode') && $exception->getCode() >= 500) {
-            error_log('SMO Social: Server error detected, attempting graceful degradation');
+            \SMO_Social\Core\Logger::error('SMO Social: Server error detected, attempting graceful degradation');
             // Additional graceful degradation logic could be added here
         }
     }
@@ -106,7 +102,7 @@ class ErrorHandlingImplementation {
         $error = error_get_last();
 
         if ($error !== null && ($error['type'] === E_ERROR || $error['type'] === E_PARSE || $error['type'] === E_COMPILE_ERROR)) {
-            error_log('SMO Social: Fatal Error - ' . $error['message'] . ' in ' . $error['file'] . ' on line ' . $error['line']);
+            \SMO_Social\Core\Logger::error('SMO Social: Fatal Error - ' . $error['message'] . ' in ' . $error['file'] . ' on line ' . $error['line']);
 
             // Attempt to log this to a persistent store if possible
             self::log_fatal_error_to_persistent_store($error);
@@ -118,14 +114,14 @@ class ErrorHandlingImplementation {
      */
     private static function log_fatal_error_to_persistent_store($error) {
         $log_message = 'SMO Social Fatal Error: ' . ($error['message'] ?? '') . ' in ' . ($error['file'] ?? '') . ':' . ($error['line'] ?? '');
-        error_log($log_message);
+        \SMO_Social\Core\Logger::error($log_message);
     }
 
     /**
      * Validate current error handling implementation
      */
     public static function validate_implementation() {
-        error_log('SMO Social: Starting error handling implementation validation');
+        \SMO_Social\Core\Logger::error('SMO Social: Starting error handling implementation validation');
 
         $validation_results = [
             'error_handler_exists' => class_exists('SMO_Social\AI\ErrorHandler'),
@@ -154,14 +150,14 @@ class ErrorHandlingImplementation {
         foreach ($expected_codes as $expected_code) {
             if (!isset($constants[$expected_code])) {
                 $validation_results['consistent_error_codes'] = false;
-                error_log("SMO Social: Missing expected error code constant: {$expected_code}");
+                \SMO_Social\Core\Logger::error("SMO Social: Missing expected error code constant: {$expected_code}");
             }
         }
 
         // Log validation results
         foreach ($validation_results as $check => $result) {
             $status = $result ? 'PASS' : 'FAIL';
-            error_log("SMO Social Validation: {$check} - {$status}");
+            \SMO_Social\Core\Logger::error("SMO Social Validation: {$check} - {$status}");
         }
 
         return $validation_results;
@@ -172,12 +168,12 @@ class ErrorHandlingImplementation {
      */
     private static function setup_error_monitoring() {
         // This could be enhanced with actual monitoring integration
-        error_log('SMO Social: Setting up error monitoring system');
+        \SMO_Social\Core\Logger::error('SMO Social: Setting up error monitoring system');
 
         // Set up periodic error summary logging
         if (function_exists('wp_schedule_event') && !wp_next_scheduled('smo_social_error_monitoring')) {
             wp_schedule_event(time(), 'hourly', 'smo_social_error_monitoring');
-            error_log('SMO Social: Scheduled error monitoring event');
+            \SMO_Social\Core\Logger::error('SMO Social: Scheduled error monitoring event');
         }
     }
 
@@ -199,7 +195,7 @@ class ErrorHandlingImplementation {
      * Run comprehensive error handling test suite
      */
     public static function run_test_suite() {
-        error_log('SMO Social: Running comprehensive error handling test suite');
+        \SMO_Social\Core\Logger::error('SMO Social: Running comprehensive error handling test suite');
 
         $results = [
             'consistency_test' => ErrorHandlingTest::test_error_handling_consistency(),
@@ -213,11 +209,11 @@ class ErrorHandlingImplementation {
         $total_passed = $results['consistency_test']['tests_passed'] + $results['degradation_test']['fallbacks_working'];
         $total_failed = $results['consistency_test']['tests_failed'] + $results['degradation_test']['fallbacks_failing'];
 
-        error_log("SMO Social Test Suite Summary:");
-        error_log("- Total Tests: {$total_tests}");
-        error_log("- Tests Passed: {$total_passed}");
-        error_log("- Tests Failed: {$total_failed}");
-        error_log("- Implementation Status: " . ($total_failed === 0 ? 'HEALTHY' : 'NEEDS_ATTENTION'));
+        \SMO_Social\Core\Logger::error("SMO Social Test Suite Summary:");
+        \SMO_Social\Core\Logger::error("- Total Tests: {$total_tests}");
+        \SMO_Social\Core\Logger::error("- Tests Passed: {$total_passed}");
+        \SMO_Social\Core\Logger::error("- Tests Failed: {$total_failed}");
+        \SMO_Social\Core\Logger::error("- Implementation Status: " . ($total_failed === 0 ? 'HEALTHY' : 'NEEDS_ATTENTION'));
 
         return $results;
     }

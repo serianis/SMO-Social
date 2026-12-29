@@ -286,7 +286,7 @@ class WordPressCompatibilityHelper {
         }
         
         // Fallback sanitization
-        return strip_tags(trim($text));
+        return wp_strip_all_tags(trim($text));
     }
     
     /**

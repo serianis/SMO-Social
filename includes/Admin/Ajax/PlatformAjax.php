@@ -55,7 +55,8 @@ class PlatformAjax extends BaseAjaxHandler {
             if ($auth_url) {
                 $this->send_success([
                     'auth_url' => $auth_url,
-                    'message' => sprintf(__('Redirecting to %s for authentication...', 'smo-social'), $platform->get_name())
+                    'message' => sprintf(/* translators: %s: Platform. */
+                        __('Redirecting to %s for authentication...', 'smo-social'), $platform->get_name())
                 ]);
             } else {
                 $this->send_error(__('Failed to generate authorization URL', 'smo-social'));
@@ -251,7 +252,8 @@ class PlatformAjax extends BaseAjaxHandler {
         ob_start();
         ?>
         <div class="smo-health-details">
-            <h4><?php printf(__('Health History for %s', 'smo-social'), esc_html($platform_slug)); ?></h4>
+            <h4><?php printf(/* translators: %s: Platform. */
+                __('Health History for %s', 'smo-social'), esc_html($platform_slug)); ?></h4>
             
             <?php if (empty($health_logs)): ?>
                 <p><?php esc_html_e('No health check history available.', 'smo-social'); ?></p>

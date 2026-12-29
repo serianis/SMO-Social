@@ -1042,8 +1042,8 @@ class MemoryMonitor {
         $trend_analysis = $this->calculate_linear_trend($timestamps, $usages);
 
         $wpdb->insert($table_name, [
-            'analysis_period_start' => date('Y-m-d H:i:s', $start_time),
-            'analysis_period_end' => date('Y-m-d H:i:s', $end_time),
+            'analysis_period_start' => gmdate('Y-m-d H:i:s', $start_time),
+            'analysis_period_end' => gmdate('Y-m-d H:i:s', $end_time),
             'trend_type' => 'memory_usage_24h',
             'trend_direction' => $trend_analysis['direction'],
             'trend_slope' => $trend_analysis['slope'],
@@ -1356,14 +1356,14 @@ class MemoryMonitor {
      */
     private function update_usage_patterns($memory_data) {
         // Update hourly and daily patterns
-        $current_hour = (int)date('H', $memory_data['timestamp']);
+        $current_hour = (int)gmdate('H', $memory_data['timestamp']);
         $this->update_hourly_pattern($current_hour, $memory_data);
 
-        $current_day = (int)date('N', $memory_data['timestamp']); // 1 = Monday, 7 = Sunday
+        $current_day = (int)gmdate('N', $memory_data['timestamp']); // 1 = Monday, 7 = Sunday
         $this->update_daily_pattern($current_day, $memory_data);
 
         // Update pattern analysis in database periodically
-        if (rand(1, 100) <= 5) { // 5% chance to update patterns
+        if (wp_rand(1, 100) <= 5) { // 5% chance to update patterns
             $this->update_pattern_analysis();
         }
     }
@@ -1432,7 +1432,7 @@ class MemoryMonitor {
                         'predictive_power' => $this->calculate_pattern_predictive_power($pattern),
                         'confidence_score' => min(1.0, $pattern['count'] / 100),
                         'last_analyzed' => current_time('mysql'),
-                        'next_analysis_due' => date('Y-m-d H:i:s', time() + (24 * 60 * 60)),
+                        'next_analysis_due' => gmdate('Y-m-d H:i:s', time() + (24 * 60 * 60)),
                         'is_active' => 1
                     ]);
                 }
@@ -1458,7 +1458,7 @@ class MemoryMonitor {
                         'predictive_power' => $this->calculate_pattern_predictive_power($pattern),
                         'confidence_score' => min(1.0, $pattern['count'] / 30),
                         'last_analyzed' => current_time('mysql'),
-                        'next_analysis_due' => date('Y-m-d H:i:s', time() + (7 * 24 * 60 * 60)),
+                        'next_analysis_due' => gmdate('Y-m-d H:i:s', time() + (7 * 24 * 60 * 60)),
                         'is_active' => 1
                     ]);
                 }
@@ -1836,7 +1836,8 @@ class MemoryMonitor {
 
         $current_stats = $this->get_current_stats();
         $memory_info = sprintf(
-            __('Memory: %s / %s (%.1f%%)', 'smo-social'),
+            /* translators: 1: Memory used, 2: memory limit, 3: usage percentage. */
+            __('Memory: %1$s / %2$s (%3$.1f%%)', 'smo-social'),
             $current_stats['total_usage_formatted'] ?? 'N/A',
             $current_stats['system']['memory_limit_formatted'] ?? 'N/A',
             $current_stats['usage_percentage'] ?? 0
@@ -2329,7 +2330,7 @@ class MemoryMonitor {
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_memory_trends';
-        $cutoff_time = date('Y-m-d H:i:s', time() - ($hours * 60 * 60));
+        $cutoff_time = gmdate('Y-m-d H:i:s', time() - ($hours * 60 * 60));
 
         $results = $wpdb->get_results($wpdb->prepare(
             "SELECT * FROM {$table_name} WHERE analysis_period_end >= %s ORDER BY analysis_period_end DESC",
@@ -2349,7 +2350,7 @@ class MemoryMonitor {
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_memory_leak_patterns';
-        $cutoff_time = date('Y-m-d H:i:s', time() - ($hours * 60 * 60));
+        $cutoff_time = gmdate('Y-m-d H:i:s', time() - ($hours * 60 * 60));
 
         $results = $wpdb->get_results($wpdb->prepare(
             "SELECT * FROM {$table_name} WHERE detection_timestamp >= %s ORDER BY detection_timestamp DESC",
@@ -2419,7 +2420,7 @@ class MemoryMonitor {
         try {
             // Get recent historical data
             $historical_data = $this->get_historical_metrics(100, [
-                'start_date' => date('Y-m-d H:i:s', time() - (7 * 24 * 60 * 60)) // Last 7 days
+                'start_date' => gmdate('Y-m-d H:i:s', time() - (7 * 24 * 60 * 60)) // Last 7 days
             ]);
 
             if (count($historical_data) < 10) {
@@ -2449,7 +2450,7 @@ class MemoryMonitor {
                 $predicted_usage = max(0, min(100, $predicted_usage)); // Clamp to 0-100%
 
                 $forecast['predictions'][] = [
-                    'timestamp' => date('Y-m-d H:i:s', $future_time),
+                    'timestamp' => gmdate('Y-m-d H:i:s', $future_time),
                     'predicted_usage_percentage' => round($predicted_usage, 2),
                     'confidence_level' => $trend['confidence']
                 ];

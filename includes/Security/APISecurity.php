@@ -160,7 +160,7 @@ class APISecurity {
         $this->api_keys[$api_key] = array(
             'user_id' => $user_id,
             'permissions' => $permissions,
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at' => gmdate('Y-m-d H:i:s'),
             'expires_at' => $expires_at,
             'active' => true
         );
@@ -190,7 +190,7 @@ class APISecurity {
             'endpoint' => $request_data['endpoint'] ?? '',
             'method' => $request_data['method'] ?? '',
             'response_code' => $request_data['response_code'] ?? 200,
-            'timestamp' => date('Y-m-d H:i:s')
+            'timestamp' => gmdate('Y-m-d H:i:s')
         );
         
         // Store in database if available

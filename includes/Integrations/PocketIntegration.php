@@ -62,7 +62,7 @@ class PocketIntegration extends BaseIntegration {
         $request_token = SafeArray::get_string($body, 'code');
         
         if (empty($request_token)) {
-            error_log('SMO Pocket: Failed to obtain request token. Response: ' . print_r($body, true));
+            
             return [
                 'success' => false,
                 'message' => __('Failed to obtain request token', 'smo-social')
@@ -132,7 +132,7 @@ class PocketIntegration extends BaseIntegration {
         
         if ($status_code >= 400) {
             $error_message = SafeArray::get_string($result, 'error', 'API request failed');
-            error_log('SMO Pocket: API error ' . $status_code . ': ' . $error_message);
+            \SMO_Social\Core\Logger::error('SMO Pocket: API error ' . $status_code . ': ' . $error_message);
             throw new \Exception($error_message);
         }
         
@@ -198,7 +198,7 @@ class PocketIntegration extends BaseIntegration {
             $item = SafeArray::get_array($items, $item_id, array());
             
             if (empty($item)) {
-                error_log('SMO Pocket: Item ' . $item_id . ' not found in response');
+                \SMO_Social\Core\Logger::error('SMO Pocket: Item ' . $item_id . ' not found in response');
                 throw new \Exception(__('Item not found', 'smo-social'));
             }
             
@@ -229,14 +229,14 @@ class PocketIntegration extends BaseIntegration {
             if (!empty($image_url)) {
                 $attachment_id = $this->download_to_media_library($image_url, sanitize_file_name($title) . '.jpg');
                 if (is_wp_error($attachment_id)) {
-                    error_log('SMO Pocket: Failed to download image for item ' . $item_id . ': ' . $attachment_id->get_error_message());
+                    \SMO_Social\Core\Logger::error('SMO Pocket: Failed to download image for item ' . $item_id . ': ' . $attachment_id->get_error_message());
                     $attachment_id = 0;
                 }
             }
             
             // Get time_added with safe access
             $time_added = SafeArray::get_int($item, 'time_added', time());
-            $published_date = date('Y-m-d H:i:s', $time_added);
+            $published_date = gmdate('Y-m-d H:i:s', $time_added);
             
             // Store in imported content
             global $wpdb;
@@ -324,7 +324,7 @@ class PocketIntegration extends BaseIntegration {
         $access_token = SafeArray::get_string($body, 'access_token');
         
         if (empty($access_token)) {
-            error_log('SMO Pocket: Failed to obtain access token. Response: ' . print_r($body, true));
+            
             return ['success' => false, 'message' => __('Failed to obtain access token', 'smo-social')];
         }
         

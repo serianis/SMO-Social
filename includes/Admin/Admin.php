@@ -781,7 +781,8 @@ class Admin
         // Check if user denied authorization
         if (!empty($error)) {
             set_transient('smo_oauth_error_' . $platform, 
-                sprintf(__('Authorization failed: %s', 'smo-social'), 
+                sprintf(/* translators: %s: Authorization error. */
+                    __('Authorization failed: %s', 'smo-social'), 
                     !empty($error_description) ? $error_description : $error), 
                 300);
             wp_redirect(admin_url('admin.php?page=smo-social-platforms'));
@@ -822,25 +823,28 @@ class Admin
                 
                 // Store success message and redirect back to platforms page
                 set_transient('smo_oauth_success_' . $platform, 
-                    sprintf(__('%s connected successfully!', 'smo-social'), ucfirst($platform)), 
+                    sprintf(/* translators: %s: Platform. */
+                        __('%s connected successfully!', 'smo-social'), ucfirst($platform)), 
                     300);
             } else {
                 // Store error message
                 set_transient('smo_oauth_error_' . $platform, 
-                    sprintf(__('Failed to connect %s: %s', 'smo-social'), ucfirst($platform), $result['error']), 
+                    sprintf(/* translators: 1: Platform, 2: error message. */
+                        __('Failed to connect %1$s: %2$s', 'smo-social'), ucfirst($platform), $result['error']), 
                     300);
             }
 
         } catch (\Exception $e) {
             // Log error and store error message
-            error_log('SMO Social OAuth Callback Error (' . $platform . '): ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social OAuth Callback Error (' . $platform . '): ' . $e->getMessage());
             
             $this->log_activity('PLATFORM_CONNECTION_FAILED', 'platform', $platform, array(
                 'error' => $e->getMessage()
             ));
             
             set_transient('smo_oauth_error_' . $platform, 
-                sprintf(__('OAuth error: %s', 'smo-social'), $e->getMessage()), 
+                sprintf(/* translators: %s: OAuth error. */
+                    __('OAuth error: %s', 'smo-social'), $e->getMessage()), 
                 300);
         }
 
@@ -957,7 +961,7 @@ class Admin
                         </p>
 
                         <p><strong><?php esc_html_e('Scheduled Time:', 'smo-social'); ?></strong>
-                            <?php echo esc_html(date('F j, Y g:i A', strtotime($post['scheduled_time']))); ?></p>
+                            <?php echo esc_html(gmdate('F j, Y g:i A', strtotime($post['scheduled_time']))); ?></p>
 
                         <p><strong><?php esc_html_e('Platforms:', 'smo-social'); ?></strong>
                             <?php echo esc_html(implode(', ', $platform_names)); ?></p>
@@ -1074,7 +1078,7 @@ class Admin
                                     <div class="smo-activity-item">
                                         <span class="smo-activity-action"><?php echo esc_html($activity['action']); ?></span>
                                         <span
-                                            class="smo-activity-time"><?php echo esc_html(date('M j, g:i A', strtotime($activity['created_at']))); ?></span>
+                                            class="smo-activity-time"><?php echo esc_html(gmdate('M j, g:i A', strtotime($activity['created_at']))); ?></span>
                                     </div>
                             <?php endforeach; ?>
                         </div>
@@ -1084,7 +1088,7 @@ class Admin
                         wp_send_json_success($html);
 
         } catch (\Exception $e) {
-            error_log('SMO Social: Error getting recent activity: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social: Error getting recent activity: ' . $e->getMessage());
             wp_send_json_error(__('Unable to load recent activity.', 'smo-social'));
         }
     }
@@ -1132,8 +1136,9 @@ class Admin
             
             if ($wizard_completed_date) {
                 echo '<p class="smo-wizard-date">';
-                echo sprintf(esc_html__('Completed on %s', 'smo-social'),
-                    esc_html(date('F j, Y', strtotime($wizard_completed_date)))
+                echo sprintf(/* translators: %s: Completion date. */
+                    esc_html__('Completed on %s', 'smo-social'),
+                    esc_html(gmdate('F j, Y', strtotime($wizard_completed_date)))
                 );
                 echo '</p>';
             }
@@ -1412,7 +1417,7 @@ class Admin
             return $stats;
 
         } catch (\Exception $e) {
-            error_log('SMO Social: Error in get_dashboard_stats: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social: Error in get_dashboard_stats: ' . $e->getMessage());
             // Fallback to basic stats
             return array_merge(array(
                 'total_posts' => 0,
@@ -1435,7 +1440,7 @@ class Admin
         static $initialized_components = array();
 
         if (in_array($component, $initialized_components)) {
-            error_log("SMO Social: WARNING - Component $component is being initialized multiple times!");
+            \SMO_Social\Core\Logger::error("SMO Social: WARNING - Component $component is being initialized multiple times!");
             return;
         }
 
@@ -1564,8 +1569,8 @@ class Admin
         ));
 
         // Previous period for comparison
-        $prev_start = date('Y-m-d', strtotime($start_date . ' -30 days'));
-        $prev_end = date('Y-m-d', strtotime($end_date . ' -30 days'));
+        $prev_start = gmdate('Y-m-d', strtotime($start_date . ' -30 days'));
+        $prev_end = gmdate('Y-m-d', strtotime($end_date . ' -30 days'));
 
         $prev_posts = $wpdb->get_var($wpdb->prepare(
             "SELECT COUNT(*) FROM $posts_table WHERE created_at BETWEEN %s AND %s",
@@ -1599,14 +1604,14 @@ class Admin
             array(
                 'content' => 'Check out our new product launch!',
                 'platform' => 'Twitter',
-                'published_at' => date('Y-m-d H:i:s'),
+                'published_at' => gmdate('Y-m-d H:i:s'),
                 'engagement' => 1250,
                 'reach' => 5000
             ),
             array(
                 'content' => 'Amazing customer testimonial',
                 'platform' => 'Facebook',
-                'published_at' => date('Y-m-d H:i:s', strtotime('-1 day')),
+                'published_at' => gmdate('Y-m-d H:i:s', strtotime('-1 day')),
                 'engagement' => 890,
                 'reach' => 3200
             )
@@ -1684,7 +1689,7 @@ class Admin
         global $wpdb;
 
         $start_date = sprintf('%04d-%02d-01 00:00:00', $year, $month);
-        $end_date = date('Y-m-t 23:59:59', strtotime($start_date));
+        $end_date = gmdate('Y-m-t 23:59:59', strtotime($start_date));
 
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
@@ -1697,7 +1702,7 @@ class Admin
         $calendar_posts = array();
         if ($posts) {
             foreach ($posts as $post) {
-                $day = date('j', strtotime($post['scheduled_time']));
+                $day = gmdate('j', strtotime($post['scheduled_time']));
                 if (!isset($calendar_posts[$day])) {
                     $calendar_posts[$day] = array();
                 }
@@ -1710,9 +1715,9 @@ class Admin
 
     private function render_calendar_grid($month, $year, $posts)
     {
-        $days_in_month = date('t', mktime(0, 0, 0, $month, 1, $year));
-        $first_day_of_week = date('w', mktime(0, 0, 0, $month, 1, $year));
-        $today = date('j');
+        $days_in_month = gmdate('t', mktime(0, 0, 0, $month, 1, $year));
+        $first_day_of_week = gmdate('w', mktime(0, 0, 0, $month, 1, $year));
+        $today = gmdate('j');
 
         $html = '<div class="smo-calendar-grid">';
 
@@ -1737,7 +1742,7 @@ class Admin
             $prev_month = 12;
             $prev_year--;
         }
-        $days_in_prev_month = date('t', mktime(0, 0, 0, $prev_month, 1, $prev_year));
+        $days_in_prev_month = gmdate('t', mktime(0, 0, 0, $prev_month, 1, $prev_year));
 
         for ($i = $first_day_of_week - 1; $i >= 0; $i--) {
             $day = $days_in_prev_month - $i;
@@ -1746,7 +1751,7 @@ class Admin
 
         // Current month days
         for ($day = 1; $day <= $days_in_month; $day++) {
-            $is_today = ($day == $today && $month == date('n') && $year == date('Y'));
+            $is_today = ($day == $today && $month == gmdate('n') && $year == gmdate('Y'));
             $class = $is_today ? 'smo-calendar-day today' : 'smo-calendar-day';
 
             $html .= '<div class="' . $class . '">';
@@ -1848,9 +1853,9 @@ class Admin
     private function generate_random_number($min, $max)
     {
         if (function_exists('mt_rand')) {
-            return mt_rand($min, $max);
+            return wp_rand($min, $max);
         } elseif (function_exists('rand')) {
-            return rand($min, $max);
+            return wp_rand($min, $max);
         } else {
             // Fallback to a less random but available method if both are truly undefined
             return $min + (abs(crc32(uniqid())) % ($max - $min + 1));
@@ -1881,7 +1886,8 @@ class Admin
     {
         $last_login = function_exists('get_user_meta') ? get_user_meta((int) $user_id, 'smo_last_active', true) : '';
         if (!empty($last_login) && is_numeric($last_login)) {
-            return sprintf(__('%s ago', 'smo-social'), human_time_diff((int) $last_login, time()));
+            return sprintf(/* translators: %s: Elapsed time. */
+                __('%s ago', 'smo-social'), human_time_diff((int) $last_login, time()));
         }
         if (!\SMO_Social\Core\DemoData::enabled()) {
             return __('N/A', 'smo-social');
@@ -1892,7 +1898,8 @@ class Admin
         } elseif ($days_ago === 1) {
             return __('Yesterday', 'smo-social');
         }
-        return sprintf(__('%d days ago', 'smo-social'), $days_ago);
+        return sprintf(/* translators: %d: Elapsed days. */
+            __('%d days ago', 'smo-social'), $days_ago);
     }
 
     private function get_notifications()
@@ -2125,7 +2132,7 @@ class Admin
         try {
             include_once $this->plugin_path . 'includes/Admin/Views/EnhancedCreatePost.php';
         } catch (\Exception $e) {
-            error_log('SMO Social: Error loading enhanced create post page: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social: Error loading enhanced create post page: ' . $e->getMessage());
             echo '<div class="wrap"><p>Error loading enhanced create post page: ' . esc_html($e->getMessage()) . '</p></div>';
         }
     }
@@ -2481,7 +2488,7 @@ class Admin
                                     <?php echo esc_html(ucfirst($activity['status'])); ?>
                                 </span>
                                 <span
-                                    class="smo-activity-time"><?php echo esc_html(date('M j, g:i A', strtotime($activity['created_at']))); ?></span>
+                                    class="smo-activity-time"><?php echo esc_html(gmdate('M j, g:i A', strtotime($activity['created_at']))); ?></span>
                             </div>
                     <?php endforeach; ?>
                 </div>
@@ -2938,7 +2945,7 @@ class Admin
 
                 // Format timestamp
                 if (!empty($log['created_at'])) {
-                    $log['created_at'] = date('Y-m-d H:i:s', strtotime($log['created_at']));
+                    $log['created_at'] = gmdate('Y-m-d H:i:s', strtotime($log['created_at']));
                 }
             }
 
@@ -3092,7 +3099,7 @@ class Admin
                 $files = glob($cache_dir . '*');
                 foreach ($files as $file) {
                     if (is_file($file)) {
-                        unlink($file);
+                        wp_delete_file($file);
                     }
                 }
             }
@@ -3315,7 +3322,7 @@ class Admin
                         wp_send_json_success($html);
 
         } catch (\Exception $e) {
-            error_log('SMO Social: Error getting activity feed: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social: Error getting activity feed: ' . $e->getMessage());
             wp_send_json_error(__('Unable to load activity feed.', 'smo-social'));
         }
     }
@@ -3363,7 +3370,7 @@ class Admin
             wp_update_user(array('ID' => $user_id, 'role' => $new_role));
         } else {
             // Fallback for standalone mode
-            error_log('SMO Social: Role change simulated for user ' . $user_id);
+            \SMO_Social\Core\Logger::error('SMO Social: Role change simulated for user ' . $user_id);
         }
 
         // Log the action
@@ -3406,7 +3413,7 @@ class Admin
             }
         } else {
             // Fallback for standalone mode - simulate email check
-            error_log('SMO Social: Email existence check simulated for: ' . $email);
+            \SMO_Social\Core\Logger::error('SMO Social: Email existence check simulated for: ' . $email);
         }
 
         // Generate invitation token
@@ -3417,7 +3424,7 @@ class Admin
             'message' => $message,
             'token' => $token,
             'created_at' => current_time('mysql'),
-            'expires_at' => date('Y-m-d H:i:s', strtotime('+7 days'))
+            'expires_at' => gmdate('Y-m-d H:i:s', strtotime('+7 days'))
         );
 
         // Store invitation (would normally be in a database table)
@@ -3676,7 +3683,7 @@ class Admin
                 $labels = array();
                 $forecast_values = array();
                 for ($i = 0; $i < $period; $i++) {
-                    $labels[] = date('M j', strtotime("+$i days"));
+                    $labels[] = gmdate('M j', strtotime("+$i days"));
                     $forecast_values[] = \SMO_Social\Core\DemoData::rand(50, 150);
                 }
 
@@ -3903,8 +3910,8 @@ class Admin
             wp_die(esc_html__('Insufficient permissions', 'smo-social'));
         }
 
-        $month = intval($_POST['month'] ?? date('n'));
-        $year = intval($_POST['year'] ?? date('Y'));
+        $month = intval($_POST['month'] ?? gmdate('n'));
+        $year = intval($_POST['year'] ?? gmdate('Y'));
 
         try {
             /** @var \wpdb $wpdb */
@@ -3913,7 +3920,7 @@ class Admin
             $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
             $start_date = sprintf('%04d-%02d-01 00:00:00', $year, $month);
-            $end_date = date('Y-m-t 23:59:59', strtotime($start_date));
+            $end_date = gmdate('Y-m-t 23:59:59', strtotime($start_date));
 
             $team_posts = $wpdb->get_results($wpdb->prepare(
                 "SELECT sp.*, u.display_name as author_name
@@ -4108,7 +4115,7 @@ class Admin
             'title' => '',
             'description' => '',
             'image' => '',
-            'domain' => parse_url($url, PHP_URL_HOST)
+            'domain' => wp_parse_url($url, PHP_URL_HOST)
         );
 
         // Extract og:title
@@ -4164,7 +4171,7 @@ class Admin
             $status = 'pending';
         } else {
             // Convert datetime-local format to MySQL format
-            $publish_time = date('Y-m-d H:i:s', strtotime($scheduled_time));
+            $publish_time = gmdate('Y-m-d H:i:s', strtotime($scheduled_time));
             $status = 'scheduled';
         }
 
@@ -4989,13 +4996,14 @@ class Admin
             }
 
             wp_send_json_success(array(
-                'message' => sprintf(__('Configuration saved successfully (%d settings)', 'smo-social'), $saved_count),
+                'message' => sprintf(/* translators: %d: Saved settings count. */
+                    __('Configuration saved successfully (%d settings)', 'smo-social'), $saved_count),
                 'saved_count' => $saved_count,
                 'wizard_completed' => true
             ));
 
         } catch (\Exception $e) {
-            error_log('SMO Social Wizard Save Error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social Wizard Save Error: ' . $e->getMessage());
             wp_send_json_error(__('Failed to save configuration: ', 'smo-social') . $e->getMessage());
         }
     }
@@ -5194,7 +5202,7 @@ class Admin
 
             // Store analytics data (you might want to create a dedicated analytics table)
             // For now, we'll use a simple options-based approach
-            $analytics_key = 'smo_wizard_analytics_' . date('Y_m_d');
+            $analytics_key = 'smo_wizard_analytics_' . gmdate('Y_m_d');
             $existing_data = get_option($analytics_key, array());
 
             if (!is_array($existing_data)) {
@@ -5219,7 +5227,7 @@ class Admin
             ));
 
         } catch (\Exception $e) {
-            error_log('SMO Social Wizard Analytics Error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social Wizard Analytics Error: ' . $e->getMessage());
             wp_send_json_error(__('Failed to track analytics: ', 'smo-social') . $e->getMessage());
         }
     }
@@ -5310,7 +5318,7 @@ class Admin
      * @param mixed $new_value New value
      */
     private function handle_provider_setting_change($provider_key, $option, $new_value) {
-        error_log("SMO_AI_SETTINGS: Handling setting change for provider: {$provider_key}");
+        \SMO_Social\Core\Logger::error("SMO_AI_SETTINGS: Handling setting change for provider: {$provider_key}");
 
         try {
             // Get current provider configuration
@@ -5331,7 +5339,7 @@ class Admin
             $this->sync_provider_configuration($provider_key, $current_config);
 
         } catch (\Exception $e) {
-            error_log("SMO_AI_SETTINGS_ERROR: Failed to handle provider setting change: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO_AI_SETTINGS_ERROR: Failed to handle provider setting change: " . $e->getMessage());
         }
     }
 
@@ -5342,24 +5350,24 @@ class Admin
      * @param array $config Provider configuration
      */
     private function sync_provider_configuration($provider_key, $config) {
-        error_log("SMO_AI_SETTINGS: Syncing provider configuration for: {$provider_key}");
+        \SMO_Social\Core\Logger::error("SMO_AI_SETTINGS: Syncing provider configuration for: {$provider_key}");
 
         try {
             // Sync to ExternalAIConfigurator (options layer)
             if (class_exists('\SMO_Social\AI\ExternalAIConfigurator')) {
                 $configurator = new \SMO_Social\AI\ExternalAIConfigurator();
                 $result = $configurator->configure_provider($provider_key, $config);
-                error_log("SMO_AI_SETTINGS: ExternalAIConfigurator sync result: " . print_r($result, true));
+                
             }
 
             // Sync to DatabaseProviderLoader (database layer)
             if (class_exists('\SMO_Social\AI\DatabaseProviderLoader')) {
                 $db_result = \SMO_Social\AI\DatabaseProviderLoader::save_provider_to_database($provider_key, $config);
-                error_log("SMO_AI_SETTINGS: DatabaseProviderLoader sync result: " . ($db_result ? 'success' : 'failed'));
+                \SMO_Social\Core\Logger::error("SMO_AI_SETTINGS: DatabaseProviderLoader sync result: " . ($db_result ? 'success' : 'failed'));
             }
 
         } catch (\Exception $e) {
-            error_log("SMO_AI_SETTINGS_ERROR: Provider configuration sync failed: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO_AI_SETTINGS_ERROR: Provider configuration sync failed: " . $e->getMessage());
         }
     }
 
@@ -5426,7 +5434,8 @@ class Admin
                 } else {
                     $current_value = get_option($key);
                     if ($current_value != $sanitized_value) {
-                        $errors[] = sprintf(__('Failed to save %s', 'smo-social'), $key);
+                        $errors[] = sprintf(/* translators: %s: Setting key. */
+                            __('Failed to save %s', 'smo-social'), $key);
                     }
                 }
             }
@@ -5444,14 +5453,15 @@ class Admin
                 ));
             } else {
                 wp_send_json_success(array(
-                    'message' => sprintf(__('Settings saved with %d warnings', 'smo-social'), count($errors)),
+                    'message' => sprintf(/* translators: %d: Warning count. */
+                        __('Settings saved with %d warnings', 'smo-social'), count($errors)),
                     'saved_count' => count($saved_options),
                     'warnings' => $errors
                 ));
             }
 
         } catch (\Exception $e) {
-            error_log('SMO Social Settings Save Error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social Settings Save Error: ' . $e->getMessage());
             wp_send_json_error(__('Failed to save settings: ', 'smo-social') . $e->getMessage());
         }
     }

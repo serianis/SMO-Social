@@ -111,7 +111,7 @@ class EngagementMetricsWidget extends BaseWidget {
 
             // Calculate date range
             $days = intval(str_replace('d', '', $timeframe));
-            $start_date = date('Y-m-d', strtotime("-{$days} days"));
+            $start_date = gmdate('Y-m-d', strtotime("-{$days} days"));
 
             // Mock engagement data (in production, this would come from analytics table)
             $total_likes = $r(1000, 5000);
@@ -126,8 +126,8 @@ class EngagementMetricsWidget extends BaseWidget {
             $comments_data = array();
 
             for ($i = $days; $i >= 0; $i--) {
-                $date = date('Y-m-d', strtotime("-{$i} days"));
-                $dates[] = date('M j', strtotime($date));
+                $date = gmdate('Y-m-d', strtotime("-{$i} days"));
+                $dates[] = gmdate('M j', strtotime($date));
                 $likes_data[] = $r(10, 100);
                 $shares_data[] = $r(5, 50);
                 $comments_data[] = $r(2, 20);

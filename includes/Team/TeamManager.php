@@ -260,7 +260,7 @@ class TeamManager {
         // Group posts by date
         $posts_by_date = [];
         foreach ($calendar_data['posts'] as $post) {
-            $date = date('Y-m-d', strtotime($post['scheduled_time']));
+            $date = gmdate('Y-m-d', strtotime($post['scheduled_time']));
             if (!isset($posts_by_date[$date])) {
                 $posts_by_date[$date] = [];
             }
@@ -270,11 +270,11 @@ class TeamManager {
         // Render calendar
         foreach ($posts_by_date as $date => $posts) {
             $html .= '<div class="smo-calendar-day">';
-            $html .= '<h4>' . date('F j, Y', strtotime($date)) . '</h4>';
+            $html .= '<h4>' . gmdate('F j, Y', strtotime($date)) . '</h4>';
             
             foreach ($posts as $post) {
                 $html .= '<div class="smo-calendar-post" data-created-by="' . esc_attr($post['user_id']) . '">';
-                $html .= '<div class="smo-post-time">' . date('g:i A', strtotime($post['scheduled_time'])) . '</div>';
+                $html .= '<div class="smo-post-time">' . gmdate('g:i A', strtotime($post['scheduled_time'])) . '</div>';
                 $html .= '<div class="smo-post-author">' . esc_html($post['author_name'] ?? 'Unknown') . '</div>';
                 $html .= '<div class="smo-post-content">' . esc_html(wp_trim_words($post['content'], 10)) . '</div>';
                 $html .= '</div>';

@@ -10,8 +10,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * User Management and Permissions System
@@ -315,7 +315,7 @@ class UserManagementSystem {
         
         // Generate invitation token
         $token = wp_generate_password(32, false);
-        $expires = date('Y-m-d H:i:s', strtotime('+7 days'));
+        $expires = gmdate('Y-m-d H:i:s', strtotime('+7 days'));
         
         // Store invitation in database (you might want a separate invitations table)
         update_option('smo_invitation_' . $token, array(
@@ -331,7 +331,7 @@ class UserManagementSystem {
         $this->send_invitation_email($email, $token, $role, $message);
         
         // Log the invitation
-        error_log("SMO Social: Team member invited - Email: {$email}, Role: {$role}");
+        \SMO_Social\Core\Logger::error("SMO Social: Team member invited - Email: {$email}, Role: {$role}");
         
         return true;
     }
@@ -507,7 +507,7 @@ class UserManagementSystem {
      */
     private function log_user_action($user_id, $action, $data = array()) {
         // This could be expanded to a proper logging system
-        error_log("SMO Social User Action: User {$user_id} - {$action} - " . json_encode($data));
+        \SMO_Social\Core\Logger::error("SMO Social User Action: User {$user_id} - {$action} - " . json_encode($data));
     }
     
     /**
@@ -736,13 +736,14 @@ class UserManagementSystem {
                 }
                 $updated_count++;
             } catch (\Exception $e) {
-                error_log("SMO Social: Failed to {$action} permission for user {$user_id}: " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("SMO Social: Failed to {$action} permission for user {$user_id}: " . $e->getMessage());
             }
         }
         
         wp_send_json_success(array(
             'updated_count' => $updated_count,
-            'message' => sprintf(__('Successfully %s permissions for %d users', 'smo-social'), $action, $updated_count)
+            'message' => sprintf(/* translators: 1: Permission action, 2: user count. */
+                __('Successfully %1$s permissions for %2$d users', 'smo-social'), $action, $updated_count)
         ));
     }
 }

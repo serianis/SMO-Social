@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../../includes/wordpress-functions.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../../includes/wordpress-functions.php'; }
 
 /**
  * Dropbox Integration Manager
@@ -84,7 +84,7 @@ class DropboxIntegration {
             exit;
             
         } catch (\Exception $e) {
-            error_log('SMO Social Dropbox OAuth Error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social Dropbox OAuth Error: ' . $e->getMessage());
             wp_die(esc_html__('Dropbox authentication failed', 'smo-social'));
         }
     }
@@ -183,7 +183,7 @@ class DropboxIntegration {
         try {
             return $this->make_api_request('files/list_folder', 'POST', $body);
         } catch (\Exception $e) {
-            error_log('SMO Social Dropbox list files error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social Dropbox list files error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -242,7 +242,7 @@ class DropboxIntegration {
         try {
             return $this->make_api_request('files/search_v2', 'POST', $body);
         } catch (\Exception $e) {
-            error_log('SMO Social Dropbox search error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social Dropbox search error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -254,7 +254,7 @@ class DropboxIntegration {
         try {
             return $this->make_api_request('users/get_current_account', 'POST', array());
         } catch (\Exception $e) {
-            error_log('SMO Social Dropbox account info error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social Dropbox account info error: ' . $e->getMessage());
             throw $e;
         }
     }

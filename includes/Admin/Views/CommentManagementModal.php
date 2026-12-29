@@ -661,13 +661,14 @@ class CommentManagementModal {
                 $this->comment_manager->reply_to_comment($comment_id, $reply_content);
                 $success_count++;
             } catch (\Exception $e) {
-                error_log('SMO Social: Failed to reply to comment ' . $comment_id . ': ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social: Failed to reply to comment ' . $comment_id . ': ' . $e->getMessage());
             }
         }
         
         wp_send_json_success(array(
             'success_count' => $success_count,
-            'message' => sprintf(__('Replies sent to %d comments', 'smo-social'), $success_count)
+            'message' => sprintf(/* translators: %d: Comment count. */
+                __('Replies sent to %d comments', 'smo-social'), $success_count)
         ));
     }
     
@@ -711,7 +712,8 @@ class CommentManagementModal {
         
         wp_send_json_success(array(
             'success_count' => $success_count,
-            'message' => sprintf(__('Sentiment updated for %d comments', 'smo-social'), $success_count)
+            'message' => sprintf(/* translators: %d: Comment count. */
+                __('Sentiment updated for %d comments', 'smo-social'), $success_count)
         ));
     }
     

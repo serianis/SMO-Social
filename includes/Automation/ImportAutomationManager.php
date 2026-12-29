@@ -16,8 +16,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * Import Automation Manager
@@ -251,7 +251,7 @@ class ImportAutomationManager {
         $new_hashtags = array();
         
         if (isset($config['auto_generate']) && $config['auto_generate']) {
-            $words = str_word_count(strtolower(strip_tags($content)), 1);
+            $words = str_word_count(strtolower(wp_strip_all_tags($content)), 1);
             $stop_words = array('the', 'and', 'for', 'are', 'but', 'not', 'you', 'all', 'can', 'had', 'her', 'was', 'one', 'our', 'out', 'day', 'get', 'has', 'him', 'his', 'how', 'man', 'new', 'now', 'old', 'see', 'two', 'way', 'who', 'boy', 'did', 'its', 'let', 'put', 'say', 'she', 'too', 'use');
             
             foreach ($words as $word) {
@@ -374,7 +374,7 @@ class ImportAutomationManager {
         $replacements = array(
             '{title}' => $title,
             '{content}' => $content,
-            '{excerpt}' => wp_trim_words(strip_tags($content), 20),
+            '{excerpt}' => wp_trim_words(wp_strip_all_tags($content), 20),
             '{hashtags}' => $this->optimize_hashtags($content, array('max_count' => 5)),
             '{date}' => current_time('M j, Y'),
             '{author}' => wp_get_current_user()->display_name
@@ -488,7 +488,7 @@ class ImportAutomationManager {
         global $wpdb;
         
         $user_id = get_current_user_id();
-        $date_from = date('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $date_from = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         // Get automation execution stats
         $stats = $wpdb->get_results($wpdb->prepare(

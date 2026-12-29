@@ -84,7 +84,7 @@ class Manager {
             
             return $platform;
         } catch (\Exception $e) {
-            error_log("SMO Social: Failed to load platform {$slug}: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social: Failed to load platform {$slug}: " . $e->getMessage());
             return null;
         }
     }

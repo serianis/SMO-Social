@@ -91,7 +91,7 @@ class DatabaseSchemaOptimizer {
 
             if (!$index_exists) {
                 $wpdb->query("ALTER TABLE `$table_name` $index_sql");
-                error_log("SMO_PERF: Added index $index_name to $table_name");
+                \SMO_Social\Core\Logger::error("SMO_PERF: Added index $index_name to $table_name");
             }
         }
     }
@@ -123,7 +123,7 @@ class DatabaseSchemaOptimizer {
 
             if (!$index_exists) {
                 $wpdb->query("ALTER TABLE `$table_name` $index_sql");
-                error_log("SMO_PERF: Added index $index_name to $table_name");
+                \SMO_Social\Core\Logger::error("SMO_PERF: Added index $index_name to $table_name");
             }
         }
     }
@@ -153,7 +153,7 @@ class DatabaseSchemaOptimizer {
 
             if (!$index_exists) {
                 $wpdb->query("ALTER TABLE `$table_name` $index_sql");
-                error_log("SMO_PERF: Added index $index_name to $table_name");
+                \SMO_Social\Core\Logger::error("SMO_PERF: Added index $index_name to $table_name");
             }
         }
     }
@@ -184,7 +184,7 @@ class DatabaseSchemaOptimizer {
 
             if (!$index_exists) {
                 $wpdb->query("ALTER TABLE `$table_name` $index_sql");
-                error_log("SMO_PERF: Added index $index_name to $table_name");
+                \SMO_Social\Core\Logger::error("SMO_PERF: Added index $index_name to $table_name");
             }
         }
     }
@@ -213,7 +213,7 @@ class DatabaseSchemaOptimizer {
 
             if (!$index_exists) {
                 $wpdb->query("ALTER TABLE `$table_name` $index_sql");
-                error_log("SMO_PERF: Added index $index_name to $table_name");
+                \SMO_Social\Core\Logger::error("SMO_PERF: Added index $index_name to $table_name");
             }
         }
     }
@@ -243,7 +243,7 @@ class DatabaseSchemaOptimizer {
 
             if (!$index_exists) {
                 $wpdb->query("ALTER TABLE `$table_name` $index_sql");
-                error_log("SMO_PERF: Added index $index_name to $table_name");
+                \SMO_Social\Core\Logger::error("SMO_PERF: Added index $index_name to $table_name");
             }
         }
     }

@@ -206,7 +206,7 @@ abstract class BaseIntegration {
         $id = \media_handle_sideload($file_array, 0);
         
         if (\is_wp_error($id)) {
-            @unlink($tmp);
+            @wp_delete_file($tmp);
             return $id;
         }
         

@@ -118,7 +118,7 @@ class PerformanceMonitoringDashboard {
             <div class="dashboard-container">
                 <div class="dashboard-header">
                     <h1>SMO Social Performance Dashboard</h1>
-                    <p>Last updated: <?php echo date('Y-m-d H:i:s'); ?></p>
+                    <p>Last updated: <?php echo gmdate('Y-m-d H:i:s'); ?></p>
                 </div>
                 
                 <div class="dashboard-grid">
@@ -215,17 +215,17 @@ class PerformanceMonitoringDashboard {
                 <div class="dashboard-grid" style="margin-top: 20px;">
                     <div class="metric-card" style="grid-column: span 2;">
                         <div class="metric-title">Database Optimization Details</div>
-                        <pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto;"><?php echo print_r($performance_data['database']['details'], true); ?></pre>
+                        <pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto;"><?php echo esc_html(wp_json_encode($performance_data['database']['details'], JSON_PRETTY_PRINT)); ?></pre>
                     </div>
                     
                     <div class="metric-card" style="grid-column: span 2;">
                         <div class="metric-title">AI Optimization Details</div>
-                        <pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto;"><?php echo print_r($performance_data['ai']['details'], true); ?></pre>
+                        <pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto;"><?php echo esc_html(wp_json_encode($performance_data['ai']['details'], JSON_PRETTY_PRINT)); ?></pre>
                     </div>
                     
                     <div class="metric-card" style="grid-column: span 2;">
                         <div class="metric-title">Platform Optimization Details</div>
-                        <pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto;"><?php echo print_r($performance_data['platforms']['details'], true); ?></pre>
+                        <pre style="background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto;"><?php echo esc_html(wp_json_encode($performance_data['platforms']['details'], JSON_PRETTY_PRINT)); ?></pre>
                     </div>
                 </div>
             </div>
@@ -320,7 +320,7 @@ class PerformanceMonitoringDashboard {
                 'avg_processing_time' => number_format($processing_time, 2),
                 'status' => $status,
                 'details' => array_merge($ai_stats, array(
-                    'last_test' => date('Y-m-d H:i:s'),
+                    'last_test' => gmdate('Y-m-d H:i:s'),
                     'test_platforms' => count($platforms),
                     'test_results' => $results
                 ))
@@ -389,7 +389,7 @@ class PerformanceMonitoringDashboard {
             $optimization_time = (microtime(true) - $start_time) * 1000;
             
             // Estimate cache hit rate (would need actual implementation in real scenario)
-            $hit_rate = mt_rand(75, 95); // Mock data for demonstration
+            $hit_rate = wp_rand(75, 95); // Mock data for demonstration
             
             // Determine status based on hit rate
             $status = ($hit_rate >= 85) ? 'good' : (($hit_rate >= 70) ? 'warning' : 'error');
@@ -609,7 +609,7 @@ class PerformanceMonitoringDashboard {
         $data = self::collect_performance_data();
         
         // Log to WordPress debug log
-        error_log('SMO Social Performance Metrics: ' . print_r($data, true));
+        
         
         // Store in database for historical tracking (would need table creation)
         $log_entry = array(
@@ -624,7 +624,7 @@ class PerformanceMonitoringDashboard {
         
         // This would store in a performance metrics table
         // For now, just log it
-        error_log('SMO Social Performance Log: ' . json_encode($log_entry));
+        \SMO_Social\Core\Logger::error('SMO Social Performance Log: ' . json_encode($log_entry));
     }
 }
 

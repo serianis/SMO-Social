@@ -1207,11 +1207,11 @@ class DatabaseSchema {
                 if (!$existing_index) {
                     $result = $wpdb->query($sql);
                     if ($result === false) {
-                        error_log("SMO Social: Failed to create index: " . $sql);
+                        \SMO_Social\Core\Logger::error("SMO Social: Failed to create index: " . $sql);
                     }
                 }
             } catch (\Exception $e) {
-                error_log("SMO Social: Error creating index: " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("SMO Social: Error creating index: " . $e->getMessage());
             }
         }
     }

@@ -91,7 +91,7 @@ class Processor {
             return $processed_data;
 
         } catch (\Exception $e) {
-            error_log('SMO Analytics: Streaming processing failed - ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Analytics: Streaming processing failed - ' . $e->getMessage());
             // Fallback to original method
             $raw_data = $this->collector->get_analytics_data($date_range, $platform);
             return $this->process_analytics_data($raw_data);
@@ -400,7 +400,7 @@ class Processor {
         }
 
         return array(
-            'filename' => 'smo_analytics_' . date('Y-m-d') . '.csv',
+            'filename' => 'smo_analytics_' . gmdate('Y-m-d') . '.csv',
             'content' => $this->array_to_csv($csv_data),
             'mime_type' => 'text/csv'
         );
@@ -428,7 +428,7 @@ class Processor {
         }
 
         return array(
-            'filename' => 'smo_analytics_' . date('Y-m-d') . '.json',
+            'filename' => 'smo_analytics_' . gmdate('Y-m-d') . '.json',
             'content' => json_encode($export_data, JSON_PRETTY_PRINT),
             'mime_type' => 'application/json'
         );
@@ -441,7 +441,7 @@ class Processor {
         // PDF generation would require a library like TCPDF or Dompdf
         // For now, returning a simple text representation
         $pdf_content = "SMO Social Analytics Report\n";
-        $pdf_content .= "Generated: " . date('Y-m-d H:i:s') . "\n\n";
+        $pdf_content .= "Generated: " . gmdate('Y-m-d H:i:s') . "\n\n";
         
         if (isset($data['summary'])) {
             $pdf_content .= "SUMMARY METRICS\n";
@@ -454,7 +454,7 @@ class Processor {
         }
 
         return array(
-            'filename' => 'smo_analytics_' . date('Y-m-d') . '.txt',
+            'filename' => 'smo_analytics_' . gmdate('Y-m-d') . '.txt',
             'content' => $pdf_content,
             'mime_type' => 'text/plain'
         );
@@ -600,16 +600,17 @@ class Processor {
     }
 
     private function array_to_csv($data) {
-        $output = fopen('php://temp', 'r+');
+        $output = new \SplTempFileObject();
         
         foreach ($data as $row) {
-            fputcsv($output, $row);
+            $output->fputcsv($row, ',', '"', '');
         }
         
-        rewind($output);
-        $csv = stream_get_contents($output);
-        fclose($output);
-        
+        $output->rewind();
+        $csv = '';
+        while (!$output->eof()) {
+            $csv .= $output->fgets();
+        }
         return $csv;
     }
 }

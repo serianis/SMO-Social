@@ -177,7 +177,7 @@ class FeedlyIntegration extends BaseIntegration {
                     'source_url' => $url,
                     'source_type' => 'feedly',
                     'author' => $author,
-                    'published_date' => date('Y-m-d H:i:s', $published / 1000),
+                    'published_date' => gmdate('Y-m-d H:i:s', $published / 1000),
                     'featured_image_id' => $attachment_id,
                     'user_id' => get_current_user_id(),
                     'created_at' => current_time('mysql')

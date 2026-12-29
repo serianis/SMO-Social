@@ -78,7 +78,7 @@ class ErrorHandler {
             $log_message .= " | Context: " . json_encode($context);
         }
 
-        error_log($log_message);
+        \SMO_Social\Core\Logger::error($log_message);
     }
 
     /**

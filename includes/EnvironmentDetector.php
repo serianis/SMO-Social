@@ -7,7 +7,7 @@
  */
 
 namespace SMO_Social\Utilities;
-
+
 
 if (!defined('ABSPATH')) {
     exit;
@@ -137,7 +137,7 @@ class EnvironmentDetector {
                 'available_functions' => self::getAvailableFunctions(),
                 'memory_limit' => ini_get('memory_limit'),
                 'max_execution_time' => ini_get('max_execution_time'),
-                'error_reporting' => error_reporting(),
+                'error_reporting' => ini_get('error_reporting'),
                 'debug_mode' => defined('WP_DEBUG') ? WP_DEBUG : false,
                 'standalone_mode' => !self::isWordPress()
             );
@@ -263,7 +263,7 @@ class EnvironmentDetector {
         
         // Check file permissions
         $plugin_dir = defined('SMO_SOCIAL_PLUGIN_DIR') ? SMO_SOCIAL_PLUGIN_DIR : dirname(__FILE__);
-        if (!is_writable($plugin_dir)) {
+        if (!wp_is_writable($plugin_dir)) {
             $results['warnings'][] = 'Plugin directory is not writable';
         }
         
@@ -304,7 +304,7 @@ class EnvironmentDetector {
         }
         
         // Standalone mode fallback
-        $base_url = defined('SMO_SOCIAL_PLUGIN_URL') ? SMO_SOCIAL_PLUGIN_URL : 'http://localhost/smo-social/';
+        $base_url = defined('SMO_SOCIAL_PLUGIN_URL') ? SMO_SOCIAL_PLUGIN_URL : '/smo-social/';
         return rtrim($base_url, '/') . '/' . ltrim($path, '/');
     }
     
@@ -326,15 +326,15 @@ class EnvironmentDetector {
      * @param string $level Log level (info, warning, error)
      */
     public static function log($message, $level = 'info') {
-        $timestamp = date('Y-m-d H:i:s');
+        $timestamp = gmdate('Y-m-d H:i:s');
         $log_entry = "[{$timestamp}] [{$level}] SMO Social: {$message}";
         
         if (self::isWordPress()) {
             if (function_exists('error_log')) {
-                error_log($log_entry);
+                \SMO_Social\Core\Logger::error($log_entry);
             }
         } else {
-            error_log($log_entry);
+            \SMO_Social\Core\Logger::error($log_entry);
         }
         
         // Output to stdout only in standalone CLI mode, never in WordPress HTTP/AJAX/activation requests

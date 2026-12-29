@@ -169,8 +169,8 @@ class PostsChartWidget extends BaseWidget {
 
             // Calculate date range
             $days = intval(str_replace('d', '', $timeframe));
-            $start_date = date('Y-m-d', strtotime("-{$days} days"));
-            $end_date = date('Y-m-d');
+            $start_date = gmdate('Y-m-d', strtotime("-{$days} days"));
+            $end_date = gmdate('Y-m-d');
 
             // Get posts data grouped by date
             $posts_data = $wpdb->get_results($wpdb->prepare(
@@ -192,7 +192,7 @@ class PostsChartWidget extends BaseWidget {
             $end_timestamp = strtotime($end_date);
 
             while ($current_date <= $end_timestamp) {
-                $dates[] = date('Y-m-d', $current_date);
+                $dates[] = gmdate('Y-m-d', $current_date);
                 $current_date = strtotime('+1 day', $current_date);
             }
 
@@ -204,7 +204,7 @@ class PostsChartWidget extends BaseWidget {
             $peak = 0;
 
             foreach ($dates as $date) {
-                $chart_labels[] = date('M j', strtotime($date));
+                $chart_labels[] = gmdate('M j', strtotime($date));
 
                 // Find data for this date
                 $date_data = array_filter($posts_data, function($item) use ($date) {
@@ -213,8 +213,8 @@ class PostsChartWidget extends BaseWidget {
 
                 $posts_count = 0;
                 $platforms = array();
-                $engagement = rand(100, 1000); // Mock engagement data
-                $reach = rand(1000, 10000); // Mock reach data
+                $engagement = wp_rand(100, 1000); // Mock engagement data
+                $reach = wp_rand(1000, 10000); // Mock reach data
 
                 if (!empty($date_data)) {
                     $data = reset($date_data);
@@ -240,7 +240,7 @@ class PostsChartWidget extends BaseWidget {
 
                 // Drilldown data
                 $drilldown_data[] = array(
-                    'date' => date('M j, Y', strtotime($date)),
+                    'date' => gmdate('M j, Y', strtotime($date)),
                     'posts' => $posts_count,
                     'engagement' => $engagement,
                     'reach' => $reach,

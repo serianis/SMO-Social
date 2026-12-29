@@ -999,7 +999,7 @@ class AudienceDemographicsModal {
      */
     private function get_trends_data($filters) {
         $period = $filters['period'] ?? '30d';
-        $date_from = date('Y-m-d', strtotime("-{$period}"));
+        $date_from = gmdate('Y-m-d', strtotime("-{$period}"));
         
         $filters['date_from'] = $date_from;
         $trends = $this->demographics_tracker->get_demographic_trends($filters);
@@ -1044,7 +1044,7 @@ class AudienceDemographicsModal {
         
         try {
             $export_data = $this->demographics_tracker->export_demographics($filters, 'csv');
-            $filename = 'demographics-export-' . date('Y-m-d-H-i-s') . '.csv';
+            $filename = 'demographics-export-' . gmdate('Y-m-d-H-i-s') . '.csv';
             
             wp_send_json_success(array(
                 'content' => $export_data,
@@ -1069,16 +1069,17 @@ class AudienceDemographicsModal {
             $platform = $_POST['filters']['platform'] ?? '';
 
             if ($platform) {
-                error_log("SMO Social Debug: Attempting to sync demographics for platform: {$platform}");
+                \SMO_Social\Core\Logger::error("SMO Social Debug: Attempting to sync demographics for platform: {$platform}");
                 $this->demographics_tracker->sync_platform_demographics($platform);
-                wp_send_json_success(array('message' => sprintf(__('Demographics synchronized for %s', 'smo-social'), $platform)));
+                wp_send_json_success(array('message' => sprintf(/* translators: %s: Platform. */
+                    __('Demographics synchronized for %s', 'smo-social'), $platform)));
             } else {
-                error_log("SMO Social Debug: Attempting to sync all demographics");
+                \SMO_Social\Core\Logger::error("SMO Social Debug: Attempting to sync all demographics");
                 $this->demographics_tracker->sync_all_demographics();
                 wp_send_json_success(array('message' => __('All platform demographics synchronized', 'smo-social')));
             }
         } catch (\Exception $e) {
-            error_log("SMO Social Debug: Demographics sync failed: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social Debug: Demographics sync failed: " . $e->getMessage());
             wp_send_json_error($e->getMessage());
         }
     }

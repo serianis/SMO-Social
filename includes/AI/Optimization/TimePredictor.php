@@ -44,7 +44,7 @@ class TimePredictor {
             return $times;
             
         } catch (\Exception $e) {
-            error_log("SMO Social TimePredictor Error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social TimePredictor Error: " . $e->getMessage());
             return $this->generate_default_times($platform, $content_type);
         }
     }

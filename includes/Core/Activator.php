@@ -86,7 +86,7 @@ class Activator {
             }
         }
         $result = \dbDelta($sql);
-        error_log('SMO Social: dbDelta result for posts table: ' . print_r($result, true));
+        
 
         // Platform tokens table (encrypted)
         $table_name = $wpdb->prefix . 'smo_platform_tokens';
@@ -355,7 +355,7 @@ class Activator {
                 // Identifiers come from the hard-coded maps above, never from user input.
                 $result = $wpdb->query("ALTER TABLE `{$table}` ADD COLUMN `{$column}` {$definition}");
                 if ($result === false) {
-                    error_log("SMO Social: failed to add column {$table}.{$column}: " . $wpdb->last_error);
+                    \SMO_Social\Core\Logger::error("SMO Social: failed to add column {$table}.{$column}: " . $wpdb->last_error);
                 } else {
                     $added[] = "{$table}.{$column}";
                 }

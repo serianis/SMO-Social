@@ -92,7 +92,7 @@ class WPFailureAlertAdapter implements FailureAlertInterface {
     }
 
     public function triggerWebhook(string $webhookUrl, array $payload): bool {
-        $scheme = parse_url($webhookUrl, PHP_URL_SCHEME);
+        $scheme = wp_parse_url($webhookUrl, PHP_URL_SCHEME);
         if (!filter_var($webhookUrl, FILTER_VALIDATE_URL) || !in_array($scheme, ['https', 'http'], true)) {
             return false;
         }

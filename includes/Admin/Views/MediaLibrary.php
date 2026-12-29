@@ -91,7 +91,7 @@ try {
         }
     }
 } catch (\Exception $e) {
-    error_log('SMO Social: Error getting templates: ' . $e->getMessage());
+    \SMO_Social\Core\Logger::error('SMO Social: Error getting templates: ' . $e->getMessage());
     $templates = [];
 }
 ?>

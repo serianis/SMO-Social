@@ -374,7 +374,7 @@ class RESTAPIManager {
             'success' => true,
             'token' => $token,
             'user_id' => $user_id,
-            'expires' => date('Y-m-d H:i:s', time() + 3600) // 1 hour
+            'expires' => gmdate('Y-m-d H:i:s', time() + 3600) // 1 hour
         ];
     }
 
@@ -440,7 +440,7 @@ class RESTAPIManager {
         $this->data_manager->cleanup_old_data($this->config['max_data_age']);
         $this->polling_manager->cleanup_idle_sessions();
         
-        error_log('SMO RealTime: Cleanup completed');
+        \SMO_Social\Core\Logger::error('SMO RealTime: Cleanup completed');
     }
 
     /**

@@ -146,7 +146,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                             </button>
                             <?php if (!empty($task_last_run)): ?>
                                 <span class="smo-last-run"
-                                    style="font-size: 12px; color: #646970;"><?php printf(__('Last run: %s', 'smo-social'), esc_html($task_last_run)); ?></span>
+                                    style="font-size: 12px; color: #646970;"><?php printf(/* translators: %s: Last run date and time. */
+                                        __('Last run: %s', 'smo-social'), esc_html($task_last_run)); ?></span>
                             <?php endif; ?>
                         </div>
                     </div>

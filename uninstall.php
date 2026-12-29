@@ -124,10 +124,14 @@ function smo_social_remove_directory_recursive($dir) {
         if (is_dir($path) && !is_link($path)) {
             smo_social_remove_directory_recursive($path);
         } elseif (is_file($path) || is_link($path)) {
-            @unlink($path);
+            @wp_delete_file($path);
         }
     }
-    @rmdir($dir);
+    if (!class_exists('WP_Filesystem_Direct')) {
+        require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+        require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+    }
+    (new WP_Filesystem_Direct(null))->rmdir($dir, false);
 }
 
 if (is_multisite()) {

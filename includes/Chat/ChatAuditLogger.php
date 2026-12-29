@@ -115,7 +115,7 @@ class ChatAuditLogger {
      * Get user activity summary
      */
     public function get_user_activity_summary($user_id, $days = 30) {
-        $date_from = date('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $date_from = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         $summary = $this->db->get_row($this->db->prepare("
             SELECT 
@@ -148,7 +148,7 @@ class ChatAuditLogger {
      * Clean up old audit logs
      */
     public function cleanup_old_logs($days = 365) {
-        $cutoff_date = date('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $cutoff_date = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         $deleted_count = $this->db->query($this->db->prepare("
             DELETE FROM {$this->get_table_name('audit')}
@@ -162,7 +162,7 @@ class ChatAuditLogger {
      * Get most active actions
      */
     public function get_action_statistics($days = 30, $limit = 10) {
-        $date_from = date('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $date_from = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         return $this->db->get_results($this->db->prepare("
             SELECT 

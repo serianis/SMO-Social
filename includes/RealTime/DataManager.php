@@ -111,7 +111,7 @@ class DataManager {
 
         $this->save_data();
         
-        error_log("SMO RealTime: User {$user_id} subscribed to channel {$channel}");
+        \SMO_Social\Core\Logger::error("SMO RealTime: User {$user_id} subscribed to channel {$channel}");
         return true;
     }
 
@@ -135,7 +135,7 @@ class DataManager {
         }
 
         $this->save_data();
-        error_log("SMO RealTime: User {$user_id} unsubscribed from channel {$channel}");
+        \SMO_Social\Core\Logger::error("SMO RealTime: User {$user_id} unsubscribed from channel {$channel}");
         return true;
     }
 
@@ -179,7 +179,7 @@ class DataManager {
 
         $this->save_data();
         
-        error_log("SMO RealTime: Message added to channel {$channel}");
+        \SMO_Social\Core\Logger::error("SMO RealTime: Message added to channel {$channel}");
         return true;
     }
 
@@ -307,7 +307,7 @@ class DataManager {
 
         $this->save_data();
         
-        error_log("SMO RealTime: Cleanup completed - removed {$cleaned_channels} channels, {$cleaned_messages} empty message arrays");
+        \SMO_Social\Core\Logger::error("SMO RealTime: Cleanup completed - removed {$cleaned_channels} channels, {$cleaned_messages} empty message arrays");
         
         return [
             'cleaned_channels' => $cleaned_channels,
@@ -372,7 +372,7 @@ class DataManager {
         ];
         
         $this->save_data();
-        error_log('SMO RealTime: All data reset');
+        \SMO_Social\Core\Logger::error('SMO RealTime: All data reset');
         return true;
     }
 }

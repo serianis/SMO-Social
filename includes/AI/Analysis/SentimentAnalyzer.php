@@ -48,7 +48,7 @@ class SentimentAnalyzer {
             return $sentiment;
             
         } catch (\Exception $e) {
-            error_log("SMO Social SentimentAnalyzer Error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social SentimentAnalyzer Error: " . $e->getMessage());
             return $this->analyze_sentiment_basic($text);
         }
     }

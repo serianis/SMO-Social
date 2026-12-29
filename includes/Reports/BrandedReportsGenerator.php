@@ -18,10 +18,10 @@ if (!isset($_GET)) $_GET = array();
 if (!isset($_COOKIE)) $_COOKIE = array();
 if (!isset($_FILES)) $_FILES = array();
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
-require_once __DIR__ . '/../global-declarations.php';
-require_once __DIR__ . '/../type-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../global-declarations.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../type-stubs.php'; }
 
 /**
  * Branded Reports Generation System
@@ -203,8 +203,8 @@ class BrandedReportsGenerator {
     private function prepare_report_data($config) {
         global $wpdb;
         
-        $date_from = $config['date_from'] ?? date('Y-m-d', strtotime('-30 days'));
-        $date_to = $config['date_to'] ?? date('Y-m-d');
+        $date_from = $config['date_from'] ?? gmdate('Y-m-d', strtotime('-30 days'));
+        $date_to = $config['date_to'] ?? gmdate('Y-m-d');
         $platform = $config['platform'] ?? 'all';
         $template = $config['template'] ?? 'executive_summary';
         
@@ -464,7 +464,7 @@ class BrandedReportsGenerator {
                 
                 <div class="report-details">
                     <p><strong>Report Period:</strong> ' . esc_html($config['date_from'] ?? '') . ' to ' . esc_html($config['date_to'] ?? '') . '</p>
-                    <p><strong>Generated:</strong> ' . date('F j, Y') . '</p>
+                    <p><strong>Generated:</strong> ' . gmdate('F j, Y') . '</p>
                     <p><strong>Platform:</strong> ' . esc_html(ucfirst($config['platform'] ?? 'All')) . '</p>
                 </div>
             </div>
@@ -600,7 +600,7 @@ class BrandedReportsGenerator {
         $content .= '<table class="data-table"><thead><tr><th>Date</th><th>Impressions</th><th>Engagement</th></tr></thead><tbody>';
         
         foreach ($trends as $trend) {
-            $content .= '<tr><td>' . date('M j', strtotime($trend['date'])) . '</td><td>' . number_format($trend['impressions']) . '</td><td>' . number_format($trend['engagement']) . '</td></tr>';
+            $content .= '<tr><td>' . gmdate('M j', strtotime($trend['date'])) . '</td><td>' . number_format($trend['impressions']) . '</td><td>' . number_format($trend['engagement']) . '</td></tr>';
         }
         
         $content .= '</tbody></table></div>';
@@ -704,8 +704,8 @@ class BrandedReportsGenerator {
      * Generate report filename
      */
     private function generate_report_filename($config) {
-        $date_from = $config['date_from'] ?? date('Y-m-d');
-        $date_to = $config['date_to'] ?? date('Y-m-d');
+        $date_from = $config['date_from'] ?? gmdate('Y-m-d');
+        $date_to = $config['date_to'] ?? gmdate('Y-m-d');
         $platform = $config['platform'] ?? 'all';
         $template = $config['template'] ?? 'report';
         
@@ -755,7 +755,7 @@ class BrandedReportsGenerator {
     public function generate_scheduled_reports() {
         // Get scheduled reports (this would be implemented based on your scheduling system)
         // For now, we'll skip this implementation
-        error_log('SMO Social: Scheduled report generation triggered');
+        \SMO_Social\Core\Logger::error('SMO Social: Scheduled report generation triggered');
     }
     
     // AJAX handlers

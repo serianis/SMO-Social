@@ -526,7 +526,8 @@ class UIBuilder {
                 
                 // Required field validation
                 if (isset($field['required']) && $field['required'] && empty($field_value)) {
-                    $errors[] = sprintf(__('Field %s is required', 'smo-social'), $field['label']);
+                    $errors[] = sprintf(/* translators: %s: Field label. */
+                        __('Field %s is required', 'smo-social'), $field['label']);
                     continue;
                 }
                 

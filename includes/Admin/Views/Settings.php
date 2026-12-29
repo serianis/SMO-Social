@@ -359,7 +359,8 @@ class Settings
                             <?php echo esc_html($provider['name']); ?> <?php esc_html_e('Configuration', 'smo-social'); ?>
                         </h4>
                         <p class="smo-form-section-description">
-                            <?php echo esc_html(!empty($provider['description']) ? $provider['description'] : sprintf(__('Configure your %s AI provider settings', 'smo-social'), $provider['name'])); ?>
+                            <?php echo esc_html(!empty($provider['description']) ? $provider['description'] : sprintf(/* translators: %s: Provider name. */
+                                __('Configure your %s AI provider settings', 'smo-social'), $provider['name'])); ?>
                             <?php if (!empty($provider['docs_url'])): ?>
                                 — <a href="<?php echo esc_url($provider['docs_url']); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Get API Key / Docs ↗', 'smo-social'); ?></a>
                             <?php endif; ?>
@@ -383,7 +384,8 @@ class Settings
                                            aria-describedby="<?php echo esc_attr($provider['key_option']); ?>-help">
                                     <p id="<?php echo esc_attr($provider['key_option']); ?>-help" class="smo-form-help">
                                         <span class="icon">🔑</span>
-                                        <?php printf(__('Your %s API key is stored securely in WordPress options', 'smo-social'), esc_html($provider['name'])); ?>
+                                        <?php printf(/* translators: %s: Provider name. */
+                                            __('Your %s API key is stored securely in WordPress options', 'smo-social'), esc_html($provider['name'])); ?>
                                     </p>
                                 </div>
                             <?php endif; ?>

@@ -48,13 +48,13 @@ class PostsPerDayManager {
         
         // Get user ID - use WordPress function if available, otherwise use fallback
         $user_id = function_exists('get_current_user_id') ? get_current_user_id() : 1;
-        $today = date('Y-m-d');
+        $today = gmdate('Y-m-d');
         
         // Insert or update daily analytics record
         $table_name = $wpdb->prefix . 'smo_posts_per_day_analytics';
         
         // Use WordPress current_time if available, otherwise use date()
-        $timestamp = function_exists('current_time') ? current_time('mysql') : date('Y-m-d H:i:s');
+        $timestamp = function_exists('current_time') ? current_time('mysql') : gmdate('Y-m-d H:i:s');
         
         $wpdb->replace(
             $table_name,
@@ -81,12 +81,12 @@ class PostsPerDayManager {
         
         // Get user ID - use WordPress function if available, otherwise use fallback
         $user_id = function_exists('get_current_user_id') ? get_current_user_id() : 1;
-        $today = date('Y-m-d');
+        $today = gmdate('Y-m-d');
         
         $table_name = $wpdb->prefix . 'smo_posts_per_day_analytics';
         
         // Use WordPress current_time if available, otherwise use date()
-        $timestamp = function_exists('current_time') ? current_time('mysql') : date('Y-m-d H:i:s');
+        $timestamp = function_exists('current_time') ? current_time('mysql') : gmdate('Y-m-d H:i:s');
         
         $wpdb->replace(
             $table_name,
@@ -111,7 +111,7 @@ class PostsPerDayManager {
         $table_name = $wpdb->prefix . 'smo_posts_per_day_analytics';
         
         // Update today's record with engagement data
-        $today = date('Y-m-d');
+        $today = gmdate('Y-m-d');
         
         // Get user ID - use WordPress functions if available, otherwise use fallback
         $user_id = null;
@@ -239,7 +239,7 @@ class PostsPerDayManager {
         global $wpdb;
         
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
-        $today = date('Y-m-d');
+        $today = gmdate('Y-m-d');
         
         $stats = $wpdb->get_row($wpdb->prepare(
             "SELECT 
@@ -272,7 +272,7 @@ class PostsPerDayManager {
         global $wpdb;
         
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
-        $yesterday = date('Y-m-d', strtotime('-1 day'));
+        $yesterday = gmdate('Y-m-d', strtotime('-1 day'));
         
         $stats = $wpdb->get_row($wpdb->prepare(
             "SELECT 
@@ -298,7 +298,7 @@ class PostsPerDayManager {
         global $wpdb;
         
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
-        $week_ago = date('Y-m-d', strtotime('-7 days'));
+        $week_ago = gmdate('Y-m-d', strtotime('-7 days'));
         
         $stats = $wpdb->get_row($wpdb->prepare(
             "SELECT 
@@ -331,7 +331,7 @@ class PostsPerDayManager {
         global $wpdb;
         
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
-        $month_ago = date('Y-m-d', strtotime('-30 days'));
+        $month_ago = gmdate('Y-m-d', strtotime('-30 days'));
         
         $stats = $wpdb->get_row($wpdb->prepare(
             "SELECT 
@@ -364,7 +364,7 @@ class PostsPerDayManager {
         global $wpdb;
         
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
-        $month_ago = date('Y-m-d', strtotime('-30 days'));
+        $month_ago = gmdate('Y-m-d', strtotime('-30 days'));
         
         $peak_day = $wpdb->get_row($wpdb->prepare(
             "SELECT date, SUM(post_count) as total_posts
@@ -379,7 +379,7 @@ class PostsPerDayManager {
         return $peak_day ? array(
             'date' => $peak_day['date'],
             'total_posts' => intval($peak_day['total_posts']),
-            'formatted_date' => date('F j, Y', strtotime($peak_day['date']))
+            'formatted_date' => gmdate('F j, Y', strtotime($peak_day['date']))
         ) : null;
     }
     
@@ -390,7 +390,7 @@ class PostsPerDayManager {
         global $wpdb;
         
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
-        $today = date('Y-m-d');
+        $today = gmdate('Y-m-d');
         
         $platforms = $wpdb->get_results($wpdb->prepare(
             "SELECT 
@@ -423,7 +423,7 @@ class PostsPerDayManager {
         global $wpdb;
         
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
-        $month_ago = date('Y-m-d', strtotime('-30 days'));
+        $month_ago = gmdate('Y-m-d', strtotime('-30 days'));
         
         $trends = $wpdb->get_results($wpdb->prepare(
             "SELECT 
@@ -459,14 +459,16 @@ class PostsPerDayManager {
             $insights[] = array(
                 'type' => 'success',
                 'title' => __('High Activity Day', 'smo-social'),
-                'message' => sprintf(__('You\'ve posted %d times today, which is above your 7-day average of %.1f.', 'smo-social'), 
+                'message' => sprintf(/* translators: 1: Posts today, 2: average posts per day. */
+                    __('You\'ve posted %1$d times today, which is above your 7-day average of %2$.1f.', 'smo-social'), 
                     $today['total_posts'], $week_avg['avg_posts_per_day'])
             );
         } elseif ($today['total_posts'] < $week_avg['avg_posts_per_day'] * 0.5) {
             $insights[] = array(
                 'type' => 'info',
                 'title' => __('Low Activity Day', 'smo-social'),
-                'message' => sprintf(__('You\'ve posted %d times today, below your 7-day average. Consider scheduling more content.', 'smo-social'), 
+                'message' => sprintf(/* translators: %d: Posts today. */
+                    __('You\'ve posted %d times today, below your 7-day average. Consider scheduling more content.', 'smo-social'), 
                     $today['total_posts'])
             );
         }
@@ -476,7 +478,8 @@ class PostsPerDayManager {
             $insights[] = array(
                 'type' => 'warning',
                 'title' => __('Publishing Issues', 'smo-social'),
-                'message' => sprintf(__('Your success rate is %.1f%% today. Check platform connections for issues.', 'smo-social'), 
+                'message' => sprintf(/* translators: %.1f: Success percentage. */
+                    __('Your success rate is %.1f%% today. Check platform connections for issues.', 'smo-social'), 
                     $today['success_rate'])
             );
         }
@@ -486,7 +489,8 @@ class PostsPerDayManager {
             $insights[] = array(
                 'type' => 'success',
                 'title' => __('Great Engagement', 'smo-social'),
-                'message' => sprintf(__('Your average engagement rate is %.1f%%, which is excellent!', 'smo-social'), 
+                'message' => sprintf(/* translators: %.1f: Engagement percentage. */
+                    __('Your average engagement rate is %.1f%%, which is excellent!', 'smo-social'), 
                     $today['avg_engagement_rate'])
             );
         }
@@ -501,7 +505,7 @@ class PostsPerDayManager {
         global $wpdb;
         
         // Clean up old analytics data (older than 1 year)
-        $cleanup_date = date('Y-m-d', strtotime('-1 year'));
+        $cleanup_date = gmdate('Y-m-d', strtotime('-1 year'));
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
         
         $wpdb->query($wpdb->prepare(
@@ -510,7 +514,7 @@ class PostsPerDayManager {
         ));
         
         // Recalculate aggregates for yesterday
-        $yesterday = date('Y-m-d', strtotime('-1 day'));
+        $yesterday = gmdate('Y-m-d', strtotime('-1 day'));
         $users = $wpdb->get_col("SELECT DISTINCT user_id FROM $analytics_table WHERE date = '$yesterday'");
         
         foreach ($users as $user_id) {
@@ -554,16 +558,16 @@ class PostsPerDayManager {
      * Format data as CSV
      */
     private function format_csv_data($data) {
-        $output = fopen('php://temp', 'r+');
+        $output = new \SplTempFileObject();
         
         // Add headers
-        fputcsv($output, array(
+        $output->fputcsv(array(
             'Date', 'Platform', 'Total Posts', 'Published', 'Failed', 
             'Total Engagement', 'Total Reach', 'Avg Engagement Rate', 'Engagement Rate'
-        ));
+        ), ',', '"', '');
         
         foreach ($data as $row) {
-            fputcsv($output, array(
+            $output->fputcsv(array(
                 $row['date'],
                 $row['platform'],
                 $row['post_count'],
@@ -573,13 +577,14 @@ class PostsPerDayManager {
                 $row['total_reach'],
                 $row['avg_engagement_rate'],
                 $row['engagement_rate']
-            ));
+            ), ',', '"', '');
         }
         
-        rewind($output);
-        $csv = stream_get_contents($output);
-        fclose($output);
-        
+        $output->rewind();
+        $csv = '';
+        while (!$output->eof()) {
+            $csv .= $output->fgets();
+        }
         return $csv;
     }
 }

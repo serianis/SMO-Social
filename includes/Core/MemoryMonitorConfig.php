@@ -1167,14 +1167,16 @@ class MemoryMonitorConfig {
             if ($status['status'] === 'failed') {
                 $compatibility['is_compatible'] = false;
                 $compatibility['issues'][] = sprintf(
-                    __('Requirement %s not met: requires %s, has %s', 'smo-social'),
+                    /* translators: 1: Requirement, 2: minimum version, 3: installed version. */
+                    __('Requirement %1$s not met: requires %2$s, has %3$s', 'smo-social'),
                     $req,
                     $status['required'],
                     $status['current']
                 );
             } elseif ($status['status'] === 'warning') {
                 $compatibility['warnings'][] = sprintf(
-                    __('Requirement %s below recommended: recommended %s, has %s', 'smo-social'),
+                    /* translators: 1: Requirement, 2: recommended version, 3: installed version. */
+                    __('Requirement %1$s below recommended: recommended %2$s, has %3$s', 'smo-social'),
                     $req,
                     $status['recommended'],
                     $status['current']
@@ -1357,7 +1359,7 @@ class MemoryMonitorConfig {
      */
     public function create_backup($backup_name = null) {
         if ($backup_name === null) {
-            $backup_name = 'backup_' . date('Y-m-d_H-i-s');
+            $backup_name = 'backup_' . gmdate('Y-m-d_H-i-s');
         }
 
         $backup_data = [
@@ -1418,7 +1420,7 @@ class MemoryMonitorConfig {
         }
 
         // Create backup of current config before restore
-        $this->create_backup('pre_restore_' . date('Y-m-d_H-i-s'));
+        $this->create_backup('pre_restore_' . gmdate('Y-m-d_H-i-s'));
 
         // Restore configuration
         $this->custom_config = $backup_data['configuration'];
@@ -1450,7 +1452,7 @@ class MemoryMonitorConfig {
             $backup_list[$name] = [
                 'name' => $name,
                 'timestamp' => $data['timestamp'],
-                'formatted_date' => date('Y-m-d H:i:s', $data['timestamp']),
+                'formatted_date' => gmdate('Y-m-d H:i:s', $data['timestamp']),
                 'version' => $data['version'] ?? 'unknown',
                 'config_count' => isset($data['configuration']) ? count($data['configuration']) : 0
             ];

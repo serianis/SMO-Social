@@ -69,7 +69,7 @@ class PredictiveEngine {
             return $result;
 
         } catch (\Exception $e) {
-            error_log("Predictive Engine Error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("Predictive Engine Error: " . $e->getMessage());
             return $this->generate_fallback_prediction($content, $platform);
         }
     }
@@ -618,7 +618,7 @@ class PredictiveEngine {
 
     private function extract_temporal_features() {
         // Placeholder implementation
-        return ['hour' => date('H'), 'day_of_week' => date('N'), 'month' => date('n')];
+        return ['hour' => gmdate('H'), 'day_of_week' => gmdate('N'), 'month' => gmdate('n')];
     }
 
     private function extract_audience_features($audience_data) {

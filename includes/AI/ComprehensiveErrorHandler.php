@@ -32,7 +32,7 @@ class ComprehensiveErrorHandler {
                 $fallback_data = call_user_func($fallback_function);
 
                 // Log fallback activation
-                error_log("SMO Social {$component}: Activated {$fallback_type} fallback for {$operation}");
+                \SMO_Social\Core\Logger::error("SMO Social {$component}: Activated {$fallback_type} fallback for {$operation}");
 
                 return ErrorHandler::create_fallback_response(
                     $fallback_data,
@@ -41,7 +41,7 @@ class ComprehensiveErrorHandler {
                 );
             } catch (\Exception $fallback_exception) {
                 // Fallback also failed - log and return error
-                error_log("SMO Social {$component}: Fallback failed for {$operation}: " . $fallback_exception->getMessage());
+                \SMO_Social\Core\Logger::error("SMO Social {$component}: Fallback failed for {$operation}: " . $fallback_exception->getMessage());
 
                 return ErrorHandler::create_error_response(
                     $error_code,
@@ -87,11 +87,11 @@ class ComprehensiveErrorHandler {
         ];
 
         // Log as JSON for easy parsing
-        error_log('SMO_SOCIAL_COMPREHENSIVE_ERROR: ' . json_encode($log_data));
+        \SMO_Social\Core\Logger::error('SMO_SOCIAL_COMPREHENSIVE_ERROR: ' . json_encode($log_data));
 
         // Also log human-readable version
         $human_readable = "SMO Social Error | {$component} | {$operation} | " . $exception->getMessage();
-        error_log($human_readable);
+        \SMO_Social\Core\Logger::error($human_readable);
     }
 
     /**

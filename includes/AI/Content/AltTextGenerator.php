@@ -53,7 +53,7 @@ class AltTextGenerator {
             return $alt_text;
             
         } catch (\Exception $e) {
-            error_log("SMO Social AltTextGenerator Error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social AltTextGenerator Error: " . $e->getMessage());
             return $this->generate_fallback_alt_text($image_url, $context);
         }
     }

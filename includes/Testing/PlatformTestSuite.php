@@ -278,7 +278,7 @@ class PlatformTestSuite {
         $test_token = array(
             'access_token' => 'test_token_' . time(),
             'refresh_token' => 'test_refresh_' . time(),
-            'expires' => date('Y-m-d H:i:s', strtotime('+1 hour')),
+            'expires' => gmdate('Y-m-d H:i:s', strtotime('+1 hour')),
             'extra_data' => array('test' => true)
         );
         

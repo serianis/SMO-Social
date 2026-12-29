@@ -361,7 +361,8 @@ class DashboardManager {
 
             wp_send_json_success(array(
                 'html' => $html,
-                'message' => sprintf(__('Widget "%s" added successfully', 'smo-social'), $widget->get_name())
+                'message' => sprintf(/* translators: %s: Widget name. */
+                    __('Widget "%s" added successfully', 'smo-social'), $widget->get_name())
             ));
         } else {
             wp_send_json_error(__('Failed to add widget', 'smo-social'));

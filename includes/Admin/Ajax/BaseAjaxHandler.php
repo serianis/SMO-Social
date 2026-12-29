@@ -196,10 +196,6 @@ abstract class BaseAjaxHandler {
      * @return bool True if valid, false otherwise
      */
     public function test_verify_request($check_nonce = true) {
-        // Temporarily disable die-on-failure for testing
-        $original_error_handling = set_error_handler(function() {});
-        restore_error_handler();
-        
         try {
             AjaxSecurityHelper::validateAjaxRequest(
                 $this->nonce_action,

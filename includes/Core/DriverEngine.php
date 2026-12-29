@@ -361,7 +361,7 @@ class DriverEngine {
             '{{site_name}}' => get_bloginfo('name'),
             '{{site_url}}' => home_url(),
             '{{current_timestamp}}' => time(),
-            '{{current_timestamp_iso}}' => date('c'),
+            '{{current_timestamp_iso}}' => gmdate('c'),
             '{{session_token}}' => $token
         );
 
@@ -373,7 +373,7 @@ class DriverEngine {
         // Add computed variables
         $replacements['{{has_images}}'] = has_post_thumbnail($this->post_id) ? 'true' : 'false';
         $replacements['{{has_excerpt}}'] = !empty($post->post_excerpt) ? 'true' : 'false';
-        $replacements['{{content_length}}'] = strlen(strip_tags($post->post_content));
+        $replacements['{{content_length}}'] = strlen(wp_strip_all_tags($post->post_content));
 
         // Get hashtags from post tags
         $tags = get_the_tags($this->post_id);
@@ -550,7 +550,7 @@ class DriverEngine {
         update_post_meta($this->post_id, '_smo_activity_logs', $logs);
         
         // Also log to error log for debugging
-        error_log("SMO Social [{$type}]: " . $message);
+        \SMO_Social\Core\Logger::error("SMO Social [{$type}]: " . $message);
     }
 
     /**
@@ -564,7 +564,7 @@ class DriverEngine {
         // Check content length
         $post = get_post($this->post_id);
         $max_chars = $this->driver_schema['capabilities']['max_chars'] ?? 280;
-        $content_length = strlen(strip_tags($post->post_content));
+        $content_length = strlen(wp_strip_all_tags($post->post_content));
         
         if ($content_length > $max_chars) {
             $warnings[] = "Content length ({$content_length}) exceeds platform limit ({$max_chars})";

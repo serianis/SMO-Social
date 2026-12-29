@@ -354,7 +354,7 @@ class MemoryAlertSystem {
             $alert['type'],
             $alert['severity'],
             $alert['message'],
-            date('Y-m-d H:i:s', $alert['timestamp'])
+            gmdate('Y-m-d H:i:s', $alert['timestamp'])
         );
 
         foreach ($config['email_recipients'] as $email) {

@@ -175,7 +175,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         <div class="smo-platform-slot-card" data-platform="<?php echo esc_attr($platform_key); ?>" style="border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
                             <div class="smo-platform-header" style="background: #f9fafb; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb;">
                                 <h3 style="margin: 0; font-size: 14px; font-weight: 600;"><?php echo esc_html($platform_info['name']); ?></h3>
-                                <span class="smo-platform-limit" style="font-size: 11px; color: #6b7280;"><?php printf(__('Max %d posts/day', 'smo-social'), $platform_info['max_posts']); ?></span>
+                                <span class="smo-platform-limit" style="font-size: 11px; color: #6b7280;"><?php printf(/* translators: %d: Maximum daily posts. */
+                                    __('Max %d posts/day', 'smo-social'), $platform_info['max_posts']); ?></span>
                             </div>
                         
                             <div class="smo-platform-slots" style="padding: 15px; min-height: 100px;">

@@ -215,7 +215,7 @@ class AIoptimizations {
             }
             
         } catch (\Exception $e) {
-            error_log('SMO Social AI cache warming failed: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social AI cache warming failed: ' . $e->getMessage());
             return false;
         }
     }
@@ -327,7 +327,7 @@ class AIoptimizations {
             }
             
         } catch (\Exception $e) {
-            error_log('SMO Social AI cache warming failed: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social AI cache warming failed: ' . $e->getMessage());
             return false;
         }
     }
@@ -395,7 +395,8 @@ class AIoptimizations {
             }
             
             if ($should_delete) {
-                if (@unlink($file['path'])) {
+                wp_delete_file($file['path']);
+                if (!file_exists($file['path'])) {
                     $cleared_size += $file['size'];
                     $files_cleared++;
                 }
@@ -428,7 +429,7 @@ class AIoptimizations {
             $ai_manager = \SMO_Social\AI\Manager::getInstance();
             $stats = $ai_manager->get_processing_stats();
         } catch (\Exception $e) {
-            error_log('SMO Social AI statistics error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social AI statistics error: ' . $e->getMessage());
         }
         
         return $stats;

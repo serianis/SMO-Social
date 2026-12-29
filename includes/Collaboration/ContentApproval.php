@@ -474,7 +474,7 @@ class ContentApproval {
                                     </span>
                                 </td>
                                 <td><?php echo human_time_diff(strtotime($item->submitted_at)); ?> ago</td>
-                                <td><?php echo $item->deadline ? date('M j, Y', strtotime($item->deadline)) : '—'; ?></td>
+                                <td><?php echo $item->deadline ? gmdate('M j, Y', strtotime($item->deadline)) : '—'; ?></td>
                                 <td>
                                     <button class="button button-small smo-view-content" data-approval-id="<?php echo $item->id; ?>">
                                         <?php esc_html_e('View', 'smo-social'); ?>

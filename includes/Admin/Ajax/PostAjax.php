@@ -124,11 +124,11 @@ class PostAjax extends BaseAjaxHandler {
             $status = 'scheduled';
             if ($schedule_type === 'scheduled' && $raw_scheduled_time !== '') {
                 $ts = strtotime($raw_scheduled_time);
-                $scheduled_time = $ts ? date('Y-m-d H:i:s', $ts) : current_time('mysql');
+                $scheduled_time = $ts ? gmdate('Y-m-d H:i:s', $ts) : current_time('mysql');
             } elseif ($schedule_type === 'best_time') {
                 // Default to next optimal window (+2 hours) when best_time is selected without explicit timestamp
                 $ts = $raw_scheduled_time !== '' ? strtotime($raw_scheduled_time) : (current_time('timestamp') + 7200);
-                $scheduled_time = date('Y-m-d H:i:s', $ts ?: (time() + 7200));
+                $scheduled_time = gmdate('Y-m-d H:i:s', $ts ?: (time() + 7200));
             } else {
                 // Post Now -> queue immediately with current timestamp
                 $scheduled_time = current_time('mysql');
@@ -327,7 +327,8 @@ class PostAjax extends BaseAjaxHandler {
 
         wp_send_json_success([
             'affected' => $affected,
-            'message'  => sprintf(__('Updated %d post(s).', 'smo-social'), $affected),
+            'message'  => sprintf(/* translators: %d: Updated post count. */
+                __('Updated %d post(s).', 'smo-social'), $affected),
         ]);
     }
 
@@ -687,7 +688,7 @@ class PostAjax extends BaseAjaxHandler {
             $text = trim((string) ($res['content'] ?? ''));
             return $text !== '' ? $text : null;
         } catch (\Exception $e) {
-            error_log('SMO Social PostAjax AI call error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social PostAjax AI call error: ' . $e->getMessage());
             return null;
         }
     }

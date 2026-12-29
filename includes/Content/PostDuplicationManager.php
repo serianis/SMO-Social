@@ -10,8 +10,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * Post Duplication Manager
@@ -156,7 +156,7 @@ class PostDuplicationManager {
         );
         
         if ($result === false) {
-            error_log("SMO Social: Failed to duplicate post: " . $wpdb->last_error);
+            \SMO_Social\Core\Logger::error("SMO Social: Failed to duplicate post: " . $wpdb->last_error);
             return false;
         }
         
@@ -269,11 +269,11 @@ class PostDuplicationManager {
         );
         
         $time = isset($default_times[$platform]) ? $default_times[$platform] : '12:00:00';
-        $date = date('Y-m-d');
+        $date = gmdate('Y-m-d');
         
         // If time has passed today, schedule for tomorrow
-        if ($time <= date('H:i:s')) {
-            $date = date('Y-m-d', strtotime('+1 day'));
+        if ($time <= gmdate('H:i:s')) {
+            $date = gmdate('Y-m-d', strtotime('+1 day'));
         }
         
         return $date . ' ' . $time;
@@ -288,7 +288,7 @@ class PostDuplicationManager {
         }
         
         $adjusted_time = strtotime($original_time) + ($adjustment_hours * 3600);
-        return date('Y-m-d H:i:s', $adjusted_time);
+        return gmdate('Y-m-d H:i:s', $adjusted_time);
     }
     
     /**
@@ -387,7 +387,7 @@ class PostDuplicationManager {
                 $duplicates = $this->duplicate_post($post_id, $options);
                 $duplicated_posts = array_merge($duplicated_posts, $duplicates);
             } catch (\Exception $e) {
-                error_log("SMO Social: Failed to duplicate post {$post_id}: " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("SMO Social: Failed to duplicate post {$post_id}: " . $e->getMessage());
             }
         }
         
@@ -515,7 +515,8 @@ class PostDuplicationManager {
             $duplicated_post_ids = $this->duplicate_post($post_id, $options);
             wp_send_json_success(array(
                 'duplicated_posts' => $duplicated_post_ids,
-                'message' => sprintf(__('Successfully duplicated post. Created %d new posts.', 'smo-social'), count($duplicated_post_ids))
+                'message' => sprintf(/* translators: %d: New post count. */
+                    __('Successfully duplicated post. Created %d new posts.', 'smo-social'), count($duplicated_post_ids))
             ));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -605,7 +606,8 @@ class PostDuplicationManager {
             $duplicated_post_ids = $this->bulk_duplicate_posts($post_ids, $options);
             wp_send_json_success(array(
                 'duplicated_posts' => $duplicated_post_ids,
-                'message' => sprintf(__('Successfully duplicated %d posts. Created %d new posts.', 'smo-social'), 
+                'message' => sprintf(/* translators: 1: Original post count, 2: new post count. */
+                    __('Successfully duplicated %1$d posts. Created %2$d new posts.', 'smo-social'), 
                     count($post_ids), count($duplicated_post_ids))
             ));
         } catch (\Exception $e) {

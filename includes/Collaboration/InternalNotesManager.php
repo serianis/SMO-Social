@@ -10,8 +10,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * Internal Notes Manager
@@ -225,7 +225,7 @@ class InternalNotesManager {
     private function record_mention($user_id, $note_id, $post_id) {
         // This could be expanded to a separate mentions table
         // For now, just log it
-        error_log("SMO Social: User {$user_id} mentioned in note {$note_id} for post {$post_id}");
+        \SMO_Social\Core\Logger::error("SMO Social: User {$user_id} mentioned in note {$note_id} for post {$post_id}");
     }
     
     /**

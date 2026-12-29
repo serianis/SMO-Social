@@ -86,7 +86,7 @@ class PollingManager {
             
             // Check again
             if (count($this->polling_sessions) >= $this->config['max_concurrent_sessions']) {
-                error_log('SMO RealTime: Maximum polling sessions reached');
+                \SMO_Social\Core\Logger::error('SMO RealTime: Maximum polling sessions reached');
                 return false;
             }
         }
@@ -108,7 +108,7 @@ class PollingManager {
         $this->polling_sessions[$session_id] = $session;
         $this->save_sessions();
 
-        error_log("SMO RealTime: Created polling session {$session_id} for user {$user_id}");
+        \SMO_Social\Core\Logger::error("SMO RealTime: Created polling session {$session_id} for user {$user_id}");
         return $session_id;
     }
 
@@ -230,7 +230,7 @@ class PollingManager {
             unset($this->polling_sessions[$session_id]);
             $this->save_sessions();
             
-            error_log("SMO RealTime: Removed polling session {$session_id} for user {$user_id}");
+            \SMO_Social\Core\Logger::error("SMO RealTime: Removed polling session {$session_id} for user {$user_id}");
             return true;
         }
         return false;
@@ -266,7 +266,7 @@ class PollingManager {
 
         if (!empty($removed_sessions)) {
             $this->save_sessions();
-            error_log('SMO RealTime: Cleaned up ' . count($removed_sessions) . ' idle sessions');
+            \SMO_Social\Core\Logger::error('SMO RealTime: Cleaned up ' . count($removed_sessions) . ' idle sessions');
         }
 
         return $removed_sessions;
@@ -362,7 +362,7 @@ class PollingManager {
         
         if ($removed_count > 0) {
             $this->save_sessions();
-            error_log("SMO RealTime: Force cleanup removed {$removed_count} sessions");
+            \SMO_Social\Core\Logger::error("SMO RealTime: Force cleanup removed {$removed_count} sessions");
         }
         
         return $removed_count;

@@ -205,7 +205,7 @@ class BestTimeManager {
      * Get engagement prediction for a specific time
      */
     public static function predict_engagement($platform, $datetime) {
-        $hour = intval(date('H', strtotime($datetime)));
+        $hour = intval(gmdate('H', strtotime($datetime)));
         $best_time = self::get_platform_best_time($platform);
         
         if (!$best_time) {

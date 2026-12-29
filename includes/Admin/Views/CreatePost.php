@@ -119,7 +119,7 @@ $prefill_scheduled_time = '';
 if (!empty($editing_post['scheduled_time']) && $editing_post['scheduled_time'] !== '0000-00-00 00:00:00') {
     $ts = strtotime($editing_post['scheduled_time']);
     if ($ts) {
-        $prefill_scheduled_time = date('Y-m-d\TH:i', $ts);
+        $prefill_scheduled_time = gmdate('Y-m-d\TH:i', $ts);
     }
 }
 $prefill_link_url = '';
@@ -157,7 +157,7 @@ try {
     }
 } catch (Exception $e) {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social: Error getting templates: ' . $e->getMessage());
+        \SMO_Social\Core\Logger::error('SMO Social: Error getting templates: ' . $e->getMessage());
     }
     $templates = array();
 }
@@ -178,7 +178,7 @@ try {
     }
 } catch (Exception $e) {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social: Error getting network groups: ' . $e->getMessage());
+        \SMO_Social\Core\Logger::error('SMO Social: Error getting network groups: ' . $e->getMessage());
     }
     $network_groups = array();
 }
@@ -199,7 +199,7 @@ try {
     }
 } catch (Exception $e) {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social: Error getting URL shortener settings: ' . $e->getMessage());
+        \SMO_Social\Core\Logger::error('SMO Social: Error getting URL shortener settings: ' . $e->getMessage());
     }
     $url_shorteners = array();
 }
@@ -220,7 +220,7 @@ try {
     }
 } catch (Exception $e) {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social: Error getting best posting times: ' . $e->getMessage());
+        \SMO_Social\Core\Logger::error('SMO Social: Error getting best posting times: ' . $e->getMessage());
     }
     $best_times = array();
 }
@@ -240,9 +240,6 @@ try {
         }
     }
 } catch (Exception $e) {
-    if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social: Error generating CSRF token: ' . $e->getMessage());
-    }
     if (function_exists('wp_create_nonce')) {
         $csrf_token = wp_create_nonce('smo_create_post');
     } else {
@@ -678,7 +675,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                                 <span class="smo-platform-name"><?php echo esc_html($name); ?></span>
                                 <?php if (isset($best_times[$slug])): ?>
                                     <span
-                                        class="smo-best-time"><?php printf(__('Best: %s', 'smo-social'), $best_times[$slug]); ?></span>
+                                        class="smo-best-time"><?php printf(/* translators: %s: Best posting time. */
+                                            __('Best: %s', 'smo-social'), $best_times[$slug]); ?></span>
                                 <?php endif; ?>
                             </label>
                             <?php

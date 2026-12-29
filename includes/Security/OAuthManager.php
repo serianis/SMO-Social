@@ -156,7 +156,7 @@ class OAuthManager {
         
         $expires_at = null;
         if (isset($token_data['expires_in'])) {
-            $expires_at = date('Y-m-d H:i:s', time() + $token_data['expires_in']);
+            $expires_at = gmdate('Y-m-d H:i:s', time() + $token_data['expires_in']);
         }
         
         $data = array(

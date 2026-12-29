@@ -20,7 +20,7 @@ class Scheduler {
             });
         } else {
             // Log warning for debugging
-            error_log('SMO Social: WordPress functions not available - hooks not initialized');
+            \SMO_Social\Core\Logger::error('SMO Social: WordPress functions not available - hooks not initialized');
         }
     }
     
@@ -36,12 +36,12 @@ class Scheduler {
     public function init_hooks() {
         // Verify method is being called correctly
         if (!method_exists($this, 'init_hooks')) {
-            error_log('SMO Social: init_hooks method does not exist');
+            \SMO_Social\Core\Logger::error('SMO Social: init_hooks method does not exist');
             return;
         }
         
         if (!is_callable(array($this, 'init_hooks'))) {
-            error_log('SMO Social: init_hooks method is not callable');
+            \SMO_Social\Core\Logger::error('SMO Social: init_hooks method is not callable');
             return;
         }
         
@@ -65,7 +65,7 @@ class Scheduler {
             \add_action('wp_ajax_smo_bulk_action', array($this, 'ajax_bulk_action'));
             
         } catch (\Exception $e) {
-            error_log('SMO Social: Error initializing hooks: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social: Error initializing hooks: ' . $e->getMessage());
         }
     }
 
@@ -149,7 +149,7 @@ class Scheduler {
                 ], ['post_id' => $scheduled_post->id, 'platform_slug' => $queue_item->platform_slug]);
 
                 // Mark queue item as completed
-                $completed_time = $this->is_wordpress_available() ? \current_time('mysql') : date('Y-m-d H:i:s');
+                $completed_time = $this->is_wordpress_available() ? \current_time('mysql') : gmdate('Y-m-d H:i:s');
                 $this->queue_manager->update_status($queue_item->id, 'completed', null, $completed_time);
                 
                 $this->log_activity('POST_PUBLISHED_SUCCESS', 'post', $scheduled_post->id, array(
@@ -237,7 +237,7 @@ class Scheduler {
         $queue_table = $wpdb->prefix . 'smo_queue';
         
         // Get posts that are due for publishing
-        $now = $this->is_wordpress_available() ? \current_time('mysql') : date('Y-m-d H:i:s');
+        $now = $this->is_wordpress_available() ? \current_time('mysql') : gmdate('Y-m-d H:i:s');
         $scheduled_posts = $wpdb->get_results($wpdb->prepare(
             "SELECT * FROM $posts_table 
              WHERE status = 'scheduled' 

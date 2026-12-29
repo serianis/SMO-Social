@@ -107,7 +107,7 @@ class DataSanitizer
         
         // Strip HTML tags if requested
         if ($options['strip_tags']) {
-            $data = strip_tags($data);
+            $data = wp_strip_all_tags($data);
         }
         
         // Remove control characters except allowed ones
@@ -186,7 +186,7 @@ class DataSanitizer
         }
         
         // Additional validation for protocols
-        $parsed_url = parse_url($url);
+        $parsed_url = wp_parse_url($url);
         if ($parsed_url && isset($parsed_url['scheme'])) {
             if (!in_array($parsed_url['scheme'], $options['allowed_protocols'])) {
                 return '';
@@ -264,7 +264,7 @@ class DataSanitizer
     {
         // Log deprecation warning
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log('SMO Social: sanitize_sql is deprecated. Use prepared statements instead.');
+            \SMO_Social\Core\Logger::error('SMO Social: sanitize_sql is deprecated. Use prepared statements instead.');
         }
         
         // Escape SQL special characters
@@ -274,18 +274,7 @@ class DataSanitizer
             return $wpdb->prepare('%s', $data);
         }
         
-        if (function_exists('\mysqli_real_escape_string')) {
-            // Use MySQLi if available
-            global $wpdb;
-            if ($wpdb && isset($wpdb->dbh)) {
-                return \mysqli_real_escape_string($wpdb->dbh, $data);
-            } else {
-                return addslashes($data);
-            }
-        } else {
-            // Fallback to addslashes
-            return addslashes($data);
-        }
+        throw new \RuntimeException('WordPress database is unavailable.');
     }
     
     /**

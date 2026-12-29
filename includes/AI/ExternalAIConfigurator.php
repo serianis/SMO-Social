@@ -15,15 +15,15 @@ class ExternalAIConfigurator {
      * Configure AI provider
      */
     public function configure_provider($provider_key, $config) {
-        error_log("SMO_AI_CONFIG: Starting configuration for provider: {$provider_key}");
-        error_log("SMO_AI_CONFIG: Input config: " . print_r($config, true));
+        \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Starting configuration for provider: {$provider_key}");
+        
 
         $current_config = get_option('smo_ai_provider_config_' . $provider_key, []);
         $current_config = is_array($current_config) ? $current_config : [];
-        error_log("SMO_AI_CONFIG: Current config for {$provider_key}: " . print_r($current_config, true));
+        
 
         $updated_config = array_merge($current_config, $config);
-        error_log("SMO_AI_CONFIG: Updated config for {$provider_key}: " . print_r($updated_config, true));
+        
 
         // Validate configuration
         $validation_result = $this->validate_provider_config($provider_key, $updated_config);
@@ -31,28 +31,28 @@ class ExternalAIConfigurator {
         
         if (!$is_valid) {
             $errors = SafeArray::get_array($validation_result, 'errors', array());
-            error_log("SMO_AI_CONFIG_ERROR: Invalid configuration for {$provider_key}: " . implode(' | ', $errors));
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG_ERROR: Invalid configuration for {$provider_key}: " . implode(' | ', $errors));
             return ['status' => 'error', 'error' => 'Invalid provider configuration: ' . implode(' | ', $errors)];
         }
 
         // Save configuration to options
         $save_result = update_option('smo_ai_provider_config_' . $provider_key, $updated_config);
-        error_log("SMO_AI_CONFIG: Configuration save result for {$provider_key}: " . ($save_result ? 'success' : 'failed'));
+        \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Configuration save result for {$provider_key}: " . ($save_result ? 'success' : 'failed'));
 
         if (!$save_result) {
-            error_log("SMO_AI_CONFIG_ERROR: Failed to save configuration to options for {$provider_key}");
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG_ERROR: Failed to save configuration to options for {$provider_key}");
             return ['status' => 'error', 'error' => 'Failed to save provider configuration'];
         }
 
         // Log the actual saved value to verify it was stored correctly
         $saved_config = get_option('smo_ai_provider_config_' . $provider_key, []);
-        error_log("SMO_AI_CONFIG: Verification - saved config for {$provider_key}: " . print_r($saved_config, true));
+        
 
         // Check if the saved config matches what we tried to save
         if ($saved_config !== $updated_config) {
-            error_log("SMO_AI_CONFIG_ERROR: Saved config does not match input config for {$provider_key}");
-            error_log("SMO_AI_CONFIG_ERROR: Expected: " . print_r($updated_config, true));
-            error_log("SMO_AI_CONFIG_ERROR: Got: " . print_r($saved_config, true));
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG_ERROR: Saved config does not match input config for {$provider_key}");
+            
+            
         }
 
         // Ensure API key is saved with consistent naming
@@ -64,7 +64,7 @@ class ExternalAIConfigurator {
         if (!in_array($provider_key, $active_providers)) {
             $active_providers[] = $provider_key;
             $active_save_result = update_option('smo_ai_active_providers', $active_providers);
-            error_log("SMO_AI_CONFIG: Active providers update result: " . ($active_save_result ? 'success' : 'failed'));
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Active providers update result: " . ($active_save_result ? 'success' : 'failed'));
         }
 
         // Check if provider exists in database and sync if needed
@@ -76,7 +76,7 @@ class ExternalAIConfigurator {
         // Trigger configuration change event
         do_action('smo_ai_provider_configured', $provider_key, $updated_config);
 
-        error_log("SMO_AI_CONFIG: Provider {$provider_key} configured successfully");
+        \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Provider {$provider_key} configured successfully");
         return ['status' => 'success', 'message' => 'Provider configured successfully'];
     }
 
@@ -86,7 +86,7 @@ class ExternalAIConfigurator {
      * @param string $provider_key Provider key
      */
     private function clear_provider_cache($provider_key) {
-        error_log("SMO_AI_CONFIG: Clearing cache for provider {$provider_key}");
+        \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Clearing cache for provider {$provider_key}");
 
         // Clear WordPress object cache for provider options
         wp_cache_delete('smo_ai_provider_config_' . $provider_key, 'options');
@@ -98,7 +98,7 @@ class ExternalAIConfigurator {
         // Clear database provider cache if available
         if (class_exists('\SMO_Social\AI\ProvidersConfig')) {
             // Force reloading from source on next request
-            error_log("SMO_AI_CONFIG: Cache cleared for provider {$provider_key}");
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Cache cleared for provider {$provider_key}");
         }
     }
 
@@ -109,31 +109,31 @@ class ExternalAIConfigurator {
      * @param array $config Provider configuration
      */
     private function sync_provider_to_database($provider_key, $config) {
-        error_log("SMO_AI_CONFIG: Attempting to sync {$provider_key} to database layer");
-        error_log("SMO_AI_CONFIG: Sync config data: " . print_r($config, true));
+        \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Attempting to sync {$provider_key} to database layer");
+        
 
         try {
             if (class_exists('\SMO_Social\AI\DatabaseProviderLoader')) {
-                error_log("SMO_AI_CONFIG: DatabaseProviderLoader class found, attempting sync");
+                \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: DatabaseProviderLoader class found, attempting sync");
                 $db_result = \SMO_Social\AI\DatabaseProviderLoader::save_provider_to_database($provider_key, $config);
-                error_log("SMO_AI_CONFIG: Database sync result for {$provider_key}: " . ($db_result ? 'success' : 'failed'));
+                \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Database sync result for {$provider_key}: " . ($db_result ? 'success' : 'failed'));
 
                 if ($db_result) {
                     // Verify the database save worked by reading back
                     $db_provider = \SMO_Social\AI\DatabaseProviderLoader::get_provider_from_database($provider_key);
                     if ($db_provider) {
-                        error_log("SMO_AI_CONFIG: Database verification successful for {$provider_key}");
-                        error_log("SMO_AI_CONFIG: Database provider data: " . print_r($db_provider, true));
+                        \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Database verification successful for {$provider_key}");
+                        
                     } else {
-                        error_log("SMO_AI_CONFIG_ERROR: Database save reported success but provider not found in database for {$provider_key}");
+                        \SMO_Social\Core\Logger::error("SMO_AI_CONFIG_ERROR: Database save reported success but provider not found in database for {$provider_key}");
                     }
                 }
             } else {
-                error_log("SMO_AI_CONFIG_WARNING: DatabaseProviderLoader class not available for sync");
+                \SMO_Social\Core\Logger::error("SMO_AI_CONFIG_WARNING: DatabaseProviderLoader class not available for sync");
             }
         } catch (\Exception $e) {
-            error_log("SMO_AI_CONFIG_ERROR: Database sync failed for {$provider_key}: " . $e->getMessage());
-            error_log("SMO_AI_CONFIG_ERROR: Exception trace: " . $e->getTraceAsString());
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG_ERROR: Database sync failed for {$provider_key}: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG_ERROR: Exception trace: " . $e->getTraceAsString());
         }
     }
 
@@ -144,7 +144,7 @@ class ExternalAIConfigurator {
      * @param array $config Provider configuration
      */
     private function ensure_consistent_api_key_storage($provider_key, $config) {
-        error_log("SMO_AI_CONFIG: Ensuring consistent API key storage for {$provider_key}");
+        \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Ensuring consistent API key storage for {$provider_key}");
 
         // Get static provider config to determine correct option name
         $static_providers = \SMO_Social\AI\ProvidersConfig::get_all_providers();
@@ -152,35 +152,35 @@ class ExternalAIConfigurator {
 
         if ($static_provider && isset($static_provider['key_option'])) {
             $correct_key_option = $static_provider['key_option'];
-            error_log("SMO_AI_CONFIG: Using static provider key_option: {$correct_key_option}");
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Using static provider key_option: {$correct_key_option}");
         } else {
             // Fallback to standard naming convention
             $correct_key_option = 'smo_social_' . $provider_key . '_api_key';
-            error_log("SMO_AI_CONFIG: Using fallback key_option: {$correct_key_option}");
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Using fallback key_option: {$correct_key_option}");
         }
 
         // Check if API key exists in the config
         if (isset($config['api_key'])) {
             $api_key = $config['api_key'];
-            error_log("SMO_AI_CONFIG: Found API key in config, saving to correct option: {$correct_key_option}");
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Found API key in config, saving to correct option: {$correct_key_option}");
 
             // Save API key with correct option name
             $key_save_result = update_option($correct_key_option, $api_key);
-            error_log("SMO_AI_CONFIG: API key save result: " . ($key_save_result ? 'success' : 'failed'));
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: API key save result: " . ($key_save_result ? 'success' : 'failed'));
 
             if (!$key_save_result) {
-                error_log("SMO_AI_CONFIG_ERROR: Failed to save API key to correct option for {$provider_key}");
+                \SMO_Social\Core\Logger::error("SMO_AI_CONFIG_ERROR: Failed to save API key to correct option for {$provider_key}");
             } else {
                 // Verify the key was saved correctly
                 $saved_key = get_option($correct_key_option);
                 if ($saved_key !== $api_key) {
-                    error_log("SMO_AI_CONFIG_ERROR: Saved API key does not match input for {$provider_key}");
+                    \SMO_Social\Core\Logger::error("SMO_AI_CONFIG_ERROR: Saved API key does not match input for {$provider_key}");
                 } else {
-                    error_log("SMO_AI_CONFIG: API key successfully saved with consistent naming");
+                    \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: API key successfully saved with consistent naming");
                 }
             }
         } else {
-            error_log("SMO_AI_CONFIG: No API key found in config for {$provider_key}");
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: No API key found in config for {$provider_key}");
         }
 
         // Also handle URL option consistency if present
@@ -193,7 +193,7 @@ class ExternalAIConfigurator {
             }
 
             $url_save_result = update_option($correct_url_option, $base_url);
-            error_log("SMO_AI_CONFIG: Base URL save result: " . ($url_save_result ? 'success' : 'failed'));
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG: Base URL save result: " . ($url_save_result ? 'success' : 'failed'));
         }
     }
 
@@ -205,19 +205,19 @@ class ExternalAIConfigurator {
 
         $api_key = SafeArray::get_string($config, 'api_key');
         if (empty($api_key)) {
-            error_log("SMO_AI_CONNECTION_ERROR: API key not configured for {$provider_key}");
+            \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION_ERROR: API key not configured for {$provider_key}");
             return ['status' => 'error', 'error' => 'API key not configured', 'code' => 'missing_api_key'];
         }
 
         $base_url = SafeArray::get_string($config, 'base_url');
         if (empty($base_url)) {
-            error_log("SMO_AI_CONNECTION_ERROR: Base URL not configured for {$provider_key}");
+            \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION_ERROR: Base URL not configured for {$provider_key}");
             return ['status' => 'error', 'error' => 'Base URL not configured', 'code' => 'missing_base_url'];
         }
 
         // Check rate limits before making API call
         if (!$this->check_rate_limit($provider_key)) {
-            error_log("SMO_AI_CONNECTION_ERROR: Rate limit exceeded for {$provider_key}");
+            \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION_ERROR: Rate limit exceeded for {$provider_key}");
             return ['status' => 'error', 'error' => 'Rate limit exceeded', 'code' => 'rate_limit_exceeded'];
         }
 
@@ -226,12 +226,12 @@ class ExternalAIConfigurator {
             $test_request = $this->build_test_request($config);
 
             if (empty($test_request)) {
-                error_log("SMO_AI_CONNECTION_ERROR: Failed to build test request for {$provider_key}");
+                \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION_ERROR: Failed to build test request for {$provider_key}");
                 return ['status' => 'error', 'error' => 'Failed to build test request', 'code' => 'invalid_request_format'];
             }
 
-            error_log("SMO_AI_CONNECTION: Testing connection to {$provider_key} at {$base_url}");
-            error_log("SMO_AI_CONNECTION: Test request: " . json_encode($test_request));
+            \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION: Testing connection to {$provider_key} at {$base_url}");
+            \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION: Test request: " . json_encode($test_request));
 
             // Make test API call
             $response = wp_remote_post($base_url . '/chat/completions', [
@@ -246,7 +246,7 @@ class ExternalAIConfigurator {
             if (is_wp_error($response)) {
                 $error_code = $response->get_error_code();
                 $error_message = $response->get_error_message();
-                error_log("SMO_AI_CONNECTION_ERROR: WP Error {$error_code} for {$provider_key}: {$error_message}");
+                \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION_ERROR: WP Error {$error_code} for {$provider_key}: {$error_message}");
                 return [
                     'status' => 'error',
                     'error' => $error_message,
@@ -262,12 +262,12 @@ class ExternalAIConfigurator {
             $response_body = wp_remote_retrieve_body($response);
             $response_headers = $this->extract_response_headers($response);
 
-            error_log("SMO_AI_CONNECTION: Response code {$response_code} for {$provider_key}");
-            error_log("SMO_AI_CONNECTION: Response body: " . substr($response_body, 0, 500) . '...');
+            \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION: Response code {$response_code} for {$provider_key}");
+            
 
             // Handle different response codes with specific error messages
             if ($response_code >= 500) {
-                error_log("SMO_AI_CONNECTION_ERROR: Server error {$response_code} for {$provider_key}");
+                \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION_ERROR: Server error {$response_code} for {$provider_key}");
                 return [
                     'status' => 'error',
                     'error' => 'Server error: ' . $this->extract_error_message($response_body),
@@ -278,7 +278,7 @@ class ExternalAIConfigurator {
 
             if ($response_code >= 400) {
                 $error_message = $this->extract_error_message($response_body);
-                error_log("SMO_AI_CONNECTION_ERROR: API error {$response_code} for {$provider_key}: {$error_message}");
+                \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION_ERROR: API error {$response_code} for {$provider_key}: {$error_message}");
 
                 // Handle specific error cases
                 if ($response_code === 401) {
@@ -315,11 +315,11 @@ class ExternalAIConfigurator {
             // Check for rate limit headers
             $rate_limit_info = $this->extract_rate_limit_info($response_headers);
             if (!empty($rate_limit_info)) {
-                error_log("SMO_AI_CONNECTION: Rate limit info for {$provider_key}: " . json_encode($rate_limit_info));
+                \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION: Rate limit info for {$provider_key}: " . json_encode($rate_limit_info));
             }
 
             // Test successful
-            error_log("SMO_AI_CONNECTION: Provider connection successful for {$provider_key}");
+            \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION: Provider connection successful for {$provider_key}");
             return [
                 'status' => 'success',
                 'message' => 'Provider connection successful',
@@ -328,7 +328,7 @@ class ExternalAIConfigurator {
             ];
 
         } catch (\Exception $e) {
-            error_log("SMO_AI_CONNECTION_ERROR: Exception for {$provider_key}: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO_AI_CONNECTION_ERROR: Exception for {$provider_key}: " . $e->getMessage());
             return [
                 'status' => 'error',
                 'error' => $e->getMessage(),
@@ -460,7 +460,7 @@ class ExternalAIConfigurator {
         }
 
         if (!empty($errors)) {
-            error_log("SMO_AI_CONFIG_VALIDATION_ERROR: " . implode(' | ', $errors));
+            \SMO_Social\Core\Logger::error("SMO_AI_CONFIG_VALIDATION_ERROR: " . implode(' | ', $errors));
             return ['valid' => false, 'errors' => $errors];
         }
 
@@ -603,7 +603,7 @@ class ExternalAIConfigurator {
             ]
         ];
 
-        error_log("SMO_AI_API_LOG: " . json_encode($log_data));
+        \SMO_Social\Core\Logger::error("SMO_AI_API_LOG: " . json_encode($log_data));
 
         // Also log to a dedicated API log option for debugging
         $api_logs = get_option('smo_ai_api_call_logs', []);
@@ -660,7 +660,7 @@ class ExternalAIConfigurator {
         }));
 
         if ($hourly_calls >= $rate_limits['requests_per_hour']) {
-            error_log("SMO_AI_RATE_LIMIT: Hourly rate limit exceeded for {$provider_key}. Calls: {$hourly_calls}, Limit: {$rate_limits['requests_per_hour']}");
+            \SMO_Social\Core\Logger::error("SMO_AI_RATE_LIMIT: Hourly rate limit exceeded for {$provider_key}. Calls: {$hourly_calls}, Limit: {$rate_limits['requests_per_hour']}");
             return false;
         }
 
@@ -670,11 +670,11 @@ class ExternalAIConfigurator {
         });
 
         if (count($recent_calls) >= $rate_limits['requests_per_minute']) {
-            error_log("SMO_AI_RATE_LIMIT: Minute rate limit exceeded for {$provider_key}. Calls: " . count($recent_calls) . ", Limit: {$rate_limits['requests_per_minute']}");
+            \SMO_Social\Core\Logger::error("SMO_AI_RATE_LIMIT: Minute rate limit exceeded for {$provider_key}. Calls: " . count($recent_calls) . ", Limit: {$rate_limits['requests_per_minute']}");
             return false;
         }
 
-        error_log("SMO_AI_RATE_LIMIT: Rate limit check passed for {$provider_key}. Hourly: {$hourly_calls}/{$rate_limits['requests_per_hour']}, Minute: " . count($recent_calls) . "/{$rate_limits['requests_per_minute']}");
+        \SMO_Social\Core\Logger::error("SMO_AI_RATE_LIMIT: Rate limit check passed for {$provider_key}. Hourly: {$hourly_calls}/{$rate_limits['requests_per_hour']}, Minute: " . count($recent_calls) . "/{$rate_limits['requests_per_minute']}");
         return true;
     }
 
@@ -696,7 +696,7 @@ class ExternalAIConfigurator {
             $retry_after = 60; // Default 60 seconds
         }
 
-        error_log("SMO_AI_RATE_LIMIT: Rate limit exceeded for {$provider_key}. Retry after {$retry_after} seconds");
+        \SMO_Social\Core\Logger::error("SMO_AI_RATE_LIMIT: Rate limit exceeded for {$provider_key}. Retry after {$retry_after} seconds");
 
         return [
             'retry_after' => $retry_after,
@@ -711,13 +711,13 @@ class ExternalAIConfigurator {
         $config = get_option('smo_ai_provider_config_' . $provider_key, []);
 
         if (empty($config['api_key']) || empty($config['base_url'])) {
-            error_log("SMO_AI_API_ERROR: Missing configuration for {$provider_key}");
+            \SMO_Social\Core\Logger::error("SMO_AI_API_ERROR: Missing configuration for {$provider_key}");
             return ['status' => 'error', 'error' => 'Provider not properly configured'];
         }
 
         // Check rate limits before making API call
         if (!$this->check_rate_limit($provider_key)) {
-            error_log("SMO_AI_API_ERROR: Rate limit check failed before API call for {$provider_key}");
+            \SMO_Social\Core\Logger::error("SMO_AI_API_ERROR: Rate limit check failed before API call for {$provider_key}");
             return ['status' => 'error', 'error' => 'Rate limit exceeded', 'code' => 'rate_limit_exceeded'];
         }
 
@@ -726,7 +726,7 @@ class ExternalAIConfigurator {
 
         while ($attempt < $max_retries) {
             $attempt++;
-            error_log("SMO_AI_API: Attempt {$attempt} for {$provider_key} to {$endpoint}");
+            \SMO_Social\Core\Logger::error("SMO_AI_API: Attempt {$attempt} for {$provider_key} to {$endpoint}");
 
             try {
                 $response = wp_remote_post($config['base_url'] . $endpoint, [
@@ -740,7 +740,7 @@ class ExternalAIConfigurator {
 
                 if (is_wp_error($response)) {
                     $last_error = $response->get_error_message();
-                    error_log("SMO_AI_API_ERROR: WP Error on attempt {$attempt} for {$provider_key}: {$last_error}");
+                    \SMO_Social\Core\Logger::error("SMO_AI_API_ERROR: WP Error on attempt {$attempt} for {$provider_key}: {$last_error}");
                     continue;
                 }
 
@@ -759,11 +759,11 @@ class ExternalAIConfigurator {
                     $rate_limit_data = $this->handle_rate_limit_exceeded($provider_key, $response_headers);
 
                     if ($attempt < $max_retries) {
-                        error_log("SMO_AI_API: Waiting {$rate_limit_data['retry_after']} seconds before retry...");
+                        \SMO_Social\Core\Logger::error("SMO_AI_API: Waiting {$rate_limit_data['retry_after']} seconds before retry...");
                         sleep(min($rate_limit_data['retry_after'], 60)); // Max 60 seconds wait
                         continue;
                     } else {
-                        error_log("SMO_AI_API_ERROR: Max retries reached for rate limit on {$provider_key}");
+                        \SMO_Social\Core\Logger::error("SMO_AI_API_ERROR: Max retries reached for rate limit on {$provider_key}");
                         return [
                             'status' => 'error',
                             'error' => 'Rate limit exceeded after retries',
@@ -777,7 +777,7 @@ class ExternalAIConfigurator {
                 // Handle other errors
                 if ($response_code >= 400) {
                     $error_message = $this->extract_error_message($response_body);
-                    error_log("SMO_AI_API_ERROR: HTTP {$response_code} for {$provider_key}: {$error_message}");
+                    \SMO_Social\Core\Logger::error("SMO_AI_API_ERROR: HTTP {$response_code} for {$provider_key}: {$error_message}");
                     return [
                         'status' => 'error',
                         'error' => $error_message,
@@ -787,7 +787,7 @@ class ExternalAIConfigurator {
                 }
 
                 // Success
-                error_log("SMO_AI_API: Successful response from {$provider_key}");
+                \SMO_Social\Core\Logger::error("SMO_AI_API: Successful response from {$provider_key}");
                 return [
                     'status' => 'success',
                     'response' => json_decode($response_body, true),
@@ -797,7 +797,7 @@ class ExternalAIConfigurator {
 
             } catch (\Exception $e) {
                 $last_error = $e->getMessage();
-                error_log("SMO_AI_API_ERROR: Exception on attempt {$attempt} for {$provider_key}: {$last_error}");
+                \SMO_Social\Core\Logger::error("SMO_AI_API_ERROR: Exception on attempt {$attempt} for {$provider_key}: {$last_error}");
 
                 if ($attempt >= $max_retries) {
                     return [

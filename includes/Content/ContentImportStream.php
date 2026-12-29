@@ -441,7 +441,7 @@ class ContentImportStream {
 class ContentStreamLogger {
     public function log($message) {
         if (function_exists('error_log')) {
-            error_log('SMO Content Stream: ' . $message);
+            \SMO_Social\Core\Logger::error('SMO Content Stream: ' . $message);
         }
     }
 }

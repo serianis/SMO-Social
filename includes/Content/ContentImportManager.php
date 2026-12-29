@@ -10,8 +10,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 require_once __DIR__ . '/GoogleDriveIntegration.php';
 require_once __DIR__ . '/DropboxIntegration.php';
 require_once __DIR__ . '/CanvaIntegration.php';
@@ -130,11 +130,11 @@ class ContentImportManager {
         
         if ($result === false) {
             $this->last_error = $wpdb->last_error;
-            error_log('SMO Social: Failed to add content source - ' . $wpdb->last_error);
+            \SMO_Social\Core\Logger::error('SMO Social: Failed to add content source - ' . $wpdb->last_error);
             throw new \Exception('Failed to add content source: ' . $wpdb->last_error);
         }
         
-        error_log('SMO Social: Content source added successfully with ID ' . $wpdb->insert_id);
+        \SMO_Social\Core\Logger::error('SMO Social: Content source added successfully with ID ' . $wpdb->insert_id);
         
         return $wpdb->insert_id;
     }
@@ -203,7 +203,7 @@ class ContentImportManager {
                     break;
             }
         } catch (\Exception $e) {
-            error_log('SMO Content Import: Streaming failed, falling back to original method - ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Content Import: Streaming failed, falling back to original method - ' . $e->getMessage());
 
             // Fallback to original methods
             switch ($source['type']) {
@@ -255,7 +255,7 @@ class ContentImportManager {
         $rss_content = $safe_get($config['url'], array('timeout' => 15, 'reject_unsafe_urls' => true));
         
         if (is_wp_error($rss_content)) {
-            error_log('SMO Social: RSS feed error - ' . $rss_content->get_error_message());
+            \SMO_Social\Core\Logger::error('SMO Social: RSS feed error - ' . $rss_content->get_error_message());
             return 0;
         }
         
@@ -309,7 +309,7 @@ class ContentImportManager {
                 
                 // Simple content extraction (first paragraph or meta description)
                 preg_match('/<meta[^>]*name=["\']description["\'][^>]*content=["\'](.*?)["\']/s', $body, $desc_match);
-                $content = !empty($desc_match[1]) ? trim($desc_match[1]) : wp_trim_words(strip_tags($body), 50);
+                $content = !empty($desc_match[1]) ? trim($desc_match[1]) : wp_trim_words(wp_strip_all_tags($body), 50);
                 
                 if (!empty($title) || !empty($content)) {
                     $this->save_imported_content($this->get_current_source_id(), $title, $content, $url);
@@ -338,7 +338,7 @@ class ContentImportManager {
             $google_drive = new GoogleDriveIntegration();
             
             if (!$google_drive->is_connected()) {
-                error_log('SMO Social: Google Drive not connected');
+                \SMO_Social\Core\Logger::error('SMO Social: Google Drive not connected');
                 return 0;
             }
             
@@ -366,7 +366,7 @@ class ContentImportManager {
             
             return $imported_count;
         } catch (\Exception $e) {
-            error_log('SMO Social: Google Drive sync error - ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social: Google Drive sync error - ' . $e->getMessage());
             return 0;
         }
     }
@@ -379,7 +379,7 @@ class ContentImportManager {
             $dropbox = new DropboxIntegration();
             
             if (!$dropbox->is_connected()) {
-                error_log('SMO Social: Dropbox not connected');
+                \SMO_Social\Core\Logger::error('SMO Social: Dropbox not connected');
                 return 0;
             }
             
@@ -407,7 +407,7 @@ class ContentImportManager {
             
             return $imported_count;
         } catch (\Exception $e) {
-            error_log('SMO Social: Dropbox sync error - ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social: Dropbox sync error - ' . $e->getMessage());
             return 0;
         }
     }
@@ -420,7 +420,7 @@ class ContentImportManager {
             $canva = new CanvaIntegration();
             
             if (!$canva->is_connected()) {
-                error_log('SMO Social: Canva not connected');
+                \SMO_Social\Core\Logger::error('SMO Social: Canva not connected');
                 return 0;
             }
             
@@ -449,7 +449,7 @@ class ContentImportManager {
                             $imported_count++;
                         }
                     } catch (\Exception $e) {
-                        error_log('SMO Social: Failed to process Canva design ' . $design['id'] . ': ' . $e->getMessage());
+                        \SMO_Social\Core\Logger::error('SMO Social: Failed to process Canva design ' . $design['id'] . ': ' . $e->getMessage());
                         continue;
                     }
                 }
@@ -457,7 +457,7 @@ class ContentImportManager {
             
             return $imported_count;
         } catch (\Exception $e) {
-            error_log('SMO Social: Canva sync error - ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social: Canva sync error - ' . $e->getMessage());
             return 0;
         }
     }
@@ -502,7 +502,7 @@ class ContentImportManager {
 
                 // Simple content extraction (first paragraph or meta description)
                 preg_match('/<meta[^>]*name=["\']description["\'][^>]*content=["\'](.*?)["\']/s', $body, $desc_match);
-                $content = !empty($desc_match[1]) ? trim($desc_match[1]) : wp_trim_words(strip_tags($body), 50);
+                $content = !empty($desc_match[1]) ? trim($desc_match[1]) : wp_trim_words(wp_strip_all_tags($body), 50);
 
                 if (!empty($title) || !empty($content)) {
                     $content_processor($title, $content, $url);
@@ -897,7 +897,8 @@ class ContentImportManager {
             $imported_count = $this->sync_content_source($source_id);
             wp_send_json_success(array(
                 'imported_count' => $imported_count,
-                'message' => sprintf(__('Imported %d items', 'smo-social'), $imported_count)
+                'message' => sprintf(/* translators: %d: Imported item count. */
+                    __('Imported %d items', 'smo-social'), $imported_count)
             ));
         } catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
@@ -985,7 +986,8 @@ class ContentImportManager {
         
         wp_send_json_success(array(
             'imported_count' => $imported_count,
-            'message' => sprintf(__('Imported %d items from RSS feed', 'smo-social'), $imported_count)
+            'message' => sprintf(/* translators: %d: Imported feed item count. */
+                __('Imported %d items from RSS feed', 'smo-social'), $imported_count)
         ));
     }
     
@@ -1349,7 +1351,8 @@ class ContentImportManager {
         return array(
             'success' => true,
             'processed_count' => $processed_count,
-            'message' => sprintf(__('Processed %d items', 'smo-social'), $processed_count)
+            'message' => sprintf(/* translators: %d: Processed item count. */
+                __('Processed %d items', 'smo-social'), $processed_count)
         );
     }
     
@@ -1586,7 +1589,7 @@ class ContentImportManager {
                 case 'hashtag_processing':
                     if (isset($rule_config['auto_hashtags'])) {
                         // Auto-generate hashtags (simplified implementation)
-                        $words = explode(' ', strtolower(strip_tags($result['content'])));
+                        $words = explode(' ', strtolower(wp_strip_all_tags($result['content'])));
                         $hashtags = array();
                         
                         foreach ($words as $word) {

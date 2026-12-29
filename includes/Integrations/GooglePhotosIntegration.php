@@ -122,8 +122,8 @@ class GooglePhotosIntegration extends BaseIntegration {
         if (!empty($params['date_from']) || !empty($params['date_to'])) {
             $filters['dateFilter'] = [
                 'ranges' => [[
-                    'startDate' => $params['date_from'] ?? date('Y-m-d', strtotime('-1 year')),
-                    'endDate' => $params['date_to'] ?? date('Y-m-d')
+                    'startDate' => $params['date_from'] ?? gmdate('Y-m-d', strtotime('-1 year')),
+                    'endDate' => $params['date_to'] ?? gmdate('Y-m-d')
                 ]]
             ];
         }

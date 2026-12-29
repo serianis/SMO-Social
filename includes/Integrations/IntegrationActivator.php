@@ -224,7 +224,7 @@ class IntegrationActivator {
         global $wpdb;
         
         $log_retention = get_option('smo_integrations_log_retention', 30);
-        $cutoff_date = date('Y-m-d H:i:s', strtotime("-{$log_retention} days"));
+        $cutoff_date = gmdate('Y-m-d H:i:s', strtotime("-{$log_retention} days"));
         
         // Clean up old logs
         $table = $wpdb->prefix . 'smo_integration_logs';
@@ -237,7 +237,7 @@ class IntegrationActivator {
         self::cleanup_transients();
         
         // Log cleanup
-        error_log('SMO Social: Integration data cleanup completed');
+        \SMO_Social\Core\Logger::error('SMO Social: Integration data cleanup completed');
     }
     
     /**
@@ -325,7 +325,7 @@ class IntegrationActivator {
         $logs_table = $wpdb->prefix . 'smo_integration_logs';
         $stats['recent_activity'] = $wpdb->get_var($wpdb->prepare(
             "SELECT COUNT(*) FROM $logs_table WHERE created_at > %s",
-            date('Y-m-d H:i:s', strtotime('-7 days'))
+            gmdate('Y-m-d H:i:s', strtotime('-7 days'))
         ));
         
         // Active integrations

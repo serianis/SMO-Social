@@ -722,7 +722,7 @@ class PreviewSystem {
             'title' => 'Link Preview Title',
             'description' => 'Link preview description would be extracted from the webpage.',
             'image' => 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22200%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e5e7eb%22/%3E%3C/svg%3E',
-            'domain' => parse_url($url, PHP_URL_HOST)
+            'domain' => wp_parse_url($url, PHP_URL_HOST)
         );
         
         return $link_data;

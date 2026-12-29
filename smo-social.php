@@ -47,6 +47,9 @@ if (!\SMO_Social\Utilities\EnvironmentDetector::isWordPress()) {
     }
 
     // Load WordPress function compatibility layer
+    if (!is_file(__DIR__ . '/includes/wordpress-functions.php')) {
+        return;
+    }
     require_once __DIR__ . '/includes/wordpress-functions.php';
     require_once __DIR__ . '/includes/global-declarations.php';
     require_once __DIR__ . '/includes/type-stubs.php';
@@ -76,6 +79,8 @@ if (!defined('SMO_SOCIAL_PLUGIN_URL')) {
 if (smo_social_is_wordpress() && function_exists('plugin_basename') && !defined('SMO_SOCIAL_PLUGIN_BASENAME')) {
     define('SMO_SOCIAL_PLUGIN_BASENAME', plugin_basename(__FILE__));
 }
+
+require_once __DIR__ . '/includes/Core/Logger.php';
 
 // Validate environment and display any issues
 $validation_results = \SMO_Social\Utilities\EnvironmentDetector::validateEnvironment();
@@ -117,16 +122,12 @@ function smo_social_init() {
     
     // Validate WordPress dependencies if in WordPress mode
     if (smo_social_is_wordpress()) {
-        // Load text domain
-        if (function_exists('load_plugin_textdomain')) {
-            load_plugin_textdomain('smo-social', false, dirname(SMO_SOCIAL_PLUGIN_BASENAME) . '/languages/');
-        }
-        
         // Validate WordPress version
         if (function_exists('get_bloginfo')) {
             $wp_version = get_bloginfo('version');
             if (version_compare($wp_version, '5.9', '<')) {
-                $errors[] = sprintf(__('SMO Social requires WordPress 5.9 or higher. Current version: %s', 'smo-social'), $wp_version);
+                $errors[] = sprintf(/* translators: %s: Installed WordPress version. */
+                    __('SMO Social requires WordPress 5.9 or higher. Current version: %s', 'smo-social'), $wp_version);
             }
         }
     } else {
@@ -218,10 +219,10 @@ function smo_social_init() {
             try {
                 require_once $file;
             } catch (Exception $e) {
-                error_log("SMO Social: Error loading security file: " . $file . " - " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("SMO Social: Error loading security file: " . $file . " - " . $e->getMessage());
             }
         } else {
-            error_log("SMO Social: Missing security file: " . $file);
+            \SMO_Social\Core\Logger::error("SMO Social: Missing security file: " . $file);
         }
     }
     
@@ -230,7 +231,7 @@ function smo_social_init() {
         try {
             \SMO_Social\Security\CSRFManager::init();
         } catch (Exception $e) {
-            error_log("SMO Social: Error initializing CSRF Manager: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social: Error initializing CSRF Manager: " . $e->getMessage());
         }
     }
     
@@ -246,7 +247,7 @@ function smo_social_init() {
             try {
                 require_once $file;
             } catch (Exception $e) {
-                error_log("SMO Social: Error loading performance file: " . $file . " - " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("SMO Social: Error loading performance file: " . $file . " - " . $e->getMessage());
             }
         }
     }
@@ -265,10 +266,10 @@ function smo_social_init() {
                 $plugin->init();
             }
         } catch (Exception $e) {
-            error_log("SMO Social: Error initializing core plugin: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social: Error initializing core plugin: " . $e->getMessage());
             // In standalone mode, we can continue without full functionality
             if (!smo_social_is_wordpress()) {
-                error_log("SMO Social: Continuing in limited standalone mode");
+                \SMO_Social\Core\Logger::error("SMO Social: Continuing in limited standalone mode");
             } else {
                 return;
             }
@@ -290,7 +291,7 @@ function smo_social_init() {
 
                 }
             } catch (Exception $e) {
-                error_log("SMO Social: Error initializing Real-Time system: " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("SMO Social: Error initializing Real-Time system: " . $e->getMessage());
             }
         }
     }
@@ -300,7 +301,7 @@ function smo_social_init() {
         try {
             \SMO_Social\Performance\AI\AIoptimizations::schedule_ai_optimizations();
         } catch (Exception $e) {
-            error_log("SMO Social: Error scheduling AI optimizations: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social: Error scheduling AI optimizations: " . $e->getMessage());
         }
     }
 }
@@ -327,7 +328,7 @@ function smo_social_activate() {
     } finally {
         $smo_stray_output = ob_get_clean();
         if ($smo_stray_output !== '' && $smo_stray_output !== false) {
-            error_log('SMO Social: suppressed ' . strlen($smo_stray_output) . ' chars of output during activation: ' . substr(wp_strip_all_tags($smo_stray_output), 0, 500));
+            \SMO_Social\Core\Logger::error('SMO Social: suppressed ' . strlen($smo_stray_output) . ' chars of output during activation: ' . substr(wp_strip_all_tags($smo_stray_output), 0, 500));
         }
     }
 }
@@ -359,14 +360,14 @@ function smo_social_activate_inner() {
                     $real_time_manager->initialize();
                 }
             } catch (Exception $e) {
-                error_log("SMO Social: Error initializing Real-Time system on activation: " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("SMO Social: Error initializing Real-Time system on activation: " . $e->getMessage());
             }
         }
     }
     
     // Log activation in standalone mode
     if (!smo_social_is_wordpress()) {
-        error_log("SMO Social Plugin activated in standalone mode");
+        \SMO_Social\Core\Logger::error("SMO Social Plugin activated in standalone mode");
     }
 }
 
@@ -397,13 +398,13 @@ function smo_social_deactivate() {
         try {
             $GLOBALS['smo_real_time_manager']->cleanup_on_deactivation();
         } catch (Exception $e) {
-            error_log("SMO Social: Error cleaning up Real-Time system on deactivation: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social: Error cleaning up Real-Time system on deactivation: " . $e->getMessage());
         }
     }
     
     // Log deactivation in standalone mode
     if (!smo_social_is_wordpress()) {
-        error_log("SMO Social Plugin deactivated in standalone mode");
+        \SMO_Social\Core\Logger::error("SMO Social Plugin deactivated in standalone mode");
     }
 }
 

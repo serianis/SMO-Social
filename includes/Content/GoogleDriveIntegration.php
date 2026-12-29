@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
 
 /**
  * Google Drive Integration Manager
@@ -95,7 +95,7 @@ class GoogleDriveIntegration {
             exit;
             
         } catch (\Exception $e) {
-            error_log('SMO Social Google Drive OAuth Error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social Google Drive OAuth Error: ' . $e->getMessage());
             wp_die(esc_html__('Google Drive authentication failed', 'smo-social'));
         }
     }
@@ -245,7 +245,7 @@ class GoogleDriveIntegration {
         try {
             return $this->make_api_request($endpoint);
         } catch (\Exception $e) {
-            error_log('SMO Social Google Drive list files error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social Google Drive list files error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -300,7 +300,7 @@ class GoogleDriveIntegration {
         try {
             return $this->make_api_request($endpoint);
         } catch (\Exception $e) {
-            error_log('SMO Social Google Drive search error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social Google Drive search error: ' . $e->getMessage());
             throw $e;
         }
     }

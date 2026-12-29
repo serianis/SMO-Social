@@ -97,7 +97,8 @@ class RetryHandler {
                     if ($response_code >= 500) {
                         $last_error = new \WP_Error(
                             'server_error',
-                            sprintf(__('Server error: HTTP %d', 'smo-social'), $response_code)
+                            sprintf(/* translators: %d: HTTP status code. */
+                                __('Server error: HTTP %d', 'smo-social'), $response_code)
                         );
                         
                         $this->log_error($attempt, $current_endpoint, $last_error);
@@ -112,7 +113,8 @@ class RetryHandler {
                     if ($response_code >= 400 && $response_code < 500) {
                         $last_error = new \WP_Error(
                             'client_error',
-                            sprintf(__('Client error: HTTP %d', 'smo-social'), $response_code)
+                            sprintf(/* translators: %d: HTTP status code. */
+                                __('Client error: HTTP %d', 'smo-social'), $response_code)
                         );
                         
                         $this->log_error($attempt, $current_endpoint, $last_error);
@@ -247,7 +249,7 @@ class RetryHandler {
 
         $this->attempt_log[] = $log_entry;
 
-        error_log(sprintf(
+        \SMO_Social\Core\Logger::error(sprintf(
             'SMO Social [%s] Attempt %d: Calling %s',
             $this->platform_slug,
             $attempt,
@@ -262,7 +264,7 @@ class RetryHandler {
      * @param string $endpoint Endpoint URL
      */
     private function log_success($attempt, $endpoint) {
-        error_log(sprintf(
+        \SMO_Social\Core\Logger::error(sprintf(
             'SMO Social [%s] Success on attempt %d: %s',
             $this->platform_slug,
             $attempt,
@@ -281,7 +283,7 @@ class RetryHandler {
      * @param WP_Error $error    Error object
      */
     private function log_error($attempt, $endpoint, $error) {
-        error_log(sprintf(
+        \SMO_Social\Core\Logger::error(sprintf(
             'SMO Social [%s] Error on attempt %d (%s): %s',
             $this->platform_slug,
             $attempt,
@@ -298,7 +300,7 @@ class RetryHandler {
      * @param int|null $retry_after Retry after seconds
      */
     private function log_rate_limit($attempt, $endpoint, $retry_after) {
-        error_log(sprintf(
+        \SMO_Social\Core\Logger::error(sprintf(
             'SMO Social [%s] Rate limited on attempt %d (%s). Retry after: %s seconds',
             $this->platform_slug,
             $attempt,
@@ -317,7 +319,7 @@ class RetryHandler {
      * @param float $delay   Delay in seconds
      */
     private function log_backoff($attempt, $delay) {
-        error_log(sprintf(
+        \SMO_Social\Core\Logger::error(sprintf(
             'SMO Social [%s] Backing off for %.2f seconds before attempt %d',
             $this->platform_slug,
             $delay,
@@ -333,7 +335,7 @@ class RetryHandler {
     private function log_final_failure($error) {
         $message = $error ? $error->get_error_message() : 'Unknown error';
         
-        error_log(sprintf(
+        \SMO_Social\Core\Logger::error(sprintf(
             'SMO Social [%s] All retry attempts exhausted. Final error: %s',
             $this->platform_slug,
             $message
@@ -489,7 +491,7 @@ class RetryHandler {
         );
 
         // Log critical alert
-        error_log(sprintf(
+        \SMO_Social\Core\Logger::error(sprintf(
             'SMO Social [CRITICAL] Platform %s has %d consecutive failures',
             $this->platform_slug,
             $metrics['consecutive_failures']

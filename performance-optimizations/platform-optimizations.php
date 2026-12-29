@@ -202,7 +202,7 @@ class PlatformOptimizations {
                 $pool[$slug] = self::create_persistent_connection($slug);
             } catch (\Exception $e) {
                 // Connection failed, will use regular connection
-                error_log("SMO Social: Connection pool creation failed for {$slug}: " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("SMO Social: Connection pool creation failed for {$slug}: " . $e->getMessage());
             }
         }
         
@@ -278,7 +278,7 @@ class PlatformOptimizations {
     private static function close_connection($connection) {
         // Placeholder for actual connection closing logic
         // In a real implementation, this would properly close HTTP clients
-        error_log("SMO Social: Closing connection for platform " . $connection['platform']);
+        \SMO_Social\Core\Logger::error("SMO Social: Closing connection for platform " . $connection['platform']);
     }
     
     /**
@@ -591,7 +591,7 @@ class PlatformOptimizations {
             
             // In a real implementation, you would use WordPress transients API
             // or a custom cleanup mechanism to remove old performance data
-            error_log('SMO Social: Platform performance data cleanup completed');
+            \SMO_Social\Core\Logger::error('SMO Social: Platform performance data cleanup completed');
         }
     }
 }

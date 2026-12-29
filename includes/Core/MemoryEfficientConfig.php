@@ -406,7 +406,7 @@ class MemoryEfficientConfig {
 class MemoryConfigLogger {
     public function log($message) {
         if (function_exists('error_log')) {
-            error_log('SMO Memory Config: ' . $message);
+            \SMO_Social\Core\Logger::error('SMO Memory Config: ' . $message);
         }
     }
 }

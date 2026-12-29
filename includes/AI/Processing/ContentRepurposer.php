@@ -49,7 +49,7 @@ class ContentRepurposer {
             return $repurposed_content;
             
         } catch (\Exception $e) {
-            error_log("SMO Social ContentRepurposer Error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social ContentRepurposer Error: " . $e->getMessage());
             return $this->repurpose_basic($original_content, $platform);
         }
     }
@@ -87,7 +87,7 @@ class ContentRepurposer {
             return $variant_content;
             
         } catch (\Exception $e) {
-            error_log("SMO Social ContentRepurposer Error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social ContentRepurposer Error: " . $e->getMessage());
             return $this->generate_basic_variant($original_content, $variant_type);
         }
     }
@@ -148,7 +148,7 @@ class ContentRepurposer {
     private function repurpose_basic($content, $platform) {
         // Simple fallback - truncate and add platform-specific elements
         $max_length = $this->get_platform_limit($platform);
-        $repurposed = substr(strip_tags($content), 0, $max_length - 20);
+        $repurposed = substr(wp_strip_all_tags($content), 0, $max_length - 20);
         
         switch ($platform) {
             case 'twitter':
@@ -168,7 +168,7 @@ class ContentRepurposer {
     private function generate_basic_variant($content, $variant_type) {
         switch ($variant_type) {
             case 'short':
-                return substr(strip_tags($content), 0, 140) . '...';
+                return substr(wp_strip_all_tags($content), 0, 140) . '...';
             case 'long':
                 return $content . ' Learn more about this topic and stay updated with our latest insights.';
             case 'question':

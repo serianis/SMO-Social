@@ -225,7 +225,8 @@ class Dashboard {
                         <span class="smo-status-text">
                             <?php
                             echo $connected_count > 0
-                                ? esc_html(sprintf(_n('%d Platform Connected', '%d Platforms Connected', $connected_count, 'smo-social'), $connected_count))
+                                ? esc_html(sprintf(/* translators: %d: Connected platform count. */
+                                    _n('%d Platform Connected', '%d Platforms Connected', $connected_count, 'smo-social'), $connected_count))
                                 : esc_html__('No Platforms Connected Yet', 'smo-social');
                             ?>
                         </span>
@@ -338,7 +339,7 @@ class Dashboard {
                 $result = $wpdb->query($alter_sql);
                 if ($result === false) {
                     $complete = false;
-                    error_log("SMO Social: Failed to add column {$column}: " . $wpdb->last_error);
+                    \SMO_Social\Core\Logger::error("SMO Social: Failed to add column {$column}: " . $wpdb->last_error);
                 }
             }
         }
@@ -367,7 +368,7 @@ class Dashboard {
             $index_result = $wpdb->query($index_sql);
             if ($index_result === false) {
                 $complete = false;
-                error_log("SMO Social: Failed to create index {$index_name}: " . $wpdb->last_error);
+                \SMO_Social\Core\Logger::error("SMO Social: Failed to create index {$index_name}: " . $wpdb->last_error);
             }
         }
 
@@ -439,7 +440,7 @@ class Dashboard {
             
             wp_send_json_success($processed_data);
         } catch (\Throwable $e) {
-            error_log('Analytics data retrieval failed: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('Analytics data retrieval failed: ' . $e->getMessage());
             wp_send_json_error('Failed to retrieve analytics data. Please try again.');
         }
     }
@@ -464,7 +465,7 @@ class Dashboard {
             $performance_data = $this->data_processor->get_performance_insights();
             wp_send_json_success($performance_data);
         } catch (\Exception $e) {
-            error_log('Performance data retrieval failed: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('Performance data retrieval failed: ' . $e->getMessage());
             wp_send_json_error('Failed to retrieve performance data. Please try again.');
         }
     }
@@ -489,7 +490,7 @@ class Dashboard {
             $realtime_stats = $this->data_collector->get_realtime_stats();
             wp_send_json_success($realtime_stats);
         } catch (\Exception $e) {
-            error_log('Real-time stats retrieval failed: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('Real-time stats retrieval failed: ' . $e->getMessage());
             wp_send_json_error('Failed to retrieve real-time stats. Please try again.');
         }
     }
@@ -552,7 +553,7 @@ class Dashboard {
                 wp_send_json_error('Failed to generate export data. Please try again with different parameters.');
             }
         } catch (\Exception $e) {
-            error_log('Export data generation failed: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('Export data generation failed: ' . $e->getMessage());
             wp_send_json_error('Export failed due to an error. Please try again.');
         }
     }
@@ -583,13 +584,13 @@ class Dashboard {
         $end = \DateTime::createFromFormat($date_format, $end_date);
         
         if (!$start || !$end) {
-            error_log('Invalid date format in filter_by_date_range');
+            \SMO_Social\Core\Logger::error('Invalid date format in filter_by_date_range');
             return [];
         }
         
         // Ensure start date is not after end date
         if ($start > $end) {
-            error_log('Start date is after end date in filter_by_date_range');
+            \SMO_Social\Core\Logger::error('Start date is after end date in filter_by_date_range');
             return [];
         }
 
@@ -597,7 +598,7 @@ class Dashboard {
         if ($platform !== 'all') {
             $valid_platforms = array_column($this->get_active_platforms(), 'slug');
             if (!in_array($platform, $valid_platforms)) {
-                error_log("Invalid platform {$platform} in filter_by_date_range");
+                \SMO_Social\Core\Logger::error("Invalid platform {$platform} in filter_by_date_range");
                 return [];
             }
         }
@@ -620,7 +621,7 @@ class Dashboard {
             $results = $wpdb->get_results($query, ARRAY_A);
             return $results ?: [];
         } catch (\Exception $e) {
-            error_log('Database query failed in filter_by_date_range: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('Database query failed in filter_by_date_range: ' . $e->getMessage());
             return [];
         }
     }
@@ -637,13 +638,13 @@ class Dashboard {
         // Validate platform
         $valid_platforms = array_column($this->get_active_platforms(), 'slug');
         if ($platform !== 'all' && !in_array($platform, $valid_platforms)) {
-            error_log("Invalid platform {$platform} in filter_by_platform");
+            \SMO_Social\Core\Logger::error("Invalid platform {$platform} in filter_by_platform");
             return [];
         }
         
         // Validate date range
         if ($date_range < 1 || $date_range > 365) {
-            error_log("Invalid date range {$date_range} in filter_by_platform");
+            \SMO_Social\Core\Logger::error("Invalid date range {$date_range} in filter_by_platform");
             return [];
         }
         

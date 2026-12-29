@@ -45,8 +45,6 @@ class ResourceCleanupManager {
             $this->logger->log("Registered shutdown function for emergency cleanup");
         }
 
-        // Set error handler
-        set_error_handler(array($this->error_handler, 'handle_error'));
 
         // Register for memory monitoring
         $this->register_memory_monitor();
@@ -511,7 +509,7 @@ class MemoryEfficientErrorHandler {
 class CleanupLogger {
     public function log($message) {
         if (function_exists('error_log')) {
-            error_log('SMO Cleanup: ' . $message);
+            \SMO_Social\Core\Logger::error('SMO Cleanup: ' . $message);
         }
     }
 }

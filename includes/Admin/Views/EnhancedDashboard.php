@@ -200,7 +200,8 @@ class EnhancedDashboard
                         <p class="smo-stat-label"><?php esc_html_e('Total Reach', 'smo-social'); ?></p>
                         <span class="smo-stat-trend">
                             <?php echo (int) $stats['published_total'] > 0
-                                ? esc_html(sprintf(_n('%d published post', '%d published posts', (int) $stats['published_total'], 'smo-social'), (int) $stats['published_total']))
+                                ? esc_html(sprintf(/* translators: %d: Published post count. */
+                                    _n('%d published post', '%d published posts', (int) $stats['published_total'], 'smo-social'), (int) $stats['published_total']))
                                 : esc_html__('No published posts yet', 'smo-social'); ?>
                         </span>
                     </div>
@@ -215,7 +216,8 @@ class EnhancedDashboard
                         <p class="smo-stat-label"><?php esc_html_e('Engagement', 'smo-social'); ?></p>
                         <span class="smo-stat-trend">
                             <?php echo (int) $stats['connected_platforms'] > 0
-                                ? esc_html(sprintf(_n('%d connected account', '%d connected accounts', (int) $stats['connected_platforms'], 'smo-social'), (int) $stats['connected_platforms']))
+                                ? esc_html(sprintf(/* translators: %d: Connected account count. */
+                                    _n('%d connected account', '%d connected accounts', (int) $stats['connected_platforms'], 'smo-social'), (int) $stats['connected_platforms']))
                                 : esc_html__('Connect platforms to track', 'smo-social'); ?>
                         </span>
                     </div>
@@ -230,7 +232,8 @@ class EnhancedDashboard
                         <p class="smo-stat-label"><?php esc_html_e('Scheduled Posts', 'smo-social'); ?></p>
                         <span class="smo-stat-trend">
                             <?php echo (int) $stats['drafts'] > 0
-                                ? esc_html(sprintf(_n('%d draft saved', '%d drafts saved', (int) $stats['drafts'], 'smo-social'), (int) $stats['drafts']))
+                                ? esc_html(sprintf(/* translators: %d: Draft count. */
+                                    _n('%d draft saved', '%d drafts saved', (int) $stats['drafts'], 'smo-social'), (int) $stats['drafts']))
                                 : esc_html__('Queue ready', 'smo-social'); ?>
                         </span>
                     </div>
@@ -351,7 +354,8 @@ class EnhancedDashboard
                             ?>
                         </div>
                         <div class="smo-template-stats">
-                            <span><?php printf(esc_html(__('%d templates available', 'smo-social')), self::get_templates_count()); ?></span>
+                            <span><?php printf(esc_html(/* translators: %d: Template count. */
+                                __('%d templates available', 'smo-social')), self::get_templates_count()); ?></span>
                         </div>
                     </div>
                 </div>
@@ -752,7 +756,8 @@ class EnhancedDashboard
                                 $act_icon = 'dashicons-admin-generic';
                             }
                             $act_time = !empty($act['created_at'])
-                                ? sprintf(__('%s ago', 'smo-social'), human_time_diff(strtotime($act['created_at']), current_time('timestamp')))
+                                ? sprintf(/* translators: %s: Elapsed time. */
+                                    __('%s ago', 'smo-social'), human_time_diff(strtotime($act['created_at']), current_time('timestamp')))
                                 : '';
                         ?>
                             <li class="smo-activity-item">

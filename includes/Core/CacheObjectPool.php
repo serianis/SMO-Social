@@ -142,7 +142,7 @@ class CacheObjectPool {
             return $object_id;
 
         } catch (\Exception $e) {
-            error_log('SMO Social CacheObjectPool: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social CacheObjectPool: ' . $e->getMessage());
             $this->stats['object_errors']++;
             return null;
         }

@@ -201,7 +201,7 @@ class IntegrationManager {
         if (!wp_verify_nonce($state, 'smo_' . $integration_id . '_oauth')) {
             // Some integrations might use different state format or not return state
             // For now, we'll log it but proceed if code is present
-            error_log('SMO Social: OAuth state verification failed for ' . $integration_id);
+            \SMO_Social\Core\Logger::error('SMO Social: OAuth state verification failed for ' . $integration_id);
         }
         
         if (empty($code)) {
@@ -371,7 +371,8 @@ class IntegrationManager {
                 update_option('smo_integration_connections', $connections);
                 
                 wp_send_json_success([
-                    'message' => sprintf(__('%s connected successfully', 'smo-social'), $this->integrations[$integration_id]['name']),
+                    'message' => sprintf(/* translators: %s: Integration name. */
+                        __('%s connected successfully', 'smo-social'), $this->integrations[$integration_id]['name']),
                     'auth_url' => $result['auth_url'] ?? null
                 ]);
             } else {

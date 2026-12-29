@@ -163,7 +163,7 @@ class InputValidator
         }
         
         // Parse URL
-        $parsed = parse_url($url);
+        $parsed = wp_parse_url($url);
         if (!$parsed) {
             return '';
         }
@@ -222,7 +222,7 @@ class InputValidator
         }
         
         // Additional security checks
-        $parsed = parse_url('mailto:' . $email);
+        $parsed = wp_parse_url('mailto:' . $email);
         if (!$parsed || !isset($parsed['host'])) {
             return '';
         }

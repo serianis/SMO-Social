@@ -157,7 +157,7 @@ class WebSocketConnectionPool {
             return $connection_id;
 
         } catch (\Exception $e) {
-            error_log('SMO Social WebSocketConnectionPool: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social WebSocketConnectionPool: ' . $e->getMessage());
             $this->stats['connection_errors']++;
             return null;
         }
@@ -601,7 +601,7 @@ class WebSocketConnectionPool {
                     ]
                 );
             } catch (\Exception $e) {
-                error_log('SMO Social WebSocketConnectionPool: Failed to trigger exhaustion alert: ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social WebSocketConnectionPool: Failed to trigger exhaustion alert: ' . $e->getMessage());
             }
         }
     }

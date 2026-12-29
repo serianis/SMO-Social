@@ -34,7 +34,7 @@ class Notifications
         $unread_count = count(array_filter($notifications, function($n) { return !$n['read']; }));
         $read_count = $total_notifications - $unread_count;
         $today_count = count(array_filter($notifications, function($n) { 
-            return date('Y-m-d', strtotime($n['created_at'] ?? 'now')) === date('Y-m-d'); 
+            return gmdate('Y-m-d', strtotime($n['created_at'] ?? 'now')) === gmdate('Y-m-d'); 
         }));
 
         // Use Common Layout
@@ -397,7 +397,7 @@ class Notifications
                     'icon' => 'edit',
                     'time' => __('1 hour ago', 'smo-social'),
                     'type' => 'info',
-                    'created_at' => date('Y-m-d H:i:s', strtotime('-1 hour')),
+                    'created_at' => gmdate('Y-m-d H:i:s', strtotime('-1 hour')),
                     'read' => false
                 )
             );
@@ -492,15 +492,18 @@ class Notifications
             return __('Just now', 'smo-social');
         } elseif ($time_diff < 3600) {
             $minutes = floor($time_diff / 60);
-            return sprintf(_n('%d minute ago', '%d minutes ago', $minutes, 'smo-social'), $minutes);
+            return sprintf(/* translators: %d: Elapsed minutes. */
+                _n('%d minute ago', '%d minutes ago', $minutes, 'smo-social'), $minutes);
         } elseif ($time_diff < 86400) {
             $hours = floor($time_diff / 3600);
-            return sprintf(_n('%d hour ago', '%d hours ago', $hours, 'smo-social'), $hours);
+            return sprintf(/* translators: %d: Elapsed hours. */
+                _n('%d hour ago', '%d hours ago', $hours, 'smo-social'), $hours);
         } elseif ($time_diff < 2592000) {
             $days = floor($time_diff / 86400);
-            return sprintf(_n('%d day ago', '%d days ago', $days, 'smo-social'), $days);
+            return sprintf(/* translators: %d: Elapsed days. */
+                _n('%d day ago', '%d days ago', $days, 'smo-social'), $days);
         } else {
-            return date('M j, Y', strtotime($timestamp));
+            return gmdate('M j, Y', strtotime($timestamp));
         }
     }
 }

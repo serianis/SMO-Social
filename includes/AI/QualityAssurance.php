@@ -68,7 +68,7 @@ class QualityAssurance {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            error_log("QualityAssurance scoring error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("QualityAssurance scoring error: " . $e->getMessage());
             return ['overall_score' => 0.5, 'error' => $e->getMessage()];
         }
     }
@@ -101,7 +101,7 @@ class QualityAssurance {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            error_log("QualityAssurance brand compliance error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("QualityAssurance brand compliance error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'compliance_score' => 0.5, 'issues' => []];
         }
     }
@@ -133,7 +133,7 @@ class QualityAssurance {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            error_log("QualityAssurance accessibility report error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("QualityAssurance accessibility report error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'accessibility_score' => 0.5, 'recommendations' => []];
         }
     }
@@ -165,7 +165,7 @@ class QualityAssurance {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            error_log("QualityAssurance image analysis error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("QualityAssurance image analysis error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'analysis' => [], 'appropriateness_score' => 0.5];
         }
     }
@@ -197,7 +197,7 @@ class QualityAssurance {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            error_log("QualityAssurance visual sentiment error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("QualityAssurance visual sentiment error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'sentiment' => 'neutral', 'mood_score' => 0.5];
         }
     }
@@ -229,7 +229,7 @@ class QualityAssurance {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            error_log("QualityAssurance visual optimization error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("QualityAssurance visual optimization error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'recommendations' => []];
         }
     }
@@ -261,7 +261,7 @@ class QualityAssurance {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            error_log("QualityAssurance content validation error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("QualityAssurance content validation error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'structure_score' => 0.5];
         }
     }
@@ -293,7 +293,7 @@ class QualityAssurance {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            error_log("QualityAssurance content compliance error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("QualityAssurance content compliance error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'compliance_score' => 0.8, 'violations' => []];
         }
     }

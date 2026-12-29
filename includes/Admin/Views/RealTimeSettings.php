@@ -189,7 +189,7 @@ $statistics = $real_time_manager ? $real_time_manager->get_statistics() : null;
             <?php
             if ($real_time_manager) {
                 $test_results = $real_time_manager->get_status();
-                echo '<pre>' . print_r($test_results, true) . '</pre>';
+                echo '<pre>' . esc_html(wp_json_encode($test_results, JSON_PRETTY_PRINT)) . '</pre>';
             }
             ?>
         </div>

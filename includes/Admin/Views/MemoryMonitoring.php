@@ -104,7 +104,7 @@ class MemoryMonitoring {
                         <span class="smo-status-indicator status-<?php echo esc_attr($data['current_stats']['status'] ?? 'normal'); ?>">
                             <?php echo $this->get_status_icon($data['current_stats']['status'] ?? 'normal'); ?>
                         </span>
-                        <span class="smo-last-update"><?php esc_html_e('Updated:', 'smo-social'); ?> <span id="last-update-time"><?php echo date('H:i:s'); ?></span></span>
+                        <span class="smo-last-update"><?php esc_html_e('Updated:', 'smo-social'); ?> <span id="last-update-time"><?php echo gmdate('H:i:s'); ?></span></span>
                     </div>
                 </div>
                 <div class="smo-card-body">
@@ -958,7 +958,7 @@ class MemoryMonitoring {
         ];
 
         foreach ($history as $entry) {
-            $chart_data['labels'][] = date('H:i', strtotime($entry['timestamp']));
+            $chart_data['labels'][] = gmdate('H:i', strtotime($entry['timestamp']));
             $chart_data['datasets'][0]['data'][] = $entry['usage_percentage'];
             $chart_data['datasets'][1]['data'][] = $entry['efficiency_score'];
         }

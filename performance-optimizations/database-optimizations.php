@@ -221,11 +221,11 @@ class DatabaseOptimizations {
         $analytics_table = $wpdb->prefix . 'smo_analytics';
         
         if (!$start_date) {
-            $start_date = date('Y-m-01 00:00:00'); // First day of current month
+            $start_date = gmdate('Y-m-01 00:00:00'); // First day of current month
         }
         
         if (!$end_date) {
-            $end_date = date('Y-m-t 23:59:59'); // Last day of current month
+            $end_date = gmdate('Y-m-t 23:59:59'); // Last day of current month
         }
         
         // Get top performing posts
@@ -387,7 +387,7 @@ class DatabaseOptimizations {
         global $wpdb;
         
         $table_name = $wpdb->prefix . $table;
-        $cutoff_date = date('Y-m-d H:i:s', strtotime("-{$days_old} days"));
+        $cutoff_date = gmdate('Y-m-d H:i:s', strtotime("-{$days_old} days"));
         $total_deleted = 0;
         
         do {

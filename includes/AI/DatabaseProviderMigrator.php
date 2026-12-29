@@ -20,11 +20,11 @@ class DatabaseProviderMigrator {
         // Check if migration is needed
         $existing_count = $wpdb->get_var("SELECT COUNT(*) FROM $providers_table");
         if ($existing_count > 0) {
-            error_log("DatabaseProviderMigrator: Database already has providers, skipping migration");
+            \SMO_Social\Core\Logger::error("DatabaseProviderMigrator: Database already has providers, skipping migration");
             return;
         }
 
-        error_log("DatabaseProviderMigrator: Starting migration of static providers to database");
+        \SMO_Social\Core\Logger::error("DatabaseProviderMigrator: Starting migration of static providers to database");
 
         // Get all static providers
         $static_providers = ProvidersConfig::get_all_providers();
@@ -33,7 +33,7 @@ class DatabaseProviderMigrator {
             self::migrate_single_provider($provider_id, $config);
         }
 
-        error_log("DatabaseProviderMigrator: Migration completed. Migrated " . count($static_providers) . " providers");
+        \SMO_Social\Core\Logger::error("DatabaseProviderMigrator: Migration completed. Migrated " . count($static_providers) . " providers");
     }
 
     /**
@@ -51,7 +51,7 @@ class DatabaseProviderMigrator {
         ));
 
         if ($existing) {
-            error_log("DatabaseProviderMigrator: Provider {$provider_id} already exists, skipping");
+            \SMO_Social\Core\Logger::error("DatabaseProviderMigrator: Provider {$provider_id} already exists, skipping");
             return;
         }
 
@@ -86,9 +86,9 @@ class DatabaseProviderMigrator {
         );
 
         if ($result) {
-            error_log("DatabaseProviderMigrator: Successfully migrated provider {$provider_id}");
+            \SMO_Social\Core\Logger::error("DatabaseProviderMigrator: Successfully migrated provider {$provider_id}");
         } else {
-            error_log("DatabaseProviderMigrator: Failed to migrate provider {$provider_id}");
+            \SMO_Social\Core\Logger::error("DatabaseProviderMigrator: Failed to migrate provider {$provider_id}");
         }
     }
 

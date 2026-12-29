@@ -89,7 +89,7 @@ class AutoPublishManager {
         }
 
         // Debug: Log settings type and value
-        error_log("SMO Debug: should_auto_publish - settings type: " . gettype($settings) . ", value: " . print_r($settings, true));
+        
 
         if (empty($settings['enabled'])) {
             return false;
@@ -146,7 +146,7 @@ class AutoPublishManager {
         // Calculate publish date
         $publish_date = current_time('mysql');
         if ($settings['delay_minutes'] > 0) {
-            $publish_date = date('Y-m-d H:i:s', strtotime("+{$settings['delay_minutes']} minutes"));
+            $publish_date = gmdate('Y-m-d H:i:s', strtotime("+{$settings['delay_minutes']} minutes"));
         }
         
         // Prepare data
@@ -175,7 +175,7 @@ class AutoPublishManager {
         
         if ($result) {
             // Log activity
-            error_log("SMO Social: Added post $post_id to auto-publish queue");
+            \SMO_Social\Core\Logger::error("SMO Social: Added post $post_id to auto-publish queue");
             
             // Trigger immediate processing if delay is 0
             if ($settings['delay_minutes'] == 0) {
@@ -197,9 +197,9 @@ class AutoPublishManager {
         $excerpt = $post->post_excerpt ?: wp_trim_words($post->post_content, 30);
         
         // Remove HTML tags for social media
-        $content = strip_tags($content);
-        $title = strip_tags($title);
-        $excerpt = strip_tags($excerpt);
+        $content = wp_strip_all_tags($content);
+        $title = wp_strip_all_tags($title);
+        $excerpt = wp_strip_all_tags($excerpt);
         
         // Combine title and content
         $prepared_content = $title . "\n\n" . $excerpt;
@@ -299,7 +299,7 @@ class AutoPublishManager {
             array('id' => $item->id)
         );
         
-        error_log("SMO Social: Processed auto-publish item {$item->id}");
+        \SMO_Social\Core\Logger::error("SMO Social: Processed auto-publish item {$item->id}");
     }
     
     /**
@@ -371,8 +371,8 @@ class AutoPublishManager {
         }
 
         // Debug: Log types
-        error_log("SMO Debug: update_settings - current_settings type: " . gettype($current_settings) . ", settings type: " . gettype($settings));
-        error_log("SMO Debug: update_settings - current_settings: " . print_r($current_settings, true) . ", settings: " . print_r($settings, true));
+        \SMO_Social\Core\Logger::error("SMO Debug: update_settings - current_settings type: " . gettype($current_settings) . ", settings type: " . gettype($settings));
+        
 
         $updated_settings = array_merge($current_settings, $settings);
 

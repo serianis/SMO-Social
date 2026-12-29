@@ -91,7 +91,7 @@ class SecurityAuditLogger
         
         // Also log to error log for critical events
         if ($level === self::LOG_LEVEL_CRITICAL) {
-            error_log('SMO Social Security [CRITICAL]: ' . $message . ' - ' . json_encode($context));
+            \SMO_Social\Core\Logger::error('SMO Social Security [CRITICAL]: ' . $message . ' - ' . json_encode($context));
         }
         
         return $stored;
@@ -287,7 +287,7 @@ class SecurityAuditLogger
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_security_logs';
-        $cutoff_date = date('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $cutoff_date = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         $deleted = $wpdb->query($wpdb->prepare(
             "DELETE FROM {$table_name} WHERE timestamp < %s",
@@ -308,7 +308,7 @@ class SecurityAuditLogger
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_security_logs';
-        $date_from = date('Y-m-d H:i:s', strtotime("-{$days} days"));
+        $date_from = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         // Total events by type
         $events_by_type = $wpdb->get_results($wpdb->prepare(

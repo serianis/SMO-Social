@@ -251,7 +251,7 @@ class Dashboard {
         
         // Get last 30 days of data
         $analytics_table = $wpdb->prefix . 'smo_post_analytics';
-        $thirty_days_ago = date('Y-m-d H:i:s', strtotime('-30 days'));
+        $thirty_days_ago = gmdate('Y-m-d H:i:s', strtotime('-30 days'));
         
         $daily_stats = $wpdb->get_results(
             $wpdb->prepare(

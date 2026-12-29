@@ -51,7 +51,7 @@ class CaptionGenerator {
             return $caption;
             
         } catch (\Exception $e) {
-            error_log("SMO Social CaptionGenerator Error: " . $e->getMessage());
+            \SMO_Social\Core\Logger::error("SMO Social CaptionGenerator Error: " . $e->getMessage());
             return $this->generate_fallback_caption($content, $platform);
         }
     }
@@ -97,7 +97,7 @@ class CaptionGenerator {
     private function generate_fallback_caption($content, $platform) {
         // Simple fallback - truncate content and add platform-appropriate ending
         $max_length = $this->get_platform_limit($platform);
-        $caption = substr(strip_tags($content), 0, $max_length - 10);
+        $caption = substr(wp_strip_all_tags($content), 0, $max_length - 10);
         
         switch ($platform) {
             case 'twitter':

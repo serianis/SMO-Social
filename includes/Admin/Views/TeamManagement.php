@@ -330,8 +330,10 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <div class="smo-group-header">
                         <h3><?php echo esc_html($group['name']); ?></h3>
                         <div class="smo-group-stats">
-                            <span class="smo-member-count"><?php printf(__('%d members', 'smo-social'), count($group['members'])); ?></span>
-                            <span class="smo-platform-count"><?php printf(__('%d platforms', 'smo-social'), count($group['platforms'])); ?></span>
+                            <span class="smo-member-count"><?php printf(/* translators: %d: Member count. */
+                                __('%d members', 'smo-social'), count($group['members'])); ?></span>
+                            <span class="smo-platform-count"><?php printf(/* translators: %d: Platform count. */
+                                __('%d platforms', 'smo-social'), count($group['platforms'])); ?></span>
                         </div>
                     </div>
                     

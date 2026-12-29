@@ -39,13 +39,13 @@ class DatabaseSecurity
             );
             
             if ($result === false) {
-                error_log('SMO Social DB Update Error: ' . $wpdb->last_error);
+                \SMO_Social\Core\Logger::error('SMO Social DB Update Error: ' . $wpdb->last_error);
                 return false;
             }
             
             return $result;
         } catch (\Exception $e) {
-            error_log('SMO Social DB Update Exception: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social DB Update Exception: ' . $e->getMessage());
             return false;
         }
     }
@@ -69,7 +69,7 @@ class DatabaseSecurity
             
             return $wpdb->get_results($query);
         } catch (\Exception $e) {
-            error_log('SMO Social DB Query Error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social DB Query Error: ' . $e->getMessage());
             return false;
         }
     }
@@ -92,7 +92,7 @@ class DatabaseSecurity
             
             return $wpdb->get_row($query, $output);
         } catch (\Exception $e) {
-            error_log('SMO Social DB GetRow Error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social DB GetRow Error: ' . $e->getMessage());
             return false;
         }
     }
@@ -119,13 +119,13 @@ class DatabaseSecurity
             );
             
             if ($result === false) {
-                error_log('SMO Social DB Insert Error: ' . $wpdb->last_error);
+                \SMO_Social\Core\Logger::error('SMO Social DB Insert Error: ' . $wpdb->last_error);
                 return false;
             }
             
             return $result;
         } catch (\Exception $e) {
-            error_log('SMO Social DB Insert Exception: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social DB Insert Exception: ' . $e->getMessage());
             return false;
         }
     }
@@ -218,7 +218,7 @@ class DatabaseSecurity
                 ]
             ];
         } catch (\Exception $e) {
-            error_log('SMO Social Comments Query Error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social Comments Query Error: ' . $e->getMessage());
             return [
                 'comments' => [],
                 'pagination' => [

@@ -10,8 +10,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * Content Ideas Manager
@@ -451,7 +451,7 @@ class ContentIdeasManager {
         
         // Total ideas
         // Debug: Log the where_values to understand the data flow
-        error_log('DEBUG: get_idea_statistics where_values: ' . print_r($where_values, true));
+        
 
         // Fix: Use prepare() first, then get_var() on the prepared query
         $query = "SELECT COUNT(*) FROM {$this->table_names['content_ideas']} $where_clause";
@@ -480,7 +480,7 @@ class ContentIdeasManager {
         
         // Recent ideas (last 30 days)
         // Debug: Log the where_values to understand the data flow
-        error_log('DEBUG: recent_ideas where_values: ' . print_r($where_values, true));
+        
 
         // Fix: Use prepare() first, then get_var() on the prepared query
         $query = "SELECT COUNT(*) FROM {$this->table_names['content_ideas']} $where_clause AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)";

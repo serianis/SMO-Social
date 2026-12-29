@@ -16,33 +16,33 @@
 
 // Debug logging - only output to server logs, not browser
 if (defined('WP_DEBUG') && WP_DEBUG) {
-    error_log('SMO Social Debug: EnhancedCreatePost.php file started loading');
+    \SMO_Social\Core\Logger::error('SMO Social Debug: EnhancedCreatePost.php file started loading');
     
     // Start of file diagnostic
-    error_log('SMO Social Debug: ABSPATH defined: ' . (defined('ABSPATH') ? 'YES' : 'NO'));
-    error_log('SMO Social Debug: Current working directory: ' . getcwd());
-    error_log('SMO Social Debug: File being included from: ' . (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 5)[1]['file'] ?? 'unknown'));
+    \SMO_Social\Core\Logger::error('SMO Social Debug: ABSPATH defined: ' . (defined('ABSPATH') ? 'YES' : 'NO'));
+    \SMO_Social\Core\Logger::error('SMO Social Debug: Current working directory: ' . getcwd());
+    
 }
 
 if (!defined('ABSPATH')) {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social Debug: ABSPATH not defined, exiting');
+        \SMO_Social\Core\Logger::error('SMO Social Debug: ABSPATH not defined, exiting');
     }
     exit;
 }
 
 // Include WordPress function stubs for Intelephense compatibility
 if (defined('WP_DEBUG') && WP_DEBUG) {
-    error_log('SMO Social Debug: Including WordPress function stubs');
+    \SMO_Social\Core\Logger::error('SMO Social Debug: Including WordPress function stubs');
 }
-require_once __DIR__ . '/../../wordpress-functions.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../../wordpress-functions.php'; }
 
 // Check if we're in a WordPress environment and safely enqueue scripts
 if (defined('WP_DEBUG') && WP_DEBUG) {
-    error_log('SMO Social Debug: wp_enqueue_media exists: ' . (function_exists('wp_enqueue_media') ? 'YES' : 'NO'));
-    error_log('SMO Social Debug: wp_enqueue_script exists: ' . (function_exists('wp_enqueue_script') ? 'YES' : 'NO'));
-    error_log('SMO Social Debug: wp_enqueue_media function: ' . (string) function_exists('wp_enqueue_media'));
-    error_log('SMO Social Debug: wp_enqueue_script function: ' . (string) function_exists('wp_enqueue_script'));
+    \SMO_Social\Core\Logger::error('SMO Social Debug: wp_enqueue_media exists: ' . (function_exists('wp_enqueue_media') ? 'YES' : 'NO'));
+    \SMO_Social\Core\Logger::error('SMO Social Debug: wp_enqueue_script exists: ' . (function_exists('wp_enqueue_script') ? 'YES' : 'NO'));
+    \SMO_Social\Core\Logger::error('SMO Social Debug: wp_enqueue_media function: ' . (string) function_exists('wp_enqueue_media'));
+    \SMO_Social\Core\Logger::error('SMO Social Debug: wp_enqueue_script function: ' . (string) function_exists('wp_enqueue_script'));
 }
 
 if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script')) {
@@ -83,10 +83,10 @@ if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script'))
         $chat_nonce = wp_create_nonce('smo_social_nonce');
 
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log('SMO Social Debug: Generated REST nonce: ' . substr($rest_nonce, 0, 20) . '...');
-            error_log('SMO Social Debug: Generated chat nonce: ' . substr($chat_nonce, 0, 20) . '...');
-            error_log('SMO Social Debug: Current user ID: ' . get_current_user_id());
-            error_log('SMO Social Debug: User logged in: ' . (is_user_logged_in() ? 'YES' : 'NO'));
+            
+            
+            \SMO_Social\Core\Logger::error('SMO Social Debug: Current user ID: ' . get_current_user_id());
+            \SMO_Social\Core\Logger::error('SMO Social Debug: User logged in: ' . (is_user_logged_in() ? 'YES' : 'NO'));
         }
 
         // Localize script with API settings - prioritize wp_rest nonce
@@ -104,8 +104,8 @@ if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script'))
         ]);
 
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log('SMO Social Debug: Successfully localized smo-chat-interface script with restNonce');
-            error_log('SMO Social Debug: Localized config: ' . json_encode([
+            \SMO_Social\Core\Logger::error('SMO Social Debug: Successfully localized smo-chat-interface script with restNonce');
+            \SMO_Social\Core\Logger::error('SMO Social Debug: Localized config: ' . json_encode([
                 'root' => esc_url_raw(rest_url('smo-social/v1/')),
                 'nonce' => substr($chat_nonce, 0, 8) . '...',
                 'restNonce' => substr($rest_nonce, 0, 8) . '...',
@@ -124,21 +124,21 @@ $best_times = [];
 // Safe method calls with error handling
 try {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social Debug: Starting to get user network groups');
+        \SMO_Social\Core\Logger::error('SMO Social Debug: Starting to get user network groups');
 
         if (isset($this) && method_exists($this, 'get_user_network_groups')) {
             $network_groups = $this->get_user_network_groups();
-            error_log('SMO Social Debug: Successfully got network groups via $this');
+            \SMO_Social\Core\Logger::error('SMO Social Debug: Successfully got network groups via $this');
         } else {
-            error_log('SMO Social Debug: $this not available for network groups, using fallback');
+            \SMO_Social\Core\Logger::error('SMO Social Debug: $this not available for network groups, using fallback');
             // Fallback - check if Admin class has this method
             if (class_exists('\SMO_Social\Admin\Admin') && method_exists('\SMO_Social\Admin\Admin', 'get_user_network_groups')) {
                 $admin = new \SMO_Social\Admin\Admin();
                 $network_groups = $admin->get_user_network_groups();
-                error_log('SMO Social Debug: Successfully got network groups via Admin class');
+                \SMO_Social\Core\Logger::error('SMO Social Debug: Successfully got network groups via Admin class');
             } else {
                 $network_groups = array();
-                error_log('SMO Social Debug: Using empty network groups array');
+                \SMO_Social\Core\Logger::error('SMO Social Debug: Using empty network groups array');
             }
         }
     } else {
@@ -156,28 +156,28 @@ try {
     }
 } catch (Exception $e) {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social: Error getting network groups: ' . $e->getMessage());
+        \SMO_Social\Core\Logger::error('SMO Social: Error getting network groups: ' . $e->getMessage());
     }
     $network_groups = array();
 }
 
 try {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social Debug: Starting to get URL shortener settings');
+        \SMO_Social\Core\Logger::error('SMO Social Debug: Starting to get URL shortener settings');
 
         if (isset($this) && method_exists($this, 'get_url_shortener_settings')) {
             $url_shorteners = $this->get_url_shortener_settings();
-            error_log('SMO Social Debug: Successfully got URL shortener settings via $this');
+            \SMO_Social\Core\Logger::error('SMO Social Debug: Successfully got URL shortener settings via $this');
         } else {
-            error_log('SMO Social Debug: $this not available for URL shortener settings, using fallback');
+            \SMO_Social\Core\Logger::error('SMO Social Debug: $this not available for URL shortener settings, using fallback');
             // Fallback - check if Admin class has this method
             if (class_exists('\SMO_Social\Admin\Admin') && method_exists('\SMO_Social\Admin\Admin', 'get_url_shortener_settings')) {
                 $admin = new \SMO_Social\Admin\Admin();
                 $url_shorteners = $admin->get_url_shortener_settings();
-                error_log('SMO Social Debug: Successfully got URL shortener settings via Admin class');
+                \SMO_Social\Core\Logger::error('SMO Social Debug: Successfully got URL shortener settings via Admin class');
             } else {
                 $url_shorteners = array();
-                error_log('SMO Social Debug: Using empty URL shortener settings array');
+                \SMO_Social\Core\Logger::error('SMO Social Debug: Using empty URL shortener settings array');
             }
         }
     } else {
@@ -195,28 +195,28 @@ try {
     }
 } catch (Exception $e) {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social: Error getting URL shortener settings: ' . $e->getMessage());
+        \SMO_Social\Core\Logger::error('SMO Social: Error getting URL shortener settings: ' . $e->getMessage());
     }
     $url_shorteners = array();
 }
 
 try {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social Debug: Starting to get best posting times');
+        \SMO_Social\Core\Logger::error('SMO Social Debug: Starting to get best posting times');
 
         if (isset($this) && method_exists($this, 'get_best_posting_times')) {
             $best_times = $this->get_best_posting_times();
-            error_log('SMO Social Debug: Successfully got best posting times via $this');
+            \SMO_Social\Core\Logger::error('SMO Social Debug: Successfully got best posting times via $this');
         } else {
-            error_log('SMO Social Debug: $this not available for best posting times, using fallback');
+            \SMO_Social\Core\Logger::error('SMO Social Debug: $this not available for best posting times, using fallback');
             // Fallback - check if Admin class has this method
             if (class_exists('\SMO_Social\Admin\Admin') && method_exists('\SMO_Social\Admin\Admin', 'get_best_posting_times')) {
                 $admin = new \SMO_Social\Admin\Admin();
                 $best_times = $admin->get_best_posting_times();
-                error_log('SMO Social Debug: Successfully got best posting times via Admin class');
+                \SMO_Social\Core\Logger::error('SMO Social Debug: Successfully got best posting times via Admin class');
             } else {
                 $best_times = array();
-                error_log('SMO Social Debug: Using empty best times array');
+                \SMO_Social\Core\Logger::error('SMO Social Debug: Using empty best times array');
             }
         }
     } else {
@@ -234,7 +234,7 @@ try {
     }
 } catch (Exception $e) {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social: Error getting best posting times: ' . $e->getMessage());
+        \SMO_Social\Core\Logger::error('SMO Social: Error getting best posting times: ' . $e->getMessage());
     }
     $best_times = array();
 }
@@ -243,20 +243,20 @@ try {
 $csrf_token = '';
 try {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social Debug: Starting to generate CSRF token');
-        error_log('SMO Social Debug: CSRFManager class exists: ' . (class_exists('SMO_Social\\Security\\CSRFManager') ? 'YES' : 'NO'));
+        \SMO_Social\Core\Logger::error('SMO Social Debug: Starting to generate CSRF token');
+        \SMO_Social\Core\Logger::error('SMO Social Debug: CSRFManager class exists: ' . (class_exists('SMO_Social\\Security\\CSRFManager') ? 'YES' : 'NO'));
 
         if (class_exists('SMO_Social\\Security\\CSRFManager') && method_exists('SMO_Social\\Security\\CSRFManager', 'generateToken')) {
             $csrf_token = SMO_Social\Security\CSRFManager::generateToken('create_post');
-            error_log('SMO Social Debug: Successfully generated CSRF token via CSRFManager');
+            \SMO_Social\Core\Logger::error('SMO Social Debug: Successfully generated CSRF token via CSRFManager');
         } else {
-            error_log('SMO Social Debug: CSRFManager not available, trying WordPress nonce');
+            \SMO_Social\Core\Logger::error('SMO Social Debug: CSRFManager not available, trying WordPress nonce');
             // Fallback to WordPress nonce
             if (function_exists('wp_create_nonce')) {
                 $csrf_token = wp_create_nonce('smo_create_post');
-                error_log('SMO Social Debug: Successfully generated CSRF token via WordPress nonce');
+                \SMO_Social\Core\Logger::error('SMO Social Debug: Successfully generated CSRF token via WordPress nonce');
             } else {
-                error_log('SMO Social Debug: WordPress nonce function not available, using empty token');
+                \SMO_Social\Core\Logger::error('SMO Social Debug: WordPress nonce function not available, using empty token');
                 $csrf_token = '';
             }
         }
@@ -273,18 +273,15 @@ try {
         }
     }
 } catch (Exception $e) {
-    if (defined('WP_DEBUG') && WP_DEBUG) {
-        error_log('SMO Social: Error generating CSRF token: ' . $e->getMessage());
-    }
     if (function_exists('wp_create_nonce')) {
         $csrf_token = wp_create_nonce('smo_create_post');
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log('SMO Social Debug: Generated CSRF token via WordPress nonce after error');
+            \SMO_Social\Core\Logger::error('SMO Social Debug: Generated CSRF token via WordPress nonce after error');
         }
     } else {
         $csrf_token = '';
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log('SMO Social Debug: Unable to generate CSRF token, using empty string');
+            \SMO_Social\Core\Logger::error('SMO Social Debug: Unable to generate CSRF token, using empty string');
         }
     }
 }
@@ -608,7 +605,8 @@ try {
                                 <span class="smo-platform-name"><?php echo esc_html($name); ?></span>
                                 <?php if (isset($best_times[$slug])): ?>
                                     <span
-                                        class="smo-best-time"><?php printf(__('Best: %s', 'smo-social'), $best_times[$slug]); ?></span>
+                                        class="smo-best-time"><?php printf(/* translators: %s: Best posting time. */
+                                            __('Best: %s', 'smo-social'), $best_times[$slug]); ?></span>
                                 <?php endif; ?>
                             </label>
                             <?php

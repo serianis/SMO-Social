@@ -261,7 +261,8 @@ class JsonResponseHelper {
         header('Pragma: no-cache');
         header('Expires: 0');
         
-        readfile($file_path);
+        $download = new \SplFileObject($file_path, 'rb');
+        $download->fpassthru();
         exit;
     }
     
@@ -416,7 +417,7 @@ class JsonResponseHelper {
             );
             
             if (function_exists('error_log')) {
-                error_log($log_entry);
+                \SMO_Social\Core\Logger::error($log_entry);
             }
         }
     }

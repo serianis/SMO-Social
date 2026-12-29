@@ -85,9 +85,11 @@ class AiProviderAjax extends BaseAjaxHandler {
                 'provider' => $provider_id,
                 'latency_ms' => $latency_ms,
                 'reply' => mb_substr($reply_preview, 0, 80)
-            ], sprintf(__('Connection verified (%d ms)', 'smo-social'), $latency_ms));
+            ], sprintf(/* translators: %d: Latency in milliseconds. */
+                __('Connection verified (%d ms)', 'smo-social'), $latency_ms));
         } catch (\Exception $e) {
-            $this->send_error(sprintf(__('Connection failed: %s', 'smo-social'), $e->getMessage()));
+            $this->send_error(sprintf(/* translators: %s: Connection error. */
+                __('Connection failed: %s', 'smo-social'), $e->getMessage()));
         }
     }
 
@@ -340,7 +342,8 @@ class AiProviderAjax extends BaseAjaxHandler {
                 'value' => $url_value,
                 'required' => empty($default_url), // Required if no default
                 'placeholder' => $default_url ?: 'https://api.example.com/v1',
-                'description' => !empty($default_url) ? sprintf(__('Default: %s', 'smo-social'), $default_url) : ''
+                'description' => !empty($default_url) ? sprintf(/* translators: %s: Default URL. */
+                    __('Default: %s', 'smo-social'), $default_url) : ''
             ];
         }
 

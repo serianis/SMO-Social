@@ -240,8 +240,8 @@ class MediaLibraryManager
                 case 'today':
                     $date_query = array(
                         array(
-                            'after' => date('Y-m-d 00:00:00'),
-                            'before' => date('Y-m-d 23:59:59'),
+                            'after' => gmdate('Y-m-d 00:00:00'),
+                            'before' => gmdate('Y-m-d 23:59:59'),
                             'inclusive' => true
                         )
                     );
@@ -250,7 +250,7 @@ class MediaLibraryManager
                 case 'week':
                     $date_query = array(
                         array(
-                            'after' => date('Y-m-d 00:00:00', strtotime('-7 days')),
+                            'after' => gmdate('Y-m-d 00:00:00', strtotime('-7 days')),
                             'before' => $current_time
                         )
                     );
@@ -259,7 +259,7 @@ class MediaLibraryManager
                 case 'month':
                     $date_query = array(
                         array(
-                            'after' => date('Y-m-01 00:00:00'),
+                            'after' => gmdate('Y-m-01 00:00:00'),
                             'before' => $current_time
                         )
                     );
@@ -268,7 +268,7 @@ class MediaLibraryManager
                 case '3months':
                     $date_query = array(
                         array(
-                            'after' => date('Y-m-d 00:00:00', strtotime('-3 months')),
+                            'after' => gmdate('Y-m-d 00:00:00', strtotime('-3 months')),
                             'before' => $current_time
                         )
                     );
@@ -277,7 +277,7 @@ class MediaLibraryManager
                 case 'year':
                     $date_query = array(
                         array(
-                            'after' => date('Y-01-01 00:00:00'),
+                            'after' => gmdate('Y-01-01 00:00:00'),
                             'before' => $current_time
                         )
                     );
@@ -428,7 +428,7 @@ class MediaLibraryManager
         if ($schedule_type === 'scheduled') {
             $scheduled_time = $sharing_options['scheduled_time'] ?? null;
         } elseif ($schedule_type === 'queue') {
-            $scheduled_time = date('Y-m-d H:i:s', strtotime('+1 hour'));
+            $scheduled_time = gmdate('Y-m-d H:i:s', strtotime('+1 hour'));
         }
 
         // Create scheduled posts for each platform
@@ -501,7 +501,7 @@ class MediaLibraryManager
         if ($schedule_type === 'scheduled') {
             $scheduled_time = $sharing_options['scheduled_time'] ?? null;
         } elseif ($schedule_type === 'queue') {
-            $scheduled_time = date('Y-m-d H:i:s', strtotime('+1 hour'));
+            $scheduled_time = gmdate('Y-m-d H:i:s', strtotime('+1 hour'));
         }
 
         // Create posts for each platform
@@ -571,7 +571,7 @@ class MediaLibraryManager
                     $post_title,
                     $content,
                     array($platform),
-                    date('Y-m-d H:i:s', strtotime('+1 minute')),
+                    gmdate('Y-m-d H:i:s', strtotime('+1 minute')),
                     $post_options
                 );
             }

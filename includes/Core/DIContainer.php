@@ -182,7 +182,7 @@ class DIContainer
                 $manager = new \SMO_Social\AI\Models\UniversalManager($primary_provider);
                 $this->singletons['SMO_Social\AI\Models\UniversalManager'] = $manager;
             } catch (\Exception $e) {
-                error_log("DIContainer: Failed to create UniversalManager: " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("DIContainer: Failed to create UniversalManager: " . $e->getMessage());
                 throw new \InvalidArgumentException("Cannot create UniversalManager: " . $e->getMessage());
             }
         }
@@ -200,7 +200,7 @@ class DIContainer
                 $manager = new \SMO_Social\AI\CacheManager();
                 $this->singletons['SMO_Social\AI\CacheManager'] = $manager;
             } catch (\Exception $e) {
-                error_log("DIContainer: Failed to create CacheManager: " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("DIContainer: Failed to create CacheManager: " . $e->getMessage());
                 throw new \InvalidArgumentException("Cannot create CacheManager: " . $e->getMessage());
             }
         }

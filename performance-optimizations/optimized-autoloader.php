@@ -238,7 +238,7 @@ class OptimizedAutoloader {
             
             // Log slow class loading
             if ($load_time > 0.1) { // 100ms threshold
-                error_log(sprintf(
+                \SMO_Social\Core\Logger::error(sprintf(
                     'SMO Slow Class Load: %s took %.3fs (File: %s)',
                     $class_name,
                     $load_time,

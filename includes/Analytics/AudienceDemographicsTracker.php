@@ -10,8 +10,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * Audience Demographics Tracking System
@@ -68,7 +68,7 @@ class AudienceDemographicsTracker {
             try {
                 $this->sync_platform_demographics($platform);
             } catch (\Exception $e) {
-                error_log("SMO Social: Failed to sync demographics for {$platform}: " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("SMO Social: Failed to sync demographics for {$platform}: " . $e->getMessage());
             }
         }
     }
@@ -617,7 +617,8 @@ class AudienceDemographicsTracker {
         try {
             if ($platform) {
                 $this->sync_platform_demographics($platform);
-                wp_send_json_success(__("Demographics synchronized for {$platform}"));
+                /* translators: %s: Social platform name. */
+        wp_send_json_success(sprintf(__('Demographics synchronized for %s', 'smo-social'), $platform));
             } else {
                 $this->sync_all_demographics();
                 wp_send_json_success(__('All platform demographics synchronized', 'smo-social'));

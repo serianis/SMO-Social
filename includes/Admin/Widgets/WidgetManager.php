@@ -265,10 +265,10 @@ class WidgetManager
                 if (class_exists($widget_class)) {
                     self::register_widget(new $widget_class());
                 } else {
-                    error_log("SMO Social Debug: Widget class {$widget_class} does not exist");
+                    \SMO_Social\Core\Logger::error("SMO Social Debug: Widget class {$widget_class} does not exist");
                 }
             } catch (\Exception $e) {
-                error_log("SMO Social Debug: Failed to register widget {$widget_class}: " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("SMO Social Debug: Failed to register widget {$widget_class}: " . $e->getMessage());
             }
         }
     }

@@ -28,13 +28,13 @@ class UniversalManager {
         $this->provider_config = DatabaseProviderLoader::get_provider_from_database($provider_id);
 
         // Debug logging to understand configuration flow
-        error_log("UniversalManager: Attempting to load provider: {$provider_id}");
-        error_log("UniversalManager: Database config found: " . ($this->provider_config ? 'YES' : 'NO'));
+        \SMO_Social\Core\Logger::error("UniversalManager: Attempting to load provider: {$provider_id}");
+        \SMO_Social\Core\Logger::error("UniversalManager: Database config found: " . ($this->provider_config ? 'YES' : 'NO'));
 
         // If not found in database, try static config
         if (!$this->provider_config) {
             $this->provider_config = ProvidersConfig::get_provider($provider_id);
-            error_log("UniversalManager: Static config found: " . ($this->provider_config ? 'YES' : 'NO'));
+            \SMO_Social\Core\Logger::error("UniversalManager: Static config found: " . ($this->provider_config ? 'YES' : 'NO'));
 
             if (!$this->provider_config) {
                 throw new \Exception("Unknown provider: {$provider_id}");
@@ -42,7 +42,7 @@ class UniversalManager {
         }
 
         // Log the configuration being used
-        error_log("UniversalManager: Using config: " . print_r($this->provider_config, true));
+        
 
         // Initialize cache manager
         $this->cache_manager = new \SMO_Social\AI\CacheManager();
@@ -56,28 +56,28 @@ class UniversalManager {
      */
     private function load_credentials() {
         // Debug logging for credentials loading
-        error_log("UniversalManager: Loading credentials for provider: {$this->provider_id}");
-        error_log("UniversalManager: Provider config requires_key: " . ($this->provider_config['requires_key'] ?? 'not set'));
-        error_log("UniversalManager: Provider config key_option: " . ($this->provider_config['key_option'] ?? 'not set'));
+        \SMO_Social\Core\Logger::error("UniversalManager: Loading credentials for provider: {$this->provider_id}");
+        \SMO_Social\Core\Logger::error("UniversalManager: Provider config requires_key: " . ($this->provider_config['requires_key'] ?? 'not set'));
+        \SMO_Social\Core\Logger::error("UniversalManager: Provider config key_option: " . ($this->provider_config['key_option'] ?? 'not set'));
 
         // Load API key if required
         if ($this->provider_config['requires_key'] && isset($this->provider_config['key_option'])) {
             $this->api_key = get_option($this->provider_config['key_option']);
-            error_log("UniversalManager: Loaded API key from option: " . $this->provider_config['key_option']);
-            error_log("UniversalManager: API key present: " . (!empty($this->api_key) ? 'YES' : 'NO'));
+            \SMO_Social\Core\Logger::error("UniversalManager: Loaded API key from option: " . $this->provider_config['key_option']);
+            \SMO_Social\Core\Logger::error("UniversalManager: API key present: " . (!empty($this->api_key) ? 'YES' : 'NO'));
         }
 
         // Load base URL (use custom URL if available, otherwise use default)
         if (isset($this->provider_config['url_option'])) {
             $custom_url = get_option($this->provider_config['url_option']);
             $this->base_url = !empty($custom_url) ? $custom_url : $this->provider_config['base_url'];
-            error_log("UniversalManager: Using custom URL option: " . $this->provider_config['url_option']);
+            \SMO_Social\Core\Logger::error("UniversalManager: Using custom URL option: " . $this->provider_config['url_option']);
         } else {
             $this->base_url = $this->provider_config['base_url'];
-            error_log("UniversalManager: Using default base URL: " . $this->base_url);
+            \SMO_Social\Core\Logger::error("UniversalManager: Using default base URL: " . $this->base_url);
         }
 
-        error_log("UniversalManager: Final base URL: " . $this->base_url);
+        \SMO_Social\Core\Logger::error("UniversalManager: Final base URL: " . $this->base_url);
     }
     
     /**
@@ -504,10 +504,10 @@ class UniversalManager {
         ), ARRAY_A);
 
         if ($provider) {
-            error_log("UniversalManager: Provider found in DATABASE: " . print_r($provider, true));
-            error_log("UniversalManager: Database config fields: " . implode(', ', array_keys($provider)));
+            
+            \SMO_Social\Core\Logger::error("UniversalManager: Database config fields: " . implode(', ', array_keys($provider)));
         } else {
-            error_log("UniversalManager: Provider NOT found in database table");
+            \SMO_Social\Core\Logger::error("UniversalManager: Provider NOT found in database table");
         }
     }
 }

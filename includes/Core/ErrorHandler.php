@@ -157,7 +157,7 @@ class ErrorHandler {
         // Log to appropriate handler
         if (function_exists('error_log')) {
             $formatted_message = self::formatLogMessage($log_entry);
-            error_log($formatted_message);
+            \SMO_Social\Core\Logger::error($formatted_message);
         }
         
         // WordPress specific logging
@@ -440,7 +440,7 @@ class ErrorHandler {
                 $message .= ' | ' . json_encode($log_entry['context']);
             }
             
-            error_log($message);
+            \SMO_Social\Core\Logger::error($message);
         }
     }
     

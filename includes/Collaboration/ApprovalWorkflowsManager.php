@@ -10,8 +10,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-require_once __DIR__ . '/../wordpress-functions.php';
-require_once __DIR__ . '/../consolidated-db-stubs.php';
+if (!defined('WPINC')) { require_once __DIR__ . '/../wordpress-functions.php'; }
+if (!defined('WPINC')) { require_once __DIR__ . '/../consolidated-db-stubs.php'; }
 
 /**
  * Approval Workflows Manager
@@ -643,13 +643,14 @@ class ApprovalWorkflowsManager {
                 $this->assign_reviewer($post_id, $reviewer_id);
                 $assigned_count++;
             } catch (\Exception $e) {
-                error_log("SMO Social: Failed to assign reviewer to post {$post_id}: " . $e->getMessage());
+                \SMO_Social\Core\Logger::error("SMO Social: Failed to assign reviewer to post {$post_id}: " . $e->getMessage());
             }
         }
         
         wp_send_json_success(array(
             'assigned_count' => $assigned_count,
-            'message' => sprintf(__('Successfully assigned reviewer to %d posts', 'smo-social'), $assigned_count)
+            'message' => sprintf(/* translators: %d: Post count. */
+                __('Successfully assigned reviewer to %d posts', 'smo-social'), $assigned_count)
         ));
     }
     

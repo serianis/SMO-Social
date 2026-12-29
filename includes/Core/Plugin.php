@@ -21,7 +21,7 @@ class Plugin {
             try {
                 new \SMO_Social\Admin\Admin();
             } catch (\Exception $e) {
-                error_log('SMO Social: Error initializing Admin class: ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social: Error initializing Admin class: ' . $e->getMessage());
             }
         }
 
@@ -71,7 +71,7 @@ class Plugin {
             try {
                 new \SMO_Social\WhiteLabel\BrandingManager();
             } catch (\Exception $e) {
-                error_log('SMO Social: Error initializing BrandingManager: ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO Social: Error initializing BrandingManager: ' . $e->getMessage());
             }
         }
 
@@ -223,7 +223,7 @@ class Plugin {
                 }
             }
         } catch (\Exception $e) {
-            error_log('SMO WebSocket: WordPress server error: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO WebSocket: WordPress server error: ' . $e->getMessage());
             $attempts[] = "WordPress server failed: " . $e->getMessage();
         }
 
@@ -258,7 +258,7 @@ class Plugin {
                     $attempts[] = "WP option: {$option_url}";
                 }
             } catch (\Exception $e) {
-                error_log('SMO WebSocket: WP option error: ' . $e->getMessage());
+                \SMO_Social\Core\Logger::error('SMO WebSocket: WP option error: ' . $e->getMessage());
                 $attempts[] = "WP option failed: " . $e->getMessage();
             }
         }
@@ -297,7 +297,7 @@ class Plugin {
                 }
             }
         } catch (\Exception $e) {
-            error_log('SMO Social: WebSocket config error: ' . $e->getMessage());
+            Logger::error('SMO Social: WebSocket config error: ' . $e->getMessage());
         }
 
         // Fallback to direct option check if WebSocket manager failed
@@ -339,7 +339,7 @@ class Plugin {
             $GLOBALS['smo_websocket_manager'] = $ws_manager;
             return $ws_manager;
         } catch (\Exception $e) {
-            error_log('SMO Social: Failed to create WebSocket manager: ' . $e->getMessage());
+            \SMO_Social\Core\Logger::error('SMO Social: Failed to create WebSocket manager: ' . $e->getMessage());
             return null;
         }
     }

@@ -216,7 +216,7 @@ class FallbackManager {
     private function perform_health_check($endpoint) {
         // Implementation would make a lightweight test request
         // For now, simulate a 70% success rate for unhealthy endpoints
-        return (rand(1, 100) <= 70);
+        return (wp_rand(1, 100) <= 70);
     }
 
     /**
@@ -260,7 +260,7 @@ class FallbackManager {
      */
     public function handle_auth_failure($exception) {
         // Log the failure
-        error_log("SMO Social - Auth failure for {$this->platform_slug}: " . $exception->getMessage());
+        \SMO_Social\Core\Logger::error("SMO Social - Auth failure for {$this->platform_slug}: " . $exception->getMessage());
         
         // Clear potentially corrupted tokens
         $this->clear_auth_tokens();
