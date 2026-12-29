@@ -13,7 +13,22 @@ function smo_verify($condition, $message) {
     }
 }
 $admin = new Admin();
-$wpdb->insert($wpdb->prefix . 'smo_platform_tokens', ['platform_slug'=>'twitter', 'access_token'=>'fixture', 'user_id'=>1]);
+// Intercept only at the HTTP boundary. Block all other traffic during the test.
+$sent = [];
+add_filter('pre_http_request', static function ($pre, $args, $url) use (&$sent) {
+    if ($url === 'https://api.twitter.com/2/oauth2/token') {
+        return ['response'=>['code'=>200], 'body'=>wp_json_encode(['access_token'=>'ci-test-only'])];
+    }
+    if ($url === 'https://api.twitter.com/2/tweets') {
+        smo_verify($args['method'] === 'POST' && $args['headers']['Authorization'] === 'Bearer ci-test-only', 'OAuth handoff');
+        $sent[] = json_decode($args['body'], true)['text'];
+        return ['response'=>['code'=>201], 'body'=>'{"data":{"id":"fixture-id"}}'];
+    }
+    return new WP_Error('blocked', 'Unexpected external request in CI');
+}, 1, 3);
+$_SESSION['oauth_state'] = 'ci-state';
+$oauth = new \SMO_Social\Security\OAuthManager(['client_secret'=>'fixture-secret']);
+smo_verify($oauth->handle_oauth_callback('twitter', 'test-code', 'ci-state')['success'], 'OAuth persistence');
 $start = microtime(true);
 $queries = get_num_queries();
 for ($i = 0; $i < 100; ++$i) {
@@ -51,3 +66,28 @@ $stream = fopen('php://temp', 'w+');
 Workspace::csv($stream, [['day'=>'today','status'=>'draft','platforms'=>'=1+1','posts'=>1]]);
 rewind($stream);
 smo_verify(str_contains(stream_get_contents($stream), "'=1+1"), 'CSV formula guard');
+
+// Gutenberg persists REST meta after wp_insert_post. Do not enqueue twice.
+$request = new WP_REST_Request('POST', '/wp/v2/pages');
+$request->set_body_params([
+    'title' => 'Scheduled REST page', 'status' => 'publish',
+    'meta' => ['_smo_share' => wp_json_encode([
+        'platforms'=>['twitter'], 'when'=>current_datetime()->modify('+2 days')->format('Y-m-d\TH:i'),
+    ])],
+]);
+$response = rest_do_request($request);
+smo_verify($response->get_status() === 201, 'REST publish ' . $response->get_status());
+smo_verify((int) $wpdb->get_var("SELECT COUNT(*) FROM $table WHERE status='scheduled'") === 2, 'REST schedule');
+$classic = wp_insert_post(['post_title'=>'Classic','post_status'=>'draft']);
+$_POST['smo_share_nonce'] = wp_create_nonce('smo_share_' . $classic);
+$_POST['smo_share'] = ['platforms'=>['twitter'], 'caption'=>'Classic caption'];
+wp_update_post(['ID'=>$classic,'post_status'=>'publish']);
+unset($_POST['smo_share_nonce'], $_POST['smo_share']);
+$worker = new \SMO_Social\Scheduling\Scheduler();
+$worker->process_queue();
+$worker->process_queue();
+smo_verify(count($sent) === 2 && str_contains(implode(' ', $sent), 'Classic caption') && in_array($rows[0]->content, $sent, true), 'Expected two unique deliveries to intercepted endpoint');
+smo_verify((int) $wpdb->get_var("SELECT COUNT(*) FROM $table WHERE status='published'") === 2, 'Published status');
+smo_verify((int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}smo_queue WHERE status='completed'") === 2, 'Queue completion');
+smo_verify((int) $wpdb->get_var("SELECT COUNT(*) FROM $table WHERE status='scheduled' AND title='Scheduled REST page'") === 1, 'Future schedule must stay queued');
+echo "Classic, REST, cron queue, OAuth and intercepted HTTP payloads OK\n";

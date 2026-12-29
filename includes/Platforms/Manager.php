@@ -98,11 +98,8 @@ class Manager {
             $config['name'] = ucfirst(str_replace('_', ' ', $slug));
         }
         
-        // Set default values for API configuration
-        if (!isset($config['api_base'])) {
-            $config['api_base'] = '';
-        }
-        
+        // Let specific drivers supply their API base.
+        $config['slug'] = $slug;
         if (!isset($config['auth_type'])) {
             $config['auth_type'] = 'oauth';
         }

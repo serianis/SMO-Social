@@ -86,7 +86,18 @@ class Platform {
             }
 
             // Make API call
-            $response = $this->make_api_call('POST', '/posts', $formatted_content, $auth_headers['headers']);
+            $endpoint = '/posts';
+            if ($this->get_slug() === 'twitter') {
+                $endpoint = '/tweets';
+                $formatted_content = ['text' => $content];
+            } elseif ($this->get_slug() === 'facebook') {
+                $endpoint = '/me/feed';
+                $formatted_content = ['message' => $content];
+            }
+            if (!str_starts_with($this->get_api_base(), 'https://')) {
+                return ['success' => false, 'error' => 'No publishing endpoint configured.'];
+            }
+            $response = $this->make_api_call('POST', $endpoint, $formatted_content, $auth_headers['headers']);
             
             if (\is_wp_error($response)) {
                 $this->logger->log_error($this->get_slug(), 'API_POST_FAILED', $response->get_error_message());
@@ -130,7 +141,7 @@ class Platform {
     // Content validation specific to platform
     private function validate_content($content, $options = array()) {
         // Character limit check
-        if (strlen($content) > $this->get_max_chars()) {
+        if ((function_exists('mb_strlen') ? mb_strlen($content) : strlen($content)) > $this->get_max_chars()) {
             return array(
                 'valid' => false,
                 'error' => 'Content exceeds character limit of ' . $this->get_max_chars()
@@ -231,7 +242,7 @@ class Platform {
     private function get_auth_headers() {
         $token_data = $this->get_stored_token();
         
-        if (!$token_data) {
+        if (empty($token_data['access_token'])) {
             return array(
                 'valid' => false,
                 'error' => 'No authentication token found. Please connect your account.',
@@ -335,6 +346,9 @@ class Platform {
     }
 
     private function decrypt_token($encrypted_token) {
+        if (str_starts_with($encrypted_token, 'v1:')) {
+            return \SMO_Social\Security\TokenStore::open($encrypted_token);
+        }
         $key = $this->get_encryption_key();
         $data = base64_decode($encrypted_token);
         $iv = substr($data, 0, 16);
@@ -588,7 +602,7 @@ class Platform {
     private function check_authentication_status() {
         $token_data = $this->get_stored_token();
         
-        if (!$token_data) {
+        if (empty($token_data['access_token'])) {
             return array(
                 'status' => 'critical',
                 'message' => 'No authentication token found',
@@ -635,7 +649,7 @@ class Platform {
      */
     private function check_token_validity() {
         $token_data = $this->get_stored_token();
-        if (!$token_data) {
+        if (empty($token_data['access_token'])) {
             return array(
                 'status' => 'critical',
                 'message' => 'No token found',
@@ -1152,8 +1166,10 @@ class PlatformLogger {
             array(
                 'action' => 'PLATFORM_ERROR',
                 'resource_type' => 'platform',
-                'resource_id' => $platform,
+                'resource_id' => null,
+                'user_id' => get_current_user_id(),
                 'details' => json_encode(array(
+                    'platform' => $platform,
                     'code' => $code,
                     'message' => $message,
                     'timestamp' => current_time('mysql')
@@ -1165,8 +1181,6 @@ class PlatformLogger {
 
     public function log_success($platform, $action, $data) {
         // Log successful operations (optional, for debugging)
-        if (WP_DEBUG && WP_DEBUG_LOG) {
-            error_log("SMO-Social [$platform] $action: " . json_encode($data));
-        }
+        \SMO_Social\Core\Logger::debug($action, ['platform' => $platform]);
     }
 }

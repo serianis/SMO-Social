@@ -165,7 +165,7 @@ class OAuthManager {
             'access_token' => $encrypted_token,
             'refresh_token' => $encrypted_refresh,
             'token_expires' => $expires_at,
-            'extra_data' => json_encode($token_data),
+            'extra_data' => wp_json_encode(array_intersect_key($token_data, array_flip(['scope', 'token_type', 'expires_in']))),
             'status' => 'active',
             'updated_at' => current_time('mysql')
         );
@@ -195,12 +195,9 @@ class OAuthManager {
     }
     
     private function encrypt_data($data) {
-        $key = hash('sha256', \AUTH_KEY . $this->client_secret);
-        $iv = \openssl_random_pseudo_bytes(16);
-        $encrypted = \openssl_encrypt($data, 'AES-256-CBC', $key, 0, $iv);
-        return base64_encode($iv . $encrypted);
+        return TokenStore::seal($data);
     }
-    
+
     public function refresh_token($platform) {
         global $wpdb;
         
@@ -257,6 +254,9 @@ class OAuthManager {
     }
     
     private function decrypt_data($encrypted_data) {
+        if (str_starts_with($encrypted_data, 'v1:')) {
+            return TokenStore::open($encrypted_data);
+        }
         $key = hash('sha256', \AUTH_KEY . $this->client_secret);
         $data = base64_decode($encrypted_data);
         $iv = substr($data, 0, 16);

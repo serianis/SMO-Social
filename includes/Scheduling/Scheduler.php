@@ -142,6 +142,12 @@ class Scheduler {
                     $result
                 );
                 
+                global $wpdb;
+                $wpdb->update($wpdb->prefix . 'smo_post_platforms', [
+                    'status' => 'published', 'platform_post_id' => $result['post_id'],
+                    'published_at' => current_time('mysql'),
+                ], ['post_id' => $scheduled_post->id, 'platform_slug' => $queue_item->platform_slug]);
+
                 // Mark queue item as completed
                 $completed_time = $this->is_wordpress_available() ? \current_time('mysql') : date('Y-m-d H:i:s');
                 $this->queue_manager->update_status($queue_item->id, 'completed', null, $completed_time);
@@ -195,6 +201,10 @@ class Scheduler {
             // Max attempts reached - mark as failed
             $this->queue_manager->update_status($queue_item->id, 'failed', $error_message);
             $this->update_scheduled_post_status($queue_item->scheduled_post_id, 'failed');
+            global $wpdb;
+            $wpdb->update($wpdb->prefix . 'smo_post_platforms', [
+                'status' => 'failed', 'error_message' => $error_message,
+            ], ['post_id' => $queue_item->scheduled_post_id, 'platform_slug' => $queue_item->platform_slug]);
             
             $this->log_activity('POST_PUBLISH_FAILED', 'post', $queue_item->scheduled_post_id, array(
                 'platform' => $queue_item->platform_slug,

@@ -167,7 +167,7 @@ jobs:
           if-no-files-found: error
 
   wordpress-integration:
-    name: WordPress E2E (PHP ${{ matrix.php-version }})
+    name: WordPress E2E (${{ matrix.db }}, PHP ${{ matrix.php-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: package
@@ -175,16 +175,17 @@ jobs:
       fail-fast: false
       matrix:
         php-version: ['8.2', '8.3', '8.4', '8.5', '8.6']
+        db: ['mysql:8.0', 'mariadb:11.4']
     services:
       mysql:
-        image: mysql:8.0
+        image: ${{ matrix.db }}
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: wordpress
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-cmd="${{ startsWith(matrix.db, 'mariadb') && 'healthcheck.sh --connect --innodb_initialized' || 'mysqladmin ping -h 127.0.0.1 -uroot -proot' }}"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=15
@@ -380,7 +381,7 @@ jobs:
           }
           echo "AJAX Settings Save OK: clean JSON + persisted options + arbitrary option write blocked\n";
           PHP
-      - name: Verify Draft Save AJAX, All Posts wpdb::prepare, CreatePost scripts & MySQL 8 Analytics under WP_DEBUG_DISPLAY
+      - name: Verify AJAX drafts, All Posts, Create Post scripts and Analytics under WP_DEBUG_DISPLAY
         run: |
           trap 'tail -n 50 /tmp/wp/wp-content/debug.log || true' ERR
           php <<'PHP'
@@ -502,17 +503,21 @@ jobs:
         run: |
           trap 'tail -n 50 /tmp/wp/wp-content/debug.log || true' ERR
           php tests/wp-workspace.php
-      - name: Run WordPress Plugin Check (security audit report)
-        if: success() || failure()
+      - name: Audit the distribution with WordPress Plugin Check
+        if: matrix.db == 'mysql:8.0' && matrix.php-version == '8.4'
         run: |
           wp plugin install plugin-check --activate --path=/tmp/wp --allow-root
-          wp plugin check smo-social --categories=plugin_repo --format=json --path=/tmp/wp --allow-root > plugin-check.json || test -s plugin-check.json
-          python3 -c 'import json; data=json.load(open("plugin-check.json")); print(str(data)[:3000])'
+          wp plugin check smo-social --categories=plugin_repo --format=table --path=/tmp/wp --allow-root > plugin-check.txt || test -s plugin-check.txt
+          python3 tests/plugin-check.py plugin-check.txt
+          wp plugin deactivate plugin-check --path=/tmp/wp --allow-root
       - uses: actions/upload-artifact@v4
+        if: always() && matrix.db == 'mysql:8.0' && matrix.php-version == '8.4'
         with:
-          name: plugin-check-${{ matrix.php-version }}
-          path: plugin-check.json
+          name: plugin-check
+          path: plugin-check.txt
+          if-no-files-found: error
       - name: Verify clean deactivation and uninstall.php cleanup
+        if: success() || failure()
         run: |
           trap 'tail -n 50 /tmp/wp/wp-content/debug.log || true' ERR
           php <<'PHP'

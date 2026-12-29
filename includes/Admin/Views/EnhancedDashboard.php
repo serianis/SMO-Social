@@ -20,16 +20,6 @@ class EnhancedDashboard
         global $wpdb;
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
         
-        // Check if table exists first
-        $table_exists = $wpdb->get_var($wpdb->prepare(
-            "SHOW TABLES LIKE %s",
-            $table_name
-        ));
-        
-        if (!$table_exists) {
-            return 0;
-        }
-
         // Use prepared statement for security
         $count = $wpdb->get_var($wpdb->prepare(
             "SELECT COUNT(*) FROM {$wpdb->prefix}smo_scheduled_posts WHERE post_type = %s AND status IN (%s, %s)",
@@ -53,15 +43,8 @@ class EnhancedDashboard
     {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_analytics';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
-            return 0;
-        }
-        $columns = $wpdb->get_col("SHOW COLUMNS FROM `{$table}`", 0);
-        if (!in_array('metric_name', $columns, true) || !in_array('metric_value', $columns, true)) {
-            return 0;
-        }
         $views = $wpdb->get_var($wpdb->prepare(
-            "SELECT COALESCE(SUM(metric_value), 0) FROM `{$table}` WHERE metric_name IN (%s, %s)",
+            "SELECT COALESCE(SUM(metric_value), 0) FROM `{$table}` WHERE metric_type IN (%s, %s)",
             'views',
             'video_views'
         ));
@@ -91,9 +74,7 @@ class EnhancedDashboard
     {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_post_templates';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
-            return array();
-        }
+
         $rows = $wpdb->get_results("SELECT id, name, content, category FROM `{$table}` ORDER BY usage_count DESC, id DESC LIMIT 3", ARRAY_A);
         if (empty($rows)) {
             return array();
@@ -118,9 +99,7 @@ class EnhancedDashboard
     {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_post_templates';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) !== $table) {
-            return 0;
-        }
+
         return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}");
     }
 
@@ -153,43 +132,7 @@ class EnhancedDashboard
         );
 
         global $wpdb;
-        $sched_table = $wpdb->prefix . 'smo_scheduled_posts';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $sched_table)) === $sched_table) {
-            $counts = $wpdb->get_row(
-                "SELECT
-                    COUNT(CASE WHEN status = 'scheduled' THEN 1 END) AS scheduled_cnt,
-                    COUNT(CASE WHEN status = 'published' THEN 1 END) AS published_cnt,
-                    COUNT(CASE WHEN status = 'draft' THEN 1 END) AS draft_cnt
-                 FROM `{$sched_table}`",
-                ARRAY_A
-            );
-            if ($counts) {
-                $stats['scheduled'] = (int) ($counts['scheduled_cnt'] ?? 0);
-                $stats['published_total'] = (int) ($counts['published_cnt'] ?? 0);
-                $stats['drafts'] = (int) ($counts['draft_cnt'] ?? 0);
-            }
-        }
-
-        $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $tokens_table)) === $tokens_table) {
-            $stats['connected_platforms'] = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$tokens_table}`");
-        }
-
-        $analytics_table = $wpdb->prefix . 'smo_analytics';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $analytics_table)) === $analytics_table) {
-            $a_cols = $wpdb->get_col("SHOW COLUMNS FROM `{$analytics_table}`", 0);
-            if (in_array('metric_name', $a_cols, true) && in_array('metric_value', $a_cols, true)) {
-                $reach_val = (int) $wpdb->get_var("SELECT COALESCE(SUM(metric_value), 0) FROM `{$analytics_table}` WHERE metric_name IN ('reach', 'impressions')");
-                $eng_val = (int) $wpdb->get_var("SELECT COALESCE(SUM(metric_value), 0) FROM `{$analytics_table}` WHERE metric_name IN ('likes', 'shares', 'comments', 'clicks', 'engagements')");
-                $stats['total_reach'] = number_format_i18n($reach_val);
-                $stats['engagement'] = $reach_val > 0 ? round(($eng_val / $reach_val) * 100, 1) . '%' : (string) number_format_i18n($eng_val);
-            }
-        }
-
-        // Map caller overrides if supplied
-        if (!empty($data) && isset($data['scheduled_posts'])) {
-            $stats['scheduled'] = (int) $data['scheduled_posts'];
-        }
+        $stats = array_replace($stats, $data);
 
         // Load feature managers
         if (file_exists(dirname(__DIR__, 2) . '/Features/BestTimeManager.php')) {
@@ -788,12 +731,10 @@ class EnhancedDashboard
                 <?php
                 $activity_rows = array();
                 $activity_table = $wpdb->prefix . 'smo_activity_logs';
-                if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $activity_table)) === $activity_table) {
-                    $activity_rows = $wpdb->get_results(
-                        "SELECT action, resource_type, details, created_at FROM `{$activity_table}` ORDER BY created_at DESC LIMIT 6",
-                        ARRAY_A
-                    ) ?: array();
-                }
+                $activity_rows = $wpdb->get_results(
+                    "SELECT action, resource_type, details, created_at FROM `{$activity_table}` ORDER BY created_at DESC LIMIT 6",
+                    ARRAY_A
+                ) ?: array();
                 ?>
                 <?php if (!empty($activity_rows)): ?>
                     <ul class="smo-activity-list">

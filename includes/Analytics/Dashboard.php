@@ -283,6 +283,10 @@ class Dashboard {
      * Ensure analytics tables exist
      */
     public function ensure_analytics_tables() {
+        if (get_option('smo_analytics_schema_version') === SMO_SOCIAL_VERSION) {
+            return;
+        }
+        $complete = true;
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_analytics';
@@ -313,7 +317,6 @@ class Dashboard {
         $existing_columns = $wpdb->get_results("SHOW COLUMNS FROM {$table_name}", ARRAY_A);
         $current_columns = array_column($existing_columns, 'Field');
 
-        error_log("SMO Social: Current analytics table columns: " . json_encode($current_columns));
 
         // Define required columns and their definitions
         $required_columns = array(
@@ -332,12 +335,10 @@ class Dashboard {
         // Add missing columns
         foreach ($required_columns as $column => $alter_sql) {
             if (!in_array($column, $current_columns)) {
-                error_log("SMO Social: Adding missing column {$column} with SQL: {$alter_sql}");
                 $result = $wpdb->query($alter_sql);
                 if ($result === false) {
+                    $complete = false;
                     error_log("SMO Social: Failed to add column {$column}: " . $wpdb->last_error);
-                } else {
-                    error_log("SMO Social: Successfully added column {$column}");
                 }
             }
         }
@@ -365,11 +366,14 @@ class Dashboard {
             }
             $index_result = $wpdb->query($index_sql);
             if ($index_result === false) {
+                $complete = false;
                 error_log("SMO Social: Failed to create index {$index_name}: " . $wpdb->last_error);
             }
         }
 
-        error_log("SMO Social: Analytics table setup completed");
+        if ($complete) {
+            update_option('smo_analytics_schema_version', SMO_SOCIAL_VERSION, false);
+        }
     }
 
     /**

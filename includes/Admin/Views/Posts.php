@@ -15,11 +15,13 @@ class Posts
     private function resolve_posts_table()
     {
         global $wpdb;
-        $scheduled_table = $wpdb->prefix . 'smo_scheduled_posts';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $scheduled_table)) === $scheduled_table) {
-            return $scheduled_table;
-        }
-        return $wpdb->prefix . 'smo_posts';
+        return $wpdb->prefix . 'smo_scheduled_posts';
+    }
+
+    private function columns($table) {
+        global $wpdb;
+        static $cache = [];
+        return $cache[$table] ??= $wpdb->get_col("SHOW COLUMNS FROM `{$table}`", 0);
     }
 
     public function get_posts($filters = array(), $limit = 50, $offset = 0)
@@ -27,11 +29,7 @@ class Posts
         global $wpdb;
 
         $table_name = $this->resolve_posts_table();
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table_name)) !== $table_name) {
-            return array();
-        }
-
-        $columns = $wpdb->get_col("SHOW COLUMNS FROM `{$table_name}`", 0);
+        $columns = $this->columns($table_name);
         $platform_col = in_array('platforms', $columns, true)
             ? 'platforms'
             : (in_array('platform_slug', $columns, true) ? 'platform_slug' : 'platform');
@@ -403,11 +401,7 @@ class Posts
         global $wpdb;
 
         $table_name = $this->resolve_posts_table();
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table_name)) !== $table_name) {
-            return 0;
-        }
-
-        $columns = $wpdb->get_col("SHOW COLUMNS FROM `{$table_name}`", 0);
+        $columns = $this->columns($table_name);
         $platform_col = in_array('platforms', $columns, true)
             ? 'platforms'
             : (in_array('platform_slug', $columns, true) ? 'platform_slug' : 'platform');

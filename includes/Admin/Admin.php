@@ -1380,20 +1380,24 @@ class Admin
         );
 
         try {
-            // Get scheduled posts count
-            $scheduled_table = $wpdb->prefix . 'smo_scheduled_posts';
-            $scheduled_count = $wpdb->get_var("SELECT COUNT(*) FROM $scheduled_table WHERE status = 'scheduled'");
-            $stats['scheduled'] = $scheduled_count ? intval($scheduled_count) : 0;
-            $stats['scheduled_posts'] = $stats['scheduled'];
-            
+            $counts = $wpdb->get_row(
+                "SELECT COUNT(CASE WHEN status = 'scheduled' THEN 1 END) AS scheduled,
+                        COUNT(CASE WHEN status = 'published' THEN 1 END) AS published,
+                        COUNT(CASE WHEN status = 'draft' THEN 1 END) AS drafts
+                 FROM {$wpdb->prefix}smo_scheduled_posts"
+            );
+            $stats['scheduled_posts'] = $stats['scheduled'] = (int) ($counts->scheduled ?? 0);
+            $stats['published_total'] = (int) ($counts->published ?? 0);
+            $stats['drafts'] = (int) ($counts->drafts ?? 0);
             $stats['connected_platforms'] = count(AutoShare::platforms());
             $metrics = $wpdb->get_row(
-                "SELECT SUM(CASE WHEN metric_type = 'reach' THEN metric_value END) AS reach,
-                        AVG(CASE WHEN metric_type = 'engagement_rate' THEN metric_value END) AS engagement
+                "SELECT SUM(CASE WHEN metric_type IN ('reach','impressions') THEN metric_value END) AS reach,
+                        SUM(CASE WHEN metric_type IN ('likes','shares','comments','clicks','engagements') THEN metric_value END) AS interactions
                  FROM {$wpdb->prefix}smo_analytics WHERE fetched_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
             );
-            $stats['total_reach'] = number_format_i18n($metrics->reach ?? 0);
-            $stats['engagement'] = number_format_i18n($metrics->engagement ?? 0, 1) . '%';
+            $reach = (int) ($metrics->reach ?? 0);
+            $stats['total_reach'] = number_format_i18n($reach);
+            $stats['engagement'] = $reach ? number_format_i18n(100 * $metrics->interactions / $reach, 1) . '%' : '0%';
 
             // Add enhanced posts per day analytics from the new manager
             if (class_exists('\SMO_Social\Admin\Managers\PostsPerDayManager')) {
@@ -1494,61 +1498,32 @@ class Admin
 
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
-        // Get posts count for the last 30 days
-        $last_30_days = $wpdb->get_results(
-            "SELECT DATE(created_at) as date, COUNT(*) as count 
-             FROM $posts_table 
-             WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) 
-             GROUP BY DATE(created_at) 
-             ORDER BY date DESC",
-            ARRAY_A
-        );
-
-        // Get posts count for today
-        $today_count = $wpdb->get_var(
-            "SELECT COUNT(*) FROM $posts_table 
-             WHERE DATE(created_at) = CURDATE() AND status != 'draft'"
-        );
-
-        // Get posts count for yesterday
-        $yesterday_count = $wpdb->get_var(
-            "SELECT COUNT(*) FROM $posts_table 
-             WHERE DATE(created_at) = DATE_SUB(CURDATE(), INTERVAL 1 DAY) AND status != 'draft'"
-        );
-
-        // Get average posts per day (last 7 days)
-        $avg_7_days = $wpdb->get_var(
-            "SELECT AVG(daily_count) FROM (
-                 SELECT COUNT(*) as daily_count 
-                 FROM $posts_table 
-                 WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) 
-                 AND status != 'draft'
-                 GROUP BY DATE(created_at)
-             ) as daily_counts"
-        );
-
-        // Get average posts per day (last 30 days)
-        $avg_30_days = $wpdb->get_var(
-            "SELECT AVG(daily_count) FROM (
-                 SELECT COUNT(*) as daily_count 
-                 FROM $posts_table 
-                 WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) 
-                 AND status != 'draft'
-                 GROUP BY DATE(created_at)
-             ) as daily_counts"
-        );
-
-        // Get peak posting day (most posts in a single day)
-        $peak_day = $wpdb->get_row(
-            "SELECT DATE(created_at) as date, COUNT(*) as count 
-             FROM $posts_table 
-             WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) 
-             AND status != 'draft'
-             GROUP BY DATE(created_at) 
-             ORDER BY count DESC 
-             LIMIT 1",
-            ARRAY_A
-        );
+        $today = current_datetime()->setTime(0, 0);
+        $daily = $wpdb->get_results($wpdb->prepare(
+            "SELECT DATE(created_at) AS day, COUNT(*) AS total, SUM(status <> 'draft') AS posts
+             FROM {$wpdb->prefix}smo_scheduled_posts WHERE created_at >= %s AND created_at < %s
+             GROUP BY DATE(created_at) ORDER BY day DESC",
+            $today->modify('-29 days')->format('Y-m-d'), $today->modify('+1 day')->format('Y-m-d')
+        ));
+        $last_30_days = [];
+        $counts = [];
+        $week = 0;
+        $peak_day = null;
+        $week_start = $today->modify('-6 days')->format('Y-m-d');
+        foreach ($daily as $day) {
+            $last_30_days[] = ['date' => $day->day, 'count' => (int) $day->total];
+            $counts[$day->day] = (int) $day->posts;
+            if ($day->day >= $week_start) {
+                $week += (int) $day->posts;
+            }
+            if ($day->posts > ($peak_day['count'] ?? 0)) {
+                $peak_day = ['date' => $day->day, 'count' => (int) $day->posts];
+            }
+        }
+        $today_count = $counts[$today->format('Y-m-d')] ?? 0;
+        $yesterday_count = $counts[$today->modify('-1 day')->format('Y-m-d')] ?? 0;
+        $avg_7_days = $week / 7;
+        $avg_30_days = array_sum($counts) / 30;
 
         // Get platform distribution for today
         $platform_today = $wpdb->get_results(

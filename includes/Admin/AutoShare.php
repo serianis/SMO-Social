@@ -161,7 +161,14 @@ final class AutoShare {
             delete_post_meta($id, '_smo_scheduled_id');
             return;
         }
-        update_post_meta($id, '_smo_scheduled_id', $wpdb->insert_id);
+        $scheduled = $wpdb->insert_id;
+        update_post_meta($id, '_smo_scheduled_id', $scheduled);
+        foreach ($platforms as $platform) {
+            $wpdb->insert($wpdb->prefix . 'smo_post_platforms', [
+                'post_id' => $scheduled, 'platform_slug' => $platform, 'status' => 'pending',
+                'created_at' => current_time('mysql'),
+            ]);
+        }
         if (!wp_next_scheduled('smo_process_queue')) {
             wp_schedule_event(time(), 'every_5_minutes', 'smo_process_queue');
         }
