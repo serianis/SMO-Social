@@ -503,6 +503,18 @@ jobs:
         run: |
           trap 'tail -n 50 /tmp/wp/wp-content/debug.log || true' ERR
           php tests/wp-workspace.php
+      - name: Chromium admin forms and downloads on MariaDB
+        if: matrix.db == 'mariadb:11.4' && matrix.php-version == '8.4'
+        run: |
+          npm install --prefix /tmp/browser --ignore-scripts --no-audit playwright-core@1.56.1
+          wp config set DISABLE_WP_CRON true --raw --path=/tmp/wp
+          wp option update home http://127.0.0.1:8888 --path=/tmp/wp
+          wp option update siteurl http://127.0.0.1:8888 --path=/tmp/wp
+          php -S 127.0.0.1:8888 -t /tmp/wp >/tmp/browser.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8888/wp-login.php >/dev/null
+          NODE_PATH=/tmp/browser/node_modules node tests/wp-browser.cjs
       - name: Audit the distribution with WordPress Plugin Check
         if: matrix.db == 'mysql:8.0' && matrix.php-version == '8.4'
         run: |
