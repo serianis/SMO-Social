@@ -6,6 +6,10 @@ class Plugin {
         if (!function_exists('wp_doing_cron') || wp_doing_cron() || (defined('WP_CLI') && WP_CLI)) {
             return true;
         }
+        // CLI integrations dispatch AJAX programmatically without an HTTP input stream.
+        if (PHP_SAPI === 'cli' && wp_doing_ajax()) {
+            return true;
+        }
         $page = sanitize_key((string) filter_input(INPUT_GET, 'page'));
         $action = sanitize_key((string) (filter_input(INPUT_POST, 'action') ?? filter_input(INPUT_GET, 'action')));
         return strpos($page, 'smo') === 0 || strpos($action, 'smo') === 0;

@@ -205,6 +205,11 @@ jobs:
           path: /tmp/dist
       - name: Install real WordPress with WP_DEBUG and SAVEQUERIES
         run: |
+          if ! command -v wp >/dev/null; then
+            curl -fsSL --retry 4 --retry-all-errors https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o /tmp/wp-cli.phar
+            sudo install -m 755 /tmp/wp-cli.phar /usr/local/bin/wp
+          fi
+          wp --info
           mkdir -p /tmp/wp
           wp core download --path=/tmp/wp --allow-root
           wp config create \
@@ -394,6 +399,9 @@ jobs:
           $_REQUEST['action'] = 'smo_save_post';
           require '/tmp/wp/wp-load.php';
 
+          // admin-ajax.php loads the admin API before dispatching actions.
+          require_once ABSPATH . 'wp-admin/includes/admin.php';
+          set_current_screen('smo-social_page_smo-social-create');
           class SmoCiAjaxDone extends Error {}
           wp_set_current_user(1);
           add_filter('wp_die_ajax_handler', function () {
@@ -437,6 +445,8 @@ jobs:
               'nonce' => wp_create_nonce('smo_social_nonce'),
               'save_mode' => 'draft',
               'title' => 'CI MySQL8 Draft',
+              'media_ids' => ['3456'],
+              'links' => ['https://example.org/item?ref=ci'],
               'content' => 'Verifying draft persistence under MySQL 8.0 and PHP ' . PHP_VERSION,
               'platforms' => ['twitter', 'linkedin'],
               'schedule_type' => 'now',
@@ -460,6 +470,35 @@ jobs:
               file_put_contents('php://stderr', "MySQL error during draft save: {$wpdb->last_error}\n");
               exit(1);
           }
+
+          $id = (int) $json['data']['post_id'];
+          $draft = $wpdb->get_row($wpdb->prepare(
+              "SELECT title, media_urls FROM {$wpdb->prefix}smo_scheduled_posts WHERE id = %d", $id
+          ));
+          $media = json_decode($draft->media_urls ?? '', true);
+          if (($media[0]['id'] ?? 0) !== 3456 || ($media[1]['url'] ?? '') !== 'https://example.org/item?ref=ci') {
+              throw new RuntimeException('Draft lost media or links');
+          }
+
+          // A denied update must leave the existing draft intact.
+          $_POST['post_id'] = $id;
+          $_POST['title'] = 'Rejected update';
+          $_POST['nonce'] = 'invalid';
+          $_REQUEST = $_POST;
+          ob_start();
+          try {
+              do_action('wp_ajax_smo_save_post');
+          } catch (SmoCiAjaxDone $e) {
+              // JSON response terminates through wp_die.
+          }
+          $denied = json_decode(ob_get_clean(), true);
+          $title = $wpdb->get_var($wpdb->prepare(
+              "SELECT title FROM {$wpdb->prefix}smo_scheduled_posts WHERE id = %d", $id
+          ));
+          if (($denied['success'] ?? null) !== false || $title !== $draft->title) {
+              throw new RuntimeException('Invalid nonce did not protect the draft');
+          }
+          echo "Draft media and nonce rejection OK\n";
 
           // 3. All Posts count & listing (must return 1 with 0 wpdb::prepare notices)
           $postsView = new \SMO_Social\Admin\Views\Posts();

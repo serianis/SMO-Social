@@ -178,7 +178,7 @@ class PostAjax extends BaseAjaxHandler {
             if ($existing) {
                 $updated = \SMOSocial\Core\QueryStore::on($wpdb)->update($table, $row_data, ['id' => $post_id]);
                 if ($updated === false) {
-                    wp_send_json_error(['message' => __('Database error while updating post: ', 'smo-social') . $wpdb->last_error], 500);
+                    wp_send_json_error(['message' => __('Could not update the post.', 'smo-social')], 500);
                     return;
                 }
             } else {
@@ -191,7 +191,7 @@ class PostAjax extends BaseAjaxHandler {
             $row_data['created_at'] = $now;
             $inserted = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table, $row_data);
             if ($inserted === false) {
-                wp_send_json_error(['message' => __('Database error while saving post: ', 'smo-social') . $wpdb->last_error], 500);
+                wp_send_json_error(['message' => __('Could not save the post.', 'smo-social')], 500);
                 return;
             }
             $post_id = (int) $wpdb->insert_id;

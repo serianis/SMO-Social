@@ -15,11 +15,12 @@ class ProvidersConfig {
      * @return array Array of provider configurations
      */
     public static function get_all_providers() {
-        $region = (string) get_option('smosocial_bedrock_region', 'us-east-1');
+        // Use the AWS regional dual-stack runtime endpoint, including the China partition.
+        $region = function_exists('get_option') ? (string) get_option('smosocial_bedrock_region', 'us-east-1') : 'us-east-1';
         if (!preg_match('/^[a-z]{2}(?:-gov)?-[a-z]+-[0-9]+$/D', $region)) {
             $region = 'us-east-1';
         }
-        $aws_domain = str_starts_with($region, 'cn-') ? 'amazonaws.com.cn' : 'amazonaws.com';
+        $aws_domain = str_starts_with($region, 'cn-') ? 'api.amazonwebservices.com.cn' : 'api.aws';
         return [
             // ========================================
             // 🌐 MAJOR CLOUD AI PROVIDERS

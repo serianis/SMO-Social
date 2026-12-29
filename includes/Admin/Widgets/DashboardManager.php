@@ -192,7 +192,7 @@ class DashboardManager {
      * Render dashboard rows and widgets
      *
      * @param array $config Dashboard configuration
-     * @return string HTML output
+     * @return void
      */
     private static function render_dashboard_rows($config) {
 
