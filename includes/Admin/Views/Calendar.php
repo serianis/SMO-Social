@@ -6,11 +6,11 @@ if (!$first || $first->format('Y-m') !== $month) {
     $first = current_datetime()->modify('first day of this month')->setTime(0, 0);
 }
 $next = $first->modify('+1 month');
-$rows = $wpdb->get_results($wpdb->prepare(
-    "SELECT id, title, platforms, scheduled_time, status FROM {$wpdb->prefix}smo_scheduled_posts
-     WHERE scheduled_time >= %s AND scheduled_time < %s ORDER BY scheduled_time, id",
+$rows = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+    "SELECT id, title, platforms, scheduled_time, status FROM {{id}}
+     WHERE scheduled_time >= %s AND scheduled_time < %s ORDER BY scheduled_time, id", [$wpdb->prefix . 'smo_scheduled_posts'],
     $first->format('Y-m-d'), $next->format('Y-m-d')
-));
+);
 $days = [];
 foreach ($rows as $row) {
     $days[(int) substr($row->scheduled_time, 8, 2)][] = $row;

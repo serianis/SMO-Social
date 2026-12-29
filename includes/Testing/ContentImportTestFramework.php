@@ -457,7 +457,7 @@ class SMOContentImportTester {
             
             $table_name = $wpdb->prefix . 'smo_imported_content';
             
-            $wpdb->insert(
+            \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                 $table_name,
                 [
                     'service_id' => $service_id,

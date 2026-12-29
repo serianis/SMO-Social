@@ -30,7 +30,7 @@ class DatabaseSecurity
         $sanitized_where_format = self::validateFormat($where_format, $sanitized_where);
         
         try {
-            $result = $wpdb->update(
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
                 $wpdb->prefix . $table,
                 $sanitized_data,
                 $sanitized_where,
@@ -64,10 +64,10 @@ class DatabaseSecurity
         
         try {
             if (!empty($params)) {
-                return $wpdb->get_results($wpdb->prepare($query, $params));
+                return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound($query, [], $params);
             }
             
-            return $wpdb->get_results($query);
+            return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query);
         } catch (\Exception $e) {
             \SMO_Social\Core\Logger::error('SMO Social DB Query Error: ' . $e->getMessage());
             return false;
@@ -87,10 +87,10 @@ class DatabaseSecurity
         
         try {
             if (!empty($params)) {
-                return $wpdb->get_row($wpdb->prepare($query, $params), $output);
+                return \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $params), $output);
             }
             
-            return $wpdb->get_row($query, $output);
+            return \SMO_Social\Core\QueryStore::on($wpdb)->row($query, $output);
         } catch (\Exception $e) {
             \SMO_Social\Core\Logger::error('SMO Social DB GetRow Error: ' . $e->getMessage());
             return false;
@@ -112,7 +112,7 @@ class DatabaseSecurity
         $sanitized_format = self::validateFormat($format, $sanitized_data);
         
         try {
-            $result = $wpdb->insert(
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                 $wpdb->prefix . $table,
                 $sanitized_data,
                 $sanitized_format ?: null
@@ -204,10 +204,10 @@ class DatabaseSecurity
         $where_values[] = $offset;
         
         try {
-            $comments = $wpdb->get_results($wpdb->prepare($base_query, $where_values));
+            $comments = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound($base_query, [], $where_values);
             
             // Get total count
-            $total_count = (int) $wpdb->get_var('SELECT FOUND_ROWS()');
+            $total_count = (int) \SMO_Social\Core\QueryStore::on($wpdb)->scalar('SELECT FOUND_ROWS()');
             
             return [
                 'comments' => $comments ?: [],

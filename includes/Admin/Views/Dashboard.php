@@ -188,20 +188,20 @@ class Dashboard {
         
         // Get total scheduled posts
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
-        $data['total_posts_scheduled'] = $wpdb->get_var("SELECT COUNT(*) FROM $table_name WHERE status = 'scheduled'");
+        $data['total_posts_scheduled'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'scheduled'", [$table_name]);
         
         // Get connected platforms
         $platforms_table = $wpdb->prefix . 'smo_platform_tokens';
-        $data['total_platforms_connected'] = $wpdb->get_var("SELECT COUNT(DISTINCT platform_slug) FROM $platforms_table");
+        $data['total_platforms_connected'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(DISTINCT platform_slug) FROM {{id}}", [$platforms_table]);
         
         // Get pending approvals
         $approvals_table = $wpdb->prefix . 'smo_approval_queue';
-        $data['pending_approvals'] = $wpdb->get_var("SELECT COUNT(*) FROM $approvals_table WHERE status = 'pending'");
+        $data['pending_approvals'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'pending'", [$approvals_table]);
         
         // Get recent activity
         $activity_table = $wpdb->prefix . 'smo_activity_logs';
-        $recent_activity = $wpdb->get_results(
-            "SELECT * FROM $activity_table ORDER BY created_at DESC LIMIT 10",
+        $recent_activity = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC LIMIT 10", [$activity_table]),
             ARRAY_A
         );
         $data['recent_activity'] = $recent_activity ?: array();
@@ -224,15 +224,15 @@ class Dashboard {
         
         // Calculate total posts published
         $analytics_table = $wpdb->prefix . 'smo_post_analytics';
-        $metrics['total_posts_published'] = $wpdb->get_var("SELECT COUNT(*) FROM $analytics_table");
+        $metrics['total_posts_published'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$analytics_table]);
         
         // Calculate average engagement rate
-        $avg_engagement = $wpdb->get_var("SELECT AVG(engagement_rate) FROM $analytics_table");
+        $avg_engagement = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT AVG(engagement_rate) FROM {{id}}", [$analytics_table]);
         $metrics['average_engagement_rate'] = $avg_engagement ?: 0;
         
         // Find best performing platform
-        $best_platform = $wpdb->get_row(
-            "SELECT platform_slug, SUM(reach) as total_reach FROM $analytics_table GROUP BY platform_slug ORDER BY total_reach DESC LIMIT 1",
+        $best_platform = \SMO_Social\Core\QueryStore::on($wpdb)->row(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT platform_slug, SUM(reach) as total_reach FROM {{id}} GROUP BY platform_slug ORDER BY total_reach DESC LIMIT 1", [$analytics_table]),
             ARRAY_A
         );
         $metrics['best_performing_platform'] = $best_platform ? $best_platform['platform_slug'] : '';
@@ -253,16 +253,16 @@ class Dashboard {
         $analytics_table = $wpdb->prefix . 'smo_post_analytics';
         $thirty_days_ago = gmdate('Y-m-d H:i:s', strtotime('-30 days'));
         
-        $daily_stats = $wpdb->get_results(
-            $wpdb->prepare(
+        $daily_stats = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind(
                 "SELECT DATE(created_at) as date, 
                         COUNT(*) as posts_count,
                         AVG(engagement_rate) as avg_engagement,
                         SUM(reach) as total_reach
-                 FROM $analytics_table 
+                 FROM {{id}} 
                  WHERE created_at >= %s 
                  GROUP BY DATE(created_at) 
-                 ORDER BY date",
+                 ORDER BY date", [$analytics_table],
                 $thirty_days_ago
             ),
             ARRAY_A

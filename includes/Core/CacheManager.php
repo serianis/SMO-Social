@@ -396,18 +396,18 @@ class CacheManager
         global $wpdb;
         
         try {
-            $results = $wpdb->get_results($wpdb->prepare(
+            $results = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
                 "SELECT platform, COUNT(*) as comment_count, AVG(CASE 
                     WHEN sentiment = 'positive' THEN 1 
                     WHEN sentiment = 'neutral' THEN 0 
                     WHEN sentiment = 'negative' THEN -1 
                     ELSE 0 
                 END) as avg_sentiment 
-                FROM {$wpdb->prefix}smo_social_comments 
+                FROM {{id}} 
                 WHERE user_id = %d 
-                GROUP BY platform",
+                GROUP BY platform", [$wpdb->prefix . 'smo_social_comments'],
                 $user_id
-            ));
+            );
             
             return $results ?: [];
         } catch (\Exception $e) {

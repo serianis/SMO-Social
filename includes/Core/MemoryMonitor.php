@@ -749,12 +749,12 @@ class MemoryMonitor {
         $table_name = $wpdb->prefix . 'smo_memory_monitoring';
 
         // Check if table exists, create if not
-        if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") != $table_name) {
+        if (\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($table_name)) != $table_name) {
             $this->create_memory_monitoring_table();
         }
 
         // Insert memory data
-        $wpdb->insert($table_name, [
+        \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, [
             'timestamp' => current_time('mysql'),
             'memory_usage' => $memory_data['total_usage'],
             'usage_percentage' => $memory_data['usage_percentage'],
@@ -1041,7 +1041,7 @@ class MemoryMonitor {
 
         $trend_analysis = $this->calculate_linear_trend($timestamps, $usages);
 
-        $wpdb->insert($table_name, [
+        \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, [
             'analysis_period_start' => gmdate('Y-m-d H:i:s', $start_time),
             'analysis_period_end' => gmdate('Y-m-d H:i:s', $end_time),
             'trend_type' => 'memory_usage_24h',
@@ -1177,7 +1177,7 @@ class MemoryMonitor {
         $leak_indicators = $this->analyze_leak_indicators($recent_data);
 
         if ($leak_indicators['is_leak_detected']) {
-            $wpdb->insert($table_name, [
+            \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, [
                 'detection_timestamp' => current_time('mysql'),
                 'leak_type' => $leak_indicators['leak_type'],
                 'severity_level' => $leak_indicators['severity'],
@@ -1420,7 +1420,7 @@ class MemoryMonitor {
                 if ($pattern['count'] > 0) {
                     $avg_usage = $pattern['total_usage'] / $pattern['count'];
 
-                    $wpdb->replace($table_name, [
+                    \SMO_Social\Core\QueryStore::on($wpdb)->replace($table_name, [
                         'pattern_name' => "hourly_pattern_{$hour}",
                         'pattern_type' => 'hourly',
                         'time_period' => $hour,
@@ -1446,7 +1446,7 @@ class MemoryMonitor {
                     $day_names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
                     $day_name = $day_names[$day - 1];
 
-                    $wpdb->replace($table_name, [
+                    \SMO_Social\Core\QueryStore::on($wpdb)->replace($table_name, [
                         'pattern_name' => "daily_pattern_{$day_name}",
                         'pattern_type' => 'daily',
                         'time_period' => $day,
@@ -1511,7 +1511,7 @@ class MemoryMonitor {
         $enhanced_data = $this->calculate_enhanced_metrics($memory_data);
 
         // Store in enhanced metrics table
-        $wpdb->insert($table_name, [
+        \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, [
             'timestamp' => current_time('mysql'),
             'memory_usage' => $memory_data['total_usage'],
             'usage_percentage' => $memory_data['usage_percentage'],
@@ -1752,7 +1752,7 @@ class MemoryMonitor {
             $query .= " LIMIT " . intval($limit);
         }
 
-        $results = $wpdb->get_results($query, ARRAY_A);
+        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
 
         // Decode memory_data field
         foreach ($results as &$result) {
@@ -1912,7 +1912,7 @@ class MemoryMonitor {
         $table_name = $wpdb->prefix . 'smo_memory_monitoring';
 
         // Optionally truncate table instead of dropping
-        $wpdb->query("TRUNCATE TABLE $table_name");
+        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("TRUNCATE TABLE {{id}}", [$table_name]);
     }
 
     /**
@@ -2309,7 +2309,7 @@ class MemoryMonitor {
             $params[] = $limit;
         }
 
-        $results = $wpdb->get_results($wpdb->prepare($query, $params), \ARRAY_A);
+        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $params), \ARRAY_A);
 
         // Decode JSON fields
         foreach ($results as &$result) {
@@ -2332,8 +2332,8 @@ class MemoryMonitor {
         $table_name = $wpdb->prefix . 'smo_memory_trends';
         $cutoff_time = gmdate('Y-m-d H:i:s', time() - ($hours * 60 * 60));
 
-        $results = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$table_name} WHERE analysis_period_end >= %s ORDER BY analysis_period_end DESC",
+        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE analysis_period_end >= %s ORDER BY analysis_period_end DESC", [$table_name],
             $cutoff_time
         ), ARRAY_A);
 
@@ -2352,8 +2352,8 @@ class MemoryMonitor {
         $table_name = $wpdb->prefix . 'smo_memory_leak_patterns';
         $cutoff_time = gmdate('Y-m-d H:i:s', time() - ($hours * 60 * 60));
 
-        $results = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$table_name} WHERE detection_timestamp >= %s ORDER BY detection_timestamp DESC",
+        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE detection_timestamp >= %s ORDER BY detection_timestamp DESC", [$table_name],
             $cutoff_time
         ), ARRAY_A);
 
@@ -2388,7 +2388,7 @@ class MemoryMonitor {
 
         $query .= " ORDER BY predictive_power DESC, confidence_score DESC";
 
-        $results = $wpdb->get_results($wpdb->prepare($query, $params), ARRAY_A);
+        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $params), ARRAY_A);
 
         // Decode JSON fields
         foreach ($results as &$result) {
@@ -2590,7 +2590,7 @@ class MemoryMonitor {
         $table_name = $wpdb->prefix . 'smo_memory_optimization_recommendations';
 
         foreach ($recommendations as $rec) {
-            $wpdb->replace($table_name, [
+            \SMO_Social\Core\QueryStore::on($wpdb)->replace($table_name, [
                 'recommendation_type' => $rec['type'],
                 'priority_level' => $rec['priority'],
                 'title' => $rec['title'],

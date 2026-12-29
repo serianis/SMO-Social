@@ -44,7 +44,7 @@ class WorkflowAjax extends BaseAjaxHandler {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_approval_workflows';
         
-        $workflows = $wpdb->get_results("SELECT * FROM $table ORDER BY created_at DESC", ARRAY_A);
+        $workflows = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC", [$table]), ARRAY_A);
         
         foreach ($workflows as &$workflow) {
             $approvers = json_decode($workflow['approvers'], true);
@@ -86,11 +86,11 @@ class WorkflowAjax extends BaseAjaxHandler {
         ];
         
         if ($id > 0) {
-            $result = $wpdb->update($table, $data, ['id' => $id]);
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->update($table, $data, ['id' => $id]);
         } else {
             $data['created_by'] = get_current_user_id();
             $data['created_at'] = current_time('mysql');
-            $result = $wpdb->insert($table, $data);
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table, $data);
         }
         
         if ($result !== false) {
@@ -112,7 +112,7 @@ class WorkflowAjax extends BaseAjaxHandler {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_approval_workflows';
         
-        $result = $wpdb->delete($table, ['id' => $id]);
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete($table, ['id' => $id]);
         
         if ($result) {
             $this->send_success(['message' => __('Workflow deleted', 'smo-social')]);

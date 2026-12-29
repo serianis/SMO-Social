@@ -148,13 +148,13 @@ class BrandingManager {
         }
 
         // Insert or update
-        $existing = $this->wpdb->get_var($this->wpdb->prepare(
-            "SELECT id FROM {$this->settings_table} WHERE setting_key = %s",
+        $existing = \SMO_Social\Core\QueryStore::on($this->wpdb)->scalarBound(
+            "SELECT id FROM {{id}} WHERE setting_key = %s", [$this->settings_table],
             $key
-        ));
+        );
 
         if ($existing) {
-            $result = $this->wpdb->update(
+            $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->update(
                 $this->settings_table,
                 array(
                     'setting_value' => $value,
@@ -165,7 +165,7 @@ class BrandingManager {
                 array('%s')
             );
         } else {
-            $result = $this->wpdb->insert(
+            $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->insert(
                 $this->settings_table,
                 array(
                     'setting_key' => $key,
@@ -200,9 +200,7 @@ class BrandingManager {
             return $cached;
         }
         $settings = array();
-        $results = $this->wpdb->get_results(
-            "SELECT setting_key, setting_value, setting_type FROM {$this->settings_table}"
-        );
+        $results = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowsBound("SELECT setting_key, setting_value, setting_type FROM {{id}}", [$this->settings_table]);
 
         foreach ($results as $result) {
             $value = $result->setting_value;

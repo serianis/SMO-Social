@@ -86,7 +86,7 @@ final class Workspace {
             $raw = sanitize_text_field(wp_unslash($_POST['when'] ?? ''));
             $date = \DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $raw, wp_timezone());
             if ($date && $date->format('Y-m-d\TH:i') === $raw && $date > current_datetime()) {
-                $ok = $wpdb->update($wpdb->prefix . 'smo_scheduled_posts',
+                $ok = \SMO_Social\Core\QueryStore::on($wpdb)->update($wpdb->prefix . 'smo_scheduled_posts',
                     ['scheduled_time' => $date->format('Y-m-d H:i:s')], ['id' => $id, 'status' => 'scheduled']);
                 $args['month'] = $date->format('Y-m');
             }
@@ -97,13 +97,13 @@ final class Workspace {
                 $where['created_by'] = get_current_user_id();
             }
             if ($op === 'delete') {
-                $ok = $wpdb->delete($table, $where);
+                $ok = \SMO_Social\Core\QueryStore::on($wpdb)->delete($table, $where);
             } else {
                 $name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
                 $content = sanitize_textarea_field(wp_unslash($_POST['content'] ?? ''));
                 if ($name !== '' && $content !== '') {
                     $row = compact('name', 'content');
-                    $ok = $id ? $wpdb->update($table, $row, $where) : $wpdb->insert($table, $row + [
+                    $ok = $id ? \SMO_Social\Core\QueryStore::on($wpdb)->update($table, $row, $where) : \SMO_Social\Core\QueryStore::on($wpdb)->insert($table, $row + [
                         'created_by' => get_current_user_id(), 'user_id' => get_current_user_id(), 'category' => 'custom',
                     ]);
                 }
@@ -118,10 +118,10 @@ final class Workspace {
 
     public static function templates() {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT id, name, content AS content_template, platform AS platforms, created_by
-             FROM {$wpdb->prefix}smo_post_templates WHERE status = 'active'
-             AND (is_global = 1 OR created_by = %d OR %d = 1) ORDER BY name, id",
+             FROM {{id}} WHERE status = 'active'
+             AND (is_global = 1 OR created_by = %d OR %d = 1) ORDER BY name, id", [$wpdb->prefix . 'smo_post_templates'],
             get_current_user_id(), (int) current_user_can('manage_options')
         ), ARRAY_A);
     }
@@ -152,11 +152,11 @@ final class Workspace {
 
     public static function report($start, $end) {
         global $wpdb;
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT DATE(created_at) AS day, status, platforms, COUNT(*) AS posts
-             FROM {$wpdb->prefix}smo_scheduled_posts
+             FROM {{id}}
              WHERE created_at >= %s AND created_at < DATE_ADD(%s, INTERVAL 1 DAY)
-             GROUP BY DATE(created_at), status, platforms ORDER BY day DESC, status, platforms",
+             GROUP BY DATE(created_at), status, platforms ORDER BY day DESC, status, platforms", [$wpdb->prefix . 'smo_scheduled_posts'],
             $start, $end
         ), ARRAY_A);
     }

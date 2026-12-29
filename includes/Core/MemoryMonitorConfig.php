@@ -1210,7 +1210,7 @@ class MemoryMonitorConfig {
     private function get_mysql_version() {
         global $wpdb;
         try {
-            return $wpdb->get_var("SELECT VERSION() as version");
+            return \SMO_Social\Core\QueryStore::on($wpdb)->scalar("SELECT VERSION() as version");
         } catch (\Exception $e) {
             return 'Unknown';
         }

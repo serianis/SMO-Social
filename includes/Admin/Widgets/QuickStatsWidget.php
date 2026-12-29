@@ -72,9 +72,9 @@ class QuickStatsWidget extends BaseWidget {
             $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
             // Get basic stats
-            $total_posts = $wpdb->get_var("SELECT COUNT(*) FROM $posts_table");
-            $active_platforms = $wpdb->get_var("SELECT COUNT(DISTINCT platform_slug) FROM $posts_table WHERE status != 'draft'");
-            $today_posts = $wpdb->get_var("SELECT COUNT(*) FROM $posts_table WHERE DATE(created_at) = CURDATE()");
+            $total_posts = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$posts_table]);
+            $active_platforms = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(DISTINCT platform_slug) FROM {{id}} WHERE status != 'draft'", [$posts_table]);
+            $today_posts = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE DATE(created_at) = CURDATE()", [$posts_table]);
 
             return array(
                 array(

@@ -634,10 +634,10 @@ class MediaLibraryManager
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_enhanced_templates';
-        $template = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE id = %d",
+        $template = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$table_name],
             $template_id
-        ));
+        );
 
         if ($template && !empty($template->content_template)) {
             // Simple template replacement - could be enhanced with more sophisticated templating

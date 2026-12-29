@@ -295,10 +295,10 @@ class PlatformOptimizations {
         global $wpdb;
         $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
         
-        $platforms_str = "'" . implode("','", $platforms) . "'";
+        $platforms_str = \SMO_Social\Core\QueryStore::on($wpdb)->strings($platforms);
         
         // Single query to get all token information
-        $token_data = $wpdb->get_results("
+        $token_data = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
             SELECT 
                 platform_slug,
                 COUNT(*) as total_tokens,
@@ -306,10 +306,10 @@ class PlatformOptimizations {
                 COUNT(CASE WHEN token_expires <= NOW() THEN 1 END) as expired_tokens,
                 MAX(updated_at) as last_updated,
                 GROUP_CONCAT(user_id) as user_ids
-            FROM $tokens_table 
+            FROM {{id}} 
             WHERE platform_slug IN ($platforms_str)
             GROUP BY platform_slug
-        ", ARRAY_A);
+        ", [$tokens_table]), ARRAY_A);
         
         $results = array();
         foreach ($token_data as $data) {

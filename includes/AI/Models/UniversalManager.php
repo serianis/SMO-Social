@@ -498,8 +498,8 @@ class UniversalManager {
         global $wpdb;
 
         $providers_table = $wpdb->prefix . 'smo_ai_providers';
-        $provider = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $providers_table WHERE name = %s LIMIT 1",
+        $provider = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE name = %s LIMIT 1", [$providers_table],
             $provider_id
         ), ARRAY_A);
 

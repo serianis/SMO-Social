@@ -21,7 +21,7 @@ class Posts
     private function columns($table) {
         global $wpdb;
         static $cache = [];
-        return $cache[$table] ??= $wpdb->get_col("SHOW COLUMNS FROM `{$table}`", 0);
+        return $cache[$table] ??= \SMO_Social\Core\QueryStore::on($wpdb)->column(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SHOW COLUMNS FROM {{id}}", [$table]), 0);
     }
 
     public function get_posts($filters = array(), $limit = 50, $offset = 0)
@@ -73,12 +73,12 @@ class Posts
 
         $where_sql = !empty($where_clauses) ? 'WHERE ' . implode(' AND ', $where_clauses) : '';
 
-        $query = $wpdb->prepare(
-            "SELECT * FROM `{$table_name}` {$where_sql} ORDER BY created_at DESC LIMIT %d OFFSET %d",
+        $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} {$where_sql} ORDER BY created_at DESC LIMIT %d OFFSET %d", [$table_name],
             array_merge($params, array((int) $limit, (int) $offset))
         );
 
-        $posts = $wpdb->get_results($query, ARRAY_A) ?: array();
+        $posts = \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A) ?: array();
 
         // Normalize platform_slug across schemas
         foreach ($posts as &$post) {
@@ -103,8 +103,8 @@ class Posts
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_posts';
-        $post = $wpdb->get_row(
-            $wpdb->prepare("SELECT * FROM $table_name WHERE id = %d", $post_id),
+        $post = \SMO_Social\Core\QueryStore::on($wpdb)->row(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE id = %d", [$table_name], $post_id),
             ARRAY_A
         );
 
@@ -135,7 +135,7 @@ class Posts
             'updated_at' => current_time('mysql')
         );
 
-        $result = $wpdb->insert($table_name, $post_data);
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, $post_data);
 
         if ($result) {
             $post_id = $wpdb->insert_id;
@@ -178,7 +178,7 @@ class Posts
             return $value !== null;
         });
 
-        $result = $wpdb->update($table_name, $update_data, array('id' => $post_id));
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update($table_name, $update_data, array('id' => $post_id));
 
         if ($result !== false) {
             // Log the update
@@ -205,11 +205,11 @@ class Posts
         $comments_table = $wpdb->prefix . 'smo_post_comments';
 
         // Delete related data first
-        $wpdb->delete($analytics_table, array('post_id' => $post_id));
-        $wpdb->delete($comments_table, array('post_id' => $post_id));
+        \SMO_Social\Core\QueryStore::on($wpdb)->delete($analytics_table, array('post_id' => $post_id));
+        \SMO_Social\Core\QueryStore::on($wpdb)->delete($comments_table, array('post_id' => $post_id));
 
         // Delete the post
-        $result = $wpdb->delete($table_name, array('id' => $post_id));
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete($table_name, array('id' => $post_id));
 
         if ($result !== false) {
             // Log the deletion
@@ -342,8 +342,8 @@ class Posts
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_post_analytics';
-        $analytics = $wpdb->get_row(
-            $wpdb->prepare("SELECT * FROM $table_name WHERE post_id = %d", $post_id),
+        $analytics = \SMO_Social\Core\QueryStore::on($wpdb)->row(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE post_id = %d", [$table_name], $post_id),
             ARRAY_A
         );
 
@@ -355,8 +355,8 @@ class Posts
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_post_comments';
-        $comments = $wpdb->get_results(
-            $wpdb->prepare("SELECT * FROM $table_name WHERE post_id = %d ORDER BY created_at DESC", $post_id),
+        $comments = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE post_id = %d ORDER BY created_at DESC", [$table_name], $post_id),
             ARRAY_A
         );
 
@@ -388,7 +388,7 @@ class Posts
         global $wpdb;
 
         $log_table = $wpdb->prefix . 'smo_post_activity_log';
-        $wpdb->insert($log_table, array(
+        \SMO_Social\Core\QueryStore::on($wpdb)->insert($log_table, array(
             'post_id' => $post_id,
             'action' => $action,
             'data' => json_encode($data),
@@ -422,12 +422,12 @@ class Posts
 
         if (empty($where_clauses)) {
             // Never call $wpdb->prepare() with 0 placeholders — avoids WordPress PHP Notice
-            return (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$table_name}`");
+            return (int) \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$table_name]);
         }
 
         $where_sql = 'WHERE ' . implode(' AND ', $where_clauses);
-        $query = $wpdb->prepare("SELECT COUNT(*) FROM `{$table_name}` {$where_sql}", $params);
-        return (int) $wpdb->get_var($query);
+        $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT COUNT(*) FROM {{id}} {$where_sql}", [$table_name], $params);
+        return (int) \SMO_Social\Core\QueryStore::on($wpdb)->scalar($query);
     }
 
     /**

@@ -93,8 +93,8 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         $user_id = get_current_user_id();
         $sources_table = $wpdb->prefix . 'smo_content_sources';
         
-        $feeds = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $sources_table WHERE user_id = %d AND type = 'rss' ORDER BY created_at DESC",
+        $feeds = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d AND type = 'rss' ORDER BY created_at DESC", [$sources_table],
             $user_id
         ), ARRAY_A);
         
@@ -121,7 +121,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         global $wpdb;
         $sources_table = $wpdb->prefix . 'smo_content_sources';
         
-        $result = $wpdb->insert($sources_table, array(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($sources_table, array(
             'user_id' => get_current_user_id(),
             'name' => $name ?: wp_parse_url($url, PHP_URL_HOST),
             'type' => 'rss',
@@ -156,8 +156,8 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         global $wpdb;
         $imports_table = $wpdb->prefix . 'smo_imported_content';
         
-        $items = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $imports_table WHERE user_id = %d ORDER BY imported_at DESC LIMIT %d",
+        $items = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d ORDER BY imported_at DESC LIMIT %d", [$imports_table],
             get_current_user_id(),
             $limit
         ), ARRAY_A);
@@ -198,11 +198,11 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         
         if ($id > 0) {
             // Update existing category
-            $result = $wpdb->update($table, $data, ['id' => $id, 'user_id' => get_current_user_id()]);
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->update($table, $data, ['id' => $id, 'user_id' => get_current_user_id()]);
         } else {
             // Create new category
             $data['created_at'] = current_time('mysql');
-            $result = $wpdb->insert($table, $data);
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table, $data);
             $id = $wpdb->insert_id;
         }
         
@@ -227,8 +227,8 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_content_categories';
         
-        $categories = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $table WHERE user_id = %d AND is_active = 1 ORDER BY sort_order ASC, name ASC",
+        $categories = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d AND is_active = 1 ORDER BY sort_order ASC, name ASC", [$table],
             get_current_user_id()
         ), ARRAY_A);
         
@@ -269,7 +269,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
             
             // Step 4: Check if table exists
             \SMO_Social\Core\Logger::error('SMO Social: Step 4 - Checking table existence');
-            $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table)) === $table;
+            $table_exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SHOW TABLES LIKE %s", [], $table) === $table;
             \SMO_Social\Core\Logger::error('SMO Social: Table exists: ' . ($table_exists ? 'Yes' : 'No'));
             
             if (!$table_exists) {
@@ -292,11 +292,11 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
             
             // Step 6: Check if category exists and belongs to user
             \SMO_Social\Core\Logger::error('SMO Social: Step 6 - Verifying category ownership');
-            $category_exists = $wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM $table WHERE id = %d AND user_id = %d",
+            $category_exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT COUNT(*) FROM {{id}} WHERE id = %d AND user_id = %d", [$table],
                 $id,
                 $user_id
-            ));
+            );
             \SMO_Social\Core\Logger::error('SMO Social: Category exists and belongs to user: ' . ($category_exists > 0 ? 'Yes' : 'No'));
             
             if (!$category_exists) {
@@ -307,7 +307,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
             
             // Step 7: Perform deletion
             \SMO_Social\Core\Logger::error('SMO Social: Step 7 - Performing deletion');
-            $result = $wpdb->delete($table, [
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete($table, [
                 'id' => $id,
                 'user_id' => $user_id
             ]);
@@ -370,7 +370,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
             'created_at' => current_time('mysql')
         ];
         
-        $result = $wpdb->insert($table, $data);
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table, $data);
         
         if ($result) {
             $this->send_success([
@@ -421,11 +421,11 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         
         if ($id > 0) {
             // Update existing idea
-            $result = $wpdb->update($table, $data, ['id' => $id, 'user_id' => get_current_user_id()]);
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->update($table, $data, ['id' => $id, 'user_id' => get_current_user_id()]);
         } else {
             // Create new idea
             $data['created_at'] = current_time('mysql');
-            $result = $wpdb->insert($table, $data);
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table, $data);
             $id = $wpdb->insert_id;
         }
         
@@ -451,12 +451,12 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         $table = $wpdb->prefix . 'smo_content_ideas';
         $categories_table = $wpdb->prefix . 'smo_content_categories';
         
-        $ideas = $wpdb->get_results($wpdb->prepare(
+        $ideas = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT i.*, c.name as category_name, c.color_code as category_color 
-             FROM $table i 
-             LEFT JOIN $categories_table c ON i.category_id = c.id 
+             FROM {{id}} i 
+             LEFT JOIN {{id}} c ON i.category_id = c.id 
              WHERE i.user_id = %d 
-             ORDER BY i.sort_order ASC, i.created_at DESC",
+             ORDER BY i.sort_order ASC, i.created_at DESC", [$table, $categories_table],
             get_current_user_id()
         ), ARRAY_A);
         
@@ -497,7 +497,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_content_ideas';
         
-        $result = $wpdb->update(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $table,
             ['status' => $status, 'updated_at' => current_time('mysql')],
             ['id' => $idea_id, 'user_id' => get_current_user_id()]
@@ -544,7 +544,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
             
             // Step 4: Check if table exists
             \SMO_Social\Core\Logger::error('SMO Social: Step 4 - Checking table existence');
-            $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table)) === $table;
+            $table_exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SHOW TABLES LIKE %s", [], $table) === $table;
             \SMO_Social\Core\Logger::error('SMO Social: Table exists: ' . ($table_exists ? 'Yes' : 'No'));
             
             if (!$table_exists) {
@@ -567,11 +567,11 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
             
             // Step 6: Check if idea exists and belongs to user
             \SMO_Social\Core\Logger::error('SMO Social: Step 6 - Verifying idea ownership');
-            $idea_exists = $wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM $table WHERE id = %d AND user_id = %d",
+            $idea_exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT COUNT(*) FROM {{id}} WHERE id = %d AND user_id = %d", [$table],
                 $id,
                 $user_id
-            ));
+            );
             \SMO_Social\Core\Logger::error('SMO Social: Idea exists and belongs to user: ' . ($idea_exists > 0 ? 'Yes' : 'No'));
             
             if (!$idea_exists) {
@@ -582,7 +582,7 @@ class ContentOrganizerAjax extends BaseAjaxHandler {
             
             // Step 7: Perform deletion
             \SMO_Social\Core\Logger::error('SMO Social: Step 7 - Performing deletion');
-            $result = $wpdb->delete($table, [
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete($table, [
                 'id' => $id,
                 'user_id' => $user_id
             ]);

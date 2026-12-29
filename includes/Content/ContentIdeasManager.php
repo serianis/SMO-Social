@@ -58,7 +58,7 @@ class ContentIdeasManager {
         
         $data = DataValidator::validate_content_idea($data);
         
-        $result = $wpdb->insert(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['content_ideas'],
             array(
                 'user_id' => $data['user_id'],
@@ -177,10 +177,10 @@ class ContentIdeasManager {
         
         // Prepare query if we have parameters
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -259,10 +259,10 @@ class ContentIdeasManager {
         
         // Prepare query if we have parameters
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return intval($wpdb->get_var($query));
+        return intval(\SMO_Social\Core\QueryStore::on($wpdb)->scalar($query));
     }
     
     /**
@@ -312,7 +312,7 @@ class ContentIdeasManager {
             throw new \Exception('No valid fields to update');
         }
         
-        $result = $wpdb->update(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $this->table_names['content_ideas'],
             $update_data,
             array('id' => $idea_id),
@@ -334,7 +334,7 @@ class ContentIdeasManager {
     public function delete_content_idea($idea_id) {
         global $wpdb;
         
-        $result = $wpdb->delete(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['content_ideas'],
             array('id' => $idea_id),
             array('%d')
@@ -355,8 +355,8 @@ class ContentIdeasManager {
         global $wpdb;
         
         // Get the idea
-        $idea = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['content_ideas']} WHERE id = %d",
+        $idea = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['content_ideas']],
             $idea_id
         ), ARRAY_A);
         
@@ -378,7 +378,7 @@ class ContentIdeasManager {
         );
         
         // Insert the post
-        $result = $wpdb->insert(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['scheduled_posts'],
             $scheduled_post_data,
             array('%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s')
@@ -403,8 +403,8 @@ class ContentIdeasManager {
     public function duplicate_idea($idea_id, $user_id = null) {
         global $wpdb;
         
-        $original = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['content_ideas']} WHERE id = %d",
+        $original = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['content_ideas']],
             $idea_id
         ), ARRAY_A);
         
@@ -421,7 +421,7 @@ class ContentIdeasManager {
         $original['created_at'] = current_time('mysql');
         $original['scheduled_date'] = null;
         
-        $result = $wpdb->insert(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['content_ideas'],
             $original,
             array('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s')
@@ -441,7 +441,7 @@ class ContentIdeasManager {
     public function get_idea_statistics($user_id = null) {
         global $wpdb;
         
-        $where_clause = '';
+        $where_clause = 'WHERE 1=1';
         $where_values = array();
         
         if ($user_id) {
@@ -450,44 +450,33 @@ class ContentIdeasManager {
         }
         
         // Total ideas
-        // Debug: Log the where_values to understand the data flow
-        
-
-        // Fix: Use prepare() first, then get_var() on the prepared query
         $query = "SELECT COUNT(*) FROM {$this->table_names['content_ideas']} $where_clause";
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
-        $total_ideas = $wpdb->get_var($query);
+        $total_ideas = \SMO_Social\Core\QueryStore::on($wpdb)->scalar($query);
         
         // Ideas by status
-        $status_breakdown = $wpdb->get_results(
-            "SELECT status, COUNT(*) as count FROM {$this->table_names['content_ideas']} $where_clause GROUP BY status",
-            ARRAY_A
+        $status_breakdown = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT status, COUNT(*) as count FROM {{id}} $where_clause GROUP BY status", [$this->table_names['content_ideas']], $where_values), ARRAY_A
         );
         
         // Ideas by priority
-        $priority_breakdown = $wpdb->get_results(
-            "SELECT priority, COUNT(*) as count FROM {$this->table_names['content_ideas']} $where_clause GROUP BY priority",
-            ARRAY_A
+        $priority_breakdown = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT priority, COUNT(*) as count FROM {{id}} $where_clause GROUP BY priority", [$this->table_names['content_ideas']], $where_values), ARRAY_A
         );
         
         // Ideas by content type
-        $type_breakdown = $wpdb->get_results(
-            "SELECT content_type, COUNT(*) as count FROM {$this->table_names['content_ideas']} $where_clause GROUP BY content_type",
-            ARRAY_A
+        $type_breakdown = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT content_type, COUNT(*) as count FROM {{id}} $where_clause GROUP BY content_type", [$this->table_names['content_ideas']], $where_values), ARRAY_A
         );
         
         // Recent ideas (last 30 days)
-        // Debug: Log the where_values to understand the data flow
-        
-
-        // Fix: Use prepare() first, then get_var() on the prepared query
         $query = "SELECT COUNT(*) FROM {$this->table_names['content_ideas']} $where_clause AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
-        $recent_ideas = $wpdb->get_var($query);
+        $recent_ideas = \SMO_Social\Core\QueryStore::on($wpdb)->scalar($query);
         
         return array(
             'total_ideas' => intval($total_ideas),
@@ -504,11 +493,11 @@ class ContentIdeasManager {
     public function get_popular_tags($limit = 20) {
         global $wpdb;
         
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT tag, COUNT(*) as usage_count 
              FROM (
                  SELECT TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(tags, ',', numbers.n), ',', -1)) as tag
-                 FROM {$this->table_names['content_ideas']}
+                 FROM {{id}}
                  CROSS JOIN (
                      SELECT 1 n UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION 
                      SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10
@@ -519,7 +508,7 @@ class ContentIdeasManager {
              WHERE tag != ''
              GROUP BY tag
              ORDER BY usage_count DESC
-             LIMIT %d",
+             LIMIT %d", [$this->table_names['content_ideas']],
             $limit
         ), ARRAY_A);
     }
@@ -744,10 +733,10 @@ class ContentIdeasManager {
     
             $user_id = get_current_user_id();
     
-            return intval($wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM {$this->table_names['content_ideas']} WHERE user_id = %d",
+            return intval(\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT COUNT(*) FROM {{id}} WHERE user_id = %d", [$this->table_names['content_ideas']],
                 $user_id
-            )));
+            ));
         }
     
         /**
@@ -758,10 +747,10 @@ class ContentIdeasManager {
     
             $user_id = get_current_user_id();
     
-            return intval($wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM {$this->table_names['content_ideas']} WHERE user_id = %d AND status = %s",
+            return intval(\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT COUNT(*) FROM {{id}} WHERE user_id = %d AND status = %s", [$this->table_names['content_ideas']],
                 $user_id, $status
-            )));
+            ));
         }
     
         /**
@@ -784,8 +773,8 @@ class ContentIdeasManager {
     
             $user_id = get_current_user_id();
     
-            $ideas = $wpdb->get_results($wpdb->prepare(
-                "SELECT * FROM {$this->table_names['content_ideas']} WHERE user_id = %d ORDER BY created_at DESC",
+            $ideas = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+                "SELECT * FROM {{id}} WHERE user_id = %d ORDER BY created_at DESC", [$this->table_names['content_ideas']],
                 $user_id
             ), ARRAY_A);
     

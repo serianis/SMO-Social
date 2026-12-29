@@ -304,14 +304,14 @@ class DatabaseSchemaExtended {
         );
         
         foreach ($default_sources as $source) {
-            $wpdb->insert(
+            \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                 $wpdb->prefix . 'smo_content_sources',
                 $source
             );
         }
         
         // Insert default branded report template
-        $wpdb->insert(
+        \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $wpdb->prefix . 'smo_branded_reports',
             array(
                 'name' => 'Default Report Template',
@@ -350,20 +350,20 @@ class DatabaseSchemaExtended {
         );
         
         foreach ($columns_to_add as $column => $definition) {
-            $column_exists = $wpdb->get_results($wpdb->prepare(
-                "SHOW COLUMNS FROM {$table_name} LIKE %s",
+            $column_exists = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+                "SHOW COLUMNS FROM {{id}} LIKE %s", [$table_name],
                 $column
-            ));
+            );
             
             if (empty($column_exists)) {
-                $wpdb->query("ALTER TABLE {$table_name} ADD COLUMN {$column} {$definition}");
+                \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} ADD COLUMN {{id}} {$definition}", [$table_name, $column]);
             }
         }
         
         // Add foreign key constraints
-        $wpdb->query("ALTER TABLE {$table_name} ADD FOREIGN KEY (duplicate_of) REFERENCES {$table_name}(id) ON DELETE SET NULL");
-        $wpdb->query("ALTER TABLE {$table_name} ADD FOREIGN KEY (import_source_id) REFERENCES {$wpdb->prefix}smo_content_sources(id) ON DELETE SET NULL");
-        $wpdb->query("ALTER TABLE {$table_name} ADD FOREIGN KEY (content_idea_id) REFERENCES {$wpdb->prefix}smo_content_ideas(id) ON DELETE SET NULL");
+        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} ADD FOREIGN KEY (duplicate_of) REFERENCES {{id}}(id) ON DELETE SET NULL", [$table_name, $table_name]);
+        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} ADD FOREIGN KEY (import_source_id) REFERENCES {{id}}(id) ON DELETE SET NULL", [$table_name, $wpdb->prefix . 'smo_content_sources']);
+        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} ADD FOREIGN KEY (content_idea_id) REFERENCES {{id}}(id) ON DELETE SET NULL", [$table_name, $wpdb->prefix . 'smo_content_ideas']);
     }
     
     /**
@@ -388,7 +388,8 @@ class DatabaseSchemaExtended {
         );
         
         foreach ($tables as $table) {
-            $wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}{$table}");
+            $full_table_name = $wpdb->prefix . $table;
+            \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DROP TABLE IF EXISTS {{id}}", [$full_table_name]);
         }
     }
     

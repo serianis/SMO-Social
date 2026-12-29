@@ -211,7 +211,7 @@ class URLShortener {
         
         $table_name = $wpdb->prefix . 'smo_url_shorteners';
         
-        return $wpdb->insert(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'user_id' => get_current_user_id(),
@@ -234,18 +234,18 @@ class URLShortener {
         
         $table_name = $wpdb->prefix . 'smo_url_shorteners';
         
-        $query = $wpdb->prepare(
-            "SELECT * FROM $table_name WHERE original_url = %s",
+        $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE original_url = %s", [$table_name],
             $original_url
         );
         
         if ($provider) {
-            $query .= $wpdb->prepare(" AND provider = %s", $provider);
+            $query .= \SMO_Social\Core\QueryStore::on($wpdb)->bind(" AND provider = %s", [], $provider);
         }
         
         $query .= " ORDER BY created_at DESC LIMIT 1";
         
-        return $wpdb->get_row($query, ARRAY_A);
+        return \SMO_Social\Core\QueryStore::on($wpdb)->row($query, ARRAY_A);
     }
     
     /**
@@ -261,15 +261,15 @@ class URLShortener {
         $table_name = $wpdb->prefix . 'smo_url_shorteners';
         
         if ($short_url) {
-            return $wpdb->get_row($wpdb->prepare(
-                "SELECT * FROM $table_name WHERE short_url = %s AND user_id = %d",
+            return \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+                "SELECT * FROM {{id}} WHERE short_url = %s AND user_id = %d", [$table_name],
                 $short_url,
                 $user_id
             ), ARRAY_A);
         }
         
-        return $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE user_id = %d ORDER BY created_at DESC LIMIT 50",
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d ORDER BY created_at DESC LIMIT 50", [$table_name],
             $user_id
         ), ARRAY_A);
     }
@@ -282,7 +282,7 @@ class URLShortener {
         
         $table_name = $wpdb->prefix . 'smo_url_shorteners';
         
-        return $wpdb->update(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $table_name,
             array('clicks' => $clicks),
             array('short_url' => $short_url),
@@ -300,16 +300,16 @@ class URLShortener {
         $table_name = $wpdb->prefix . 'smo_url_shorteners';
         $user_id = get_current_user_id();
         
-        $query = $wpdb->prepare(
-            "SELECT * FROM $table_name WHERE user_id = %d",
+        $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d", [$table_name],
             $user_id
         );
         
         if ($provider) {
-            $query .= $wpdb->prepare(" AND provider = %s", $provider);
+            $query .= \SMO_Social\Core\QueryStore::on($wpdb)->bind(" AND provider = %s", [], $provider);
         }
         
-        $urls = $wpdb->get_results($query, ARRAY_A);
+        $urls = \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
         
         $synced = 0;
         

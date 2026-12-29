@@ -1196,16 +1196,16 @@ class DatabaseSchema {
                 $index_name = self::extract_index_name($sql);
                 $table_name = self::extract_table_name($sql);
 
-                $existing_index = $wpdb->get_var($wpdb->prepare(
+                $existing_index = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
                     "SELECT COUNT(*) FROM information_schema.STATISTICS
-                    WHERE table_schema = %s AND table_name = %s AND index_name = %s",
+                    WHERE table_schema = %s AND table_name = %s AND index_name = %s", [],
                     \DB_NAME,
                     $table_name,
                     $index_name
-                ));
+                );
 
                 if (!$existing_index) {
-                    $result = $wpdb->query($sql);
+                    $result = \SMO_Social\Core\QueryStore::on($wpdb)->execute($sql);
                     if ($result === false) {
                         \SMO_Social\Core\Logger::error("SMO Social: Failed to create index: " . $sql);
                     }
@@ -1232,10 +1232,10 @@ class DatabaseSchema {
         
         foreach ($tables as $table) {
             $full_table_name = $wpdb->prefix . $table;
-            $table_exists = $wpdb->get_var("SHOW TABLES LIKE '$full_table_name'");
+            $table_exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($full_table_name));
             
             if ($table_exists) {
-                $columns = $wpdb->get_col("SHOW COLUMNS FROM $full_table_name");
+                $columns = \SMO_Social\Core\QueryStore::on($wpdb)->columnBound("SHOW COLUMNS FROM {{id}}", [$full_table_name]);
                 $table_info[$table] = $columns;
             }
         }

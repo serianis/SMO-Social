@@ -240,7 +240,7 @@ class PocketIntegration extends BaseIntegration {
             
             // Store in imported content
             global $wpdb;
-            $wpdb->insert(
+            \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                 $wpdb->prefix . 'smo_imported_content',
                 [
                     'title' => $title,

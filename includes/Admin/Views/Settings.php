@@ -90,13 +90,13 @@ class Settings
         }
         $connected_platforms_count = 0;
         $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $tokens_table)) === $tokens_table) {
-            $connected_platforms_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$tokens_table}`");
+        if (\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $tokens_table) === $tokens_table) {
+            $connected_platforms_count = (int) \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$tokens_table]);
         }
         $rules_count = 0;
         $rules_table = $wpdb->prefix . 'smo_import_automation_rules';
-        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $rules_table)) === $rules_table) {
-            $rules_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$rules_table}`");
+        if (\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $rules_table) === $rules_table) {
+            $rules_count = (int) \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$rules_table]);
         }
         $system_status_label = $enabled ? __('Enabled', 'smo-social') : __('Standby', 'smo-social');
 

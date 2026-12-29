@@ -66,10 +66,10 @@ class ApprovalWorkflowsManager {
         }
         
         // Check if post exists and is eligible for approval
-        $post = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['scheduled_posts']} WHERE id = %d",
+        $post = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
-        ));
+        );
         
         if (!$post) {
             throw new \Exception('Post not found');
@@ -81,15 +81,15 @@ class ApprovalWorkflowsManager {
         }
         
         // Check if approval already exists
-        $existing = $wpdb->get_row($wpdb->prepare(
-            "SELECT id FROM {$this->table_names['approval_workflows']} 
-             WHERE post_id = %d AND status = 'pending'",
+        $existing = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT id FROM {{id}} 
+             WHERE post_id = %d AND status = 'pending'", [$this->table_names['approval_workflows']],
             $post_id
-        ));
+        );
         
         if ($existing) {
             // Update existing approval
-            $result = $wpdb->update(
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['approval_workflows'],
                 array(
                     'assigned_to' => $reviewer_id,
@@ -103,7 +103,7 @@ class ApprovalWorkflowsManager {
             );
         } else {
             // Create new approval workflow
-            $result = $wpdb->insert(
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                 $this->table_names['approval_workflows'],
                 array(
                     'post_id' => $post_id,
@@ -121,7 +121,7 @@ class ApprovalWorkflowsManager {
         
         // Update post status to indicate it needs approval
         if ($post->status !== 'pending_approval') {
-            $wpdb->update(
+            \SMO_Social\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['scheduled_posts'],
                 array('approval_status' => 'pending_approval'),
                 array('id' => $post_id),
@@ -155,18 +155,18 @@ class ApprovalWorkflowsManager {
         }
         
         // Get current approval workflow
-        $approval = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['approval_workflows']} 
-             WHERE post_id = %d AND status = 'pending'",
+        $approval = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} 
+             WHERE post_id = %d AND status = 'pending'", [$this->table_names['approval_workflows']],
             $post_id
-        ));
+        );
         
         if (!$approval) {
             throw new \Exception('No pending approval found for this post');
         }
         
         // Update approval status
-        $result = $wpdb->update(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $this->table_names['approval_workflows'],
             array(
                 'status' => $status,
@@ -187,7 +187,7 @@ class ApprovalWorkflowsManager {
         $post_approval_status = $status === 'approved' ? 'approved' : 
                                ($status === 'rejected' ? 'rejected' : 'pending_approval');
         
-        $wpdb->update(
+        \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $this->table_names['scheduled_posts'],
             array('approval_status' => $post_approval_status),
             array('id' => $post_id),
@@ -212,10 +212,10 @@ class ApprovalWorkflowsManager {
             return;
         }
         
-        $post = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['scheduled_posts']} WHERE id = %d",
+        $post = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
-        ));
+        );
         
         if (!$post) {
             return;
@@ -249,7 +249,7 @@ class ApprovalWorkflowsManager {
                   AND upp.expires_at > NOW()
                   ORDER BY u.display_name";
         
-        return $wpdb->get_results($wpdb->prepare($query, $platform), ARRAY_A);
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $platform), ARRAY_A);
     }
     
     /**
@@ -261,11 +261,11 @@ class ApprovalWorkflowsManager {
         $workload = array();
         
         foreach ($reviewers as $reviewer) {
-            $pending_count = $wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM {$this->table_names['approval_workflows']} 
-                 WHERE assigned_to = %d AND status = 'pending'",
+            $pending_count = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT COUNT(*) FROM {{id}} 
+                 WHERE assigned_to = %d AND status = 'pending'", [$this->table_names['approval_workflows']],
                 $reviewer['user_id']
-            ));
+            );
             
             $workload[] = array(
                 'user_id' => $reviewer['user_id'],
@@ -335,10 +335,10 @@ class ApprovalWorkflowsManager {
                   ORDER BY aw.assigned_at ASC";
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -381,10 +381,10 @@ class ApprovalWorkflowsManager {
         $where_values[] = $filters['limit'] ?? 50;
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -399,30 +399,30 @@ class ApprovalWorkflowsManager {
         $where_values = $user_id ? array($user_id) : array();
         
         // Pending approvals
-        $pending_count = $wpdb->get_var(
-            "SELECT COUNT(*) FROM {$this->table_names['approval_workflows']} WHERE status = 'pending'",
+        $pending_count = \SMO_Social\Core\QueryStore::on($wpdb)->scalar(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT COUNT(*) FROM {{id}} WHERE status = 'pending'", [$this->table_names['approval_workflows']]),
             $where_values
         );
         
         // Approved this month
-        $approved_this_month = $wpdb->get_var(
-            "SELECT COUNT(*) FROM {$this->table_names['approval_workflows']} 
-             WHERE status = 'approved' AND reviewed_at >= DATE_SUB(NOW(), INTERVAL 1 MONTH)",
+        $approved_this_month = \SMO_Social\Core\QueryStore::on($wpdb)->scalar(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT COUNT(*) FROM {{id}} 
+             WHERE status = 'approved' AND reviewed_at >= DATE_SUB(NOW(), INTERVAL 1 MONTH)", [$this->table_names['approval_workflows']]),
             $where_values
         );
         
         // Average review time
-        $avg_review_time = $wpdb->get_var(
-            "SELECT AVG(TIMESTAMPDIFF(HOUR, assigned_at, reviewed_at)) 
-             FROM {$this->table_names['approval_workflows']} 
-             WHERE status != 'pending' AND reviewed_at IS NOT NULL",
+        $avg_review_time = \SMO_Social\Core\QueryStore::on($wpdb)->scalar(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT AVG(TIMESTAMPDIFF(HOUR, assigned_at, reviewed_at)) 
+             FROM {{id}} 
+             WHERE status != 'pending' AND reviewed_at IS NOT NULL", [$this->table_names['approval_workflows']]),
             array()
         );
         
         // Approval rate
-        $total_reviews = $wpdb->get_var(
-            "SELECT COUNT(*) FROM {$this->table_names['approval_workflows']} 
-             WHERE status != 'pending' AND reviewed_at IS NOT NULL",
+        $total_reviews = \SMO_Social\Core\QueryStore::on($wpdb)->scalar(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT COUNT(*) FROM {{id}} 
+             WHERE status != 'pending' AND reviewed_at IS NOT NULL", [$this->table_names['approval_workflows']]),
             array()
         );
         
@@ -460,11 +460,11 @@ class ApprovalWorkflowsManager {
     private function reviewer_can_review($reviewer_id, $platform) {
         global $wpdb;
         
-        $permission = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['user_platform_permissions']} 
-             WHERE user_id = %d AND platform = %s",
+        $permission = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} 
+             WHERE user_id = %d AND platform = %s", [$this->table_names['user_platform_permissions']],
             $reviewer_id, $platform
-        ));
+        );
         
         return $permission !== null;
     }
@@ -475,10 +475,10 @@ class ApprovalWorkflowsManager {
     private function send_assignment_notification($reviewer_id, $post_id, $auto_assign) {
         global $wpdb;
         
-        $post = $wpdb->get_row($wpdb->prepare(
-            "SELECT title, platform FROM {$this->table_names['scheduled_posts']} WHERE id = %d",
+        $post = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT title, platform FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
-        ));
+        );
         
         $reviewer = get_userdata($reviewer_id);
         if (!$reviewer || !$post) {
@@ -509,13 +509,13 @@ class ApprovalWorkflowsManager {
     private function send_status_notification($post_id, $status, $comments) {
         global $wpdb;
         
-        $post = $wpdb->get_row($wpdb->prepare(
+        $post = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT sp.title, sp.platform, sp.created_by, u.display_name as creator_name
-             FROM {$this->table_names['scheduled_posts']} sp
-             LEFT JOIN {$wpdb->prefix}users u ON sp.created_by = u.ID
-             WHERE sp.id = %d",
+             FROM {{id}} sp
+             LEFT JOIN {{id}} u ON sp.created_by = u.ID
+             WHERE sp.id = %d", [$this->table_names['scheduled_posts'], $wpdb->prefix . 'users'],
             $post_id
-        ));
+        );
         
         if (!$post || !$post->creator_name) {
             return;

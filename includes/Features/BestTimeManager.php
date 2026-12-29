@@ -27,8 +27,8 @@ class BestTimeManager {
         
         $table_name = $wpdb->prefix . 'smo_best_time_predictions';
         
-        $results = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE user_id = %d ORDER BY confidence_score DESC",
+        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d ORDER BY confidence_score DESC", [$table_name],
             $user_id
         ), ARRAY_A);
         
@@ -51,8 +51,8 @@ class BestTimeManager {
         
         $table_name = $wpdb->prefix . 'smo_best_time_predictions';
         
-        $result = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE user_id = %d AND platform_slug = %s ORDER BY confidence_score DESC LIMIT 1",
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE user_id = %d AND platform_slug = %s ORDER BY confidence_score DESC LIMIT 1", [$table_name],
             $user_id,
             $platform
         ), ARRAY_A);
@@ -77,7 +77,7 @@ class BestTimeManager {
         
         $table_name = $wpdb->prefix . 'smo_best_time_predictions';
         
-        return $wpdb->replace(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->replace(
             $table_name,
             array(
                 'user_id' => $user_id,
@@ -160,18 +160,18 @@ class BestTimeManager {
         $analytics_table = $wpdb->prefix . 'smo_post_analytics';
         
         // Get engagement data grouped by platform and hour
-        $results = $wpdb->get_results($wpdb->prepare(
+        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 platform_slug,
                 HOUR(created_at) as hour,
                 AVG(engagement_rate) as avg_engagement,
                 COUNT(*) as post_count
-            FROM $analytics_table
+            FROM {{id}}
             WHERE user_id = %d
             AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
             GROUP BY platform_slug, HOUR(created_at)
             HAVING post_count >= 3
-            ORDER BY platform_slug, avg_engagement DESC",
+            ORDER BY platform_slug, avg_engagement DESC", [$analytics_table],
             $user_id
         ), ARRAY_A);
         

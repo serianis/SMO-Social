@@ -169,19 +169,19 @@ class SMOPerformanceSecurityValidator {
         $start_time = microtime(true);
         
         // Test simple query
-        $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'smo_%'");
+        \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE option_name LIKE 'smo_%'", [$wpdb->options]);
         
         // Test integration table query
         $integration_table = $wpdb->prefix . 'smo_integrations';
-        $wpdb->get_var("SHOW TABLES LIKE '{$integration_table}'");
+        \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($integration_table));
         
         // Test imported content table query
         $content_table = $wpdb->prefix . 'smo_imported_content';
-        $wpdb->get_var("SHOW TABLES LIKE '{$content_table}'");
+        \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($content_table));
         
         // Test integration logs table query
         $logs_table = $wpdb->prefix . 'smo_integration_logs';
-        $wpdb->get_var("SHOW TABLES LIKE '{$logs_table}'");
+        \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($logs_table));
         
         $query_time = (microtime(true) - $start_time) * 1000; // Convert to milliseconds
         
@@ -347,7 +347,7 @@ class SMOPerformanceSecurityValidator {
         global $wpdb;
         
         $integration_table = $wpdb->prefix . 'smo_integrations';
-        $table_exists = $wpdb->get_var("SHOW TABLES LIKE '{$integration_table}'") === $integration_table;
+        $table_exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($integration_table)) === $integration_table;
         
         if (!$table_exists) {
             return ['status' => 'missing'];
@@ -372,7 +372,7 @@ class SMOPerformanceSecurityValidator {
         $existing_tables = 0;
         foreach ($required_tables as $table) {
             $table_name = $wpdb->prefix . $table;
-            if ($wpdb->get_var("SHOW TABLES LIKE '{$table_name}'") === $table_name) {
+            if (\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($table_name)) === $table_name) {
                 $existing_tables++;
             }
         }
@@ -424,7 +424,7 @@ class SMOPerformanceSecurityValidator {
         $start_time = microtime(true);
         
         // Simulate a typical database operation
-        $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE 'smo_%'");
+        \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE option_name LIKE 'smo_%'", [$wpdb->options]);
         
         $query_time = (microtime(true) - $start_time) * 1000; // Convert to milliseconds
         

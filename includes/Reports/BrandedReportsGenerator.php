@@ -133,7 +133,7 @@ class BrandedReportsGenerator {
     public function create_branded_report_template($template_data) {
         global $wpdb;
         
-        $result = $wpdb->insert(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['branded_reports'],
             array(
                 'name' => sanitize_text_field($template_data['name']),
@@ -162,10 +162,10 @@ class BrandedReportsGenerator {
         global $wpdb;
         
         // Get template
-        $template = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['branded_reports']} WHERE id = %d",
+        $template = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['branded_reports']],
             $template_id
-        ));
+        );
         
         if (!$template) {
             throw new \Exception('Report template not found');
@@ -259,24 +259,24 @@ class BrandedReportsGenerator {
         $metrics = array();
         
         // Total posts
-        $metrics['total_posts'] = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(DISTINCT post_id) FROM {$this->table_names['enhanced_analytics']} $where_clause",
+        $metrics['total_posts'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(DISTINCT post_id) FROM {{id}} $where_clause", [$this->table_names['enhanced_analytics']],
             $where_values
-        ));
+        );
         
         // Total impressions
-        $metrics['total_impressions'] = $wpdb->get_var($wpdb->prepare(
-            "SELECT SUM(metric_value) FROM {$this->table_names['enhanced_analytics']} 
-             $where_clause AND metric_type = 'impressions'",
+        $metrics['total_impressions'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT SUM(metric_value) FROM {{id}} 
+             $where_clause AND metric_type = 'impressions'", [$this->table_names['enhanced_analytics']],
             $where_values
-        )) ?: 0;
+        ) ?: 0;
         
         // Total engagement
-        $metrics['total_engagement'] = $wpdb->get_var($wpdb->prepare(
-            "SELECT SUM(metric_value) FROM {$this->table_names['enhanced_analytics']} 
-             $where_clause AND metric_type = 'engagement'",
+        $metrics['total_engagement'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT SUM(metric_value) FROM {{id}} 
+             $where_clause AND metric_type = 'engagement'", [$this->table_names['enhanced_analytics']],
             $where_values
-        )) ?: 0;
+        ) ?: 0;
         
         // Engagement rate
         $metrics['engagement_rate'] = $metrics['total_impressions'] > 0 ? 
@@ -305,15 +305,15 @@ class BrandedReportsGenerator {
         
         $where_clause = 'WHERE ' . implode(' AND ', $where_conditions);
         
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT platform, 
                     COUNT(DISTINCT post_id) as total_posts,
                     SUM(CASE WHEN metric_type = 'impressions' THEN metric_value ELSE 0 END) as impressions,
                     SUM(CASE WHEN metric_type = 'engagement' THEN metric_value ELSE 0 END) as engagement
-             FROM {$this->table_names['enhanced_analytics']}
+             FROM {{id}}
              $where_clause
              GROUP BY platform
-             ORDER BY engagement DESC",
+             ORDER BY engagement DESC", [$this->table_names['enhanced_analytics']],
             $where_values
         ), ARRAY_A);
     }
@@ -334,16 +334,16 @@ class BrandedReportsGenerator {
         
         $where_clause = 'WHERE ' . implode(' AND ', $where_conditions);
         
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT ea.platform, sp.title, sp.content, sp.published_at,
                     SUM(CASE WHEN metric_type = 'impressions' THEN metric_value ELSE 0 END) as impressions,
                     SUM(CASE WHEN metric_type = 'engagement' THEN metric_value ELSE 0 END) as engagement
-             FROM {$this->table_names['enhanced_analytics']} ea
-             LEFT JOIN {$this->table_names['scheduled_posts']} sp ON ea.post_id = sp.id
+             FROM {{id}} ea
+             LEFT JOIN {{id}} sp ON ea.post_id = sp.id
              $where_clause
              GROUP BY ea.post_id, ea.platform, sp.title, sp.content, sp.published_at
              ORDER BY engagement DESC
-             LIMIT 10",
+             LIMIT 10", [$this->table_names['enhanced_analytics'], $this->table_names['scheduled_posts']],
             $where_values
         ), ARRAY_A);
     }
@@ -364,13 +364,13 @@ class BrandedReportsGenerator {
         
         $where_clause = 'WHERE ' . implode(' AND ', $where_conditions);
         
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT age_range, gender, location_country, 
                     SUM(percentage) as total_percentage
-             FROM {$this->table_names['audience_demographics']}
+             FROM {{id}}
              $where_clause
              GROUP BY age_range, gender, location_country
-             ORDER BY total_percentage DESC",
+             ORDER BY total_percentage DESC", [$this->table_names['audience_demographics']],
             $where_values
         ), ARRAY_A);
     }
@@ -391,14 +391,14 @@ class BrandedReportsGenerator {
         
         $where_clause = 'WHERE ' . implode(' AND ', $where_conditions);
         
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT DATE(recorded_at) as date, 
                     SUM(CASE WHEN metric_type = 'impressions' THEN metric_value ELSE 0 END) as impressions,
                     SUM(CASE WHEN metric_type = 'engagement' THEN metric_value ELSE 0 END) as engagement
-             FROM {$this->table_names['enhanced_analytics']}
+             FROM {{id}}
              $where_clause
              GROUP BY DATE(recorded_at)
-             ORDER BY date",
+             ORDER BY date", [$this->table_names['enhanced_analytics']],
             $where_values
         ), ARRAY_A);
     }
@@ -720,7 +720,7 @@ class BrandedReportsGenerator {
     private function save_report_record($template_id, $config, $content, $filename) {
         global $wpdb;
         
-        $result = $wpdb->insert(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $wpdb->prefix . 'smo_generated_reports',
             array(
                 'template_id' => $template_id,

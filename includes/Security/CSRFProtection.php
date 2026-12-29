@@ -162,7 +162,7 @@ class CSRFProtection {
             global $wpdb;
             if ($wpdb) {
                 $table_name = $wpdb->prefix . 'smo_security_logs';
-                $wpdb->insert($table_name, $log_data);
+                \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, $log_data);
             }
         }
         

@@ -296,7 +296,7 @@ class SessionSecurity {
             global $wpdb; // Ensure $wpdb is global here
             if ($wpdb) {
                 $table_name = $wpdb->prefix . 'smo_session_logs';
-                $wpdb->insert($table_name, $log_data);
+                \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, $log_data);
             }
         }
         

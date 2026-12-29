@@ -935,8 +935,8 @@ class Admin
         /** @var string $platforms_table */
         $platforms_table = $wpdb->prefix . 'smo_post_platforms';
         /** @var array $platforms */
-        $platforms = $wpdb->get_results(
-            $wpdb->prepare("SELECT platform_slug FROM $platforms_table WHERE post_id = %d", $post_id),
+        $platforms = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT platform_slug FROM {{id}} WHERE post_id = %d", [$platforms_table], $post_id),
             ARRAY_A
         );
 
@@ -1053,7 +1053,7 @@ class Admin
             $activity_table = $wpdb->prefix . 'smo_activity_logs';
 
             // Check if activity logs table exists
-            $table_exists = $wpdb->get_var("SHOW TABLES LIKE '" . \esc_sql($activity_table) . "'");
+            $table_exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($activity_table));
 
             if (empty($table_exists)) {
                 wp_send_json_success('<p>' . __('No recent activity to display.', 'smo-social') . '</p>');
@@ -1061,8 +1061,8 @@ class Admin
             }
 
             // Get recent activity (last 10 items)
-            $activities = $wpdb->get_results(
-                "SELECT action, details, created_at FROM $activity_table ORDER BY created_at DESC LIMIT 10",
+            $activities = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+                \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT action, details, created_at FROM {{id}} ORDER BY created_at DESC LIMIT 10", [$activity_table]),
                 ARRAY_A
             );
 
@@ -1326,7 +1326,7 @@ class Admin
         $table_name = $wpdb->prefix . 'smo_platform_tokens';
         
         // Mark tokens as inactive instead of deleting (for audit trail)
-        $result = $wpdb->update(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $table_name,
             array(
                 'status' => 'inactive',
@@ -1339,7 +1339,7 @@ class Admin
 
         // Also clear platform settings
         $settings_table = $wpdb->prefix . 'smo_platform_settings';
-        $wpdb->delete(
+        \SMO_Social\Core\QueryStore::on($wpdb)->delete(
             $settings_table,
             array('platform_slug' => $platform_slug),
             array('%s')
@@ -1381,21 +1381,17 @@ class Admin
         );
 
         try {
-            $counts = $wpdb->get_row(
-                "SELECT COUNT(CASE WHEN status = 'scheduled' THEN 1 END) AS scheduled,
+            $counts = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound("SELECT COUNT(CASE WHEN status = 'scheduled' THEN 1 END) AS scheduled,
                         COUNT(CASE WHEN status = 'published' THEN 1 END) AS published,
                         COUNT(CASE WHEN status = 'draft' THEN 1 END) AS drafts
-                 FROM {$wpdb->prefix}smo_scheduled_posts"
-            );
+                 FROM {{id}}", [$wpdb->prefix . 'smo_scheduled_posts']);
             $stats['scheduled_posts'] = $stats['scheduled'] = (int) ($counts->scheduled ?? 0);
             $stats['published_total'] = (int) ($counts->published ?? 0);
             $stats['drafts'] = (int) ($counts->drafts ?? 0);
             $stats['connected_platforms'] = count(AutoShare::platforms());
-            $metrics = $wpdb->get_row(
-                "SELECT SUM(CASE WHEN metric_type IN ('reach','impressions') THEN metric_value END) AS reach,
+            $metrics = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound("SELECT SUM(CASE WHEN metric_type IN ('reach','impressions') THEN metric_value END) AS reach,
                         SUM(CASE WHEN metric_type IN ('likes','shares','comments','clicks','engagements') THEN metric_value END) AS interactions
-                 FROM {$wpdb->prefix}smo_analytics WHERE fetched_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)"
-            );
+                 FROM {{id}} WHERE fetched_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)", [$wpdb->prefix . 'smo_analytics']);
             $reach = (int) ($metrics->reach ?? 0);
             $stats['total_reach'] = number_format_i18n($reach);
             $stats['engagement'] = $reach ? number_format_i18n(100 * $metrics->interactions / $reach, 1) . '%' : '0%';
@@ -1455,7 +1451,7 @@ class Admin
         $table_name = $wpdb->prefix . 'smo_activity_logs';
         $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
 
-        $wpdb->insert(
+        \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'user_id' => get_current_user_id(),
@@ -1500,12 +1496,12 @@ class Admin
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
         $today = current_datetime()->setTime(0, 0);
-        $daily = $wpdb->get_results($wpdb->prepare(
+        $daily = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT DATE(created_at) AS day, COUNT(*) AS total, SUM(status <> 'draft') AS posts
-             FROM {$wpdb->prefix}smo_scheduled_posts WHERE created_at >= %s AND created_at < %s
-             GROUP BY DATE(created_at) ORDER BY day DESC",
+             FROM {{id}} WHERE created_at >= %s AND created_at < %s
+             GROUP BY DATE(created_at) ORDER BY day DESC", [$wpdb->prefix . 'smo_scheduled_posts'],
             $today->modify('-29 days')->format('Y-m-d'), $today->modify('+1 day')->format('Y-m-d')
-        ));
+        );
         $last_30_days = [];
         $counts = [];
         $week = 0;
@@ -1527,12 +1523,12 @@ class Admin
         $avg_30_days = array_sum($counts) / 30;
 
         // Get platform distribution for today
-        $platform_today = $wpdb->get_results(
-            "SELECT platform_slug, COUNT(*) as count 
-             FROM {$wpdb->prefix}smo_post_platforms ppp
-             INNER JOIN {$wpdb->prefix}smo_scheduled_posts sp ON ppp.post_id = sp.id
+        $platform_today = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT platform_slug, COUNT(*) as count 
+             FROM {{id}} ppp
+             INNER JOIN {{id}} sp ON ppp.post_id = sp.id
              WHERE DATE(sp.created_at) = CURDATE() 
-             GROUP BY platform_slug",
+             GROUP BY platform_slug", [$wpdb->prefix . 'smo_post_platforms', $wpdb->prefix . 'smo_scheduled_posts']),
             ARRAY_A
         );
 
@@ -1562,30 +1558,30 @@ class Admin
         $analytics_table = $wpdb->prefix . 'smo_analytics';
 
         // Basic metrics
-        $total_posts = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $posts_table WHERE created_at BETWEEN %s AND %s",
+        $total_posts = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE created_at BETWEEN %s AND %s", [$posts_table],
             $start_date . ' 00:00:00',
             $end_date . ' 23:59:59'
-        ));
+        );
 
         // Previous period for comparison
         $prev_start = gmdate('Y-m-d', strtotime($start_date . ' -30 days'));
         $prev_end = gmdate('Y-m-d', strtotime($end_date . ' -30 days'));
 
-        $prev_posts = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $posts_table WHERE created_at BETWEEN %s AND %s",
+        $prev_posts = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE created_at BETWEEN %s AND %s", [$posts_table],
             $prev_start . ' 00:00:00',
             $prev_end . ' 23:59:59'
-        ));
+        );
 
         $posts_change = $prev_posts > 0 ? (($total_posts - $prev_posts) / $prev_posts) * 100 : 0;
 
         // Success rate
-        $successful_posts = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $posts_table WHERE status = 'published' AND created_at BETWEEN %s AND %s",
+        $successful_posts = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE status = 'published' AND created_at BETWEEN %s AND %s", [$posts_table],
             $start_date . ' 00:00:00',
             $end_date . ' 23:59:59'
-        ));
+        );
 
         $success_rate = $total_posts > 0 ? ($successful_posts / $total_posts) * 100 : 0;
 
@@ -1693,8 +1689,8 @@ class Admin
 
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
-        $posts = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $posts_table WHERE scheduled_time BETWEEN %s AND %s ORDER BY scheduled_time ASC",
+        $posts = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE scheduled_time BETWEEN %s AND %s ORDER BY scheduled_time ASC", [$posts_table],
             $start_date,
             $end_date
         ), ARRAY_A);
@@ -1874,10 +1870,10 @@ class Admin
         global $wpdb;
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
-        $count = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $posts_table WHERE created_by = %d AND MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())",
+        $count = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE created_by = %d AND MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())", [$posts_table],
             $user_id
-        ));
+        );
 
         return (int) $count;
     }
@@ -1968,9 +1964,9 @@ class Admin
     {
         global $wpdb;
         $db_size = '0 MB';
-        $table_rows = $wpdb->get_results(
-            $wpdb->prepare(
-                "SELECT (DATA_LENGTH + INDEX_LENGTH) AS bytes FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE %s",
+        $table_rows = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+                "SELECT (DATA_LENGTH + INDEX_LENGTH) AS bytes FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE %s", [],
                 $wpdb->esc_like($wpdb->prefix . 'smo_') . '%'
             ),
             ARRAY_A
@@ -2441,10 +2437,10 @@ class Admin
         $queue_table = $wpdb->prefix . 'smo_queue';
 
         // Get queue statistics
-        $total = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table");
-        $processing = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'processing'");
-        $failed = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'failed'");
-        $completed = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'completed' AND DATE(created_at) = CURDATE()");
+        $total = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$queue_table]);
+        $processing = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'processing'", [$queue_table]);
+        $failed = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'failed'", [$queue_table]);
+        $completed = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'completed' AND DATE(created_at) = CURDATE()", [$queue_table]);
 
         wp_send_json_success(array(
             'total' => intval($total),
@@ -2468,8 +2464,8 @@ class Admin
         $queue_table = $wpdb->prefix . 'smo_queue';
 
         // Get recent queue activity
-        $activities = $wpdb->get_results(
-            "SELECT action, status, created_at FROM $queue_table ORDER BY created_at DESC LIMIT 10",
+        $activities = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT action, status, created_at FROM {{id}} ORDER BY created_at DESC LIMIT 10", [$queue_table]),
             ARRAY_A
         );
 
@@ -2564,16 +2560,16 @@ class Admin
         $platforms_table = $wpdb->prefix . 'smo_post_platforms';
 
         // Get recent posts with their platforms
-        $posts = $wpdb->get_results(
-            $wpdb->prepare("
+        $posts = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("
                 SELECT sp.*, GROUP_CONCAT(spp.platform_slug) as platform_slugs
-                FROM $posts_table sp
-                LEFT JOIN $platforms_table spp ON sp.id = spp.post_id
+                FROM {{id}} sp
+                LEFT JOIN {{id}} spp ON sp.id = spp.post_id
                 WHERE sp.status != 'draft'
                 GROUP BY sp.id
                 ORDER BY sp.created_at DESC
                 LIMIT %d
-            ", $limit),
+            ", [$posts_table, $platforms_table], $limit),
             ARRAY_A
         );
 
@@ -2626,10 +2622,10 @@ class Admin
         $queue_table = $wpdb->prefix . 'smo_queue';
 
         // Get queue statistics
-        $pending = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'pending'");
-        $processing = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'processing'");
-        $failed = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'failed'");
-        $completed_today = $wpdb->get_var("SELECT COUNT(*) FROM $queue_table WHERE status = 'completed' AND DATE(created_at) = CURDATE()");
+        $pending = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'pending'", [$queue_table]);
+        $processing = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'processing'", [$queue_table]);
+        $failed = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'failed'", [$queue_table]);
+        $completed_today = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'completed' AND DATE(created_at) = CURDATE()", [$queue_table]);
 
         $data = array(
             'pending' => intval($pending),
@@ -2658,13 +2654,13 @@ class Admin
         $analytics_table = $wpdb->prefix . 'smo_analytics';
 
         // Get analytics data for the last 30 days
-        $analytics = $wpdb->get_row(
-            "SELECT 
+        $analytics = \SMO_Social\Core\QueryStore::on($wpdb)->row(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT 
                 SUM(reach) as total_reach,
                 SUM.engagement) as total_engagement,
                 AVG.engagement_rate) as avg_engagement_rate
-             FROM $analytics_table 
-             WHERE DATE(created_at) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)",
+             FROM {{id}} 
+             WHERE DATE(created_at) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)", [$analytics_table]),
             ARRAY_A
         );
 
@@ -2713,17 +2709,17 @@ class Admin
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
         // Check if post exists and belongs to current user
-        $post = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $posts_table WHERE id = %d",
+        $post = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$posts_table],
             $post_id
-        ));
+        );
 
         if (!$post) {
             wp_send_json_error(__('Post not found', 'smo-social'));
         }
 
         // Update post status to cancelled
-        $updated = $wpdb->update(
+        $updated = \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $posts_table,
             array('status' => 'cancelled'),
             array('id' => $post_id),
@@ -2771,17 +2767,17 @@ class Admin
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
         // Check if post exists and is in failed status
-        $post = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $posts_table WHERE id = %d AND status = 'failed'",
+        $post = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d AND status = 'failed'", [$posts_table],
             $post_id
-        ));
+        );
 
         if (!$post) {
             wp_send_json_error(__('Post not found or not in failed status', 'smo-social'));
         }
 
         // Update post status to scheduled for retry
-        $updated = $wpdb->update(
+        $updated = \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $posts_table,
             array(
                 'status' => 'scheduled',
@@ -2857,13 +2853,13 @@ class Admin
 
             foreach ($tables as $table) {
                 $full_table_name = $wpdb->prefix . $table;
-                $table_exists = $wpdb->get_var($wpdb->prepare(
-                    "SHOW TABLES LIKE %s",
+                $table_exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                    "SHOW TABLES LIKE %s", [],
                     $wpdb->esc_like($wpdb->prefix) . $table
-                ));
+                );
 
                 if ($table_exists) {
-                    $count = $wpdb->get_var("SELECT COUNT(*) FROM $full_table_name");
+                    $count = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$full_table_name]);
                     $data[$table] = intval($count);
                 } else {
                     $data[$table] = null;
@@ -2895,10 +2891,10 @@ class Admin
             $activity_table = $wpdb->prefix . 'smo_activity_logs';
 
             // Check if table exists
-            $table_exists = $wpdb->get_var($wpdb->prepare(
-                "SHOW TABLES LIKE %s",
+            $table_exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                "SHOW TABLES LIKE %s", [],
                 $wpdb->esc_like($wpdb->prefix) . 'smo_activity_logs'
-            ));
+            );
 
             if (empty($table_exists)) {
                 wp_send_json_success(array());
@@ -2932,7 +2928,7 @@ class Admin
 
             $query .= " ORDER BY created_at DESC LIMIT 50";
 
-            $logs = $wpdb->get_results($query, ARRAY_A);
+            $logs = \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
 
             // Enhance logs with user information
             foreach ($logs as &$log) {
@@ -3061,11 +3057,9 @@ class Admin
             global $wpdb;
 
             // Clear expired transients
-            $transient_timeout = $wpdb->get_results(
-                "SELECT option_name FROM $wpdb->options " .
+            $transient_timeout = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound("SELECT option_name FROM {{id}} " .
                 "WHERE option_name LIKE '_transient_timeout_%' " .
-                "AND option_value < UNIX_TIMESTAMP()"
-            );
+                "AND option_value < UNIX_TIMESTAMP()", [$wpdb->options]);
 
             foreach ($transient_timeout as $transient) {
                 delete_transient(str_replace('_transient_timeout_', '', $transient->option_name));
@@ -3121,7 +3115,7 @@ class Admin
         try {
             /** @var \wpdb $wpdb */
             global $wpdb;
-            $wpdb->get_results('SELECT 1');
+            \SMO_Social\Core\QueryStore::on($wpdb)->rows('SELECT 1');
             return true;
         } catch (\Exception $e) {
             return false;
@@ -3145,7 +3139,7 @@ class Admin
         global $wpdb;
 
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
-        $posts = $wpdb->get_results("SELECT * FROM $posts_table ORDER BY created_at DESC", ARRAY_A);
+        $posts = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC", [$posts_table]), ARRAY_A);
 
         return array(
             'posts' => $posts,
@@ -3163,7 +3157,7 @@ class Admin
         global $wpdb;
 
         $analytics_table = $wpdb->prefix . 'smo_analytics';
-        $analytics = $wpdb->get_results("SELECT * FROM $analytics_table ORDER BY created_at DESC", ARRAY_A);
+        $analytics = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC", [$analytics_table]), ARRAY_A);
 
         return array(
             'analytics' => $analytics,
@@ -3226,10 +3220,10 @@ class Admin
             $activity_table = $wpdb->prefix . 'smo_activity_logs';
 
             // Check if table exists
-            $table_exists = $wpdb->get_var($wpdb->prepare(
-                "SHOW TABLES LIKE %s",
+            $table_exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                "SHOW TABLES LIKE %s", [],
                 $wpdb->esc_like($wpdb->prefix) . 'smo_activity_logs'
-            ));
+            );
 
             if (empty($table_exists)) {
                 $html = '<p>' . __('No recent activity to display.', 'smo-social') . '</p>';
@@ -3237,11 +3231,11 @@ class Admin
                 return;
             }
 
-            $activities = $wpdb->get_results(
-                "SELECT action, resource_type, resource_id, details, created_at 
-                 FROM $activity_table 
+            $activities = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+                \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT action, resource_type, resource_id, details, created_at 
+                 FROM {{id}} 
                  ORDER BY created_at DESC 
-                 LIMIT 20",
+                 LIMIT 20", [$activity_table]),
                 ARRAY_A
             );
 
@@ -3502,26 +3496,26 @@ class Admin
             $analytics_table = $wpdb->prefix . 'smo_calendar_performance_metrics';
 
             // Get average engagement rate for last 30 days
-            $avg_engagement = $wpdb->get_var($wpdb->prepare(
-                "SELECT AVG(engagement_score) FROM $analytics_table
-                 WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)",
+            $avg_engagement = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT AVG(engagement_score) FROM {{id}}
+                 WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)", [$analytics_table],
                 get_current_user_id()
-            ));
+            );
 
             // Get average reach for last 30 days
-            $avg_reach = $wpdb->get_var($wpdb->prepare(
-                "SELECT AVG(reach_score) FROM $analytics_table
-                 WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)",
+            $avg_reach = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT AVG(reach_score) FROM {{id}}
+                 WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)", [$analytics_table],
                 get_current_user_id()
-            ));
+            );
 
             // Get optimal posting time
-            $optimal_time = $wpdb->get_row($wpdb->prepare(
-                "SELECT TIME_FORMAT(SEC_TO_TIME(AVG(TIME_TO_SEC(scheduled_time))), '%H:%i') as optimal_time
-                 FROM {$wpdb->prefix}smo_enhanced_calendar
-                 WHERE user_id = %d AND status = 'published'",
+            $optimal_time = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+                "SELECT TIME_FORMAT(SEC_TO_TIME(AVG(TIME_TO_SEC(scheduled_time))), '%%H:%%i') as optimal_time
+                 FROM {{id}}
+                 WHERE user_id = %d AND status = 'published'", [$wpdb->prefix . 'smo_enhanced_calendar'],
                 get_current_user_id()
-            ));
+            );
 
             $data = array(
                 'avg_engagement_rate' => $avg_engagement ? round($avg_engagement, 1) : 0,
@@ -3553,23 +3547,23 @@ class Admin
             $analytics_table = $wpdb->prefix . 'smo_calendar_performance_metrics';
 
             // Get engagement trends for last 30 days
-            $engagement_trends = $wpdb->get_results($wpdb->prepare(
-                "SELECT DATE_FORMAT(calendar_date, '%Y-%m-%d') as date,
+            $engagement_trends = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+                "SELECT DATE_FORMAT(calendar_date, '%%Y-%%m-%%d') as date,
                         AVG(engagement_score) as engagement,
                         AVG(reach_score) as reach
-                 FROM $analytics_table
+                 FROM {{id}}
                  WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
                  GROUP BY calendar_date
-                 ORDER BY calendar_date ASC",
+                 ORDER BY calendar_date ASC", [$analytics_table],
                 get_current_user_id()
             ), ARRAY_A);
 
             // Get platform performance
-            $platform_performance = $wpdb->get_results($wpdb->prepare(
+            $platform_performance = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
                 "SELECT platform, AVG(engagement_score) as engagement, COUNT(*) as posts
-                 FROM $analytics_table
+                 FROM {{id}}
                  WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
-                 GROUP BY platform",
+                 GROUP BY platform", [$analytics_table],
                 get_current_user_id()
             ), ARRAY_A);
 
@@ -3608,11 +3602,11 @@ class Admin
 
             $insights_table = $wpdb->prefix . 'smo_calendar_insights';
 
-            $insights = $wpdb->get_results($wpdb->prepare(
-                "SELECT * FROM $insights_table
+            $insights = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+                "SELECT * FROM {{id}}
                  WHERE user_id = %d
                  ORDER BY confidence_score DESC, created_at DESC
-                 LIMIT 10",
+                 LIMIT 10", [$insights_table],
                 get_current_user_id()
             ), ARRAY_A);
 
@@ -3653,11 +3647,11 @@ class Admin
 
             $forecasting_table = $wpdb->prefix . 'smo_calendar_forecasting';
 
-            $forecast = $wpdb->get_row($wpdb->prepare(
-                "SELECT * FROM $forecasting_table
+            $forecast = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+                "SELECT * FROM {{id}}
                  WHERE user_id = %d AND forecast_period_end >= CURDATE()
                  ORDER BY created_at DESC
-                 LIMIT 1",
+                 LIMIT 1", [$forecasting_table],
                 get_current_user_id()
             ), ARRAY_A);
 
@@ -3726,25 +3720,25 @@ class Admin
             $analytics_table = $wpdb->prefix . 'smo_calendar_performance_metrics';
 
             // Get best performing day
-            $best_day_result = $wpdb->get_row($wpdb->prepare(
+            $best_day_result = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
                 "SELECT DAYNAME(calendar_date) as day_name, AVG(engagement_score) as avg_engagement
-                 FROM $analytics_table
+                 FROM {{id}}
                  WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
                  GROUP BY DAYOFWEEK(calendar_date)
                  ORDER BY avg_engagement DESC
-                 LIMIT 1",
+                 LIMIT 1", [$analytics_table],
                 get_current_user_id()
             ), ARRAY_A);
 
             // Get optimal frequency (posts per week)
-            $frequency_result = $wpdb->get_row($wpdb->prepare(
+            $frequency_result = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
                 "SELECT AVG(weekly_posts) as optimal_frequency
                  FROM (
                      SELECT COUNT(*) as weekly_posts
-                     FROM $analytics_table
+                     FROM {{id}}
                      WHERE user_id = %d AND calendar_date >= DATE_SUB(CURDATE(), INTERVAL 12 WEEK)
                      GROUP BY YEARWEEK(calendar_date)
-                 ) as weekly_stats",
+                 ) as weekly_stats", [$analytics_table],
                 get_current_user_id()
             ), ARRAY_A);
 
@@ -3809,7 +3803,7 @@ class Admin
 
             $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
-            $updated = $wpdb->update(
+            $updated = \SMO_Social\Core\QueryStore::on($wpdb)->update(
                 $posts_table,
                 array('scheduled_time' => $new_date . ' 09:00:00'), // Default to 9 AM
                 array('id' => $post_id),
@@ -3861,7 +3855,7 @@ class Admin
                 wp_send_json_error(__('Invalid action', 'smo-social'));
             }
 
-            $updated = $wpdb->update(
+            $updated = \SMO_Social\Core\QueryStore::on($wpdb)->update(
                 $posts_table,
                 array('status' => $status_map[$action]),
                 array('id' => $post_id),
@@ -3922,12 +3916,12 @@ class Admin
             $start_date = sprintf('%04d-%02d-01 00:00:00', $year, $month);
             $end_date = gmdate('Y-m-t 23:59:59', strtotime($start_date));
 
-            $team_posts = $wpdb->get_results($wpdb->prepare(
+            $team_posts = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
                 "SELECT sp.*, u.display_name as author_name
-                 FROM $posts_table sp
-                 LEFT JOIN {$wpdb->users} u ON sp.created_by = u.ID
+                 FROM {{id}} sp
+                 LEFT JOIN {{id}} u ON sp.created_by = u.ID
                  WHERE sp.scheduled_time BETWEEN %s AND %s
-                 ORDER BY sp.scheduled_time ASC",
+                 ORDER BY sp.scheduled_time ASC", [$posts_table, $wpdb->users],
                 $start_date,
                 $end_date
             ), ARRAY_A);
@@ -4192,7 +4186,7 @@ class Admin
             'updated_at' => current_time('mysql')
         );
 
-        $result = $wpdb->insert(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $wpdb->prefix . 'smo_scheduled_posts',
             $post_data
         );
@@ -4223,7 +4217,7 @@ class Admin
             wp_send_json_error(__('Invalid post ID', 'smo-social'));
         }
 
-        $result = $wpdb->delete(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete(
             $wpdb->prefix . 'smo_scheduled_posts',
             array('id' => $post_id),
             array('%d')
@@ -4255,7 +4249,7 @@ class Admin
         global $wpdb;
         $table = $wpdb->prefix . 'smo_channel_access';
         
-        $permissions = $wpdb->get_results("SELECT * FROM $table", ARRAY_A);
+        $permissions = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}}", [$table]), ARRAY_A);
         
         wp_send_json_success(['permissions' => $permissions]);
     }
@@ -4284,19 +4278,19 @@ class Admin
             $access_level = sanitize_text_field($perm['access_level']);
             
             // Check if exists
-            $exists = $wpdb->get_var($wpdb->prepare(
-                "SELECT id FROM $table WHERE user_id = %d AND platform_id = %d",
+            $exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT id FROM {{id}} WHERE user_id = %d AND platform_id = %d", [$table],
                 $user_id, $platform_id
-            ));
+            );
             
             if ($exists) {
-                $wpdb->update(
+                \SMO_Social\Core\QueryStore::on($wpdb)->update(
                     $table,
                     ['access_level' => $access_level, 'updated_at' => current_time('mysql')],
                     ['id' => $exists]
                 );
             } else {
-                $wpdb->insert(
+                \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                     $table,
                     [
                         'user_id' => $user_id,
@@ -4408,7 +4402,7 @@ class Admin
             'status' => sanitize_text_field(wp_unslash($_POST['status'] ?? 'active'))
         ];
         
-        $result = $wpdb->update(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $table_name,
             $data,
             ['id' => $member_id],
@@ -4440,7 +4434,7 @@ class Admin
         $member_id = intval($_POST['member_id'] ?? 0);
         
         // Soft delete - set status to inactive
-        $result = $wpdb->update(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $table_name,
             ['status' => 'inactive'],
             ['id' => $member_id],
@@ -4512,7 +4506,7 @@ class Admin
             'access_level' => sanitize_text_field(wp_unslash($_POST['access_level'] ?? 'view'))
         ];
         
-        $result = $wpdb->update(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $table_name,
             $data,
             ['id' => $assignment_id],
@@ -4543,7 +4537,7 @@ class Admin
         
         $assignment_id = intval($_POST['assignment_id'] ?? 0);
         
-        $result = $wpdb->delete(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete(
             $table_name,
             ['id' => $assignment_id],
             ['%d']
@@ -4643,7 +4637,7 @@ class Admin
             'members' => json_encode(isset($_POST['members']) ? array_map('intval', (array)$_POST['members']) : [])
         ];
         
-        $result = $wpdb->update(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $table_name,
             $data,
             ['id' => $group_id],
@@ -4674,7 +4668,7 @@ class Admin
         
         $group_id = intval($_POST['group_id'] ?? 0);
         
-        $result = $wpdb->delete(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete(
             $table_name,
             ['id' => $group_id],
             ['%d']
@@ -5054,9 +5048,7 @@ class Admin
         // Delete all wizard-related options
         global $wpdb;
         
-        $wpdb->query(
-            "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'smo_social_wizard_%'"
-        );
+        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}} WHERE option_name LIKE 'smo_social_wizard_%'", [$wpdb->options]);
 
         // Log wizard reset
         $this->log_activity('WIZARD_RESET', 'wizard', 'reset', array(
@@ -5078,8 +5070,8 @@ class Admin
     {
         global $wpdb;
         
-        $options = $wpdb->get_results(
-            "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE 'smo_social_wizard_%' AND option_name NOT IN ('smo_social_wizard_completed', 'smo_social_wizard_completed_date', 'smo_social_wizard_version')",
+        $options = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT option_name, option_value FROM {{id}} WHERE option_name LIKE 'smo_social_wizard_%' AND option_name NOT IN ('smo_social_wizard_completed', 'smo_social_wizard_completed_date', 'smo_social_wizard_version')", [$wpdb->options]),
             ARRAY_A
         );
 

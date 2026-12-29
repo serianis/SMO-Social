@@ -153,7 +153,7 @@ class ContentApproval {
 
         // Check if there's already a pending approval for this content
         if ($existing_id) {
-            $result = $this->wpdb->update(
+            $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->update(
                 $this->table_name,
                 array(
                     'content_hash' => $content_hash,
@@ -170,7 +170,7 @@ class ContentApproval {
                 array('%d')
             );
         } else {
-            $result = $this->wpdb->insert(
+            $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->insert(
                 $this->table_name,
                 array(
                     'post_id' => $post_id,
@@ -207,7 +207,7 @@ class ContentApproval {
      * Approve content
      */
     public function approve_content($approval_id, $approver_id, $notes = '') {
-        $result = $this->wpdb->update(
+        $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->update(
             $this->table_name,
             array(
                 'status' => self::STATUS_APPROVED,
@@ -243,7 +243,7 @@ class ContentApproval {
      * Reject content
      */
     public function reject_content($approval_id, $approver_id, $reason = '') {
-        $result = $this->wpdb->update(
+        $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->update(
             $this->table_name,
             array(
                 'status' => self::STATUS_REJECTED,
@@ -319,7 +319,7 @@ class ContentApproval {
         $query_params[] = $limit;
         $query_params[] = $offset;
 
-        return $this->wpdb->get_results($this->wpdb->prepare($query, $query_params));
+        return \SMO_Social\Core\QueryStore::on($this->wpdb)->rowsBound($query, [], $query_params);
     }
 
     /**
@@ -337,31 +337,28 @@ class ContentApproval {
         $stats = array();
 
         // Total submissions
-        $stats['total'] = $this->wpdb->get_var(
-            "SELECT COUNT(*) FROM {$this->table_name} {$where_clause}",
-            $query_params
-        );
+        $stats['total'] = \SMO_Social\Core\QueryStore::on($this->wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} {$where_clause}", [$this->table_name], $query_params);
 
         // Pending approvals
-        $stats['pending'] = $this->wpdb->get_var($this->wpdb->prepare(
-            "SELECT COUNT(*) FROM {$this->table_name} WHERE status = %s" . 
-            ($user_id ? ' AND submitted_by = %d' : ''),
+        $stats['pending'] = \SMO_Social\Core\QueryStore::on($this->wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE status = %s" . 
+            ($user_id ? ' AND submitted_by = %d' : ''), [$this->table_name],
             array_merge(array(self::STATUS_PENDING), $query_params)
-        ));
+        );
 
         // Approved count
-        $stats['approved'] = $this->wpdb->get_var($this->wpdb->prepare(
-            "SELECT COUNT(*) FROM {$this->table_name} WHERE status = %s" . 
-            ($user_id ? ' AND submitted_by = %d' : ''),
+        $stats['approved'] = \SMO_Social\Core\QueryStore::on($this->wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE status = %s" . 
+            ($user_id ? ' AND submitted_by = %d' : ''), [$this->table_name],
             array_merge(array(self::STATUS_APPROVED), $query_params)
-        ));
+        );
 
         // Rejected count
-        $stats['rejected'] = $this->wpdb->get_var($this->wpdb->prepare(
-            "SELECT COUNT(*) FROM {$this->table_name} WHERE status = %s" . 
-            ($user_id ? ' AND submitted_by = %d' : ''),
+        $stats['rejected'] = \SMO_Social\Core\QueryStore::on($this->wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE status = %s" . 
+            ($user_id ? ' AND submitted_by = %d' : ''), [$this->table_name],
             array_merge(array(self::STATUS_REJECTED), $query_params)
-        ));
+        );
 
         // Approval rate
         if ($stats['total'] > 0) {
@@ -606,10 +603,10 @@ class ContentApproval {
         AjaxSecurityHelper::validateAjaxRequest('smo_collaboration_nonce', 'nonce', 'edit_posts');
 
         $approval_id = isset($_POST['approval_id']) ? intval($_POST['approval_id'] ?? 0) : 0;
-        $approval = $this->wpdb->get_row($this->wpdb->prepare(
-            "SELECT * FROM {$this->table_name} WHERE id = %d",
+        $approval = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_name],
             $approval_id
-        ));
+        );
 
         if ($approval) {
             $approval->submission_data = json_decode($approval->submission_data, true);
@@ -651,18 +648,16 @@ class ContentApproval {
     }
 
     private function get_existing_approval($post_id) {
-        return $this->wpdb->get_row($this->wpdb->prepare(
-            "SELECT * FROM {$this->table_name} WHERE post_id = %d AND status = %s",
+        return \SMO_Social\Core\QueryStore::on($this->wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE post_id = %d AND status = %s", [$this->table_name],
             $post_id, self::STATUS_APPROVED
-        ));
+        );
     }
 
     private function send_approval_notifications($approval_id) {
         // Get approvers
-        $approvers = $this->wpdb->get_results(
-            "SELECT user_id FROM {$this->user_manager->table_name} 
-             WHERE role = '" . UserManager::ROLE_ADMIN . "' OR role = '" . UserManager::ROLE_EDITOR . "'"
-        );
+        $approvers = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowsBound("SELECT user_id FROM {{id}} 
+             WHERE role = '" . UserManager::ROLE_ADMIN . "' OR role = '" . UserManager::ROLE_EDITOR . "'", [$this->user_manager->table_name]);
 
         foreach ($approvers as $approver) {
             // Send notification (email, in-app notification, etc.)
@@ -678,17 +673,15 @@ class ContentApproval {
     private function assign_to_approvers($approval_id) {
         // Auto-assign to available approvers based on workload
         // For now, assign to all admins and editors
-        $approvers = $this->wpdb->get_results(
-            "SELECT user_id FROM {$this->user_manager->table_name} 
+        $approvers = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowsBound("SELECT user_id FROM {{id}} 
              WHERE role IN ('" . UserManager::ROLE_ADMIN . "', '" . UserManager::ROLE_EDITOR . "') 
-             AND status = 'active'"
-        );
+             AND status = 'active'", [$this->user_manager->table_name]);
 
         if (!empty($approvers)) {
             // Assign to the first available approver (round-robin would be better)
             $assigned_user = $approvers[0]->user_id;
             
-            $this->wpdb->update(
+            \SMO_Social\Core\QueryStore::on($this->wpdb)->update(
                 $this->table_name,
                 array('assigned_to' => $assigned_user),
                 array('id' => $approval_id),
@@ -699,10 +692,10 @@ class ContentApproval {
     }
 
     private function handle_approved_content($approval_id) {
-        $approval = $this->wpdb->get_row($this->wpdb->prepare(
-            "SELECT * FROM {$this->table_name} WHERE id = %d",
+        $approval = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_name],
             $approval_id
-        ));
+        );
 
         if ($approval && $approval->scheduled_time) {
             // Schedule the content for publishing

@@ -273,11 +273,11 @@ class Platform {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_platform_tokens';
-        $result = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $table_name WHERE platform_slug = %s AND status = 'active'
-             AND (user_id = %d OR user_id IS NULL) ORDER BY user_id IS NULL, updated_at DESC LIMIT 1",
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE platform_slug = %s AND status = 'active'
+             AND (user_id = %d OR user_id IS NULL) ORDER BY user_id IS NULL, updated_at DESC LIMIT 1", [$table_name],
             $this->get_slug(), $owner ?? get_current_user_id()
-        ));
+        );
 
         if ($result) {
             $extra_data = SafeArray::json_decode($result->extra_data ?? null, true, array());
@@ -1066,7 +1066,7 @@ class Platform {
         // Create table if it doesn't exist
         $this->create_health_logs_table();
         
-        $wpdb->insert(
+        \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'platform_slug' => $this->get_slug(),
@@ -1162,7 +1162,7 @@ class PlatformLogger {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_activity_logs';
-        $wpdb->insert(
+        \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'action' => 'PLATFORM_ERROR',

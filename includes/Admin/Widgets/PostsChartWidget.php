@@ -173,16 +173,16 @@ class PostsChartWidget extends BaseWidget {
             $end_date = gmdate('Y-m-d');
 
             // Get posts data grouped by date
-            $posts_data = $wpdb->get_results($wpdb->prepare(
+            $posts_data = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
                 "SELECT
                     DATE(created_at) as date,
                     COUNT(*) as posts_count,
                     GROUP_CONCAT(DISTINCT platform_slug) as platforms
-                FROM $posts_table
+                FROM {{id}}
                 WHERE DATE(created_at) BETWEEN %s AND %s
                 AND status != 'draft'
                 GROUP BY DATE(created_at)
-                ORDER BY date ASC",
+                ORDER BY date ASC", [$posts_table],
                 $start_date, $end_date
             ), ARRAY_A);
 

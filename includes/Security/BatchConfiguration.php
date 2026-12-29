@@ -613,7 +613,7 @@ function smo_validate_deployment_readiness() {
     global $wpdb;
     $tables_ok = true;
     foreach ($validation['database_tables'] as $table => $sql) {
-        $exists = $wpdb->get_var("SHOW TABLES LIKE '{$wpdb->prefix}{$table}'");
+        $exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($wpdb->prefix . $table));
         $validation['database_tables'][$table] = !empty($exists);
         if (!$exists) $tables_ok = false;
     }

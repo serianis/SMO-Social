@@ -637,7 +637,7 @@ class DatabaseSchema {
         );
         
         foreach ($tables as $table) {
-            $wpdb->query("DROP TABLE IF EXISTS $table");
+            \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DROP TABLE IF EXISTS {{id}}", [$table]);
         }
     }
 }

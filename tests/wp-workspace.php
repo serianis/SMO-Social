@@ -104,3 +104,5 @@ unset($_POST['smo_share_nonce'], $_POST['smo_share']);
 $other = wp_create_user('ci_author', wp_generate_password());
 smo_verify(!is_wp_error($other) && !AutoShare::platforms($other), 'Cross-user token exposure');
 smo_verify(!$sent, 'Editor must leave delivery to WP-Cron');
+
+require __DIR__ . '/wp-store.php';

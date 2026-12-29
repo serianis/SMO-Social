@@ -28,7 +28,7 @@ if (empty($platforms)) {
     // Fallback: get from database directly
     global $wpdb;
     $platforms_table = $wpdb->prefix . 'smo_platforms';
-    $platforms_result = $wpdb->get_results("SELECT * FROM $platforms_table WHERE status = 'active'", ARRAY_A);
+    $platforms_result = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE status = 'active'", [$platforms_table]), ARRAY_A);
     if ($platforms_result) {
         $platforms = $platforms_result;
     }

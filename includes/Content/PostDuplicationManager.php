@@ -58,10 +58,10 @@ class PostDuplicationManager {
         global $wpdb;
         
         // Get original post
-        $original_post = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['scheduled_posts']} WHERE id = %d",
+        $original_post = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
-        ));
+        );
         
         if (!$original_post) {
             throw new \Exception('Original post not found');
@@ -138,7 +138,7 @@ class PostDuplicationManager {
         $media_urls = $original_post->media_urls;
         
         // Insert duplicated post
-        $result = $wpdb->insert(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['scheduled_posts'],
             array(
                 'title' => $new_title,
@@ -164,7 +164,7 @@ class PostDuplicationManager {
         
         // Copy tags and categories if they exist
         if ($original_post->tags) {
-            $wpdb->update(
+            \SMO_Social\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['scheduled_posts'],
                 array('tags' => $original_post->tags),
                 array('id' => $new_post_id),
@@ -297,7 +297,7 @@ class PostDuplicationManager {
     public function create_post_template($template_data) {
         global $wpdb;
         
-        $result = $wpdb->insert(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['post_templates'],
             array(
                 'name' => sanitize_text_field($template_data['name']),
@@ -348,10 +348,10 @@ class PostDuplicationManager {
     public function use_post_template($template_id, $variables = array()) {
         global $wpdb;
         
-        $template = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['post_templates']} WHERE id = %d",
+        $template = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['post_templates']],
             $template_id
-        ));
+        );
         
         if (!$template) {
             throw new \Exception('Template not found');
@@ -400,7 +400,7 @@ class PostDuplicationManager {
     private function record_duplication_history($original_post_id, $duplicated_post_ids, $options) {
         global $wpdb;
         
-        $wpdb->insert(
+        \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['duplication_history'],
             array(
                 'original_post_id' => $original_post_id,
@@ -444,10 +444,10 @@ class PostDuplicationManager {
         $where_values[] = $filters['limit'] ?? 50;
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -478,10 +478,10 @@ class PostDuplicationManager {
                   ORDER BY pt.created_at DESC";
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        $templates = $wpdb->get_results($query, ARRAY_A);
+        $templates = \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
         
         // Decode JSON variables for each template
         foreach ($templates as &$template) {

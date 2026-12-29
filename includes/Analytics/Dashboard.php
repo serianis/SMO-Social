@@ -312,10 +312,10 @@ class Dashboard {
             KEY post_date (post_date)
         ) $charset_collate;";
 
-        $wpdb->query($create_sql);
+        \SMO_Social\Core\QueryStore::on($wpdb)->execute($create_sql);
 
         // Check if table exists and get current columns
-        $existing_columns = $wpdb->get_results("SHOW COLUMNS FROM {$table_name}", ARRAY_A);
+        $existing_columns = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SHOW COLUMNS FROM {{id}}", [$table_name]), ARRAY_A);
         $current_columns = array_column($existing_columns, 'Field');
 
 
@@ -336,7 +336,7 @@ class Dashboard {
         // Add missing columns
         foreach ($required_columns as $column => $alter_sql) {
             if (!in_array($column, $current_columns)) {
-                $result = $wpdb->query($alter_sql);
+                $result = \SMO_Social\Core\QueryStore::on($wpdb)->execute($alter_sql);
                 if ($result === false) {
                     $complete = false;
                     \SMO_Social\Core\Logger::error("SMO Social: Failed to add column {$column}: " . $wpdb->last_error);
@@ -346,7 +346,7 @@ class Dashboard {
 
         // Create indexes for performance (MySQL 5.7/8.0 & MariaDB compatible: check SHOW INDEX before CREATE INDEX)
         $existing_indexes = array();
-        $index_rows = $wpdb->get_results("SHOW INDEX FROM `{$table_name}`", ARRAY_A);
+        $index_rows = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SHOW INDEX FROM {{id}}", [$table_name]), ARRAY_A);
         if (is_array($index_rows)) {
             foreach ($index_rows as $idx_row) {
                 if (!empty($idx_row['Key_name'])) {
@@ -365,7 +365,7 @@ class Dashboard {
             if (isset($existing_indexes[$index_name])) {
                 continue;
             }
-            $index_result = $wpdb->query($index_sql);
+            $index_result = \SMO_Social\Core\QueryStore::on($wpdb)->execute($index_sql);
             if ($index_result === false) {
                 $complete = false;
                 \SMO_Social\Core\Logger::error("SMO Social: Failed to create index {$index_name}: " . $wpdb->last_error);
@@ -604,21 +604,21 @@ class Dashboard {
         }
 
         $table_name = $wpdb->prefix . 'smo_analytics';
-        $query = $wpdb->prepare(
-            "SELECT * FROM {$table_name}
-             WHERE post_date BETWEEN %s AND %s",
+        $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}}
+             WHERE post_date BETWEEN %s AND %s", [$table_name],
             $start_date, $end_date
         );
 
         if ($platform !== 'all') {
-            $query .= $wpdb->prepare(" AND platform = %s", $platform);
+            $query .= \SMO_Social\Core\QueryStore::on($wpdb)->bind(" AND platform = %s", [], $platform);
         }
 
         // Limit results to prevent memory issues
         $query .= " ORDER BY post_date DESC LIMIT 10000";
 
         try {
-            $results = $wpdb->get_results($query, ARRAY_A);
+            $results = \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
             return $results ?: [];
         } catch (\Exception $e) {
             \SMO_Social\Core\Logger::error('Database query failed in filter_by_date_range: ' . $e->getMessage());

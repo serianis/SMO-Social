@@ -228,10 +228,10 @@ class IntegrationActivator {
         
         // Clean up old logs
         $table = $wpdb->prefix . 'smo_integration_logs';
-        $wpdb->query($wpdb->prepare(
-            "DELETE FROM $table WHERE created_at < %s",
+        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+            "DELETE FROM {{id}} WHERE created_at < %s", [$table],
             $cutoff_date
-        ));
+        );
         
         // Clean up old rate limiting transients
         self::cleanup_transients();
@@ -247,19 +247,15 @@ class IntegrationActivator {
         global $wpdb;
         
         // Clean up rate limiting transients older than 24 hours
-        $wpdb->query(
-            "DELETE FROM {$wpdb->options} 
+        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}} 
              WHERE option_name LIKE '_transient_smo_integration_rate_limit_%' 
              AND option_name NOT LIKE '_transient_timeout_smo_integration_rate_limit_%'
-             AND option_value < DATE_SUB(NOW(), INTERVAL 24 HOUR)"
-        );
+             AND option_value < DATE_SUB(NOW(), INTERVAL 24 HOUR)", [$wpdb->options]);
         
         // Clean up timeout transients
-        $wpdb->query(
-            "DELETE FROM {$wpdb->options} 
+        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}} 
              WHERE option_name LIKE '_transient_timeout_smo_integration_rate_limit_%' 
-             AND option_value < UNIX_TIMESTAMP()"
-        );
+             AND option_value < UNIX_TIMESTAMP()", [$wpdb->options]);
     }
     
     /**
@@ -315,21 +311,21 @@ class IntegrationActivator {
         
         // Total integrations connected
         $table = $wpdb->prefix . 'smo_integrations';
-        $stats['total_connections'] = $wpdb->get_var("SELECT COUNT(*) FROM $table WHERE status = 'connected'");
+        $stats['total_connections'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'connected'", [$table]);
         
         // Total imported content
         $content_table = $wpdb->prefix . 'smo_imported_content';
-        $stats['total_imported'] = $wpdb->get_var("SELECT COUNT(*) FROM $content_table");
+        $stats['total_imported'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$content_table]);
         
         // Recent activity (last 7 days)
         $logs_table = $wpdb->prefix . 'smo_integration_logs';
-        $stats['recent_activity'] = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM $logs_table WHERE created_at > %s",
+        $stats['recent_activity'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE created_at > %s", [$logs_table],
             gmdate('Y-m-d H:i:s', strtotime('-7 days'))
-        ));
+        );
         
         // Active integrations
-        $stats['active_integrations'] = $wpdb->get_var("SELECT COUNT(DISTINCT integration_id) FROM $table WHERE status = 'connected'");
+        $stats['active_integrations'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(DISTINCT integration_id) FROM {{id}} WHERE status = 'connected'", [$table]);
         
         return $stats;
     }

@@ -13,10 +13,10 @@ self::form('import');
 <?php endif; ?>
 <h2><?php esc_html_e('Recent imports', 'smo-social'); ?></h2>
 <?php
-$items = $wpdb->get_results($wpdb->prepare(
-    "SELECT id, title, status FROM {$wpdb->prefix}smo_scheduled_posts WHERE created_by = %d AND import_hash IS NOT NULL ORDER BY id DESC LIMIT 20",
+$items = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+    "SELECT id, title, status FROM {{id}} WHERE created_by = %d AND import_hash IS NOT NULL ORDER BY id DESC LIMIT 20", [$wpdb->prefix . 'smo_scheduled_posts'],
     get_current_user_id()
-));
+);
 foreach ($items as $item) : ?>
     <p><a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-create&post_id=' . (int) $item->id)); ?>"><?php echo esc_html($item->title); ?></a> · <?php echo esc_html($item->status); ?></p>
 <?php endforeach; ?>

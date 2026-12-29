@@ -694,16 +694,16 @@ class CommentManagementModal {
         
         foreach ($comment_ids as $comment_id) {
             // Use prepared statement with proper sanitization
-            $query = $wpdb->prepare(
-                "UPDATE {$wpdb->prefix}smo_social_comments 
+            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+                "UPDATE {{id}} 
                  SET sentiment = %s, updated_at = %s 
-                 WHERE id = %d",
+                 WHERE id = %d", [$wpdb->prefix . 'smo_social_comments'],
                 $sentiment,
                 current_time('mysql'),
                 $comment_id
             );
             
-            $result = $wpdb->query($query);
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->execute($query);
             
             if ($result !== false && $result > 0) {
                 $success_count++;
@@ -801,16 +801,16 @@ class CommentManagementModal {
         
         global $wpdb;
         
-        $query = $wpdb->prepare(
-            "UPDATE {$wpdb->prefix}smo_social_comments 
+        $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "UPDATE {{id}} 
              SET sentiment = %s, updated_at = %s 
-             WHERE id = %d",
+             WHERE id = %d", [$wpdb->prefix . 'smo_social_comments'],
             $sentiment,
             current_time('mysql'),
             $comment_id
         );
         
-        $result = $wpdb->query($query);
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->execute($query);
         
         if ($result !== false && $result > 0) {
             wp_send_json_success(__('Sentiment updated', 'smo-social'));

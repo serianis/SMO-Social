@@ -271,7 +271,7 @@ class DataSanitizer
         global $wpdb;
         if ($wpdb && method_exists($wpdb, 'prepare')) {
             // This is still not ideal, but better than raw escaping
-            return $wpdb->prepare('%s', $data);
+            return \SMO_Social\Core\QueryStore::on($wpdb)->bind('%s', [], $data);
         }
         
         throw new \RuntimeException('WordPress database is unavailable.');

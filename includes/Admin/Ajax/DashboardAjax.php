@@ -47,10 +47,10 @@ class DashboardAjax extends BaseAjaxHandler {
         } else {
             // Fallback query
             global $wpdb;
-            $stats['scheduled'] = $wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM {$wpdb->prefix}posts WHERE post_type = %s AND post_status = %s",
+            $stats['scheduled'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT COUNT(*) FROM {{id}} WHERE post_type = %s AND post_status = %s", [$wpdb->prefix . 'posts'],
                 'smo_post', 'future'
-            )) ?: 0;
+            ) ?: 0;
         }
 
         $this->send_success($stats);

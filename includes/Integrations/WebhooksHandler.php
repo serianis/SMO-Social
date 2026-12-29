@@ -349,10 +349,10 @@ class WebhooksHandler {
         global $wpdb;
         
         $table = $wpdb->prefix . 'smo_integrations';
-        $result = $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM $table WHERE integration_id = %s AND status = 'connected'",
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT id FROM {{id}} WHERE integration_id = %s AND status = 'connected'", [$table],
             $integration_id
-        ));
+        );
         
         return !empty($result);
     }
@@ -364,10 +364,10 @@ class WebhooksHandler {
         global $wpdb;
         
         $table = $wpdb->prefix . 'smo_integrations';
-        $credentials = $wpdb->get_var($wpdb->prepare(
-            "SELECT credentials FROM $table WHERE integration_id = %s",
+        $credentials = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT credentials FROM {{id}} WHERE integration_id = %s", [$table],
             $integration_id
-        ));
+        );
         
         if (empty($credentials)) {
             return '';
@@ -384,7 +384,7 @@ class WebhooksHandler {
         global $wpdb;
         
         $table = $wpdb->prefix . 'smo_integration_logs';
-        $wpdb->insert($table, [
+        \SMO_Social\Core\QueryStore::on($wpdb)->insert($table, [
             'integration_id' => $integration_id,
             'user_id' => get_current_user_id(),
             'action' => $action,

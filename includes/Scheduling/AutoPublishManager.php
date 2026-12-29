@@ -66,10 +66,10 @@ class AutoPublishManager {
             global $wpdb;
             $table_name = $wpdb->prefix . 'smo_auto_publish_content';
             
-            $existing = $wpdb->get_var($wpdb->prepare(
-                "SELECT id FROM $table_name WHERE post_id = %d AND status = 'pending'",
+            $existing = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                "SELECT id FROM {{id}} WHERE post_id = %d AND status = 'pending'", [$table_name],
                 $post_id
-            ));
+            );
             
             if (!$existing) {
                 $this->add_to_auto_publish_queue($post_id, 'updated_post');
@@ -171,7 +171,7 @@ class AutoPublishManager {
         
         // Insert into queue
         $table_name = $wpdb->prefix . 'smo_auto_publish_content';
-        $result = $wpdb->insert($table_name, $data);
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, $data);
         
         if ($result) {
             // Log activity
@@ -221,14 +221,14 @@ class AutoPublishManager {
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
         
         // Get pending items ready to publish
-        $items = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $table_name 
+        $items = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+            "SELECT * FROM {{id}} 
              WHERE status = 'pending' 
              AND publish_date <= %s
              ORDER BY priority DESC, publish_date ASC
-             LIMIT 10",
+             LIMIT 10", [$table_name],
             current_time('mysql')
-        ));
+        );
         
         foreach ($items as $item) {
             $this->process_auto_publish_item($item);
@@ -261,13 +261,13 @@ class AutoPublishManager {
             );
             
             // Insert scheduled post
-            $result = $wpdb->insert($posts_table, $post_data);
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($posts_table, $post_data);
             
             if ($result) {
                 $scheduled_post_id = $wpdb->insert_id;
                 
                 // Add platform association
-                $wpdb->insert(
+                \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                     $wpdb->prefix . 'smo_post_platforms',
                     array(
                         'post_id' => $scheduled_post_id,
@@ -277,7 +277,7 @@ class AutoPublishManager {
                 
                 // Add media if available
                 if ($item->featured_image_id) {
-                    $wpdb->insert(
+                    \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                         $wpdb->prefix . 'smo_post_media',
                         array(
                             'post_id' => $scheduled_post_id,
@@ -290,7 +290,7 @@ class AutoPublishManager {
         }
         
         // Mark auto-publish item as processed
-        $wpdb->update(
+        \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $table_name,
             array(
                 'status' => 'processed',
@@ -389,14 +389,14 @@ class AutoPublishManager {
         
         $table_name = $wpdb->prefix . 'smo_auto_publish_content';
         
-        $stats = $wpdb->get_row(
-            "SELECT 
+        $stats = \SMO_Social\Core\QueryStore::on($wpdb)->row(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT 
                 COUNT(*) as total,
                 SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
                 SUM(CASE WHEN status = 'processed' THEN 1 ELSE 0 END) as processed,
                 SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) as failed,
                 SUM(CASE WHEN status = 'pending' AND publish_date <= NOW() THEN 1 ELSE 0 END) as ready_to_publish
-            FROM $table_name",
+            FROM {{id}}", [$table_name]),
             ARRAY_A
         );
         
@@ -417,12 +417,12 @@ class AutoPublishManager {
         
         $table_name = $wpdb->prefix . 'smo_auto_publish_content';
         
-        $activities = $wpdb->get_results($wpdb->prepare(
+        $activities = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT apc.*, p.post_title, p.post_type 
-            FROM $table_name apc
-            LEFT JOIN {$wpdb->posts} p ON apc.post_id = p.ID
+            FROM {{id}} apc
+            LEFT JOIN {{id}} p ON apc.post_id = p.ID
             ORDER BY apc.created_at DESC
-            LIMIT %d",
+            LIMIT %d", [$table_name, $wpdb->posts],
             $limit
         ), ARRAY_A);
         
@@ -437,7 +437,7 @@ class AutoPublishManager {
         
         $table_name = $wpdb->prefix . 'smo_auto_publish_content';
         
-        $result = $wpdb->delete(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete(
             $table_name,
             array('id' => $item_id),
             array('%d')
@@ -454,7 +454,7 @@ class AutoPublishManager {
         
         $table_name = $wpdb->prefix . 'smo_auto_publish_content';
         
-        $result = $wpdb->update(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $table_name,
             array(
                 'status' => 'pending',

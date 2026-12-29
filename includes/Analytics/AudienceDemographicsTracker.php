@@ -189,15 +189,15 @@ class AudienceDemographicsTracker {
         
         foreach ($demographics_data as $data) {
             // Check if record already exists
-            $existing = $wpdb->get_row($wpdb->prepare(
-                "SELECT id FROM {$this->table_names['audience_demographics']} 
-                 WHERE platform = %s AND age_range = %s AND gender = %s AND location_country = %s AND location_city = %s",
+            $existing = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+                "SELECT id FROM {{id}} 
+                 WHERE platform = %s AND age_range = %s AND gender = %s AND location_country = %s AND location_city = %s", [$this->table_names['audience_demographics']],
                 $platform, $data['age_range'], $data['gender'], $data['location_country'], $data['location_city']
-            ));
+            );
             
             if ($existing) {
                 // Update existing record
-                $wpdb->update(
+                \SMO_Social\Core\QueryStore::on($wpdb)->update(
                     $this->table_names['audience_demographics'],
                     array(
                         'percentage' => $data['percentage'],
@@ -209,7 +209,7 @@ class AudienceDemographicsTracker {
                 );
             } else {
                 // Insert new record
-                $wpdb->insert(
+                \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                     $this->table_names['audience_demographics'],
                     array(
                         'platform' => $platform,
@@ -276,10 +276,10 @@ class AudienceDemographicsTracker {
                   ORDER BY total_percentage DESC";
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -322,10 +322,10 @@ class AudienceDemographicsTracker {
                   ORDER BY date ASC";
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return $wpdb->get_results($query, ARRAY_A);
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**

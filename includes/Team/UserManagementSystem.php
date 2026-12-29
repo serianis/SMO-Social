@@ -134,15 +134,15 @@ class UserManagementSystem {
         }
         
         // Check if permission already exists
-        $existing = $wpdb->get_row($wpdb->prepare(
-            "SELECT id FROM {$this->table_names['user_platform_permissions']} 
-             WHERE user_id = %d AND platform = %s",
+        $existing = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT id FROM {{id}} 
+             WHERE user_id = %d AND platform = %s", [$this->table_names['user_platform_permissions']],
             $user_id, $platform
-        ));
+        );
         
         if ($existing) {
             // Update existing permission
-            $result = $wpdb->update(
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['user_platform_permissions'],
                 array(
                     'permissions' => implode(',', $valid_permissions),
@@ -155,7 +155,7 @@ class UserManagementSystem {
             );
         } else {
             // Create new permission
-            $result = $wpdb->insert(
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                 $this->table_names['user_platform_permissions'],
                 array(
                     'user_id' => $user_id,
@@ -195,7 +195,7 @@ class UserManagementSystem {
         
         global $wpdb;
         
-        $result = $wpdb->delete(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['user_platform_permissions'],
             array(
                 'user_id' => $user_id,
@@ -257,10 +257,10 @@ class UserManagementSystem {
                   ORDER BY u.display_name";
         
         if (!empty($where_values)) {
-            $query = $wpdb->prepare($query, $where_values);
+            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        $members = $wpdb->get_results($query, ARRAY_A);
+        $members = \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
         
         // Enhance with additional data
         foreach ($members as &$member) {
@@ -281,12 +281,12 @@ class UserManagementSystem {
         
         $user_id = $user_id ?: get_current_user_id();
         
-        $permissions = $wpdb->get_results($wpdb->prepare(
+        $permissions = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT upp.*, u.display_name as granted_by_name
-             FROM {$this->table_names['user_platform_permissions']} upp
-             LEFT JOIN {$wpdb->prefix}users u ON upp.granted_by = u.ID
+             FROM {{id}} upp
+             LEFT JOIN {{id}} u ON upp.granted_by = u.ID
              WHERE upp.user_id = %d
-             ORDER BY upp.platform",
+             ORDER BY upp.platform", [$this->table_names['user_platform_permissions'], $wpdb->prefix . 'users'],
             $user_id
         ), ARRAY_A);
         
@@ -398,7 +398,7 @@ class UserManagementSystem {
         
         // Remove user permissions
         global $wpdb;
-        $wpdb->delete(
+        \SMO_Social\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['user_platform_permissions'],
             array('user_id' => $user_id),
             array('%d')
@@ -430,11 +430,11 @@ class UserManagementSystem {
         }
 
         // Check specific permissions
-        $permissions = $wpdb->get_row($wpdb->prepare(
-            "SELECT permissions FROM {$this->table_names['user_platform_permissions']} 
-             WHERE user_id = %d AND platform = %s",
+        $permissions = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            "SELECT permissions FROM {{id}} 
+             WHERE user_id = %d AND platform = %s", [$this->table_names['user_platform_permissions']],
             $user_id, $platform
-        ));
+        );
         
         if (!$permissions) {
             return false;
@@ -466,11 +466,11 @@ class UserManagementSystem {
     private function get_user_total_permissions($user_id) {
         global $wpdb;
         
-        return $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$this->table_names['user_platform_permissions']} 
-             WHERE user_id = %d",
+        return \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} 
+             WHERE user_id = %d", [$this->table_names['user_platform_permissions']],
             $user_id
-        ));
+        );
     }
     
     /**
@@ -479,11 +479,11 @@ class UserManagementSystem {
     private function get_user_recent_activity($user_id) {
         global $wpdb;
         
-        return $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$this->table_names['scheduled_posts']} 
-             WHERE created_by = %d AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)",
+        return \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} 
+             WHERE created_by = %d AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)", [$this->table_names['scheduled_posts']],
             $user_id
-        ));
+        );
     }
     
     /**

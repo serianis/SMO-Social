@@ -77,14 +77,14 @@ class PlatformAjax extends BaseAjaxHandler {
             global $wpdb;
             
             // Mark tokens inactive
-            $wpdb->update(
+            \SMO_Social\Core\QueryStore::on($wpdb)->update(
                 $wpdb->prefix . 'smo_platform_tokens',
                 ['status' => 'inactive', 'updated_at' => current_time('mysql')],
                 ['platform_slug' => $platform_slug]
             );
 
             // Clear settings
-            $wpdb->delete(
+            \SMO_Social\Core\QueryStore::on($wpdb)->delete(
                 $wpdb->prefix . 'smo_platform_settings',
                 ['platform_slug' => $platform_slug]
             );
@@ -237,10 +237,10 @@ class PlatformAjax extends BaseAjaxHandler {
         global $wpdb;
         $health_table = $wpdb->prefix . 'smo_health_logs';
         
-        $health_logs = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM $health_table WHERE platform_slug = %s ORDER BY check_timestamp DESC LIMIT 10",
+        $health_logs = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+            "SELECT * FROM {{id}} WHERE platform_slug = %s ORDER BY check_timestamp DESC LIMIT 10", [$health_table],
             $platform_slug
-        ));
+        );
 
         // Generate HTML for details modal
         $html = $this->generate_health_details_html($platform_slug, $health_logs);

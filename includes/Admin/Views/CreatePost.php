@@ -97,13 +97,13 @@ if (isset($GLOBALS['wpdb'])) {
     global $wpdb;
     $sched_table = $wpdb->prefix . 'smo_scheduled_posts';
     if ($editing_post_id > 0) {
-        $editing_post = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$sched_table} WHERE id = %d", $editing_post_id), ARRAY_A);
+        $editing_post = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE id = %d", [$sched_table], $editing_post_id), ARRAY_A);
     }
     $today_date = current_time('Y-m-d');
-    $counts = $wpdb->get_row($wpdb->prepare(
-        "SELECT SUM(DATE(created_at) = %s) AS created, SUM(status = 'scheduled' AND DATE(scheduled_time) = %s) AS scheduled FROM {$sched_table}",
+    $counts = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        "SELECT SUM(DATE(created_at) = %s) AS created, SUM(status = 'scheduled' AND DATE(scheduled_time) = %s) AS scheduled FROM {{id}}", [$sched_table],
         $today_date, $today_date
-    ));
+    );
     $posts_today_count = (int) ($counts->created ?? 0);
     $scheduled_today_count = (int) ($counts->scheduled ?? 0);
 }

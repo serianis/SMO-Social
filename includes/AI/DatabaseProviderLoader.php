@@ -30,8 +30,8 @@ class DatabaseProviderLoader {
         $providers_table = $wpdb->prefix . 'smo_ai_providers';
         \SMO_Social\Core\Logger::error("SMO_AI_DB: Querying table {$providers_table} for provider {$provider_id}");
 
-        $provider = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM $providers_table WHERE name = %s OR id = %d LIMIT 1",
+        $provider = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE name = %s OR id = %d LIMIT 1", [$providers_table],
             $provider_id, $provider_id
         ), ARRAY_A);
 
@@ -56,7 +56,7 @@ class DatabaseProviderLoader {
         global $wpdb;
 
         $providers_table = $wpdb->prefix . 'smo_ai_providers';
-        $providers = $wpdb->get_results("SELECT * FROM $providers_table", ARRAY_A);
+        $providers = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}}", [$providers_table]), ARRAY_A);
 
         $result = [];
         foreach ($providers as $provider) {
@@ -297,15 +297,15 @@ class DatabaseProviderLoader {
         $db_config = self::transform_to_database_format($provider_id, $config);
 
         // Check if provider already exists
-        $existing = $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM $providers_table WHERE name = %s LIMIT 1",
+        $existing = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT id FROM {{id}} WHERE name = %s LIMIT 1", [$providers_table],
             $provider_id
-        ));
+        );
 
         if ($existing) {
             // Update existing provider
             $db_config['updated_at'] = current_time('mysql');
-            $result = $wpdb->update(
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
                 $providers_table,
                 $db_config,
                 ['id' => $existing],
@@ -316,7 +316,7 @@ class DatabaseProviderLoader {
             // Insert new provider
             $db_config['created_at'] = current_time('mysql');
             $db_config['updated_at'] = current_time('mysql');
-            $result = $wpdb->insert(
+            $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                 $providers_table,
                 $db_config,
                 self::get_database_format_types()

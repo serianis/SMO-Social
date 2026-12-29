@@ -167,7 +167,7 @@ class PermissionValidator {
             global $wpdb;
             if ($wpdb) {
                 $table_name = $wpdb->prefix . 'smo_permission_logs';
-                $wpdb->insert($table_name, array(
+                \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, array(
                     'user_id' => $user_id,
                     'permission' => $permission,
                     'result' => $result ? 'granted' : 'denied',

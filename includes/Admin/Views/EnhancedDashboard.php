@@ -21,12 +21,12 @@ class EnhancedDashboard
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
         
         // Use prepared statement for security
-        $count = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$wpdb->prefix}smo_scheduled_posts WHERE post_type = %s AND status IN (%s, %s)",
+        $count = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COUNT(*) FROM {{id}} WHERE post_type = %s AND status IN (%s, %s)", [$wpdb->prefix . 'smo_scheduled_posts'],
             'video',
             'published',
             'scheduled'
-        ));
+        );
 
         $result = $count ? (int) $count : 0;
         
@@ -43,11 +43,11 @@ class EnhancedDashboard
     {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_analytics';
-        $views = $wpdb->get_var($wpdb->prepare(
-            "SELECT COALESCE(SUM(metric_value), 0) FROM `{$table}` WHERE metric_type IN (%s, %s)",
+        $views = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT COALESCE(SUM(metric_value), 0) FROM {{id}} WHERE metric_type IN (%s, %s)", [$table],
             'views',
             'video_views'
-        ));
+        );
         return (int) $views;
     }
 
@@ -75,7 +75,7 @@ class EnhancedDashboard
         global $wpdb;
         $table = $wpdb->prefix . 'smo_post_templates';
 
-        $rows = $wpdb->get_results("SELECT id, name, content, category FROM `{$table}` ORDER BY usage_count DESC, id DESC LIMIT 3", ARRAY_A);
+        $rows = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT id, name, content, category FROM {{id}} ORDER BY usage_count DESC, id DESC LIMIT 3", [$table]), ARRAY_A);
         if (empty($rows)) {
             return array();
         }
@@ -100,7 +100,7 @@ class EnhancedDashboard
         global $wpdb;
         $table = $wpdb->prefix . 'smo_post_templates';
 
-        return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}");
+        return (int) \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$table]);
     }
 
     /**
@@ -735,8 +735,8 @@ class EnhancedDashboard
                 <?php
                 $activity_rows = array();
                 $activity_table = $wpdb->prefix . 'smo_activity_logs';
-                $activity_rows = $wpdb->get_results(
-                    "SELECT action, resource_type, details, created_at FROM `{$activity_table}` ORDER BY created_at DESC LIMIT 6",
+                $activity_rows = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+                    \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT action, resource_type, details, created_at FROM {{id}} ORDER BY created_at DESC LIMIT 6", [$activity_table]),
                     ARRAY_A
                 ) ?: array();
                 ?>

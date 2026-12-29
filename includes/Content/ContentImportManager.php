@@ -116,7 +116,7 @@ class ContentImportManager {
     public function add_content_source($name, $type, $config) {
         global $wpdb;
         
-        $result = $wpdb->insert(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['content_sources'],
             array(
                 'name' => $name,
@@ -145,8 +145,8 @@ class ContentImportManager {
     public function get_content_sources() {
         global $wpdb;
         
-        $sources = $wpdb->get_results(
-            "SELECT * FROM {$this->table_names['content_sources']} ORDER BY created_at DESC",
+        $sources = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
+            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC", [$this->table_names['content_sources']]),
             ARRAY_A
         );
         
@@ -168,8 +168,8 @@ class ContentImportManager {
         $this->current_source_id = $source_id;
 
         // Get source details
-        $source = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['content_sources']} WHERE id = %d",
+        $source = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['content_sources']],
             $source_id
         ), ARRAY_A);
 
@@ -229,7 +229,7 @@ class ContentImportManager {
         }
 
         // Update last sync time
-        $wpdb->update(
+        \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $this->table_names['content_sources'],
             array('last_sync' => current_time('mysql')),
             array('id' => $source_id),
@@ -567,7 +567,7 @@ class ContentImportManager {
     private function save_imported_content($source_id, $title, $content, $url = '') {
         global $wpdb;
         
-        $wpdb->insert(
+        \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['imported_content'],
             array(
                 'user_id' => get_current_user_id(),
@@ -598,11 +598,11 @@ class ContentImportManager {
         global $wpdb;
         
         // Get imported content details
-        $content = $wpdb->get_row($wpdb->prepare(
+        $content = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT ic.*, cs.type as source_type 
-             FROM {$this->table_names['imported_content']} ic
-             LEFT JOIN {$this->table_names['content_sources']} cs ON ic.source_id = cs.id
-             WHERE ic.id = %d",
+             FROM {{id}} ic
+             LEFT JOIN {{id}} cs ON ic.source_id = cs.id
+             WHERE ic.id = %d", [$this->table_names['imported_content'], $this->table_names['content_sources']],
             $imported_content_id
         ), ARRAY_A);
         
@@ -627,10 +627,10 @@ class ContentImportManager {
         $user_id = get_current_user_id();
         
         // Get all active automation rules for the user
-        $rules = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['automation_rules']} 
+        $rules = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
              WHERE user_id = %d AND is_active = 1
-             ORDER BY priority ASC",
+             ORDER BY priority ASC", [$this->table_names['automation_rules']],
             $user_id
         ), ARRAY_A);
         
@@ -663,7 +663,7 @@ class ContentImportManager {
             $scheduling_config = json_decode($rule['scheduling_config'] ?? '{}', true);
             
             // Update rule execution count
-            $wpdb->update(
+            \SMO_Social\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['automation_rules'],
                 array(
                     'execution_count' => $rule['execution_count'] + 1,
@@ -689,7 +689,7 @@ class ContentImportManager {
             $error_message = $e->getMessage();
             
             // Update rule failure count
-            $wpdb->update(
+            \SMO_Social\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['automation_rules'],
                 array('failure_count' => $rule['failure_count'] + 1),
                 array('id' => $rule['id']),
@@ -720,9 +720,9 @@ class ContentImportManager {
         
         foreach ($platform_targets as $platform) {
             // Check if auto-share config exists
-            $config = $wpdb->get_row($wpdb->prepare(
-                "SELECT * FROM {$this->table_names['auto_share_config']} 
-                 WHERE rule_id = %d AND platform = %s",
+            $config = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+                "SELECT * FROM {{id}} 
+                 WHERE rule_id = %d AND platform = %s", [$this->table_names['auto_share_config']],
                 $rule['id'],
                 $platform
             ), ARRAY_A);
@@ -732,7 +732,7 @@ class ContentImportManager {
             }
             
             // Create auto-share job
-            $wpdb->insert(
+            \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                 $this->table_names['auto_share_config'],
                 array(
                     'user_id' => $rule['user_id'],
@@ -775,7 +775,7 @@ class ContentImportManager {
     private function log_automation_execution($rule_id, $imported_content_id, $action_type, $status, $execution_time_ms, $error_message = '') {
         global $wpdb;
         
-        $wpdb->insert(
+        \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['automation_logs'],
             array(
                 'user_id' => get_current_user_id(),
@@ -797,12 +797,12 @@ class ContentImportManager {
     public function get_imported_content($limit = 50, $offset = 0) {
         global $wpdb;
         
-        return $wpdb->get_results($wpdb->prepare(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
             "SELECT ic.*, cs.name as source_name 
-             FROM {$this->table_names['imported_content']} ic
-             LEFT JOIN {$this->table_names['content_sources']} cs ON ic.source_id = cs.id
+             FROM {{id}} ic
+             LEFT JOIN {{id}} cs ON ic.source_id = cs.id
              ORDER BY ic.imported_at DESC
-             LIMIT %d OFFSET %d",
+             LIMIT %d OFFSET %d", [$this->table_names['imported_content'], $this->table_names['content_sources']],
             $limit, $offset
         ), ARRAY_A);
     }
@@ -813,8 +813,8 @@ class ContentImportManager {
     public function content_to_idea($imported_content_id, $user_id) {
         global $wpdb;
         
-        $content = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['imported_content']} WHERE id = %d",
+        $content = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['imported_content']],
             $imported_content_id
         ), ARRAY_A);
         
@@ -822,7 +822,7 @@ class ContentImportManager {
             throw new \Exception('Imported content not found');
         }
         
-        $idea_id = $wpdb->insert(
+        $idea_id = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['content_ideas'],
             array(
                 'user_id' => $user_id,
@@ -836,7 +836,7 @@ class ContentImportManager {
         );
         
         // Mark content as processed
-        $wpdb->update(
+        \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $this->table_names['imported_content'],
             array('status' => 'processed'),
             array('id' => $imported_content_id),
@@ -952,7 +952,7 @@ class ContentImportManager {
         $source_id = intval($_POST['source_id'] ?? 0);
 
         global $wpdb;
-        $result = $wpdb->delete(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['content_sources'],
             array('id' => $source_id),
             array('%d')
@@ -1206,7 +1206,7 @@ class ContentImportManager {
             );
         }
         
-        $result = $wpdb->insert(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['automation_rules'],
             array(
                 'user_id' => get_current_user_id(),
@@ -1245,10 +1245,10 @@ class ContentImportManager {
         
         $user_id = get_current_user_id();
         
-        return $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['automation_rules']} 
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
              WHERE user_id = %d 
-             ORDER BY created_at DESC",
+             ORDER BY created_at DESC", [$this->table_names['automation_rules']],
             $user_id
         ), ARRAY_A);
     }
@@ -1288,7 +1288,7 @@ class ContentImportManager {
             return false;
         }
         
-        return $wpdb->update(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $this->table_names['automation_rules'],
             $allowed_updates,
             array('id' => $rule_id, 'user_id' => get_current_user_id()),
@@ -1303,7 +1303,7 @@ class ContentImportManager {
     public function delete_automation_rule($rule_id) {
         global $wpdb;
         
-        return $wpdb->delete(
+        return \SMO_Social\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['automation_rules'],
             array('id' => $rule_id, 'user_id' => get_current_user_id()),
             array('%d', '%d')
@@ -1317,9 +1317,9 @@ class ContentImportManager {
         global $wpdb;
         
         // Get the rule
-        $rule = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['automation_rules']} 
-             WHERE id = %d AND user_id = %d",
+        $rule = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
+             WHERE id = %d AND user_id = %d", [$this->table_names['automation_rules']],
             $rule_id,
             get_current_user_id()
         ), ARRAY_A);
@@ -1334,10 +1334,10 @@ class ContentImportManager {
         // Get pending imported content for this rule's sources
         $rule_sources = json_decode($rule['source_ids'] ?? '[]', true);
         
-        $content_items = $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['imported_content']} 
+        $content_items = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
              WHERE source_id IN (%s) AND status = 'pending'
-             LIMIT 10",
+             LIMIT 10", [$this->table_names['imported_content']],
             implode(',', array_map('intval', $rule_sources))
         ), ARRAY_A);
         
@@ -1364,9 +1364,9 @@ class ContentImportManager {
         
         $user_id = get_current_user_id();
         
-        return $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['auto_share_config']} 
-             WHERE user_id = %d AND platform = %s",
+        return \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
+             WHERE user_id = %d AND platform = %s", [$this->table_names['auto_share_config']],
             $user_id,
             $platform
         ), ARRAY_A);
@@ -1381,12 +1381,12 @@ class ContentImportManager {
         $user_id = get_current_user_id();
         
         // Check if config exists
-        $existing = $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM {$this->table_names['auto_share_config']} 
-             WHERE user_id = %d AND platform = %s",
+        $existing = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            "SELECT id FROM {{id}} 
+             WHERE user_id = %d AND platform = %s", [$this->table_names['auto_share_config']],
             $user_id,
             $platform
-        ));
+        );
         
         $data = array(
             'user_id' => $user_id,
@@ -1401,7 +1401,7 @@ class ContentImportManager {
         );
         
         if ($existing) {
-            return $wpdb->update(
+            return \SMO_Social\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['auto_share_config'],
                 $data,
                 array('id' => $existing),
@@ -1410,7 +1410,7 @@ class ContentImportManager {
             ) !== false;
         } else {
             $data['created_at'] = current_time('mysql');
-            return $wpdb->insert(
+            return \SMO_Social\Core\QueryStore::on($wpdb)->insert(
                 $this->table_names['auto_share_config'],
                 $data,
                 array('%d', '%s', '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s')
@@ -1431,7 +1431,7 @@ class ContentImportManager {
             );
         }
         
-        $result = $wpdb->insert(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['transformation_templates'],
             array(
                 'user_id' => get_current_user_id(),
@@ -1467,10 +1467,10 @@ class ContentImportManager {
         
         $user_id = get_current_user_id();
         
-        return $wpdb->get_results($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['transformation_templates']} 
+        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
              WHERE user_id = %d AND is_active = 1
-             ORDER BY usage_count DESC, created_at DESC",
+             ORDER BY usage_count DESC, created_at DESC", [$this->table_names['transformation_templates']],
             $user_id
         ), ARRAY_A);
     }
@@ -1482,8 +1482,8 @@ class ContentImportManager {
         global $wpdb;
         
         // Get content
-        $content = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['imported_content']} WHERE id = %d",
+        $content = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['imported_content']],
             $content_id
         ), ARRAY_A);
         
@@ -1495,9 +1495,9 @@ class ContentImportManager {
         }
         
         // Get template
-        $template = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$this->table_names['transformation_templates']} 
-             WHERE id = %d AND user_id = %d",
+        $template = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            "SELECT * FROM {{id}} 
+             WHERE id = %d AND user_id = %d", [$this->table_names['transformation_templates']],
             $template_id,
             get_current_user_id()
         ), ARRAY_A);
@@ -1514,7 +1514,7 @@ class ContentImportManager {
         $transformed_content = $this->apply_transformation_rules($content, $rules);
         
         // Update content
-        $result = $wpdb->update(
+        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $this->table_names['imported_content'],
             array(
                 'content' => $transformed_content['content'],
@@ -1531,7 +1531,7 @@ class ContentImportManager {
         );
         
         // Update template usage count
-        $wpdb->update(
+        \SMO_Social\Core\QueryStore::on($wpdb)->update(
             $this->table_names['transformation_templates'],
             array('usage_count' => $template['usage_count'] + 1),
             array('id' => $template_id),
