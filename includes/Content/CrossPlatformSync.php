@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 class CrossPlatformSync {
     private $platforms;

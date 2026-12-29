@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -145,12 +145,12 @@ class BoundedCacheConfig {
     /**
      * Get AI Cache Manager instance with bounded configuration
      *
-     * @return \SMO_Social\AI\BoundedCacheManager
+     * @return \SMOSocial\AI\BoundedCacheManager
      */
     public function get_ai_cache_manager() {
         if ($this->cache_instances['ai_cache'] === null) {
             $config = $this->get_config('ai_cache');
-            $this->cache_instances['ai_cache'] = new \SMO_Social\AI\BoundedCacheManager(
+            $this->cache_instances['ai_cache'] = new \SMOSocial\AI\BoundedCacheManager(
                 $config['max_cache_size'] ?? 104857600,
                 $config['max_memory_usage'] ?? 50
             );
@@ -168,12 +168,12 @@ class BoundedCacheConfig {
      * Get Redis Cache instance with bounded configuration
      *
      * @param object|null $redis_instance Redis instance
-     * @return \SMO_Social\Core\BoundedRedisCache
+     * @return \SMOSocial\Core\BoundedRedisCache
      */
     public function get_redis_cache($redis_instance = null) {
         if ($this->cache_instances['redis_cache'] === null) {
             $config = $this->get_config('redis_cache');
-            $this->cache_instances['redis_cache'] = new \SMO_Social\Core\BoundedRedisCache(
+            $this->cache_instances['redis_cache'] = new \SMOSocial\Core\BoundedRedisCache(
                 $redis_instance,
                 $config['max_cache_size'] ?? 52428800,
                 $config['max_memory_usage'] ?? 50
@@ -191,12 +191,12 @@ class BoundedCacheConfig {
     /**
      * Get Object Pool instance with bounded configuration
      *
-     * @return \SMO_Social\Core\BoundedCacheObjectPool
+     * @return \SMOSocial\Core\BoundedCacheObjectPool
      */
     public function get_object_pool() {
         if ($this->cache_instances['object_pool'] === null) {
             $config = $this->get_config('object_pool');
-            $this->cache_instances['object_pool'] = new \SMO_Social\Core\BoundedCacheObjectPool(
+            $this->cache_instances['object_pool'] = new \SMOSocial\Core\BoundedCacheObjectPool(
                 $config['max_pool_size'] ?? 20,
                 $config['object_timeout'] ?? 600,
                 $config['max_memory_usage'] ?? 50

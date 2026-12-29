@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -194,7 +194,7 @@ class BoundedCacheObjectPool {
             return $object_id;
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social BoundedCacheObjectPool: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social BoundedCacheObjectPool: ' . $e->getMessage());
             $this->stats['object_errors']++;
             return null;
         }
@@ -377,7 +377,7 @@ class BoundedCacheObjectPool {
         $current_memory = memory_get_usage(true) / (1024 * 1024);
 
         if ($current_memory > $this->max_memory_usage) {
-            \SMO_Social\Core\Logger::error('SMO Social BoundedCacheObjectPool: High memory usage detected - ' . $current_memory . 'MB, performing memory-based eviction');
+            \SMOSocial\Core\Logger::error('SMO Social BoundedCacheObjectPool: High memory usage detected - ' . $current_memory . 'MB, performing memory-based eviction');
 
             // Sort objects by last used time (oldest first)
             $objects_by_lru = $this->lru_tracking;
@@ -401,7 +401,7 @@ class BoundedCacheObjectPool {
             // Force garbage collection
             gc_collect_cycles();
 
-            \SMO_Social\Core\Logger::error("SMO Social BoundedCacheObjectPool: Memory-based eviction completed. Evicted $evicted_count objects");
+            \SMOSocial\Core\Logger::error("SMO Social BoundedCacheObjectPool: Memory-based eviction completed. Evicted $evicted_count objects");
         }
     }
 

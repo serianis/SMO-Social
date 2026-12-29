@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Get current settings
-$real_time_config = get_option('smo_realtime_config', [
+$smosocial_real_time_config = get_option('smo_realtime_config', [
     'enabled' => true,
     'method' => 'rest_api_polling',
     'default_poll_interval' => 5,
@@ -18,11 +18,11 @@ $real_time_config = get_option('smo_realtime_config', [
 ]);
 
 // Get system status
-$real_time_manager = isset($GLOBALS['smo_real_time_manager']) ? $GLOBALS['smo_real_time_manager'] : null;
-$status = $real_time_manager ? $real_time_manager->get_status() : null;
+$smosocial_real_time_manager = isset($GLOBALS['smosocial_real_time_manager']) ? $GLOBALS['smosocial_real_time_manager'] : null;
+$status = $smosocial_real_time_manager ? $smosocial_real_time_manager->get_status() : null;
 
 // Get statistics
-$statistics = $real_time_manager ? $real_time_manager->get_statistics() : null;
+$smosocial_statistics = $smosocial_real_time_manager ? $smosocial_real_time_manager->get_statistics() : null;
 ?>
 
 <div class="wrap">
@@ -49,7 +49,7 @@ $statistics = $real_time_manager ? $real_time_manager->get_statistics() : null;
                 <td>
                     <label>
                         <input type="checkbox" name="smo_realtime_config[enabled]" value="1" 
-                               <?php checked($real_time_config['enabled'], true); ?>>
+                               <?php checked($smosocial_real_time_config['enabled'], true); ?>>
                         <?php esc_html_e('Enable real-time features', 'smo-social'); ?>
                     </label>
                     <p class="description"><?php esc_html_e('Enable/disable real-time notifications and updates.', 'smo-social'); ?></p>
@@ -60,7 +60,7 @@ $statistics = $real_time_manager ? $real_time_manager->get_statistics() : null;
                 <th scope="row"><?php esc_html_e('Polling Interval', 'smo-social'); ?></th>
                 <td>
                     <input type="number" name="smo_realtime_config[default_poll_interval]" 
-                           value="<?php echo esc_attr($real_time_config['default_poll_interval']); ?>" 
+                           value="<?php echo esc_attr($smosocial_real_time_config['default_poll_interval']); ?>" 
                            min="2" max="30" class="small-text">
                     <p class="description"><?php esc_html_e('Time in seconds between polling requests (2-30 seconds).', 'smo-social'); ?></p>
                 </td>
@@ -70,7 +70,7 @@ $statistics = $real_time_manager ? $real_time_manager->get_statistics() : null;
                 <th scope="row"><?php esc_html_e('Max Channels per User', 'smo-social'); ?></th>
                 <td>
                     <input type="number" name="smo_realtime_config[max_channels_per_user]" 
-                           value="<?php echo esc_attr($real_time_config['max_channels_per_user']); ?>" 
+                           value="<?php echo esc_attr($smosocial_real_time_config['max_channels_per_user']); ?>" 
                            min="1" max="50" class="small-text">
                     <p class="description"><?php esc_html_e('Maximum number of channels a user can subscribe to.', 'smo-social'); ?></p>
                 </td>
@@ -81,7 +81,7 @@ $statistics = $real_time_manager ? $real_time_manager->get_statistics() : null;
                 <td>
                     <label>
                         <input type="checkbox" name="smo_realtime_config[debug_mode]" value="1" 
-                               <?php checked($real_time_config['debug_mode'], true); ?>>
+                               <?php checked($smosocial_real_time_config['debug_mode'], true); ?>>
                         <?php esc_html_e('Enable debug logging', 'smo-social'); ?>
                     </label>
                     <p class="description"><?php esc_html_e('Log real-time system activity to WordPress debug log.', 'smo-social'); ?></p>
@@ -112,8 +112,8 @@ $statistics = $real_time_manager ? $real_time_manager->get_statistics() : null;
                 <tr>
                     <td><?php esc_html_e('Components', 'smo-social'); ?></td>
                     <td>
-                        <?php foreach ($status['components'] as $component => $status): ?>
-                            <div><?php echo esc_html($component); ?>: <?php echo $status ? '✓' : '✗'; ?></div>
+                        <?php foreach ($status['components'] as $smosocial_component => $status): ?>
+                            <div><?php echo esc_html($smosocial_component); ?>: <?php echo $status ? '✓' : '✗'; ?></div>
                         <?php endforeach; ?>
                     </td>
                 </tr>
@@ -124,24 +124,24 @@ $statistics = $real_time_manager ? $real_time_manager->get_statistics() : null;
     </div>
 
     <!-- Statistics -->
-    <?php if ($statistics): ?>
+    <?php if ($smosocial_statistics): ?>
     <div class="card">
         <h2><?php esc_html_e('Statistics', 'smo-social'); ?></h2>
         <table class="widefat">
             <tr>
                 <td><?php esc_html_e('Data Manager', 'smo-social'); ?></td>
                 <td>
-                    <div><?php esc_html_e('Total Messages', 'smo-social'); ?>: <?php echo esc_html($statistics['data_manager']['total_messages']); ?></div>
-                    <div><?php esc_html_e('Total Channels', 'smo-social'); ?>: <?php echo esc_html($statistics['data_manager']['total_channels']); ?></div>
-                    <div><?php esc_html_e('Total Subscribers', 'smo-social'); ?>: <?php echo esc_html($statistics['data_manager']['total_subscribers']); ?></div>
+                    <div><?php esc_html_e('Total Messages', 'smo-social'); ?>: <?php echo esc_html($smosocial_statistics['data_manager']['total_messages']); ?></div>
+                    <div><?php esc_html_e('Total Channels', 'smo-social'); ?>: <?php echo esc_html($smosocial_statistics['data_manager']['total_channels']); ?></div>
+                    <div><?php esc_html_e('Total Subscribers', 'smo-social'); ?>: <?php echo esc_html($smosocial_statistics['data_manager']['total_subscribers']); ?></div>
                 </td>
             </tr>
             <tr>
                 <td><?php esc_html_e('Polling Manager', 'smo-social'); ?></td>
                 <td>
-                    <div><?php esc_html_e('Total Sessions', 'smo-social'); ?>: <?php echo esc_html($statistics['polling_manager']['total_sessions']); ?></div>
-                    <div><?php esc_html_e('Active Sessions', 'smo-social'); ?>: <?php echo esc_html($statistics['polling_manager']['active_sessions']); ?></div>
-                    <div><?php esc_html_e('Total Requests', 'smo-social'); ?>: <?php echo esc_html($statistics['polling_manager']['total_requests']); ?></div>
+                    <div><?php esc_html_e('Total Sessions', 'smo-social'); ?>: <?php echo esc_html($smosocial_statistics['polling_manager']['total_sessions']); ?></div>
+                    <div><?php esc_html_e('Active Sessions', 'smo-social'); ?>: <?php echo esc_html($smosocial_statistics['polling_manager']['active_sessions']); ?></div>
+                    <div><?php esc_html_e('Total Requests', 'smo-social'); ?>: <?php echo esc_html($smosocial_statistics['polling_manager']['total_requests']); ?></div>
                 </td>
             </tr>
         </table>
@@ -187,9 +187,9 @@ $statistics = $real_time_manager ? $real_time_manager->get_statistics() : null;
         <div style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-left: 4px solid #0073aa;">
             <h3><?php esc_html_e('Test Results:', 'smo-social'); ?></h3>
             <?php
-            if ($real_time_manager) {
-                $test_results = $real_time_manager->get_status();
-                echo '<pre>' . esc_html(wp_json_encode($test_results, JSON_PRETTY_PRINT)) . '</pre>';
+            if ($smosocial_real_time_manager) {
+                $smosocial_test_results = $smosocial_real_time_manager->get_status();
+                echo '<pre>' . esc_html(wp_json_encode($smosocial_test_results, JSON_PRETTY_PRINT)) . '</pre>';
             }
             ?>
         </div>

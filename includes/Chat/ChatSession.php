@@ -1,9 +1,9 @@
 <?php
-namespace SMO_Social\Chat;
+namespace SMOSocial\Chat;
 
-use SMO_Social\AI\Manager as AIManager;
-use SMO_Social\Security\TokenStorage;
-use SMO_Social\Chat\DatabaseSchema;
+use SMOSocial\AI\Manager as AIManager;
+use SMOSocial\Security\TokenStorage;
+use SMOSocial\Chat\DatabaseSchema;
 
 /**
  * Chat Session Management
@@ -344,8 +344,8 @@ class ChatSession {
      */
     private function get_default_system_prompt() {
         // Check if WordPress documentation manager is available
-        if (class_exists('SMO_Social\WordPress\DocumentationManager')) {
-            $doc_manager = new \SMO_Social\WordPress\DocumentationManager();
+        if (class_exists('SMOSocial\WordPress\DocumentationManager')) {
+            $doc_manager = new \SMOSocial\WordPress\DocumentationManager();
             return $doc_manager->getEnhancedSystemPrompt('Chat interface');
         }
         

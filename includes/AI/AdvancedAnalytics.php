@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
 /**
  * Advanced Analytics Engine - Next-generation social media analytics

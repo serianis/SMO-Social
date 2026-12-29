@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
@@ -417,7 +417,7 @@ class JsonResponseHelper {
             );
             
             if (function_exists('error_log')) {
-                \SMO_Social\Core\Logger::error($log_entry);
+                \SMOSocial\Core\Logger::error($log_entry);
             }
         }
     }

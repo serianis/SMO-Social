@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Automation;
+namespace SMOSocial\Automation;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -55,7 +55,7 @@ class ImportAutomationManager {
         global $wpdb;
         
         // Get content
-        $content = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $content = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['imported_content']],
             $imported_content_id
         ), ARRAY_A);
@@ -65,7 +65,7 @@ class ImportAutomationManager {
         }
         
         // Get template
-        $template = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $template = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['transformation_templates']],
             $template_id
         ), ARRAY_A);
@@ -79,7 +79,7 @@ class ImportAutomationManager {
         $transformed_content = $this->execute_transformation_rules($content, $rules);
         
         // Update content in database
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_names['imported_content'],
             array(
                 'content' => $transformed_content['content'],
@@ -491,7 +491,7 @@ class ImportAutomationManager {
         $date_from = gmdate('Y-m-d H:i:s', strtotime("-{$days} days"));
         
         // Get automation execution stats
-        $stats = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $stats = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 COUNT(*) as total_executions,
                 SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) as successful,
@@ -508,7 +508,7 @@ class ImportAutomationManager {
         ), ARRAY_A);
         
         // Get rule performance
-        $rule_performance = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $rule_performance = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 rule_name,
                 rule_type,
@@ -549,7 +549,7 @@ class ImportAutomationManager {
         
         // Get rules to execute
         if ($rule_ids === null) {
-            $rule_ids = \SMO_Social\Core\QueryStore::on($wpdb)->columnBound(
+            $rule_ids = \SMOSocial\Core\QueryStore::on($wpdb)->columnBound(
                 "SELECT id FROM {{id}} 
                  WHERE user_id = %d AND is_active = 1", [$this->table_names['automation_rules']],
                 $user_id
@@ -561,7 +561,7 @@ class ImportAutomationManager {
         
         foreach ($rule_ids as $rule_id) {
             try {
-                $rule = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+                $rule = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
                     "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['automation_rules']],
                     $rule_id
                 ), ARRAY_A);
@@ -572,7 +572,7 @@ class ImportAutomationManager {
                 
                 // Get pending content for this rule
                 $source_ids = json_decode($rule['source_ids'] ?? '[]', true);
-                $content_items = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+                $content_items = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
                     "SELECT * FROM {{id}} 
                      WHERE source_id IN (%s) AND status = 'pending'
                      LIMIT 50", [$this->table_names['imported_content']],
@@ -655,7 +655,7 @@ class ImportAutomationManager {
         $platform_targets = json_decode($rule['platform_targets'] ?? '[]', true);
         
         foreach ($platform_targets as $platform) {
-            $config = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            $config = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
                 "SELECT * FROM {{id}} 
                  WHERE rule_id = %d AND platform = %s", [$this->table_names['auto_share_config']],
                 $rule['id'],
@@ -667,7 +667,7 @@ class ImportAutomationManager {
             }
             
             // Create auto-share job
-            \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+            \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $this->table_names['auto_share_config'],
                 array(
                     'user_id' => $rule['user_id'],
@@ -707,7 +707,7 @@ class ImportAutomationManager {
     private function log_execution($rule_id, $content_id, $action_type, $status, $execution_time_ms, $error_message = '') {
         global $wpdb;
         
-        \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['automation_logs'],
             array(
                 'user_id' => get_current_user_id(),
@@ -808,7 +808,7 @@ class ImportAutomationManager {
                     $update_data['priority'] = intval($value);
                     break;
                 case 'delete':
-                    $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete(
+                    $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
                         $this->table_names['automation_rules'],
                         array('id' => $rule_id, 'user_id' => get_current_user_id()),
                         array('%d', '%d')
@@ -820,7 +820,7 @@ class ImportAutomationManager {
             if (!empty($update_data)) {
                 $update_data['updated_at'] = current_time('mysql');
                 
-                $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
+                $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
                     $this->table_names['automation_rules'],
                     $update_data,
                     array('id' => $rule_id, 'user_id' => get_current_user_id()),

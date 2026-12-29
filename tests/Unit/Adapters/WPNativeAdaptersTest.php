@@ -43,7 +43,7 @@ namespace SMOSocial\Tests\Unit\Adapters {
     use SMOSocial\Greenfield\Adapters\WPEvergreenRecyclingAdapter;
     use SMOSocial\Greenfield\Adapters\WPApprovalReminderAdapter;
     use SMOSocial\Greenfield\Adapters\LegacyRoleCheckAdapter;
-    use SMO_Social\Team\RoleManager;
+    use SMOSocial\Team\RoleManager;
 
     // Use our stubs for tests
     class_alias(\SMOSocial\Greenfield\Adapters\TestStubs\WP_Query::class, 'WP_Query');

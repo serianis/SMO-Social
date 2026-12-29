@@ -10,8 +10,8 @@ if (!defined('ABSPATH')) {
 }
 
 // Get admin instance to check platform connections
-$admin_instance = new \SMO_Social\Admin\Admin();
-$all_platform_slugs = array(
+$smosocial_admin_instance = new \SMOSocial\Admin\Admin();
+$smosocial_all_platform_slugs = array(
     'facebook', 'instagram', 'twitter', 'linkedin',
     'youtube', 'tiktok', 'snapchat',
     'telegram', 'discord', 'whatsapp', 'signal', 'viber', 'line', 'wechat',
@@ -20,24 +20,24 @@ $all_platform_slugs = array(
     'discord_communities', 'facebook_groups', 'linkedin_groups', 'youtube_communities',
     'vkontakte', 'weibo', 'kakaotalk',
 );
-$initial_connected_total = 0;
-foreach ($all_platform_slugs as $p_slug) {
-    if ($admin_instance->is_platform_connected($p_slug)) {
-        $initial_connected_total++;
+$smosocial_initial_connected_total = 0;
+foreach ($smosocial_all_platform_slugs as $smosocial_p_slug) {
+    if ($smosocial_admin_instance->is_platform_connected($smosocial_p_slug)) {
+        $smosocial_initial_connected_total++;
     }
 }
-$initial_total_platforms = count($all_platform_slugs);
-$initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total);
+$smosocial_initial_total_platforms = count($smosocial_all_platform_slugs);
+$smosocial_initial_need_setup = max(0, $smosocial_initial_total_platforms - $smosocial_initial_connected_total);
 ?>
 
 <div class="smo-content-import-wrap">
     <?php
     // Use Common Layout with AppLayout helpers
-    if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-        \SMO_Social\Admin\Views\Common\AppLayout::render_start('platforms', __('Platform Settings', 'smo-social'));
+    if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+        \SMOSocial\Admin\Views\Common\AppLayout::render_start('platforms', __('Platform Settings', 'smo-social'));
         
         // Render standardized gradient header using AppLayout
-        \SMO_Social\Admin\Views\Common\AppLayout::render_header([
+        \SMOSocial\Admin\Views\Common\AppLayout::render_header([
             'icon' => '🌐',
             'title' => __('Platform Configuration', 'smo-social'),
             'subtitle' => __('Connect and manage your social media platforms', 'smo-social'),
@@ -58,31 +58,31 @@ $initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total
         ]);
         
         // Render standardized stats dashboard using AppLayout
-        \SMO_Social\Admin\Views\Common\AppLayout::render_stats_dashboard([
+        \SMOSocial\Admin\Views\Common\AppLayout::render_stats_dashboard([
             [
                 'icon' => 'admin-links',
-                'value' => (string) $initial_connected_total,
+                'value' => (string) $smosocial_initial_connected_total,
                 'label' => __('Connected Platforms', 'smo-social'),
                 'trend' => __('Active', 'smo-social'),
                 'id' => 'connected-platforms'
             ],
             [
                 'icon' => 'grid-view',
-                'value' => (string) $initial_total_platforms,
+                'value' => (string) $smosocial_initial_total_platforms,
                 'label' => __('Total Platforms', 'smo-social'),
                 'trend' => __('Available', 'smo-social'),
                 'id' => 'total-platforms'
             ],
             [
                 'icon' => 'warning',
-                'value' => (string) $initial_need_setup,
+                'value' => (string) $smosocial_initial_need_setup,
                 'label' => __('Need Setup', 'smo-social'),
                 'trend' => __('Pending', 'smo-social'),
                 'id' => 'platforms-needing-setup'
             ],
             [
                 'icon' => 'heart',
-                'value' => (string) $initial_connected_total,
+                'value' => (string) $smosocial_initial_connected_total,
                 'label' => __('Healthy Connections', 'smo-social'),
                 'trend' => __('Working', 'smo-social'),
                 'id' => 'healthy-platforms'
@@ -137,7 +137,7 @@ $initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total
                         <?php
                         // Complete platforms configuration
                         // Complete platforms configuration
-                        $platforms_base = array(
+                        $smosocial_platforms_base = array(
                             // Major Networks
                             'facebook' => array('name' => 'Facebook', 'description' => 'Connect with friends and customers.', 'icon' => 'facebook', 'type' => 'social_network', 'features' => array('text', 'images', 'videos'), 'category' => 'major'),
                             'instagram' => array('name' => 'Instagram', 'description' => 'Share visual content and stories.', 'icon' => 'instagram', 'type' => 'visual_social', 'features' => array('images', 'videos', 'stories'), 'category' => 'major'),
@@ -186,52 +186,52 @@ $initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total
                         );
 
         // Addconnection stats & connection status
-        $platforms_with_status = array();
-        $connected_total = 0;
-        foreach ($platforms_base as $slug => $platform) {
-            $platform['connected'] = $admin_instance->is_platform_connected($slug);
-            if ($platform['connected']) {
-                $connected_total++;
+        $smosocial_platforms_with_status = array();
+        $smosocial_connected_total = 0;
+        foreach ($smosocial_platforms_base as $smosocial_slug => $smosocial_platform) {
+            $smosocial_platform['connected'] = $smosocial_admin_instance->is_platform_connected($smosocial_slug);
+            if ($smosocial_platform['connected']) {
+                $smosocial_connected_total++;
             }
-            $platforms_with_status[$slug] = $platform;
+            $smosocial_platforms_with_status[$smosocial_slug] = $smosocial_platform;
         }
-        $total_platforms_count = count($platforms_with_status);
-        $need_setup_count = max(0, $total_platforms_count - $connected_total);
+        $smosocial_total_platforms_count = count($smosocial_platforms_with_status);
+        $smosocial_need_setup_count = max(0, $smosocial_total_platforms_count - $smosocial_connected_total);
 
-        foreach ($platforms_with_status as $slug => $platform):
+        foreach ($smosocial_platforms_with_status as $smosocial_slug => $smosocial_platform):
                         ?>
-                            <div class="smo-platform-card <?php echo $platform['connected'] ? 'connected' : 'disconnected'; ?> category-<?php echo esc_attr($platform['category']); ?>">
+                            <div class="smo-platform-card <?php echo $smosocial_platform['connected'] ? 'connected' : 'disconnected'; ?> category-<?php echo esc_attr($smosocial_platform['category']); ?>">
                                 <div class="smo-platform-header">
-                                    <h3><?php echo esc_html($platform['name']); ?></h3>
+                                    <h3><?php echo esc_html($smosocial_platform['name']); ?></h3>
                                     <span class="smo-connection-status">
-                                        <?php echo $platform['connected'] ? '✓ Connected' : '○ Not Connected'; ?>
+                                        <?php echo $smosocial_platform['connected'] ? '✓ Connected' : '○ Not Connected'; ?>
                                     </span>
                                 </div>
 
-                                <p><?php echo esc_html($platform['description']); ?></p>
+                                <p><?php echo esc_html($smosocial_platform['description']); ?></p>
 
                                 <div class="smo-platform-features">
                                     <strong><?php esc_html_e('Features:', 'smo-social'); ?></strong>
                                     <div class="smo-features-list">
-                                        <?php foreach ($platform['features'] as $feature): ?>
-                                            <span class="smo-feature-badge"><?php echo esc_html($feature); ?></span>
+                                        <?php foreach ($smosocial_platform['features'] as $smosocial_feature): ?>
+                                            <span class="smo-feature-badge"><?php echo esc_html($smosocial_feature); ?></span>
                                         <?php endforeach; ?>
                                     </div>
                                 </div>
 
                                 <div class="smo-platform-actions">
-                                    <?php if ($platform['connected']): ?>
-                                        <button class="smo-btn smo-btn-secondary smo-test-platform" data-platform="<?php echo esc_attr($slug); ?>">
+                                    <?php if ($smosocial_platform['connected']): ?>
+                                        <button class="smo-btn smo-btn-secondary smo-test-platform" data-platform="<?php echo esc_attr($smosocial_slug); ?>">
                                             <?php esc_html_e('Test Connection', 'smo-social'); ?>
                                         </button>
-                                        <button class="smo-btn smo-btn-secondary smo-configure-platform" data-platform="<?php echo esc_attr($slug); ?>">
+                                        <button class="smo-btn smo-btn-secondary smo-configure-platform" data-platform="<?php echo esc_attr($smosocial_slug); ?>">
                                             <?php esc_html_e('Configure', 'smo-social'); ?>
                                         </button>
-                                        <button class="smo-btn smo-btn-secondary smo-disconnect-platform" data-platform="<?php echo esc_attr($slug); ?>">
+                                        <button class="smo-btn smo-btn-secondary smo-disconnect-platform" data-platform="<?php echo esc_attr($smosocial_slug); ?>">
                                             <?php esc_html_e('Disconnect', 'smo-social'); ?>
                                         </button>
                                     <?php else: ?>
-                                        <button class="smo-btn smo-btn-primary smo-connect-platform" data-platform="<?php echo esc_attr($slug); ?>">
+                                        <button class="smo-btn smo-btn-primary smo-connect-platform" data-platform="<?php echo esc_attr($smosocial_slug); ?>">
                                             <?php esc_html_e('Connect', 'smo-social'); ?>
                                         </button>
                                     <?php endif; ?>
@@ -256,18 +256,18 @@ $initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total
     </div>
 
     <?php
-    if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-        \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+    if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+        \SMOSocial\Admin\Views\Common\AppLayout::render_end();
     }
     ?>
 
     <script>
     jQuery(document).ready(function($) {
         // Populate real platform summary counters
-        $('#connected-platforms').text('<?php echo (int) $connected_total; ?>');
-        $('#total-platforms').text('<?php echo (int) $total_platforms_count; ?>');
-        $('#platforms-needing-setup').text('<?php echo (int) $need_setup_count; ?>');
-        $('#healthy-platforms').text('<?php echo (int) $connected_total; ?>');
+        $('#connected-platforms').text('<?php echo (int) $smosocial_connected_total; ?>');
+        $('#total-platforms').text('<?php echo (int) $smosocial_total_platforms_count; ?>');
+        $('#platforms-needing-setup').text('<?php echo (int) $smosocial_need_setup_count; ?>');
+        $('#healthy-platforms').text('<?php echo (int) $smosocial_connected_total; ?>');
 
         $('#smo-refresh-platforms').on('click', function() {
             location.reload();

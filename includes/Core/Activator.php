@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -24,13 +24,13 @@ class Activator {
             if (!self::table_exists($nullable_table)) {
                 continue;
             }
-            $is_nullable = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            $is_nullable = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
                 'SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND COLUMN_NAME = %s', [],
                 $nullable_table,
                 'scheduled_time'
             );
             if ($is_nullable === 'NO') {
-                \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} MODIFY COLUMN `scheduled_time` datetime DEFAULT NULL", [$nullable_table]);
+                \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} MODIFY COLUMN `scheduled_time` datetime DEFAULT NULL", [$nullable_table]);
             }
         }
 
@@ -303,7 +303,7 @@ class Activator {
 
     private static function table_exists($table) {
         global $wpdb;
-        return \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $table) === $table;
+        return \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $table) === $table;
     }
 
     /**
@@ -344,7 +344,7 @@ class Activator {
                 continue;
             }
             foreach ($columns as $column => $definition) {
-                $exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                $exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
                     'SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND COLUMN_NAME = %s', [],
                     $table,
                     $column
@@ -353,9 +353,9 @@ class Activator {
                     continue;
                 }
                 // Identifiers come from the hard-coded maps above, never from user input.
-                $result = \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} ADD COLUMN {{id}} {$definition}", [$table, $column]);
+                $result = \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} ADD COLUMN {{id}} {$definition}", [$table, $column]);
                 if ($result === false) {
-                    \SMO_Social\Core\Logger::error("SMO Social: failed to add column {$table}.{$column}: " . $wpdb->last_error);
+                    \SMOSocial\Core\Logger::error("SMO Social: failed to add column {$table}.{$column}: " . $wpdb->last_error);
                 } else {
                     $added[] = "{$table}.{$column}";
                 }
@@ -368,13 +368,13 @@ class Activator {
             if (!self::table_exists($nullable_table)) {
                 continue;
             }
-            $is_nullable = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            $is_nullable = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
                 'SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND COLUMN_NAME = %s', [],
                 $nullable_table,
                 'scheduled_time'
             );
             if ($is_nullable === 'NO') {
-                \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} MODIFY COLUMN `scheduled_time` datetime DEFAULT NULL", [$nullable_table]);
+                \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("ALTER TABLE {{id}} MODIFY COLUMN `scheduled_time` datetime DEFAULT NULL", [$nullable_table]);
             }
         }
 

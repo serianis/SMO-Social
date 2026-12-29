@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Analytics;
+namespace SMOSocial\Analytics;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -56,7 +56,7 @@ class PostsPerDayManager {
         // Use WordPress current_time if available, otherwise use date()
         $timestamp = function_exists('current_time') ? current_time('mysql') : gmdate('Y-m-d H:i:s');
         
-        \SMO_Social\Core\QueryStore::on($wpdb)->replace(
+        \SMOSocial\Core\QueryStore::on($wpdb)->replace(
             $table_name,
             array(
                 'user_id' => $user_id,
@@ -88,7 +88,7 @@ class PostsPerDayManager {
         // Use WordPress current_time if available, otherwise use date()
         $timestamp = function_exists('current_time') ? current_time('mysql') : gmdate('Y-m-d H:i:s');
         
-        \SMO_Social\Core\QueryStore::on($wpdb)->replace(
+        \SMOSocial\Core\QueryStore::on($wpdb)->replace(
             $table_name,
             array(
                 'user_id' => $user_id,
@@ -126,7 +126,7 @@ class PostsPerDayManager {
         }
         
         foreach ($engagement_data as $platform => $data) {
-            \SMO_Social\Core\QueryStore::on($wpdb)->update(
+            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $table_name,
                 array(
                     'total_engagement' => $data['engagement'] ?? 0,
@@ -154,7 +154,7 @@ class PostsPerDayManager {
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
         
         // Get post statistics for the day
-        $post_count = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        $post_count = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT COUNT(*) FROM {{id}} 
              WHERE created_by = %d 
              AND DATE(created_at) = %s 
@@ -162,7 +162,7 @@ class PostsPerDayManager {
             $user_id, $date, $platform
         );
         
-        $avg_length = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        $avg_length = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT AVG(LENGTH(content)) FROM {{id}} 
              WHERE created_by = %d 
              AND DATE(created_at) = %s 
@@ -171,7 +171,7 @@ class PostsPerDayManager {
         );
         
         // Update analytics record
-        \SMO_Social\Core\QueryStore::on($wpdb)->update(
+        \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $analytics_table,
             array(
                 'post_count' => $post_count,
@@ -241,7 +241,7 @@ class PostsPerDayManager {
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
         $today = gmdate('Y-m-d');
         
-        $stats = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $stats = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 COALESCE(SUM(post_count), 0) as total_posts,
                 COALESCE(SUM(published_count), 0) as published_posts,
@@ -274,7 +274,7 @@ class PostsPerDayManager {
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
         $yesterday = gmdate('Y-m-d', strtotime('-1 day'));
         
-        $stats = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $stats = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 COALESCE(SUM(post_count), 0) as total_posts,
                 COALESCE(SUM(published_count), 0) as published_posts,
@@ -300,7 +300,7 @@ class PostsPerDayManager {
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
         $week_ago = gmdate('Y-m-d', strtotime('-7 days'));
         
-        $stats = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $stats = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 COALESCE(AVG(daily_posts), 0) as avg_posts_per_day,
                 COALESCE(AVG(daily_published), 0) as avg_published_per_day,
@@ -333,7 +333,7 @@ class PostsPerDayManager {
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
         $month_ago = gmdate('Y-m-d', strtotime('-30 days'));
         
-        $stats = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $stats = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 COALESCE(AVG(daily_posts), 0) as avg_posts_per_day,
                 COALESCE(AVG(daily_published), 0) as avg_published_per_day,
@@ -366,7 +366,7 @@ class PostsPerDayManager {
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
         $month_ago = gmdate('Y-m-d', strtotime('-30 days'));
         
-        $peak_day = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $peak_day = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT date, SUM(post_count) as total_posts
             FROM {{id}} 
             WHERE user_id = %d AND date >= %s
@@ -392,7 +392,7 @@ class PostsPerDayManager {
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
         $today = gmdate('Y-m-d');
         
-        $platforms = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $platforms = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 platform,
                 post_count,
@@ -425,7 +425,7 @@ class PostsPerDayManager {
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
         $month_ago = gmdate('Y-m-d', strtotime('-30 days'));
         
-        $trends = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $trends = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 date,
                 SUM(post_count) as total_posts,
@@ -508,14 +508,14 @@ class PostsPerDayManager {
         $cleanup_date = gmdate('Y-m-d', strtotime('-1 year'));
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
         
-        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "DELETE FROM {{id}} WHERE date < %s", [$analytics_table],
             $cleanup_date
         );
         
         // Recalculate aggregates for yesterday
         $yesterday = gmdate('Y-m-d', strtotime('-1 day'));
-        $users = \SMO_Social\Core\QueryStore::on($wpdb)->columnBound("SELECT DISTINCT user_id FROM {{id}} WHERE date = %s", [$analytics_table], $yesterday);
+        $users = \SMOSocial\Core\QueryStore::on($wpdb)->columnBound("SELECT DISTINCT user_id FROM {{id}} WHERE date = %s", [$analytics_table], $yesterday);
         
         foreach ($users as $user_id) {
             $this->update_daily_aggregates($user_id, $yesterday, 'all');
@@ -530,7 +530,7 @@ class PostsPerDayManager {
         
         $analytics_table = $wpdb->prefix . 'smo_posts_per_day_analytics';
         
-        $data = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $data = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 date,
                 platform,

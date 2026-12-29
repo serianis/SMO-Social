@@ -8,7 +8,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -139,7 +139,7 @@ class ContentCategoriesManager {
             'is_default' => $data['is_default'] ? 1 : 0
         );
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, $insert_data);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, $insert_data);
         
         if ($result === false) {
             throw new \Exception(esc_html__('Failed to create category', 'smo-social'));
@@ -180,7 +180,7 @@ class ContentCategoriesManager {
             $update_data['is_active'] = (bool)$data['is_active'];
         }
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             $update_data,
             array('id' => $category_id, 'user_id' => get_current_user_id())
@@ -203,10 +203,10 @@ class ContentCategoriesManager {
         
         // First, remove all post assignments
         $assignments_table = $wpdb->prefix . 'smo_post_category_assignments';
-        \SMO_Social\Core\QueryStore::on($wpdb)->delete($assignments_table, array('category_id' => $category_id));
+        \SMOSocial\Core\QueryStore::on($wpdb)->delete($assignments_table, array('category_id' => $category_id));
         
         // Then delete the category
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $table_name,
             array('id' => $category_id, 'user_id' => get_current_user_id())
         );
@@ -250,10 +250,10 @@ class ContentCategoriesManager {
         $query = "SELECT * FROM $table_name WHERE $where_clause ORDER BY $order_by";
         
         if (!empty($values)) {
-            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $values);
         }
         
-        $categories = \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
+        $categories = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
         
         // Update post counts
         foreach ($categories as &$category) {
@@ -271,7 +271,7 @@ class ContentCategoriesManager {
         
         $assignments_table = $wpdb->prefix . 'smo_post_category_assignments';
         
-        $count = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        $count = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT COUNT(*) FROM {{id}} WHERE category_id = %d", [$assignments_table],
             $category_id
         );
@@ -287,7 +287,7 @@ class ContentCategoriesManager {
         
         $table_name = $wpdb->prefix . 'smo_post_category_assignments';
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->replace($table_name, array(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->replace($table_name, array(
             'post_id' => intval($post_id),
             'category_id' => intval($category_id),
             'user_id' => get_current_user_id()
@@ -308,7 +308,7 @@ class ContentCategoriesManager {
         
         $table_name = $wpdb->prefix . 'smo_post_category_assignments';
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete($table_name, array(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete($table_name, array(
             'post_id' => intval($post_id),
             'category_id' => intval($category_id)
         ));
@@ -325,7 +325,7 @@ class ContentCategoriesManager {
         $assignments_table = $wpdb->prefix . 'smo_post_category_assignments';
         $posts_table = $wpdb->prefix . 'smo_posts';
         
-        $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT p.* FROM {{id}} p
              INNER JOIN {{id}} a ON p.id = a.post_id
              WHERE a.category_id = %d AND a.user_id = %d
@@ -337,7 +337,7 @@ class ContentCategoriesManager {
             $offset
         );
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -362,7 +362,7 @@ class ContentCategoriesManager {
         $analytics['total_posts'] = $this->get_category_post_count($category_id);
         
         // Get posts by status
-        $status_query = \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $status_query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT p.status, COUNT(*) as count
              FROM {{id}} p
              INNER JOIN {{id}} a ON p.id = a.post_id
@@ -372,7 +372,7 @@ class ContentCategoriesManager {
             get_current_user_id()
         );
         
-        $status_results = \SMO_Social\Core\QueryStore::on($wpdb)->rows($status_query, ARRAY_A);
+        $status_results = \SMOSocial\Core\QueryStore::on($wpdb)->rows($status_query, ARRAY_A);
         
         foreach ($status_results as $row) {
             if ($row['status'] === 'scheduled') {
@@ -385,7 +385,7 @@ class ContentCategoriesManager {
         }
         
         // Get upcoming posts (next 7 days)
-        $upcoming_query = \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $upcoming_query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT p.* FROM {{id}} p
              INNER JOIN {{id}} a ON p.id = a.post_id
              WHERE a.category_id = %d AND a.user_id = %d
@@ -397,7 +397,7 @@ class ContentCategoriesManager {
             get_current_user_id()
         );
         
-        $analytics['upcoming_posts'] = \SMO_Social\Core\QueryStore::on($wpdb)->rows($upcoming_query, ARRAY_A);
+        $analytics['upcoming_posts'] = \SMOSocial\Core\QueryStore::on($wpdb)->rows($upcoming_query, ARRAY_A);
         
         return $analytics;
     }
@@ -625,7 +625,7 @@ class ContentCategoriesManager {
         $table_name = $wpdb->prefix . 'smo_content_categories';
         $user_id = get_current_user_id();
 
-        return intval(\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        return intval(\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT COUNT(*) FROM {{id}} WHERE user_id = %d", [$table_name],
             $user_id
         ));

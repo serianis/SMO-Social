@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
 /**
  * CommunityMarketplace - Admin interface for community features
@@ -14,9 +14,9 @@ class CommunityMarketplace {
     private $validation_pipeline;
     
     public function __construct() {
-        $this->template_manager = new \SMO_Social\Community\TemplateManager();
-        $this->reputation_manager = new \SMO_Social\Community\ReputationManager();
-        $this->validation_pipeline = new \SMO_Social\Community\ValidationPipeline();
+        $this->template_manager = new \SMOSocial\Community\TemplateManager();
+        $this->reputation_manager = new \SMOSocial\Community\ReputationManager();
+        $this->validation_pipeline = new \SMOSocial\Community\ValidationPipeline();
         
         $this->init_hooks();
     }

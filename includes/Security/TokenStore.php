@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 defined('ABSPATH') || exit;
 

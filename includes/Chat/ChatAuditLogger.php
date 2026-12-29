@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\Chat;
+namespace SMOSocial\Chat;
 
-use SMO_Social\Chat\DatabaseSchema;
+use SMOSocial\Chat\DatabaseSchema;
 
 /**
  * Chat Audit Logger

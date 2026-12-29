@@ -7,7 +7,7 @@
  * @package SMO_Social
  */
 
-namespace SMO_Social\Features;
+namespace SMOSocial\Features;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -27,7 +27,7 @@ class PostTemplatesManager {
         
         $table_name = $wpdb->prefix . 'smo_post_templates';
         
-        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $results = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT * FROM {{id}} WHERE user_id = %d OR is_global = 1 ORDER BY usage_count DESC, created_at DESC", [$table_name],
             $user_id
         ), ARRAY_A);
@@ -50,7 +50,7 @@ class PostTemplatesManager {
         
         $table_name = $wpdb->prefix . 'smo_post_templates';
         
-        $template = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $template = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT * FROM {{id}} WHERE id = %d", [$table_name],
             $template_id
         ), ARRAY_A);
@@ -84,7 +84,7 @@ class PostTemplatesManager {
         
         $table_name = $wpdb->prefix . 'smo_post_templates';
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'user_id' => $user_id,
@@ -165,7 +165,7 @@ class PostTemplatesManager {
             return new \WP_Error('no_data', 'No data to update');
         }
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             $update_data,
             array('id' => $template_id),
@@ -194,7 +194,7 @@ class PostTemplatesManager {
             return new \WP_Error('unauthorized', 'You do not have permission to delete this template');
         }
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $table_name,
             array('id' => $template_id),
             array('%d')
@@ -248,7 +248,7 @@ class PostTemplatesManager {
         
         $table_name = $wpdb->prefix . 'smo_post_templates';
         
-        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "UPDATE {{id}} SET usage_count = usage_count + 1 WHERE id = %d", [$table_name],
             $template_id
         );

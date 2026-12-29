@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -23,12 +23,12 @@ class MemoryMonitoring {
 
     public function __construct($plugin = null) {
         $this->plugin = $plugin;
-        $this->memory_monitor = \SMO_Social\Core\MemoryMonitor::get_instance();
-        $this->config = \SMO_Social\Core\MemoryMonitorConfig::get_instance();
+        $this->memory_monitor = \SMOSocial\Core\MemoryMonitor::get_instance();
+        $this->config = \SMOSocial\Core\MemoryMonitorConfig::get_instance();
 
         // Initialize alert system if available
-        if (class_exists('\SMO_Social\Core\MemoryAlertSystem')) {
-            $this->alert_system = \SMO_Social\Core\MemoryAlertSystem::get_instance();
+        if (class_exists('\SMOSocial\Core\MemoryAlertSystem')) {
+            $this->alert_system = \SMOSocial\Core\MemoryAlertSystem::get_instance();
         }
     }
 
@@ -37,11 +37,11 @@ class MemoryMonitoring {
         ob_start();
 
         // Use Common Layout
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_start('memory-monitoring', __('Memory Monitoring', 'smo-social'));
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_start('memory-monitoring', __('Memory Monitoring', 'smo-social'));
 
             // Render standardized gradient header
-            \SMO_Social\Admin\Views\Common\AppLayout::render_header([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_header([
                 'icon' => '💾',
                 'title' => __('Memory Monitoring Dashboard', 'smo-social'),
                 'subtitle' => __('Monitor system memory usage, performance, and alerts in real-time', 'smo-social'),
@@ -62,7 +62,7 @@ class MemoryMonitoring {
             ]);
 
             // Render standardized stats dashboard
-            \SMO_Social\Admin\Views\Common\AppLayout::render_stats_dashboard([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_stats_dashboard([
                 [
                     'icon' => 'memory',
                     'value' => $data['current_stats']['total_usage_formatted'] ?? 'N/A',
@@ -831,8 +831,8 @@ class MemoryMonitoring {
         </script>
 
         <?php
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_end();
         }
 
         return ob_get_clean();
@@ -884,8 +884,8 @@ class MemoryMonitoring {
 
         } catch (\Exception $e) {
             // Log error and return empty data
-            if (class_exists('\SMO_Social\Core\Logger')) {
-                \SMO_Social\Core\Logger::error('Failed to get memory monitoring dashboard data: ' . $e->getMessage());
+            if (class_exists('\SMOSocial\Core\Logger')) {
+                \SMOSocial\Core\Logger::error('Failed to get memory monitoring dashboard data: ' . $e->getMessage());
             }
         }
 

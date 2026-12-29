@@ -4,7 +4,7 @@
  * Tracks and analyzes audience demographics across all platforms
  */
 
-namespace SMO_Social\Analytics;
+namespace SMOSocial\Analytics;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -68,7 +68,7 @@ class AudienceDemographicsTracker {
             try {
                 $this->sync_platform_demographics($platform);
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error("SMO Social: Failed to sync demographics for {$platform}: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Failed to sync demographics for {$platform}: " . $e->getMessage());
             }
         }
     }
@@ -189,7 +189,7 @@ class AudienceDemographicsTracker {
         
         foreach ($demographics_data as $data) {
             // Check if record already exists
-            $existing = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            $existing = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
                 "SELECT id FROM {{id}} 
                  WHERE platform = %s AND age_range = %s AND gender = %s AND location_country = %s AND location_city = %s", [$this->table_names['audience_demographics']],
                 $platform, $data['age_range'], $data['gender'], $data['location_country'], $data['location_city']
@@ -197,7 +197,7 @@ class AudienceDemographicsTracker {
             
             if ($existing) {
                 // Update existing record
-                \SMO_Social\Core\QueryStore::on($wpdb)->update(
+                \SMOSocial\Core\QueryStore::on($wpdb)->update(
                     $this->table_names['audience_demographics'],
                     array(
                         'percentage' => $data['percentage'],
@@ -209,7 +209,7 @@ class AudienceDemographicsTracker {
                 );
             } else {
                 // Insert new record
-                \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+                \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                     $this->table_names['audience_demographics'],
                     array(
                         'platform' => $platform,
@@ -276,10 +276,10 @@ class AudienceDemographicsTracker {
                   ORDER BY total_percentage DESC";
         
         if (!empty($where_values)) {
-            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -322,10 +322,10 @@ class AudienceDemographicsTracker {
                   ORDER BY date ASC";
         
         if (!empty($where_values)) {
-            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**

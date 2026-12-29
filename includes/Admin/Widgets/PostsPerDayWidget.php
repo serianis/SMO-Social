@@ -9,9 +9,9 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
-use SMO_Social\Analytics\PostsPerDayManager;
+use SMOSocial\Analytics\PostsPerDayManager;
 
 if (!defined('ABSPATH')) {
     exit;

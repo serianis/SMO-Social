@@ -4,7 +4,7 @@
  * Full CRUD operations for content ideas management
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -512,7 +512,7 @@ class ContentIdeasModal {
 
         try {
             require_once __DIR__ . '/../Content/ContentIdeasManager.php';
-            $manager = new \SMO_Social\Content\ContentIdeasManager();
+            $manager = new \SMOSocial\Content\ContentIdeasManager();
 
             $ideas = $manager->get_content_ideas($filters);
             $total = $manager->get_content_ideas_count($filters);
@@ -555,7 +555,7 @@ class ContentIdeasModal {
      */
     public function ajax_create_idea() {
         // Enhanced CSRF validation
-        if (!\SMO_Social\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_create')) {
+        if (!\SMOSocial\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_create')) {
             wp_send_json_error('Security validation failed', 403);
         }
         
@@ -581,7 +581,7 @@ class ContentIdeasModal {
         
         try {
             require_once __DIR__ . '/../Content/ContentIdeasManager.php';
-            $manager = new \SMO_Social\Content\ContentIdeasManager();
+            $manager = new \SMOSocial\Content\ContentIdeasManager();
             
             $idea_id = $manager->add_content_idea($data, get_current_user_id());
             
@@ -600,7 +600,7 @@ class ContentIdeasModal {
      */
     public function ajax_update_idea() {
         // Enhanced CSRF validation
-        if (!\SMO_Social\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_update')) {
+        if (!\SMOSocial\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_update')) {
             wp_send_json_error('Security validation failed', 403);
         }
         
@@ -631,7 +631,7 @@ class ContentIdeasModal {
         
         try {
             require_once __DIR__ . '/../Content/ContentIdeasManager.php';
-            $manager = new \SMO_Social\Content\ContentIdeasManager();
+            $manager = new \SMOSocial\Content\ContentIdeasManager();
             
             $manager->update_content_idea($idea_id, $data, get_current_user_id());
             
@@ -647,7 +647,7 @@ class ContentIdeasModal {
      */
     public function ajax_delete_idea() {
         // Enhanced CSRF validation
-        if (!\SMO_Social\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_delete')) {
+        if (!\SMOSocial\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_delete')) {
             wp_send_json_error('Security validation failed', 403);
         }
         
@@ -662,7 +662,7 @@ class ContentIdeasModal {
         
         try {
             require_once __DIR__ . '/../Content/ContentIdeasManager.php';
-            $manager = new \SMO_Social\Content\ContentIdeasManager();
+            $manager = new \SMOSocial\Content\ContentIdeasManager();
             
             $manager->delete_content_idea($idea_id);
             
@@ -678,7 +678,7 @@ class ContentIdeasModal {
      */
     public function ajax_bulk_action() {
         // Enhanced CSRF validation
-        if (!\SMO_Social\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_bulk')) {
+        if (!\SMOSocial\Security\CSRFManager::validateToken(sanitize_text_field(wp_unslash($_POST['csrf_token'] ?? '')), 'content_idea_bulk')) {
             wp_send_json_error('Security validation failed', 403);
         }
         
@@ -698,7 +698,7 @@ class ContentIdeasModal {
         
         try {
             require_once __DIR__ . '/../Content/ContentIdeasManager.php';
-            $manager = new \SMO_Social\Content\ContentIdeasManager();
+            $manager = new \SMOSocial\Content\ContentIdeasManager();
             
             switch ($action) {
                 case 'delete':

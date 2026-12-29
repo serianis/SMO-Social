@@ -5,7 +5,7 @@
  * Abstract base class for all dashboard widgets
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 abstract class BaseWidget implements WidgetInterface {
     /**

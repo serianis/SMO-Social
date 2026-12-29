@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\Platforms;
+namespace SMOSocial\Platforms;
 
-use SMO_Social\Core\SafeArray;
+use SMOSocial\Core\SafeArray;
 
 class Platform {
     private $config;
@@ -273,7 +273,7 @@ class Platform {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_platform_tokens';
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT * FROM {{id}} WHERE platform_slug = %s AND status = 'active'
              AND (user_id = %d OR user_id IS NULL) ORDER BY user_id IS NULL, updated_at DESC LIMIT 1", [$table_name],
             $this->get_slug(), $owner ?? get_current_user_id()
@@ -348,7 +348,7 @@ class Platform {
 
     private function decrypt_token($encrypted_token) {
         if (str_starts_with($encrypted_token, 'v1:')) {
-            return \SMO_Social\Security\TokenStore::open($encrypted_token);
+            return \SMOSocial\Security\TokenStore::open($encrypted_token);
         }
         $key = $this->get_encryption_key();
         $data = base64_decode($encrypted_token);
@@ -1066,7 +1066,7 @@ class Platform {
         // Create table if it doesn't exist
         $this->create_health_logs_table();
         
-        \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'platform_slug' => $this->get_slug(),
@@ -1162,7 +1162,7 @@ class PlatformLogger {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_activity_logs';
-        \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'action' => 'PLATFORM_ERROR',
@@ -1182,6 +1182,6 @@ class PlatformLogger {
 
     public function log_success($platform, $action, $data) {
         // Log successful operations (optional, for debugging)
-        \SMO_Social\Core\Logger::debug($action, ['platform' => $platform]);
+        \SMOSocial\Core\Logger::debug($action, ['platform' => $platform]);
     }
 }

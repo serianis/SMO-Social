@@ -10,8 +10,8 @@ if (!defined('ABSPATH')) {
 
 <?php
 // Use Common Layout
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_start('tools', __('Tools', 'smo-social'));
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_start('tools', __('Tools', 'smo-social'));
 }
 ?>
 
@@ -226,8 +226,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 </div>
 
 <?php
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_end();
 }
 ?>
 

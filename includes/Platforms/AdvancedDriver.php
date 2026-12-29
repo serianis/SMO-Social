@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\Platforms;
+namespace SMOSocial\Platforms;
 
-use SMO_Social\Security\TokenStorage;
-use SMO_Social\Resilience\FallbackManager;
+use SMOSocial\Security\TokenStorage;
+use SMOSocial\Resilience\FallbackManager;
 
 /**
  * Advanced Platform Driver with resilience and fallback mechanisms

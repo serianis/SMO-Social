@@ -4,7 +4,7 @@
  * Provides OAuth2 authentication and file access capabilities
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -80,11 +80,11 @@ class DropboxIntegration {
             update_option('smo_dropbox_access_token', $tokens['access_token']);
             
             // Redirect back to settings
-            wp_redirect(admin_url('admin.php?page=smo-social&dropbox=connected'));
+            wp_safe_redirect(admin_url('admin.php?page=smo-social&dropbox=connected'));
             exit;
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Dropbox OAuth Error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Dropbox OAuth Error: ' . $e->getMessage());
             wp_die(esc_html__('Dropbox authentication failed', 'smo-social'));
         }
     }
@@ -183,7 +183,7 @@ class DropboxIntegration {
         try {
             return $this->make_api_request('files/list_folder', 'POST', $body);
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Dropbox list files error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Dropbox list files error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -242,7 +242,7 @@ class DropboxIntegration {
         try {
             return $this->make_api_request('files/search_v2', 'POST', $body);
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Dropbox search error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Dropbox search error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -254,7 +254,7 @@ class DropboxIntegration {
         try {
             return $this->make_api_request('users/get_current_account', 'POST', array());
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Dropbox account info error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Dropbox account info error: ' . $e->getMessage());
             throw $e;
         }
     }

@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Collaboration;
+namespace SMOSocial\Collaboration;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -64,7 +64,7 @@ class UserManager {
         add_action('wp_ajax_smo_get_user_activity', array($this, 'ajax_get_user_activity'));
 
         // Activity logging
-        add_action('smo_user_action', array($this, 'log_user_activity'), 10, 3);
+        add_action('smosocial_user_action', array($this, 'log_user_activity'), 10, 3);
 
         // Ensure tables exist
         add_action('init', array($this, 'ensure_collaboration_tables'));
@@ -133,7 +133,7 @@ class UserManager {
             if ($current_user->ID) {
                 $this->add_user_to_smo($current_user->ID, self::ROLE_ADMIN, $current_user->ID);
                 update_option('smo_admin_role_assigned', true);
-                do_action('smo_user_action', $current_user->ID, 'admin_assigned', 'system');
+                do_action('smosocial_user_action', $current_user->ID, 'admin_assigned', 'system');
             }
         }
     }
@@ -148,14 +148,14 @@ class UserManager {
         }
 
         // Check if user already exists
-        $existing = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowBound(
+        $existing = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowBound(
             "SELECT * FROM {{id}} WHERE user_id = %d", [$this->table_name],
             $user_id
         );
 
         if ($existing) {
             // Update existing user
-            $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->update(
+            $result = \SMOSocial\Core\QueryStore::on($this->wpdb)->update(
                 $this->table_name,
                 array(
                     'role' => $role,
@@ -167,7 +167,7 @@ class UserManager {
             );
         } else {
             // Insert new user
-            $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->insert(
+            $result = \SMOSocial\Core\QueryStore::on($this->wpdb)->insert(
                 $this->table_name,
                 array(
                     'user_id' => $user_id,
@@ -181,7 +181,7 @@ class UserManager {
         }
 
         if ($result !== false) {
-            do_action('smo_user_action', $user_id, 'added_to_smo', array(
+            do_action('smosocial_user_action', $user_id, 'added_to_smo', array(
                 'role' => $role,
                 'added_by' => $added_by
             ));
@@ -195,14 +195,14 @@ class UserManager {
      * Remove user from SMO collaboration system
      */
     public function remove_user_from_smo($user_id) {
-        $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->delete(
+        $result = \SMOSocial\Core\QueryStore::on($this->wpdb)->delete(
             $this->table_name,
             array('user_id' => $user_id),
             array('%d')
         );
 
         if ($result !== false) {
-            do_action('smo_user_action', $user_id, 'removed_from_smo', 'system');
+            do_action('smosocial_user_action', $user_id, 'removed_from_smo', 'system');
             return true;
         }
 
@@ -213,7 +213,7 @@ class UserManager {
      * Get user SMO role
      */
     public function get_user_smo_role($user_id) {
-        $user = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowBound(
+        $user = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowBound(
             "SELECT role FROM {{id}} WHERE user_id = %d AND status = 'active'", [$this->table_name],
             $user_id
         );
@@ -233,7 +233,7 @@ class UserManager {
             ORDER BY u.created_at ASC
         ";
 
-        return \SMO_Social\Core\QueryStore::on($this->wpdb)->rowsBound($query, [], $status);
+        return \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound($query, [], $status);
     }
 
     /**
@@ -245,7 +245,7 @@ class UserManager {
             return false;
         }
 
-        $user = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowBound(
+        $user = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowBound(
             "SELECT permissions FROM {{id}} WHERE user_id = %d", [$this->table_name],
             $user_id
         );
@@ -268,7 +268,7 @@ class UserManager {
      * Get user permissions
      */
     public function get_user_permissions($user_id) {
-        $user = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowBound(
+        $user = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowBound(
             "SELECT permissions FROM {{id}} WHERE user_id = %d", [$this->table_name],
             $user_id
         );
@@ -280,7 +280,7 @@ class UserManager {
      * Update user permissions
      */
     public function update_user_permissions($user_id, $permissions) {
-        $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->update(
+        $result = \SMOSocial\Core\QueryStore::on($this->wpdb)->update(
             $this->table_name,
             array('permissions' => json_encode($permissions)),
             array('user_id' => $user_id),
@@ -289,7 +289,7 @@ class UserManager {
         );
 
         if ($result !== false) {
-            do_action('smo_user_action', $user_id, 'permissions_updated', $permissions);
+            do_action('smosocial_user_action', $user_id, 'permissions_updated', $permissions);
             return true;
         }
 
@@ -300,7 +300,7 @@ class UserManager {
      * Get user activity log
      */
     public function get_user_activity($user_id, $limit = 50, $offset = 0) {
-        return \SMO_Social\Core\QueryStore::on($this->wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound(
             "SELECT * FROM {{id}} 
              WHERE user_id = %d 
              ORDER BY created_at DESC 
@@ -314,7 +314,7 @@ class UserManager {
      */
     public function log_user_activity($user_id, $action, $details = '') {
         global $_SERVER;
-        \SMO_Social\Core\QueryStore::on($this->wpdb)->insert(
+        \SMOSocial\Core\QueryStore::on($this->wpdb)->insert(
             $this->activity_table,
             array(
                 'user_id' => $user_id,
@@ -337,15 +337,15 @@ class UserManager {
         $stats = array();
 
         // Team size by role
-        $stats['team_by_role'] = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowsBound("SELECT role, COUNT(*) as count FROM {{id}} 
+        $stats['team_by_role'] = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound("SELECT role, COUNT(*) as count FROM {{id}} 
              WHERE status = 'active' GROUP BY role", [$this->table_name]);
 
         // Recent activity count
-        $stats['recent_activity'] = \SMO_Social\Core\QueryStore::on($this->wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} 
+        $stats['recent_activity'] = \SMOSocial\Core\QueryStore::on($this->wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} 
              WHERE created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)", [$this->activity_table]);
 
         // Most active users
-        $stats['most_active_users'] = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowsBound("SELECT a.user_id, u.display_name, COUNT(*) as activity_count 
+        $stats['most_active_users'] = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound("SELECT a.user_id, u.display_name, COUNT(*) as activity_count 
              FROM {{id}} a
              INNER JOIN {{id}} u ON a.user_id = u.ID
              WHERE a.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
@@ -422,7 +422,7 @@ class UserManager {
             wp_send_json_error('Invalid role');
         }
 
-        $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->update(
+        $result = \SMOSocial\Core\QueryStore::on($this->wpdb)->update(
             $this->table_name,
             array('role' => $new_role),
             array('user_id' => $user_id),
@@ -431,7 +431,7 @@ class UserManager {
         );
 
         if ($result !== false) {
-            do_action('smo_user_action', $user_id, 'role_updated', array(
+            do_action('smosocial_user_action', $user_id, 'role_updated', array(
                 'new_role' => $new_role,
                 'updated_by' => get_current_user_id()
             ));
@@ -547,7 +547,7 @@ class UserManager {
     }
 
     private function assign_platforms_to_user($user_id, $platforms) {
-        \SMO_Social\Core\QueryStore::on($this->wpdb)->update(
+        \SMOSocial\Core\QueryStore::on($this->wpdb)->update(
             $this->table_name,
             array('assigned_platforms' => json_encode($platforms)),
             array('user_id' => $user_id),
@@ -569,7 +569,7 @@ class UserManager {
 
     private function cleanup_old_activity_logs($user_id) {
         // Keep only the most recent 1000 entries per user
-        \SMO_Social\Core\QueryStore::on($this->wpdb)->executeBound(
+        \SMOSocial\Core\QueryStore::on($this->wpdb)->executeBound(
             "DELETE FROM {{id}} 
              WHERE user_id = %d 
              AND id NOT IN (

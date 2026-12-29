@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Database;
+namespace SMOSocial\Database;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -637,7 +637,7 @@ class DatabaseSchema {
         );
         
         foreach ($tables as $table) {
-            \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DROP TABLE IF EXISTS {{id}}", [$table]);
+            \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("DROP TABLE IF EXISTS {{id}}", [$table]);
         }
     }
 }

@@ -5,7 +5,7 @@
  * Displays performance metrics by platform
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class PlatformPerformanceWidget extends BaseWidget {
     /**

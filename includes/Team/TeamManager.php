@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Team;
+namespace SMOSocial\Team;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -27,8 +27,8 @@ class TeamManager {
         global $wpdb;
         $table_name = $wpdb->prefix . 'smo_team_members';
         
-        $members = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE status = 'active' ORDER BY joined_at DESC", [$table_name]),
+        $members = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE status = 'active' ORDER BY joined_at DESC", [$table_name]),
             ARRAY_A
         );
         
@@ -52,7 +52,7 @@ class TeamManager {
         global $wpdb;
         $posts_table = $wpdb->prefix . 'smo_posts';
         
-        return (int) \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        return (int) \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT COUNT(*) FROM {{id}} WHERE user_id = %d AND status = 'scheduled'", [$posts_table],
             $user_id
         );
@@ -68,7 +68,7 @@ class TeamManager {
         global $wpdb;
         $posts_table = $wpdb->prefix . 'smo_posts';
         
-        return (int) \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        return (int) \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT COUNT(*) FROM {{id}} WHERE user_id = %d AND status = 'published'", [$posts_table],
             $user_id
         );
@@ -84,8 +84,8 @@ class TeamManager {
         $table_name = $wpdb->prefix . 'smo_team_assignments';
         $members_table = $wpdb->prefix . 'smo_team_members';
         
-        $assignments = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT a.*, m.display_name as member_name 
+        $assignments = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT a.*, m.display_name as member_name 
              FROM {{id}} a
              LEFT JOIN {{id}} m ON a.user_id = m.user_id
              ORDER BY a.created_at DESC", [$table_name, $members_table]),
@@ -111,8 +111,8 @@ class TeamManager {
         global $wpdb;
         $table_name = $wpdb->prefix . 'smo_team_permissions';
         
-        $permissions = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY user_id, permission_key", [$table_name]),
+        $permissions = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY user_id, permission_key", [$table_name]),
             ARRAY_A
         );
         
@@ -138,16 +138,16 @@ class TeamManager {
         $posts_table = $wpdb->prefix . 'smo_posts';
         
         // Get total scheduled posts
-        $total_scheduled = (int) \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'scheduled'", [$posts_table]);
+        $total_scheduled = (int) \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'scheduled'", [$posts_table]);
         
         // Get published today
-        $published_today = (int) \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} 
+        $published_today = (int) \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} 
              WHERE status = 'published' 
              AND DATE(created_at) = CURDATE()", [$posts_table]);
         
         // Get all scheduled posts with user info
-        $posts = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT p.*, u.display_name as author_name
+        $posts = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT p.*, u.display_name as author_name
              FROM {{id}} p
              LEFT JOIN {{id}} u ON p.user_id = u.ID
              WHERE p.status = 'scheduled'
@@ -172,8 +172,8 @@ class TeamManager {
         global $wpdb;
         $table_name = $wpdb->prefix . 'smo_network_groups';
         
-        $groups = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC", [$table_name]),
+        $groups = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC", [$table_name]),
             ARRAY_A
         );
         
@@ -204,8 +204,8 @@ class TeamManager {
         $table_name = $wpdb->prefix . 'smo_team_members';
         $placeholders = implode(',', array_fill(0, count($member_ids), '%d'));
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind(
                 "SELECT user_id, display_name as name, email FROM {{id}} WHERE user_id IN ($placeholders)", [$table_name],
                 $member_ids
             ),
@@ -224,7 +224,7 @@ class TeamManager {
         global $wpdb;
         $table_name = $wpdb->prefix . 'smo_team_permissions';
         
-        $value = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        $value = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT permission_value FROM {{id}} WHERE user_id = %d AND permission_key = %s", [$table_name],
             $user_id,
             $permission_key
@@ -294,7 +294,7 @@ class TeamManager {
         global $wpdb;
         $table_name = $wpdb->prefix . 'smo_team_members';
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             [
                 'user_id' => $data['user_id'],
@@ -320,7 +320,7 @@ class TeamManager {
         global $wpdb;
         $table_name = $wpdb->prefix . 'smo_team_assignments';
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             [
                 'assignment_name' => $data['name'],
@@ -351,7 +351,7 @@ class TeamManager {
         $table_name = $wpdb->prefix . 'smo_team_permissions';
         
         // Check if permission exists
-        $exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        $exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT id FROM {{id}} WHERE user_id = %d AND permission_key = %s", [$table_name],
             $user_id,
             $permission_key
@@ -359,7 +359,7 @@ class TeamManager {
         
         if ($exists) {
             // Update existing
-            return \SMO_Social\Core\QueryStore::on($wpdb)->update(
+            return \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $table_name,
                 ['permission_value' => $value ? 1 : 0],
                 ['user_id' => $user_id, 'permission_key' => $permission_key],
@@ -368,7 +368,7 @@ class TeamManager {
             ) !== false;
         } else {
             // Insert new
-            return \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+            return \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $table_name,
                 [
                     'user_id' => $user_id,
@@ -391,7 +391,7 @@ class TeamManager {
         global $wpdb;
         $table_name = $wpdb->prefix . 'smo_network_groups';
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             [
                 'name' => $data['name'],
@@ -447,7 +447,7 @@ class TeamManager {
         $table_name = $wpdb->prefix . 'smo_multisite_access';
         
         // Check if access already exists
-        $exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        $exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT id FROM {{id}} WHERE user_id = %d AND site_id = %d", [$table_name],
             $user_id,
             $site_id
@@ -455,7 +455,7 @@ class TeamManager {
         
         if ($exists) {
             // Update existing
-            return \SMO_Social\Core\QueryStore::on($wpdb)->update(
+            return \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $table_name,
                 ['access_level' => $access_level],
                 ['user_id' => $user_id, 'site_id' => $site_id],
@@ -464,7 +464,7 @@ class TeamManager {
             ) !== false;
         } else {
             // Insert new
-            return \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+            return \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $table_name,
                 [
                     'user_id' => $user_id,

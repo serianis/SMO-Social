@@ -4,7 +4,7 @@
  * Manages WebSocket connections for real-time features
  */
 
-namespace SMO_Social\WebSocket;
+namespace SMOSocial\WebSocket;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -35,7 +35,7 @@ class WebSocketServerManager {
     private $connection_pool = null;
 
     public function __construct() {
-        \SMO_Social\Core\Logger::error('SMO Debug: WebSocketServerManager constructor called');
+        \SMOSocial\Core\Logger::error('SMO Debug: WebSocketServerManager constructor called');
 
         $this->config = [
             'host' => '0.0.0.0',
@@ -51,7 +51,7 @@ class WebSocketServerManager {
         $this->load_config();
         $this->init_hooks();
 
-        \SMO_Social\Core\Logger::error('SMO Debug: WebSocketServerManager initialized with config: ' . json_encode($this->config));
+        \SMOSocial\Core\Logger::error('SMO Debug: WebSocketServerManager initialized with config: ' . json_encode($this->config));
         $this->initialize_connection_pool();
     }
 
@@ -127,7 +127,7 @@ class WebSocketServerManager {
         $standalone_available = $this->check_standalone_server_availability();
         
         if ($standalone_available) {
-            \SMO_Social\Core\Logger::error('SMO WebSocket: Standalone server detected, WordPress WebSocket disabled');
+            \SMOSocial\Core\Logger::error('SMO WebSocket: Standalone server detected, WordPress WebSocket disabled');
             return;
         }
         
@@ -157,7 +157,7 @@ class WebSocketServerManager {
         socket_close($socket);
         
         if ($connected) {
-            \SMO_Social\Core\Logger::error('SMO WebSocket: Standalone server detected on ' . $host . ':' . $port);
+            \SMOSocial\Core\Logger::error('SMO WebSocket: Standalone server detected on ' . $host . ':' . $port);
             return true;
         }
         
@@ -168,50 +168,50 @@ class WebSocketServerManager {
      * Start WebSocket server (only called when standalone server is not available)
      */
     public function start_server() {
-        \SMO_Social\Core\Logger::error('SMO WebSocket: Attempting to start WebSocket server');
-        \SMO_Social\Core\Logger::error('SMO WebSocket: Current running status: ' . ($this->running ? 'true' : 'false'));
-        \SMO_Social\Core\Logger::error('SMO WebSocket: Config: ' . json_encode($this->config));
+        \SMOSocial\Core\Logger::error('SMO WebSocket: Attempting to start WebSocket server');
+        \SMOSocial\Core\Logger::error('SMO WebSocket: Current running status: ' . ($this->running ? 'true' : 'false'));
+        \SMOSocial\Core\Logger::error('SMO WebSocket: Config: ' . json_encode($this->config));
 
         if ($this->running) {
-            \SMO_Social\Core\Logger::error('SMO WebSocket: WebSocket server already running');
+            \SMOSocial\Core\Logger::error('SMO WebSocket: WebSocket server already running');
             return;
         }
 
         try {
             // Check if WebSocket extension is available
             if (!extension_loaded('sockets')) {
-                \SMO_Social\Core\Logger::error('SMO Social: WebSocket server requires sockets extension - skipping WebSocket initialization');
-                \SMO_Social\Core\Logger::error('SMO Debug: Sockets extension not available');
+                \SMOSocial\Core\Logger::error('SMO Social: WebSocket server requires sockets extension - skipping WebSocket initialization');
+                \SMOSocial\Core\Logger::error('SMO Debug: Sockets extension not available');
                 return;
             }
 
-            \SMO_Social\Core\Logger::error('SMO WebSocket: Sockets extension available, proceeding with server start');
-            \SMO_Social\Core\Logger::error('SMO WebSocket: Attempting to bind to ' . $this->config['host'] . ':' . $this->config['port']);
+            \SMOSocial\Core\Logger::error('SMO WebSocket: Sockets extension available, proceeding with server start');
+            \SMOSocial\Core\Logger::error('SMO WebSocket: Attempting to bind to ' . $this->config['host'] . ':' . $this->config['port']);
 
             $this->server = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
             if (!$this->server) {
                 $error_msg = 'Failed to create socket: ' . socket_strerror(socket_last_error());
-                \SMO_Social\Core\Logger::error('SMO WebSocket: ' . $error_msg);
+                \SMOSocial\Core\Logger::error('SMO WebSocket: ' . $error_msg);
                 throw new \Exception($error_msg);
             }
-            \SMO_Social\Core\Logger::error('SMO WebSocket: Socket created successfully');
+            \SMOSocial\Core\Logger::error('SMO WebSocket: Socket created successfully');
 
             socket_set_option($this->server, SOL_SOCKET, SO_REUSEADDR, 1);
-            \SMO_Social\Core\Logger::error('SMO WebSocket: SO_REUSEADDR option set');
+            \SMOSocial\Core\Logger::error('SMO WebSocket: SO_REUSEADDR option set');
 
             if (!socket_bind($this->server, $this->config['host'], $this->config['port'])) {
                 $error_msg = 'Failed to bind socket to ' . $this->config['host'] . ':' . $this->config['port'] . ': ' . socket_strerror(socket_last_error());
-                \SMO_Social\Core\Logger::error('SMO WebSocket: ' . $error_msg);
+                \SMOSocial\Core\Logger::error('SMO WebSocket: ' . $error_msg);
                 throw new \Exception($error_msg);
             }
-            \SMO_Social\Core\Logger::error('SMO WebSocket: Socket bound successfully to ' . $this->config['host'] . ':' . $this->config['port']);
+            \SMOSocial\Core\Logger::error('SMO WebSocket: Socket bound successfully to ' . $this->config['host'] . ':' . $this->config['port']);
 
             if (!socket_listen($this->server, 10)) {
                 $error_msg = 'Failed to listen on socket: ' . socket_strerror(socket_last_error());
-                \SMO_Social\Core\Logger::error('SMO WebSocket: ' . $error_msg);
+                \SMOSocial\Core\Logger::error('SMO WebSocket: ' . $error_msg);
                 throw new \Exception($error_msg);
             }
-            \SMO_Social\Core\Logger::error('SMO WebSocket: Socket listening successfully');
+            \SMOSocial\Core\Logger::error('SMO WebSocket: Socket listening successfully');
 
             socket_set_nonblock($this->server);
             $this->running = true;
@@ -219,10 +219,10 @@ class WebSocketServerManager {
             // Start server loop in background
             $this->start_server_loop();
 
-            \SMO_Social\Core\Logger::error('SMO Social: WebSocket server started on ' . $this->config['host'] . ':' . $this->config['port']);
+            \SMOSocial\Core\Logger::error('SMO Social: WebSocket server started on ' . $this->config['host'] . ':' . $this->config['port']);
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: Failed to start WebSocket server: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Failed to start WebSocket server: ' . $e->getMessage());
             // Don't throw exception - continue without WebSocket functionality
         }
     }
@@ -251,7 +251,7 @@ class WebSocketServerManager {
         $this->connections = [];
         $this->channels = [];
 
-        \SMO_Social\Core\Logger::error('SMO Social: WebSocket server stopped');
+        \SMOSocial\Core\Logger::error('SMO Social: WebSocket server stopped');
     }
 
     /**
@@ -366,11 +366,11 @@ class WebSocketServerManager {
                     break;
                 default:
                     // Handle custom message types
-                    \do_action('smo_websocket_message', $connection_id, $message);
+                    \do_action('smosocial_websocket_message', $connection_id, $message);
             }
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: WebSocket message error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: WebSocket message error: ' . $e->getMessage());
         }
     }
 

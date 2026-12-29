@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 // Import global functions to avoid namespace issues
 use function finfo_open;

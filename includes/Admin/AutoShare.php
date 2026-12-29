@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
 defined('ABSPATH') || exit;
 
@@ -49,7 +49,7 @@ final class AutoShare {
         static $cache = [];
         $owner = $user ?? get_current_user_id();
         $key = $wpdb->prefix . ':' . $owner;
-        return $cache[$key] ??= \SMO_Social\Core\QueryStore::on($wpdb)->columnBound(
+        return $cache[$key] ??= \SMOSocial\Core\QueryStore::on($wpdb)->columnBound(
             "SELECT DISTINCT platform_slug FROM {{id}}
              WHERE status = 'active' AND access_token <> '' AND (user_id = %d OR user_id IS NULL)
              ORDER BY platform_slug", [$wpdb->prefix . 'smo_platform_tokens'], $owner
@@ -162,7 +162,7 @@ final class AutoShare {
         if (!add_post_meta($id, '_smo_scheduled_id', 'pending', true)) {
             return;
         }
-        $ok = \SMO_Social\Core\QueryStore::on($wpdb)->insert($wpdb->prefix . 'smo_scheduled_posts', [
+        $ok = \SMOSocial\Core\QueryStore::on($wpdb)->insert($wpdb->prefix . 'smo_scheduled_posts', [
             'title' => $post->post_title, 'content' => $body, 'platforms' => implode(',', $platforms),
             'created_by' => $owner, 'status' => 'scheduled', 'scheduled_time' => $time->format('Y-m-d H:i:s'),
             'created_at' => current_time('mysql'),
@@ -174,7 +174,7 @@ final class AutoShare {
         $scheduled = $wpdb->insert_id;
         update_post_meta($id, '_smo_scheduled_id', $scheduled);
         foreach ($platforms as $platform) {
-            \SMO_Social\Core\QueryStore::on($wpdb)->insert($wpdb->prefix . 'smo_post_platforms', [
+            \SMOSocial\Core\QueryStore::on($wpdb)->insert($wpdb->prefix . 'smo_post_platforms', [
                 'post_id' => $scheduled, 'platform_slug' => $platform, 'status' => 'pending',
                 'created_at' => current_time('mysql'),
             ]);

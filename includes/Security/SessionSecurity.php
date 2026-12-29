@@ -6,7 +6,7 @@
  * @property array $_SESSION Superglobal session variables
  * @property string $random_bytes Function for generating random bytes
  */
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 
 if (!defined('ABSPATH')) {
@@ -296,7 +296,7 @@ class SessionSecurity {
             global $wpdb; // Ensure $wpdb is global here
             if ($wpdb) {
                 $table_name = $wpdb->prefix . 'smo_session_logs';
-                \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, $log_data);
+                \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, $log_data);
             }
         }
         

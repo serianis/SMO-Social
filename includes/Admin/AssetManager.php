@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
-use SMO_Social\Core\Logger;
+use SMOSocial\Core\Logger;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -21,7 +21,7 @@ class AssetManager
 
     /**
      * Integration Manager instance
-     * @var \SMO_Social\Integrations\IntegrationManager
+     * @var \SMOSocial\Integrations\IntegrationManager
      */
     private $integration_manager;
 
@@ -29,7 +29,7 @@ class AssetManager
      * AssetManager constructor.
      *
      * @param string $plugin_url The plugin URL.
-     * @param \SMO_Social\Integrations\IntegrationManager $integration_manager The integration manager instance.
+     * @param \SMOSocial\Integrations\IntegrationManager $integration_manager The integration manager instance.
      */
     public function __construct($plugin_url, $integration_manager)
     {
@@ -56,7 +56,7 @@ class AssetManager
         }
 
         // Check if we're in WordPress environment
-        if (!\SMO_Social\Utilities\EnvironmentDetector::isWordPress()) {
+        if (!\SMOSocial\Utilities\EnvironmentDetector::isWordPress()) {
             Logger::debug('Not in WordPress environment - skipping asset enqueuing');
             return;
         }

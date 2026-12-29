@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
 
 if (!defined('ABSPATH')) {
@@ -49,19 +49,19 @@ class BoundedCacheManager {
      * @param int $max_memory_usage Maximum memory usage in MB
      */
     public function __construct($max_cache_size = 104857600, $max_memory_usage = 50) {
-        \SMO_Social\Core\Logger::error('SMO Social BoundedCacheManager: Starting initialization');
+        \SMOSocial\Core\Logger::error('SMO Social BoundedCacheManager: Starting initialization');
 
         // Handle both WordPress and non-WordPress contexts
         if (function_exists('wp_upload_dir')) {
             $upload_dir = wp_upload_dir();
             $this->cache_dir = $upload_dir['basedir'] . '/smo-social/cache/';
             $this->default_ttl = \HOUR_IN_SECONDS * 6; // 6 hours
-            \SMO_Social\Core\Logger::error('SMO Social BoundedCacheManager: Using WordPress upload dir: ' . $this->cache_dir);
+            \SMOSocial\Core\Logger::error('SMO Social BoundedCacheManager: Using WordPress upload dir: ' . $this->cache_dir);
         } else {
             // Non-WordPress context - use current directory
             $this->cache_dir = dirname(__FILE__) . '/../../cache/smo-social/cache/';
             $this->default_ttl = 21600; // 6 hours in seconds
-            \SMO_Social\Core\Logger::error('SMO Social BoundedCacheManager: Using non-WordPress dir: ' . $this->cache_dir);
+            \SMOSocial\Core\Logger::error('SMO Social BoundedCacheManager: Using non-WordPress dir: ' . $this->cache_dir);
         }
 
         $this->max_cache_size = $max_cache_size; // Default 100MB
@@ -69,15 +69,15 @@ class BoundedCacheManager {
 
         // Ensure cache directory exists
         if (!file_exists($this->cache_dir)) {
-            \SMO_Social\Core\Logger::error('SMO Social BoundedCacheManager: Cache directory does not exist, creating: ' . $this->cache_dir);
+            \SMOSocial\Core\Logger::error('SMO Social BoundedCacheManager: Cache directory does not exist, creating: ' . $this->cache_dir);
             $result = $this->create_directory($this->cache_dir);
             if (!$result) {
-                \SMO_Social\Core\Logger::error('SMO Social BoundedCacheManager: Failed to create cache directory: ' . $this->cache_dir);
+                \SMOSocial\Core\Logger::error('SMO Social BoundedCacheManager: Failed to create cache directory: ' . $this->cache_dir);
             } else {
-                \SMO_Social\Core\Logger::error('SMO Social BoundedCacheManager: Successfully created cache directory');
+                \SMOSocial\Core\Logger::error('SMO Social BoundedCacheManager: Successfully created cache directory');
             }
         } else {
-            \SMO_Social\Core\Logger::error('SMO Social BoundedCacheManager: Cache directory already exists');
+            \SMOSocial\Core\Logger::error('SMO Social BoundedCacheManager: Cache directory already exists');
         }
 
         // Initialize cache object pool
@@ -86,12 +86,12 @@ class BoundedCacheManager {
         // Initialize cache metadata stream with default configuration
         $this->batch_size = 1000;
         $this->max_memory_usage = $max_memory_usage;
-        $this->cache_metadata_stream = new \SMO_Social\Core\CacheMetadataStream($this->batch_size, $this->max_memory_usage);
+        $this->cache_metadata_stream = new \SMOSocial\Core\CacheMetadataStream($this->batch_size, $this->max_memory_usage);
 
         // Initialize LRU cache tracking
         $this->initialize_lru_cache();
 
-        \SMO_Social\Core\Logger::error('SMO Social BoundedCacheManager: Initialization completed');
+        \SMOSocial\Core\Logger::error('SMO Social BoundedCacheManager: Initialization completed');
 
         // Register with MemoryMonitor
         $this->register_with_memory_monitor();
@@ -162,7 +162,7 @@ class BoundedCacheManager {
                 $pool_size = max(5, min(50, intval($settings['cache_pool_size'])));
             }
 
-            $this->cache_object_pool = new \SMO_Social\Core\CacheObjectPool($pool_size);
+            $this->cache_object_pool = new \SMOSocial\Core\CacheObjectPool($pool_size);
         }
     }
 
@@ -281,7 +281,7 @@ class BoundedCacheManager {
         // Update current cache size
         $this->current_cache_size = max(0, $this->current_cache_size - $size_reduced);
 
-        \SMO_Social\Core\Logger::error("SMO BoundedCache: LRU eviction completed. Evicted $evicted_count items, reduced size by " . format_bytes($size_reduced));
+        \SMOSocial\Core\Logger::error("SMO BoundedCache: LRU eviction completed. Evicted $evicted_count items, reduced size by " . format_bytes($size_reduced));
     }
 
     /**
@@ -373,7 +373,7 @@ class BoundedCacheManager {
 
         if ($result === false) {
             if (function_exists('error_log')) {
-                \SMO_Social\Core\Logger::error("SMO Social BoundedCache: Failed to write cache file: $file_path");
+                \SMOSocial\Core\Logger::error("SMO Social BoundedCache: Failed to write cache file: $file_path");
             }
             $this->stats['errors']++;
             return false;
@@ -500,7 +500,7 @@ class BoundedCacheManager {
 
             return $result['processed'];
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO AI BoundedCache: Streaming cleanup failed, falling back to original method - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO AI BoundedCache: Streaming cleanup failed, falling back to original method - ' . $e->getMessage());
 
             // Fallback to original method
             $files = glob($this->cache_dir . '**/*');
@@ -557,7 +557,7 @@ class BoundedCacheManager {
 
             return $stats;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO AI BoundedCache: Streaming stats failed, falling back to original method - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO AI BoundedCache: Streaming stats failed, falling back to original method - ' . $e->getMessage());
 
             // Fallback to original method
             $files = glob($this->cache_dir . '**/*');
@@ -765,7 +765,7 @@ class BoundedCacheManager {
         static $cleanup_instance = null;
 
         if ($cleanup_instance === null) {
-            $cleanup_instance = new \SMO_Social\Core\CacheConnectionCleanup();
+            $cleanup_instance = new \SMOSocial\Core\CacheConnectionCleanup();
         }
 
         return $cleanup_instance;
@@ -833,13 +833,13 @@ class BoundedCacheManager {
      * Register with MemoryMonitor for integrated monitoring
      */
     private function register_with_memory_monitor() {
-        if (class_exists('\SMO_Social\Core\MemoryMonitor')) {
+        if (class_exists('\SMOSocial\Core\MemoryMonitor')) {
             try {
                 // The MemoryMonitor will collect stats from BoundedCacheManager when available
                 // This ensures the BoundedCacheManager is recognized as an integrated system
-                \SMO_Social\Core\Logger::error('SMO Social: BoundedCacheManager registered for memory monitoring integration');
+                \SMOSocial\Core\Logger::error('SMO Social: BoundedCacheManager registered for memory monitoring integration');
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error('SMO Social: Failed to register BoundedCacheManager with MemoryMonitor: ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Failed to register BoundedCacheManager with MemoryMonitor: ' . $e->getMessage());
             }
         }
     }

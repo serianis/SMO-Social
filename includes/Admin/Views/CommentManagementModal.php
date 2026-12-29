@@ -4,7 +4,7 @@
  * Real-time comment synchronization and management across platforms
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -20,7 +20,7 @@ class CommentManagementModal {
     private $comment_manager;
     
     public function __construct() {
-        $this->comment_manager = new \SMO_Social\Social\CommentManager();
+        $this->comment_manager = new \SMOSocial\Social\CommentManager();
         $this->init_hooks();
     }
     
@@ -661,7 +661,7 @@ class CommentManagementModal {
                 $this->comment_manager->reply_to_comment($comment_id, $reply_content);
                 $success_count++;
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error('SMO Social: Failed to reply to comment ' . $comment_id . ': ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Failed to reply to comment ' . $comment_id . ': ' . $e->getMessage());
             }
         }
         
@@ -694,7 +694,7 @@ class CommentManagementModal {
         
         foreach ($comment_ids as $comment_id) {
             // Use prepared statement with proper sanitization
-            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
                 "UPDATE {{id}} 
                  SET sentiment = %s, updated_at = %s 
                  WHERE id = %d", [$wpdb->prefix . 'smo_social_comments'],
@@ -703,7 +703,7 @@ class CommentManagementModal {
                 $comment_id
             );
             
-            $result = \SMO_Social\Core\QueryStore::on($wpdb)->execute($query);
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->execute($query);
             
             if ($result !== false && $result > 0) {
                 $success_count++;
@@ -801,7 +801,7 @@ class CommentManagementModal {
         
         global $wpdb;
         
-        $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "UPDATE {{id}} 
              SET sentiment = %s, updated_at = %s 
              WHERE id = %d", [$wpdb->prefix . 'smo_social_comments'],
@@ -810,7 +810,7 @@ class CommentManagementModal {
             $comment_id
         );
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->execute($query);
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->execute($query);
         
         if ($result !== false && $result > 0) {
             wp_send_json_success(__('Sentiment updated', 'smo-social'));

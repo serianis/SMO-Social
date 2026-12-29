@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Team;
+namespace SMOSocial\Team;
 
 class RoleManager {
     private $roles;

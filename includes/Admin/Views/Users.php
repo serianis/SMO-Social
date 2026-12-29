@@ -15,28 +15,28 @@ if (!defined('ABSPATH')) {
 }
 
 // Get users with SMO Social capabilities
-$users = $this->get_smo_users();
-$roles = $this->get_smo_roles();
-$current_user_id = get_current_user_id();
+$smosocial_users = $this->get_smo_users();
+$smosocial_roles = $this->get_smo_roles();
+$smosocial_current_user_id = get_current_user_id();
 
 // Get platforms for channel access
-$platforms = array();
+$smosocial_platforms = array();
 if (isset($this->platform_manager) && method_exists($this->platform_manager, 'get_connected_platforms')) {
-    $platforms = $this->platform_manager->get_connected_platforms();
+    $smosocial_platforms = $this->platform_manager->get_connected_platforms();
 }
-if (empty($platforms)) {
+if (empty($smosocial_platforms)) {
     // Fallback: get from database directly
     global $wpdb;
-    $platforms_table = $wpdb->prefix . 'smo_platforms';
-    $platforms_result = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE status = 'active'", [$platforms_table]), ARRAY_A);
-    if ($platforms_result) {
-        $platforms = $platforms_result;
+    $smosocial_platforms_table = $wpdb->prefix . 'smo_platforms';
+    $smosocial_platforms_result = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE status = 'active'", [$smosocial_platforms_table]), ARRAY_A);
+    if ($smosocial_platforms_result) {
+        $smosocial_platforms = $smosocial_platforms_result;
     }
 }
 
 // Use Common Layout
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_start('users', __('User Management', 'smo-social'));
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_start('users', __('User Management', 'smo-social'));
 }
 ?>
 
@@ -67,7 +67,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <span class="dashicons dashicons-groups"></span>
                 </div>
                 <div class="smo-stat-content">
-                    <h3 class="smo-stat-number"><?php echo count($users); ?></h3>
+                    <h3 class="smo-stat-number"><?php echo count($smosocial_users); ?></h3>
                     <p class="smo-stat-label"><?php esc_html_e('Active Users', 'smo-social'); ?></p>
                     <span class="smo-stat-trend">👥 Team</span>
                 </div>
@@ -78,7 +78,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <span class="dashicons dashicons-admin-users"></span>
                 </div>
                 <div class="smo-stat-content">
-                    <h3 class="smo-stat-number"><?php echo count(array_filter($users, function ($u) {
+                    <h3 class="smo-stat-number"><?php echo count(array_filter($smosocial_users, function ($u) {
                         return $u['role'] === 'editor'; })); ?></h3>
                     <p class="smo-stat-label"><?php esc_html_e('Editors', 'smo-social'); ?></p>
                     <span class="smo-stat-trend">✏️ Active</span>
@@ -90,7 +90,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <span class="dashicons dashicons-edit"></span>
                 </div>
                 <div class="smo-stat-content">
-                    <h3 class="smo-stat-number"><?php echo count(array_filter($users, function ($u) {
+                    <h3 class="smo-stat-number"><?php echo count(array_filter($smosocial_users, function ($u) {
                         return $u['role'] === 'author'; })); ?></h3>
                     <p class="smo-stat-label"><?php esc_html_e('Authors', 'smo-social'); ?></p>
                     <span class="smo-stat-trend">📝 Writing</span>
@@ -102,7 +102,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <span class="dashicons dashicons-admin-network"></span>
                 </div>
                 <div class="smo-stat-content">
-                    <h3 class="smo-stat-number"><?php echo count($platforms); ?></h3>
+                    <h3 class="smo-stat-number"><?php echo count($smosocial_platforms); ?></h3>
                     <p class="smo-stat-label"><?php esc_html_e('Platforms', 'smo-social'); ?></p>
                     <span class="smo-stat-trend">🔗 Connected</span>
                 </div>
@@ -147,31 +147,31 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($users as $user): ?>
-                                    <tr data-user-id="<?php echo esc_attr($user['ID']); ?>">
+                                <?php foreach ($smosocial_users as $smosocial_user): ?>
+                                    <tr data-user-id="<?php echo esc_attr($smosocial_user['ID']); ?>">
                                         <td>
                                             <div class="smo-user-info">
-                                                <img src="<?php echo esc_url($user['avatar']); ?>" alt="" class="smo-user-avatar-enhanced">
+                                                <img src="<?php echo esc_url($smosocial_user['avatar']); ?>" alt="" class="smo-user-avatar-enhanced">
                                                 <div class="smo-user-details">
-                                                    <strong><?php echo esc_html($user['display_name']); ?></strong>
-                                                    <br><small><?php echo esc_html($user['user_email']); ?></small>
+                                                    <strong><?php echo esc_html($smosocial_user['display_name']); ?></strong>
+                                                    <br><small><?php echo esc_html($smosocial_user['user_email']); ?></small>
                                                 </div>
                                             </div>
                                         </td>
                                         <td>
-                                            <select class="smo-user-role" data-user-id="<?php echo esc_attr($user['ID']); ?>">
-                                                <?php foreach ($roles as $role_key => $role_name): ?>
-                                                    <option value="<?php echo esc_attr($role_key); ?>" <?php selected($user['role'], $role_key); ?>>
-                                                        <?php echo esc_html($role_name); ?>
+                                            <select class="smo-user-role" data-user-id="<?php echo esc_attr($smosocial_user['ID']); ?>">
+                                                <?php foreach ($smosocial_roles as $smosocial_role_key => $smosocial_role_name): ?>
+                                                    <option value="<?php echo esc_attr($smosocial_role_key); ?>" <?php selected($smosocial_user['role'], $smosocial_role_key); ?>>
+                                                        <?php echo esc_html($smosocial_role_name); ?>
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select>
                                         </td>
-                                        <td><?php echo esc_html($user['last_active']); ?></td>
+                                        <td><?php echo esc_html($smosocial_user['last_active']); ?></td>
                                         <td>
                                             <div class="smo-user-actions">
-                                                <?php if ($user['ID'] !== $current_user_id): ?>
-                                                    <button type="button" class="button button-small button-link-delete smo-remove-user" data-user-id="<?php echo esc_attr($user['ID']); ?>">
+                                                <?php if ($smosocial_user['ID'] !== $smosocial_current_user_id): ?>
+                                                    <button type="button" class="button button-small button-link-delete smo-remove-user" data-user-id="<?php echo esc_attr($smosocial_user['ID']); ?>">
                                                         <?php esc_html_e('Remove', 'smo-social'); ?>
                                                     </button>
                                                 <?php endif; ?>
@@ -197,7 +197,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <p class="smo-card-description"><?php esc_html_e('Manage which channels each team member can access and their permission level.', 'smo-social'); ?></p>
             </div>
             <div class="smo-card-body">
-                <?php if (empty($platforms)): ?>
+                <?php if (empty($smosocial_platforms)): ?>
                     <div class="smo-empty-state">
                         <p><?php esc_html_e('No platforms connected. Connect platforms first to manage access.', 'smo-social'); ?></p>
                         <a href="<?php echo esc_url(admin_url('admin.php?page=smo-social-platforms')); ?>" class="smo-btn smo-btn-primary"><?php esc_html_e('Connect Platforms', 'smo-social'); ?></a>
@@ -208,25 +208,25 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                             <thead>
                                 <tr>
                                     <th><?php esc_html_e('User', 'smo-social'); ?></th>
-                                    <?php foreach ($platforms as $platform): ?>
+                                    <?php foreach ($smosocial_platforms as $smosocial_platform): ?>
                                         <th class="smo-text-center">
-                                            <span class="dashicons dashicons-<?php echo esc_attr(strtolower($platform['platform'] ?? 'admin-site')); ?>"></span>
-                                            <?php echo esc_html($platform['account_name'] ?? $platform['platform'] ?? 'Platform'); ?>
+                                            <span class="dashicons dashicons-<?php echo esc_attr(strtolower($smosocial_platform['platform'] ?? 'admin-site')); ?>"></span>
+                                            <?php echo esc_html($smosocial_platform['account_name'] ?? $smosocial_platform['platform'] ?? 'Platform'); ?>
                                         </th>
                                     <?php endforeach; ?>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($users as $user): ?>
-                                    <tr data-user-id="<?php echo esc_attr($user['ID']); ?>">
+                                <?php foreach ($smosocial_users as $smosocial_user): ?>
+                                    <tr data-user-id="<?php echo esc_attr($smosocial_user['ID']); ?>">
                                         <td>
-                                            <strong><?php echo esc_html($user['display_name']); ?></strong>
+                                            <strong><?php echo esc_html($smosocial_user['display_name']); ?></strong>
                                         </td>
-                                        <?php foreach ($platforms as $platform): ?>
+                                        <?php foreach ($smosocial_platforms as $smosocial_platform): ?>
                                             <td class="smo-text-center">
                                                 <select class="smo-channel-permission" 
-                                                        data-user-id="<?php echo esc_attr($user['ID']); ?>" 
-                                                        data-platform-id="<?php echo esc_attr($platform['id'] ?? 0); ?>">
+                                                        data-user-id="<?php echo esc_attr($smosocial_user['ID']); ?>" 
+                                                        data-platform-id="<?php echo esc_attr($smosocial_platform['id'] ?? 0); ?>">
                                                     <option value="none"><?php esc_html_e('No Access', 'smo-social'); ?></option>
                                                     <option value="view"><?php esc_html_e('View Only', 'smo-social'); ?></option>
                                                     <option value="draft"><?php esc_html_e('Draft', 'smo-social'); ?></option>
@@ -288,8 +288,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <div class="smo-form-group">
                         <label class="smo-form-label" for="invite_role"><?php esc_html_e('Role:', 'smo-social'); ?></label>
                         <select id="invite_role" name="role" class="smo-form-select">
-                            <?php foreach ($roles as $role_key => $role_name): ?>
-                                <option value="<?php echo esc_attr($role_key); ?>"><?php echo esc_html($role_name); ?></option>
+                            <?php foreach ($smosocial_roles as $smosocial_role_key => $smosocial_role_name): ?>
+                                <option value="<?php echo esc_attr($smosocial_role_key); ?>"><?php echo esc_html($smosocial_role_name); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -326,10 +326,10 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <div class="smo-form-group">
                         <label class="smo-form-label"><?php esc_html_e('Select Approvers:', 'smo-social'); ?></label>
                         <div class="smo-approvers-list">
-                            <?php foreach ($users as $user): ?>
+                            <?php foreach ($smosocial_users as $smosocial_user): ?>
                                 <label class="smo-label-flex">
-                                    <input type="checkbox" name="approvers[]" value="<?php echo esc_attr($user['ID']); ?>">
-                                    <?php echo esc_html($user['display_name']); ?>
+                                    <input type="checkbox" name="approvers[]" value="<?php echo esc_attr($smosocial_user['ID']); ?>">
+                                    <?php echo esc_html($smosocial_user['display_name']); ?>
                                 </label>
                             <?php endforeach; ?>
                         </div>
@@ -343,8 +343,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     </div>
 
 <?php
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_end();
 }
 ?>
 

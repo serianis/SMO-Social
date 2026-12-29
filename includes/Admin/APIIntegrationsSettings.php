@@ -4,7 +4,7 @@
  * Manages Google Drive, Dropbox, and Canva API configurations
  */
 
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -65,9 +65,9 @@ class APIIntegrationsSettings {
      * Display API settings page
      */
     public function display_api_settings_page() {
-        $google_drive = new \SMO_Social\Content\GoogleDriveIntegration();
-        $dropbox = new \SMO_Social\Content\DropboxIntegration();
-        $canva = new \SMO_Social\Content\CanvaIntegration();
+        $google_drive = new \SMOSocial\Content\GoogleDriveIntegration();
+        $dropbox = new \SMOSocial\Content\DropboxIntegration();
+        $canva = new \SMOSocial\Content\CanvaIntegration();
         
         ?>
         <div class="wrap smo-api-settings">

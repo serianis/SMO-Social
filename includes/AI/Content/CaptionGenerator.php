@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI\Content;
+namespace SMOSocial\AI\Content;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * AI-powered caption generation for social media posts
@@ -51,7 +51,7 @@ class CaptionGenerator {
             return $caption;
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SMO Social CaptionGenerator Error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social CaptionGenerator Error: " . $e->getMessage());
             return $this->generate_fallback_caption($content, $platform);
         }
     }

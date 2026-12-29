@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -45,7 +45,7 @@ class LinkPostsWidget extends BaseWidget
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
 
         // Get recent link posts
-        $recent_link_posts = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $recent_link_posts = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT * FROM {{id}} 
              WHERE created_by = %d 
              AND post_type = 'link'
@@ -55,7 +55,7 @@ class LinkPostsWidget extends BaseWidget
         ), ARRAY_A);
 
         // Get link post statistics
-        $stats = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $stats = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 COUNT(*) as total_links,
                 SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) as published,
@@ -80,8 +80,8 @@ class LinkPostsWidget extends BaseWidget
         global $wpdb;
         $table = $wpdb->prefix . 'smo_platform_tokens';
 
-        $platforms = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT DISTINCT platform_slug, platform_name 
+        $platforms = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT DISTINCT platform_slug, platform_name 
              FROM {{id}} 
              WHERE status = 'active'", [$table]),
             ARRAY_A

@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * Advanced Predictive Analytics Engine
@@ -69,7 +69,7 @@ class PredictiveEngine {
             return $result;
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("Predictive Engine Error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("Predictive Engine Error: " . $e->getMessage());
             return $this->generate_fallback_prediction($content, $platform);
         }
     }

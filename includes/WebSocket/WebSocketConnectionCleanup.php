@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\WebSocket;
+namespace SMOSocial\WebSocket;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -70,7 +70,7 @@ class WebSocketConnectionCleanup {
             'memory_threshold' => 50 // MB
         ], $config);
 
-        $this->resource_cleanup_manager = new \SMO_Social\Core\ResourceCleanupManager();
+        $this->resource_cleanup_manager = new \SMOSocial\Core\ResourceCleanupManager();
         $this->initialize_connection_pool();
     }
 
@@ -125,7 +125,7 @@ class WebSocketConnectionCleanup {
 
             if ($socket_status === false) {
                 $this->health_stats['validation_failures']++;
-                \SMO_Social\Core\Logger::error('SMO Social: WebSocket connection validation failed - socket not connected');
+                \SMOSocial\Core\Logger::error('SMO Social: WebSocket connection validation failed - socket not connected');
                 return false;
             }
 
@@ -135,14 +135,14 @@ class WebSocketConnectionCleanup {
 
             if ($readable === false || $writable === false) {
                 $this->health_stats['validation_failures']++;
-                \SMO_Social\Core\Logger::error('SMO Social: WebSocket connection validation failed - socket not readable/writable');
+                \SMOSocial\Core\Logger::error('SMO Social: WebSocket connection validation failed - socket not readable/writable');
                 return false;
             }
 
             return true;
         } catch (\Exception $e) {
             $this->health_stats['validation_failures']++;
-            \SMO_Social\Core\Logger::error('SMO Social: WebSocket connection validation error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: WebSocket connection validation error - ' . $e->getMessage());
             return false;
         }
     }
@@ -288,7 +288,7 @@ class WebSocketConnectionCleanup {
             $this->health_stats['last_cleanup_time'] = time();
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: WebSocket connection cleanup error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: WebSocket connection cleanup error - ' . $e->getMessage());
         }
 
         return $cleanup_count;
@@ -315,7 +315,7 @@ class WebSocketConnectionCleanup {
             $this->check_memory_based_cleanup();
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: Automatic WebSocket cleanup error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Automatic WebSocket cleanup error - ' . $e->getMessage());
         }
 
         return $cleanup_count;
@@ -328,7 +328,7 @@ class WebSocketConnectionCleanup {
         $current_memory = memory_get_usage(true) / (1024 * 1024);
 
         if ($current_memory > $this->config['memory_threshold']) {
-            \SMO_Social\Core\Logger::error('SMO Social: High memory usage detected - ' . $current_memory . 'MB, performing aggressive cleanup');
+            \SMOSocial\Core\Logger::error('SMO Social: High memory usage detected - ' . $current_memory . 'MB, performing aggressive cleanup');
 
             // Clean up more connections when memory is high
             $this->cleanup_idle_connections($this->config['max_cleanup_batch'] * 2);
@@ -461,7 +461,7 @@ class WebSocketConnectionCleanup {
             }
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: WebSocket connection state monitoring error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: WebSocket connection state monitoring error - ' . $e->getMessage());
             $monitoring_results['unhealthy_connections'] = $monitoring_results['monitored_connections'];
         }
 
@@ -508,7 +508,7 @@ class WebSocketConnectionCleanup {
             }
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: WebSocket connection health checking error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: WebSocket connection health checking error - ' . $e->getMessage());
         }
 
         return $health_results;
@@ -539,7 +539,7 @@ class WebSocketConnectionCleanup {
             $this->health_stats['last_cleanup_time'] = time();
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: Cleanup all WebSocket connections error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Cleanup all WebSocket connections error - ' . $e->getMessage());
         }
 
         return $cleanup_count;
@@ -563,7 +563,7 @@ class WebSocketConnectionCleanup {
                 $stats['pool_stats'] = $this->connection_pool->get_stats();
             }
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: Get WebSocket connection pool stats error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Get WebSocket connection pool stats error - ' . $e->getMessage());
         }
 
         return $stats;

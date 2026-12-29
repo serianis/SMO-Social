@@ -1,11 +1,11 @@
 <?php
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 class PreviewSystem {
     private $platform_manager;
 
     public function __construct() {
-        $this->platform_manager = new \SMO_Social\Platforms\Manager();
+        $this->platform_manager = new \SMOSocial\Platforms\Manager();
         $this->init_hooks();
     }
 

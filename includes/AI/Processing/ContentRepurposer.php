@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI\Processing;
+namespace SMOSocial\AI\Processing;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * AI-powered content repurposing for different platforms
@@ -49,7 +49,7 @@ class ContentRepurposer {
             return $repurposed_content;
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SMO Social ContentRepurposer Error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social ContentRepurposer Error: " . $e->getMessage());
             return $this->repurpose_basic($original_content, $platform);
         }
     }
@@ -87,7 +87,7 @@ class ContentRepurposer {
             return $variant_content;
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SMO Social ContentRepurposer Error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social ContentRepurposer Error: " . $e->getMessage());
             return $this->generate_basic_variant($original_content, $variant_type);
         }
     }

@@ -9,9 +9,9 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Integrations;
+namespace SMOSocial\Integrations;
 
-use SMO_Social\Core\SafeArray;
+use SMOSocial\Core\SafeArray;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -132,7 +132,7 @@ class PocketIntegration extends BaseIntegration {
         
         if ($status_code >= 400) {
             $error_message = SafeArray::get_string($result, 'error', 'API request failed');
-            \SMO_Social\Core\Logger::error('SMO Pocket: API error ' . $status_code . ': ' . $error_message);
+            \SMOSocial\Core\Logger::error('SMO Pocket: API error ' . $status_code . ': ' . $error_message);
             throw new \Exception(esc_html($error_message));
         }
         
@@ -198,7 +198,7 @@ class PocketIntegration extends BaseIntegration {
             $item = SafeArray::get_array($items, $item_id, array());
             
             if (empty($item)) {
-                \SMO_Social\Core\Logger::error('SMO Pocket: Item ' . $item_id . ' not found in response');
+                \SMOSocial\Core\Logger::error('SMO Pocket: Item ' . $item_id . ' not found in response');
                 throw new \Exception(__('Item not found', 'smo-social'));
             }
             
@@ -229,7 +229,7 @@ class PocketIntegration extends BaseIntegration {
             if (!empty($image_url)) {
                 $attachment_id = $this->download_to_media_library($image_url, sanitize_file_name($title) . '.jpg');
                 if (is_wp_error($attachment_id)) {
-                    \SMO_Social\Core\Logger::error('SMO Pocket: Failed to download image for item ' . $item_id . ': ' . $attachment_id->get_error_message());
+                    \SMOSocial\Core\Logger::error('SMO Pocket: Failed to download image for item ' . $item_id . ': ' . $attachment_id->get_error_message());
                     $attachment_id = 0;
                 }
             }
@@ -240,7 +240,7 @@ class PocketIntegration extends BaseIntegration {
             
             // Store in imported content
             global $wpdb;
-            \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+            \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $wpdb->prefix . 'smo_imported_content',
                 [
                     'title' => $title,

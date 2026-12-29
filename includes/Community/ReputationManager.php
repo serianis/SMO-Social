@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Community;
+namespace SMOSocial\Community;
 
 /**
  * ReputationManager - Manages reputation system for community drivers and templates

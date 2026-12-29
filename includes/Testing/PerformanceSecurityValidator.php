@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 /**
  * Performance & Security Validation Framework
  */
-class SMOPerformanceSecurityValidator {
+class SMOSocialPerformanceSecurityValidator {
     
     /**
      * Run comprehensive performance and security validation
@@ -169,19 +169,19 @@ class SMOPerformanceSecurityValidator {
         $start_time = microtime(true);
         
         // Test simple query
-        \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE option_name LIKE 'smo_%'", [$wpdb->options]);
+        \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE option_name LIKE 'smo_%'", [$wpdb->options]);
         
         // Test integration table query
         $integration_table = $wpdb->prefix . 'smo_integrations';
-        \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($integration_table));
+        \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($integration_table));
         
         // Test imported content table query
         $content_table = $wpdb->prefix . 'smo_imported_content';
-        \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($content_table));
+        \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($content_table));
         
         // Test integration logs table query
         $logs_table = $wpdb->prefix . 'smo_integration_logs';
-        \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($logs_table));
+        \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($logs_table));
         
         $query_time = (microtime(true) - $start_time) * 1000; // Convert to milliseconds
         
@@ -347,7 +347,7 @@ class SMOPerformanceSecurityValidator {
         global $wpdb;
         
         $integration_table = $wpdb->prefix . 'smo_integrations';
-        $table_exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($integration_table)) === $integration_table;
+        $table_exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($integration_table)) === $integration_table;
         
         if (!$table_exists) {
             return ['status' => 'missing'];
@@ -372,7 +372,7 @@ class SMOPerformanceSecurityValidator {
         $existing_tables = 0;
         foreach ($required_tables as $table) {
             $table_name = $wpdb->prefix . $table;
-            if (\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($table_name)) === $table_name) {
+            if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($table_name)) === $table_name) {
                 $existing_tables++;
             }
         }
@@ -424,7 +424,7 @@ class SMOPerformanceSecurityValidator {
         $start_time = microtime(true);
         
         // Simulate a typical database operation
-        \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE option_name LIKE 'smo_%'", [$wpdb->options]);
+        \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE option_name LIKE 'smo_%'", [$wpdb->options]);
         
         $query_time = (microtime(true) - $start_time) * 1000; // Convert to milliseconds
         
@@ -643,38 +643,38 @@ class SMOPerformanceSecurityValidator {
 }
 
 // AJAX handler for performance and security validation
-add_action('wp_ajax_smo_validate_performance_security', 'smo_handle_performance_security_validation');
+add_action('wp_ajax_smo_validate_performance_security', 'smosocial_handle_performance_security_validation');
 
-function smo_handle_performance_security_validation() {
+function smosocial_handle_performance_security_validation() {
     check_ajax_referer('smo_performance_security_validation', 'nonce');
     
     if (!current_user_can('manage_options')) {
         wp_send_json_error(['message' => 'Insufficient permissions']);
     }
 
-    $validation_results = SMOPerformanceSecurityValidator::run_comprehensive_validation();
+    $validation_results = SMOSocialPerformanceSecurityValidator::run_comprehensive_validation();
     wp_send_json_success($validation_results);
 }
 
 /**
  * Add performance and security validation admin page
  */
-function smo_add_performance_security_admin_page() {
+function smosocial_add_performance_security_admin_page() {
     add_submenu_page(
         'smo-social',
         'Performance & Security',
         '🔍 Performance & Security',
         'manage_options',
         'smo-performance-security',
-        'smo_render_performance_security_page'
+        'smosocial_render_performance_security_page'
     );
 }
-add_action('admin_menu', 'smo_add_performance_security_admin_page');
+add_action('admin_menu', 'smosocial_add_performance_security_admin_page');
 
 /**
  * Render performance and security validation page
  */
-function smo_render_performance_security_page() {
+function smosocial_render_performance_security_page() {
     ?>
     <div class="wrap">
         <h1>🔍 SMO Social - Performance & Security Validation</h1>

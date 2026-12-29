@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
-use SMO_Social\AI\ProvidersConfig;
+use SMOSocial\AI\ProvidersConfig;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -227,7 +227,7 @@ class SettingsManager
         );
 
         // Register additional AI Provider settings dynamically
-        if (class_exists('\\SMO_Social\\AI\\ProvidersConfig')) {
+        if (class_exists('\\SMOSocial\\AI\\ProvidersConfig')) {
             $providers = ProvidersConfig::get_all_providers();
             foreach ($providers as $id => $provider) {
                 // Register API key option

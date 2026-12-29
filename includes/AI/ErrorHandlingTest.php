@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
 class ErrorHandlingTest {
     /**
@@ -17,10 +17,10 @@ class ErrorHandlingTest {
         // Test 1: ContentGenerator error handling
         $results['tests_run']++;
         try {
-            $container = \SMO_Social\Core\DIContainer::getInstance();
-            $container->singleton('SMO_Social\AI\Models\UniversalManager', new \SMO_Social\AI\Models\UniversalManager('test'));
-            $container->singleton('SMO_Social\AI\CacheManager', new CacheManager());
-            $content_generator = $container->resolve('SMO_Social\AI\ContentGenerator');
+            $container = \SMOSocial\Core\DIContainer::getInstance();
+            $container->singleton('SMOSocial\AI\Models\UniversalManager', new \SMOSocial\AI\Models\UniversalManager('test'));
+            $container->singleton('SMOSocial\AI\CacheManager', new CacheManager());
+            $content_generator = $container->resolve('SMOSocial\AI\ContentGenerator');
             $result = $content_generator->generate_with_model('test', 'test-model');
 
             if (isset($result['error']) && is_array($result['error'])) {
@@ -110,16 +110,16 @@ class ErrorHandlingTest {
         }
 
         // Log test results
-        \SMO_Social\Core\Logger::error('SMO Social Error Handling Test Results:');
-        \SMO_Social\Core\Logger::error('Tests Run: ' . $results['tests_run']);
-        \SMO_Social\Core\Logger::error('Tests Passed: ' . $results['tests_passed']);
-        \SMO_Social\Core\Logger::error('Tests Failed: ' . $results['tests_failed']);
-        \SMO_Social\Core\Logger::error('Inconsistencies Found: ' . count($results['inconsistencies_found']));
+        \SMOSocial\Core\Logger::error('SMO Social Error Handling Test Results:');
+        \SMOSocial\Core\Logger::error('Tests Run: ' . $results['tests_run']);
+        \SMOSocial\Core\Logger::error('Tests Passed: ' . $results['tests_passed']);
+        \SMOSocial\Core\Logger::error('Tests Failed: ' . $results['tests_failed']);
+        \SMOSocial\Core\Logger::error('Inconsistencies Found: ' . count($results['inconsistencies_found']));
 
         if (!empty($results['inconsistencies_found'])) {
-            \SMO_Social\Core\Logger::error('Inconsistencies Details:');
+            \SMOSocial\Core\Logger::error('Inconsistencies Details:');
             foreach ($results['inconsistencies_found'] as $inconsistency) {
-                \SMO_Social\Core\Logger::error('- ' . $inconsistency);
+                \SMOSocial\Core\Logger::error('- ' . $inconsistency);
             }
         }
 
@@ -163,10 +163,10 @@ class ErrorHandlingTest {
         // Test ContentGenerator fallbacks
         $results['components_tested']++;
         try {
-            $container = \SMO_Social\Core\DIContainer::getInstance();
-            $container->singleton('SMO_Social\AI\Models\UniversalManager', new \SMO_Social\AI\Models\UniversalManager('test'));
-            $container->singleton('SMO_Social\AI\CacheManager', new CacheManager());
-            $content_generator = $container->resolve('SMO_Social\AI\ContentGenerator');
+            $container = \SMOSocial\Core\DIContainer::getInstance();
+            $container->singleton('SMOSocial\AI\Models\UniversalManager', new \SMOSocial\AI\Models\UniversalManager('test'));
+            $container->singleton('SMOSocial\AI\CacheManager', new CacheManager());
+            $content_generator = $container->resolve('SMOSocial\AI\ContentGenerator');
             $result = $content_generator->generate_with_model('test', 'non-existent-model');
 
             if (isset($result['fallback'])) {
@@ -182,10 +182,10 @@ class ErrorHandlingTest {
         }
 
         // Log graceful degradation test results
-        \SMO_Social\Core\Logger::error('SMO Social Graceful Degradation Test Results:');
-        \SMO_Social\Core\Logger::error('Components Tested: ' . $results['components_tested']);
-        \SMO_Social\Core\Logger::error('Fallbacks Working: ' . $results['fallbacks_working']);
-        \SMO_Social\Core\Logger::error('Fallbacks Failing: ' . $results['fallbacks_failing']);
+        \SMOSocial\Core\Logger::error('SMO Social Graceful Degradation Test Results:');
+        \SMOSocial\Core\Logger::error('Components Tested: ' . $results['components_tested']);
+        \SMOSocial\Core\Logger::error('Fallbacks Working: ' . $results['fallbacks_working']);
+        \SMOSocial\Core\Logger::error('Fallbacks Failing: ' . $results['fallbacks_failing']);
 
         return $results;
     }
@@ -194,7 +194,7 @@ class ErrorHandlingTest {
      * Run comprehensive error handling validation
      */
     public static function run_comprehensive_validation() {
-        \SMO_Social\Core\Logger::error('SMO Social: Starting comprehensive error handling validation');
+        \SMOSocial\Core\Logger::error('SMO Social: Starting comprehensive error handling validation');
 
         $consistency_results = self::test_error_handling_consistency();
         $degradation_results = self::test_graceful_degradation();
@@ -222,12 +222,12 @@ class ErrorHandlingTest {
             $summary['recommendations'][] = 'Error handling system is working consistently';
         }
 
-        \SMO_Social\Core\Logger::error('SMO Social Error Handling Validation Summary:');
-        \SMO_Social\Core\Logger::error('Overall Status: ' . strtoupper($summary['overall_status']));
-        \SMO_Social\Core\Logger::error('Recommendations: ' . count($summary['recommendations']));
+        \SMOSocial\Core\Logger::error('SMO Social Error Handling Validation Summary:');
+        \SMOSocial\Core\Logger::error('Overall Status: ' . strtoupper($summary['overall_status']));
+        \SMOSocial\Core\Logger::error('Recommendations: ' . count($summary['recommendations']));
 
         foreach ($summary['recommendations'] as $recommendation) {
-            \SMO_Social\Core\Logger::error('- ' . $recommendation);
+            \SMOSocial\Core\Logger::error('- ' . $recommendation);
         }
 
         return $summary;

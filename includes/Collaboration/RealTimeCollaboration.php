@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Collaboration;
+namespace SMOSocial\Collaboration;
 
 /**
  * Real-Time Collaboration System - Enterprise-grade team collaboration
@@ -16,10 +16,10 @@ class RealTimeCollaboration {
         global $wpdb;
         $this->base_prefix = $wpdb->base_prefix;
         
-        $this->database_manager = new \SMO_Social\Collaboration\CollaborationDatabase();
-        $this->notification_system = new \SMO_Social\Collaboration\NotificationSystem();
-        $this->conflict_resolver = new \SMO_Social\Collaboration\ConflictResolver();
-        $this->activity_tracker = new \SMO_Social\Collaboration\ActivityTracker();
+        $this->database_manager = new \SMOSocial\Collaboration\CollaborationDatabase();
+        $this->notification_system = new \SMOSocial\Collaboration\NotificationSystem();
+        $this->conflict_resolver = new \SMOSocial\Collaboration\ConflictResolver();
+        $this->activity_tracker = new \SMOSocial\Collaboration\ActivityTracker();
 
         $this->initialize_websockets();
         $this->schedule_cleanup_jobs();
@@ -30,8 +30,8 @@ class RealTimeCollaboration {
      */
     private function initialize_websockets() {
         // Initialize WebSocket manager for real-time collaboration
-        if (class_exists('\SMO_Social\WebSocket\WebSocketServerManager')) {
-            $this->websocket_manager = new \SMO_Social\WebSocket\WebSocketServerManager();
+        if (class_exists('\SMOSocial\WebSocket\WebSocketServerManager')) {
+            $this->websocket_manager = new \SMOSocial\WebSocket\WebSocketServerManager();
         }
     }
     
@@ -475,7 +475,7 @@ class RealTimeCollaboration {
         
         $table_name = $wpdb->prefix . 'smo_collaboration_content';
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, [
+        return \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, [
             'session_id' => $session_id,
             'content' => $content,
             'updated_at' => current_time('mysql')
@@ -490,7 +490,7 @@ class RealTimeCollaboration {
         
         $table_name = $wpdb->prefix . 'smo_collaboration_conflicts';
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, [
+        return \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, [
             'session_id' => $session_id,
             'conflict_type' => $conflict_data['type'],
             'conflict_data' => json_encode($conflict_data),
@@ -507,7 +507,7 @@ class RealTimeCollaboration {
         
         $table_name = $wpdb->prefix . 'smo_collaboration_approvals';
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, [
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, [
             'session_id' => $session_id,
             'user_id' => $user_id,
             'content_id' => $approval_data['content_id'] ?? 0,
@@ -525,7 +525,7 @@ class RealTimeCollaboration {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_workspace_settings';
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT required_approvals FROM {{id}} WHERE session_id = %d", [$table_name],
             $session_id
         );
@@ -540,7 +540,7 @@ class RealTimeCollaboration {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_approvals';
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT * FROM {{id}} WHERE session_id = %d AND status = 'approved'", [$table_name],
             $session_id
         );
@@ -554,7 +554,7 @@ class RealTimeCollaboration {
         
         $table_name = $wpdb->prefix . 'smo_collaboration_schedules';
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, [
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, [
             'session_id' => $schedule_data['session_id'],
             'content' => $schedule_data['content'],
             'platforms' => json_encode($schedule_data['platforms']),
@@ -582,7 +582,7 @@ class RealTimeCollaboration {
         $table_name1 = $wpdb->prefix . 'smo_collaboration_session_users';
         $table_name2 = $wpdb->base_prefix . 'users';
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT su.*, u.user_login as username 
              FROM {{id}} su 
              LEFT JOIN {{id}} u ON su.user_id = u.ID 
@@ -598,7 +598,7 @@ class RealTimeCollaboration {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_sessions';
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT * FROM {{id}} WHERE workspace_id = %d AND status = 'active'", [$table_name],
             $workspace_id
         );
@@ -611,7 +611,7 @@ class RealTimeCollaboration {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_sessions';
-        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "DELETE FROM {{id}} WHERE updated_at < DATE_SUB(NOW(), INTERVAL 7 DAY) AND status = 'inactive'", [$table_name]
         );
     }
@@ -623,7 +623,7 @@ class RealTimeCollaboration {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_activity_log';
-        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "DELETE FROM {{id}} WHERE timestamp < DATE_SUB(NOW(), INTERVAL 30 DAY)", [$table_name]
         );
     }
@@ -635,7 +635,7 @@ class RealTimeCollaboration {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_conflicts';
-        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "DELETE FROM {{id}} WHERE resolved = 1 AND resolved_at < DATE_SUB(NOW(), INTERVAL 14 DAY)", [$table_name]
         );
     }
@@ -650,7 +650,7 @@ class CollaborationDatabase {
         
         $table_name = $wpdb->prefix . 'smo_collaboration_workspaces';
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, [
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, [
             'name' => $workspace_data['name'],
             'description' => $workspace_data['description'] ?? '',
             'created_by' => $workspace_data['creator_id'],
@@ -670,7 +670,7 @@ class CollaborationDatabase {
         
         $table_name = $wpdb->prefix . 'smo_collaboration_sessions';
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, [
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, [
             'workspace_id' => $session_data['workspace_id'],
             'created_by' => $session_data['created_by'],
             'status' => $session_data['status'],
@@ -688,7 +688,7 @@ class CollaborationDatabase {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_sessions';
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT * FROM {{id}} WHERE id = %d", [$table_name],
             $session_id
         );
@@ -699,7 +699,7 @@ class CollaborationDatabase {
         
         $table_name = $wpdb->prefix . 'smo_collaboration_session_users';
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, [
+        return \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, [
             'session_id' => $session_id,
             'user_id' => $user_id,
             'role' => $user_role,
@@ -711,7 +711,7 @@ class CollaborationDatabase {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_user_permissions';
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT * FROM {{id}} WHERE session_id = %d AND user_id = %d", [$table_name],
             $session_id,
             $user_id
@@ -745,14 +745,14 @@ class CollaborationDatabase {
         // Count the number of placeholders needed
         $placeholders = array_fill(0, count($data), '%s');
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, $data, $placeholders);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, $data, $placeholders);
     }
     
     public function get_workspace_content($workspace_id) {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_content';
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT * FROM {{id}} WHERE workspace_id = %d ORDER BY updated_at DESC", [$table_name],
             $workspace_id
         );
@@ -764,7 +764,7 @@ class CollaborationDatabase {
         $table_name1 = $wpdb->prefix . 'smo_collaboration_workspace_members';
         $table_name2 = $wpdb->base_prefix . 'users';
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT m.*, u.user_login as username 
              FROM {{id}} m 
              LEFT JOIN {{id}} u ON m.user_id = u.ID 
@@ -777,7 +777,7 @@ class CollaborationDatabase {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_approvals';
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT * FROM {{id}} WHERE workspace_id = %d AND status = 'pending'", [$table_name],
             $workspace_id
         );
@@ -787,7 +787,7 @@ class CollaborationDatabase {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_schedules';
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT * FROM {{id}} WHERE workspace_id = %d AND schedule_time > %s ORDER BY schedule_time ASC", [$table_name],
             $workspace_id,
             current_time('mysql')
@@ -798,7 +798,7 @@ class CollaborationDatabase {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_conflicts';
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT * FROM {{id}} WHERE workspace_id = %d AND resolved = 0", [$table_name],
             $workspace_id
         );
@@ -808,7 +808,7 @@ class CollaborationDatabase {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_sessions';
-        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "DELETE FROM {{id}} WHERE updated_at < DATE_SUB(NOW(), INTERVAL 7 DAY) AND status = 'inactive'", [$table_name]
         );
     }
@@ -817,7 +817,7 @@ class CollaborationDatabase {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_activity_log';
-        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "DELETE FROM {{id}} WHERE timestamp < DATE_SUB(NOW(), INTERVAL 30 DAY)", [$table_name]
         );
     }
@@ -826,7 +826,7 @@ class CollaborationDatabase {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_collaboration_conflicts';
-        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "DELETE FROM {{id}} WHERE resolved = 1 AND resolved_at < DATE_SUB(NOW(), INTERVAL 14 DAY)", [$table_name]
         );
     }
@@ -839,8 +839,8 @@ class NotificationSystem {
     private $websocket_manager;
 
     public function __construct() {
-        if (class_exists('\SMO_Social\WebSocket\WebSocketServerManager')) {
-            $this->websocket_manager = new \SMO_Social\WebSocket\WebSocketServerManager();
+        if (class_exists('\SMOSocial\WebSocket\WebSocketServerManager')) {
+            $this->websocket_manager = new \SMOSocial\WebSocket\WebSocketServerManager();
         }
     }
 
@@ -965,7 +965,7 @@ class ActivityTracker {
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_collaboration_activity_log';
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT * FROM {{id}} WHERE workspace_id = %d ORDER BY timestamp DESC LIMIT %d", [$table_name],
             $workspace_id,
             $limit
@@ -977,7 +977,7 @@ class ActivityTracker {
 
         $table_name = $wpdb->prefix . 'smo_collaboration_activity_log';
 
-        return \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, [
+        return \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, [
             'workspace_id' => $workspace_id,
             'activity_type' => $activity_type,
             'activity_data' => json_encode($activity_data),

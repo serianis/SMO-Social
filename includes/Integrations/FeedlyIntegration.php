@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Integrations;
+namespace SMOSocial\Integrations;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -169,7 +169,7 @@ class FeedlyIntegration extends BaseIntegration {
             
             // Store in imported content
             global $wpdb;
-            \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+            \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $wpdb->prefix . 'smo_imported_content',
                 [
                     'title' => $title,

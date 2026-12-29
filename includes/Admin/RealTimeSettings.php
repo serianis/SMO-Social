@@ -4,7 +4,7 @@
  * Διαχείριση των ρυθμίσεων του real-time system
  */
 
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -94,7 +94,7 @@ class RealTimeSettings {
         }
 
         if (!isset($_POST['smo_realtime_action'])) {
-            wp_redirect(admin_url('admin.php?page=' . $this->page_slug));
+            wp_safe_redirect(admin_url('admin.php?page=' . $this->page_slug));
             exit;
         }
 
@@ -115,7 +115,7 @@ class RealTimeSettings {
                 break;
         }
 
-        wp_redirect(admin_url('admin.php?page=' . $this->page_slug));
+        wp_safe_redirect(admin_url('admin.php?page=' . $this->page_slug));
         exit;
     }
 
@@ -127,11 +127,11 @@ class RealTimeSettings {
             wp_die(esc_html__('Invalid nonce', 'smo-social'));
         }
 
-        if (!class_exists('SMO_Social\\RealTime\\MigrationManager')) {
+        if (!class_exists('SMOSocial\\RealTime\\MigrationManager')) {
             require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/MigrationManager.php';
         }
 
-        $migration_manager = new \SMO_Social\RealTime\MigrationManager();
+        $migration_manager = new \SMOSocial\RealTime\MigrationManager();
         $results = $migration_manager->run_migration();
 
         // Store results for display
@@ -172,11 +172,11 @@ class RealTimeSettings {
             wp_die(esc_html__('Invalid nonce', 'smo-social'));
         }
 
-        if (!class_exists('SMO_Social\\RealTime\\MigrationManager')) {
+        if (!class_exists('SMOSocial\\RealTime\\MigrationManager')) {
             require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/MigrationManager.php';
         }
 
-        $migration_manager = new \SMO_Social\RealTime\MigrationManager();
+        $migration_manager = new \SMOSocial\RealTime\MigrationManager();
         $migration_manager->rollback_migration();
 
         add_action('admin_notices', function() {
@@ -194,11 +194,11 @@ class RealTimeSettings {
             wp_die(esc_html__('Invalid nonce', 'smo-social'));
         }
 
-        if (!class_exists('SMO_Social\\RealTime\\MigrationManager')) {
+        if (!class_exists('SMOSocial\\RealTime\\MigrationManager')) {
             require_once SMO_SOCIAL_PLUGIN_DIR . 'includes/RealTime/MigrationManager.php';
         }
 
-        $migration_manager = new \SMO_Social\RealTime\MigrationManager();
+        $migration_manager = new \SMOSocial\RealTime\MigrationManager();
         $removed_files = $migration_manager->cleanup_websocket_files();
 
         add_action('admin_notices', function() use ($removed_files) {

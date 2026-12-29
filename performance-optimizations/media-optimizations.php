@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Performance\Media;
+namespace SMOSocial\Performance\Media;
 
 if (!defined('ABSPATH')) {
     exit;

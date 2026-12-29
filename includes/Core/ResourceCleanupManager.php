@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -419,7 +419,7 @@ class ResourceCleanupManager {
      * Register with MemoryMonitor for integrated monitoring
      */
     private function register_with_memory_monitor() {
-        if (class_exists('\SMO_Social\Core\MemoryMonitor')) {
+        if (class_exists('\SMOSocial\Core\MemoryMonitor')) {
             try {
                 // The MemoryMonitor will collect stats from ResourceCleanupManager when available
                 // This ensures the ResourceCleanupManager is recognized as an integrated system
@@ -509,7 +509,7 @@ class MemoryEfficientErrorHandler {
 class CleanupLogger {
     public function log($message) {
         if (function_exists('error_log')) {
-            \SMO_Social\Core\Logger::error('SMO Cleanup: ' . $message);
+            \SMOSocial\Core\Logger::error('SMO Cleanup: ' . $message);
         }
     }
 }

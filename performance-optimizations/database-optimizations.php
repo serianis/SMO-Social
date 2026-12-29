@@ -11,7 +11,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Performance\Database;
+namespace SMOSocial\Performance\Database;
 
 // Ensure direct file access is blocked
 if (!defined('ABSPATH')) {
@@ -63,7 +63,7 @@ class DatabaseOptimizations {
                 (SELECT COUNT(*) FROM $queue_table WHERE status = 'processing') as processing_queue
         ";
 
-        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound($query, [], $current_user_id);
+        $results = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound($query, [], $current_user_id);
 
         $stats = array(
             'total_posts' => (int) $results->total_posts,
@@ -110,8 +110,8 @@ class DatabaseOptimizations {
         $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
         
         // Batch fetch platform token data to reduce number of queries
-        $platforms_str = \SMO_Social\Core\QueryStore::on($wpdb)->strings($enabled_platforms);
-        $token_data = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $platforms_str = \SMOSocial\Core\QueryStore::on($wpdb)->strings($enabled_platforms);
+        $token_data = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT platform_slug, COUNT(*) as token_count, MAX(updated_at) as last_updated
             FROM {{id}} 
             WHERE platform_slug IN ($platforms_str) 
@@ -122,7 +122,7 @@ class DatabaseOptimizations {
         $last_updated = array_column($token_data, 'last_updated', 'platform_slug');
         
         // Get platform manager instance
-        $platform_manager = new \SMO_Social\Platforms\Manager();
+        $platform_manager = new \SMOSocial\Platforms\Manager();
         $platforms_status = array();
         
         foreach ($enabled_platforms as $slug) {
@@ -153,7 +153,7 @@ class DatabaseOptimizations {
         $activity_table = $wpdb->prefix . 'smo_activity_logs';
         
         // Optimized query with proper indexing and limits
-        $activities = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $activities = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT 
                 action, 
                 details, 
@@ -178,7 +178,7 @@ class DatabaseOptimizations {
         global $wpdb;
         $queue_table = $wpdb->prefix . 'smo_queue';
         
-        $stats = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $stats = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT 
                 COUNT(*) as total_pending,
                 COUNT(CASE WHEN platform_slug = 'twitter' THEN 1 END) as twitter_pending,
@@ -229,7 +229,7 @@ class DatabaseOptimizations {
         }
         
         // Get top performing posts
-        $posts_query = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $posts_query = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT 
                 p.id,
                 p.title,
@@ -266,7 +266,7 @@ class DatabaseOptimizations {
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
         $queue_table = $wpdb->prefix . 'smo_queue';
         
-        $stats = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $stats = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT 
                 COUNT(CASE WHEN p.status = 'published' THEN 1 END) as published_posts,
                 COUNT(CASE WHEN p.status = 'scheduled' THEN 1 END) as scheduled_posts,
@@ -329,9 +329,9 @@ class DatabaseOptimizations {
         $query = "INSERT INTO `$table` ($column_list) VALUES " . implode(', ', $place_holders);
         
         if (!empty($format)) {
-            return \SMO_Social\Core\QueryStore::on($wpdb)->executeBound($query, [], $values);
+            return \SMOSocial\Core\QueryStore::on($wpdb)->executeBound($query, [], $values);
         } else {
-            return \SMO_Social\Core\QueryStore::on($wpdb)->execute($query);
+            return \SMOSocial\Core\QueryStore::on($wpdb)->execute($query);
         }
     }
     
@@ -349,9 +349,9 @@ class DatabaseOptimizations {
             return array();
         }
         
-        $platforms_str = \SMO_Social\Core\QueryStore::on($wpdb)->strings($platforms);
+        $platforms_str = \SMOSocial\Core\QueryStore::on($wpdb)->strings($platforms);
         
-        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $results = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT 
                 platform_slug,
                 COUNT(*) as token_count,
@@ -392,7 +392,7 @@ class DatabaseOptimizations {
         
         do {
             // Get IDs to delete in batches
-            $ids_to_delete = \SMO_Social\Core\QueryStore::on($wpdb)->columnBound("
+            $ids_to_delete = \SMOSocial\Core\QueryStore::on($wpdb)->columnBound("
                 SELECT id FROM {{id}} 
                 WHERE {{id}} < %s 
                 LIMIT %d
@@ -400,7 +400,7 @@ class DatabaseOptimizations {
             
             if (!empty($ids_to_delete)) {
                 $ids_str = implode(',', array_map('absint', $ids_to_delete));
-                $deleted = \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}} WHERE id IN ($ids_str)", [$table_name]);
+                $deleted = \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}} WHERE id IN ($ids_str)", [$table_name]);
                 $total_deleted += $deleted;
                 
                 // Small delay to avoid overwhelming the database
@@ -458,12 +458,12 @@ class DatabaseOptimizations {
         $where_clause = !empty($where_conditions) ? 'WHERE ' . implode(' AND ', $where_conditions) : '';
 
         // Get total count for pagination
-        $total_count = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("
+        $total_count = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("
             SELECT COUNT(*) FROM {{id}} $where_clause
         ", [$posts_table], $where_values);
 
         // Get posts with optimized query
-        $posts = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $posts = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT
                 id,
                 title,
@@ -536,12 +536,12 @@ class DatabaseOptimizations {
         $where_clause = 'WHERE ' . implode(' AND ', $where_conditions);
 
         // Get total count
-        $total_count = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("
+        $total_count = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("
             SELECT COUNT(*) FROM {{id}} a $where_clause
         ", [$analytics_table], $where_values);
 
         // Get analytics data with post info
-        $analytics = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $analytics = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT
                 a.id,
                 a.scheduled_post_id,
@@ -593,8 +593,8 @@ class DatabaseOptimizations {
 
         foreach ($tables as $table) {
             $table_name = $wpdb->prefix . $table;
-            $row_count = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$table_name]);
-            $data_size = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLE STATUS LIKE %s', [], $wpdb->esc_like($table_name));
+            $row_count = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$table_name]);
+            $data_size = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLE STATUS LIKE %s', [], $wpdb->esc_like($table_name));
 
             $metrics[$table] = array(
                 'row_count' => (int) $row_count,

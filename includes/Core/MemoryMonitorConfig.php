@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -1210,7 +1210,7 @@ class MemoryMonitorConfig {
     private function get_mysql_version() {
         global $wpdb;
         try {
-            return \SMO_Social\Core\QueryStore::on($wpdb)->scalar("SELECT VERSION() as version");
+            return \SMOSocial\Core\QueryStore::on($wpdb)->scalar("SELECT VERSION() as version");
         } catch (\Exception $e) {
             return 'Unknown';
         }
@@ -1282,7 +1282,7 @@ class MemoryMonitorConfig {
             update_option('smo_memory_monitor_config_version', $migration_info['current_version']);
 
             // Log successful migration
-            if (class_exists('\SMO_Social\Core\Logger')) {
+            if (class_exists('\SMOSocial\Core\Logger')) {
                 Logger::info('Memory monitor configuration migrated successfully', [
                     'from_version' => $migration_info['saved_version'],
                     'to_version' => $migration_info['current_version']
@@ -1292,7 +1292,7 @@ class MemoryMonitorConfig {
             return true;
 
         } catch (\Exception $e) {
-            if (class_exists('\SMO_Social\Core\Logger')) {
+            if (class_exists('\SMOSocial\Core\Logger')) {
                 Logger::error('Memory monitor configuration migration failed', [
                     'error' => $e->getMessage(),
                     'from_version' => $migration_info['saved_version'],
@@ -1385,7 +1385,7 @@ class MemoryMonitorConfig {
 
         $result = update_option('smo_memory_monitor_config_backups', $backups);
 
-        if ($result && class_exists('\SMO_Social\Core\Logger')) {
+        if ($result && class_exists('\SMOSocial\Core\Logger')) {
             Logger::info('Memory monitor configuration backup created', [
                 'backup_name' => $backup_name,
                 'config_size' => count($this->effective_config)
@@ -1428,7 +1428,7 @@ class MemoryMonitorConfig {
 
         $result = $this->save_config();
 
-        if ($result && class_exists('\SMO_Social\Core\Logger')) {
+        if ($result && class_exists('\SMOSocial\Core\Logger')) {
             Logger::info('Memory monitor configuration restored from backup', [
                 'backup_name' => $backup_name,
                 'backup_version' => $backup_data['version'] ?? 'unknown',
@@ -1482,7 +1482,7 @@ class MemoryMonitorConfig {
         unset($backups[$backup_name]);
         $result = update_option('smo_memory_monitor_config_backups', $backups);
 
-        if ($result && class_exists('\SMO_Social\Core\Logger')) {
+        if ($result && class_exists('\SMOSocial\Core\Logger')) {
             Logger::info('Memory monitor configuration backup deleted', [
                 'backup_name' => $backup_name
             ]);
@@ -1551,7 +1551,7 @@ class MemoryMonitorConfig {
         update_option('smo_memory_monitor_config_history', $history);
 
         // Log to system log if available
-        if (class_exists('\SMO_Social\Core\Logger')) {
+        if (class_exists('\SMOSocial\Core\Logger')) {
             Logger::info('Memory monitor configuration changed', [
                 'action' => $action,
                 'user_id' => $user_id,

@@ -11,7 +11,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Performance\AI;
+namespace SMOSocial\Performance\AI;
 
 // Ensure direct file access is blocked
 if (!defined('ABSPATH')) {
@@ -40,7 +40,7 @@ class AIoptimizations {
         }
         
         // Get AI manager instance
-        $ai_manager = \SMO_Social\AI\Manager::getInstance();
+        $ai_manager = \SMOSocial\AI\Manager::getInstance();
         
         // Generate cache key for this batch
         $cache_key = 'smo_ai_batch_' . md5(serialize([$platforms, $content, $task_type, $options]));
@@ -132,7 +132,7 @@ class AIoptimizations {
      * @return array Results and errors
      */
     private static function process_batch_async($batch, $content, $task_type, $options) {
-        $ai_manager = \SMO_Social\AI\Manager::getInstance();
+        $ai_manager = \SMOSocial\AI\Manager::getInstance();
         $results = array('success' => array(), 'errors' => array());
         
         // Create async requests
@@ -195,7 +195,7 @@ class AIoptimizations {
      */
     private static function simulate_async_response($platform, $content, $task_type, $options) {
         try {
-            $ai_manager = \SMO_Social\AI\Manager::getInstance();
+            $ai_manager = \SMOSocial\AI\Manager::getInstance();
             
             switch ($task_type) {
                 case 'caption':
@@ -215,7 +215,7 @@ class AIoptimizations {
             }
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social AI cache warming failed: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social AI cache warming failed: ' . $e->getMessage());
             return false;
         }
     }
@@ -299,7 +299,7 @@ class AIoptimizations {
      */
     private static function execute_ai_task($task) {
         try {
-            $ai_manager = \SMO_Social\AI\Manager::getInstance();
+            $ai_manager = \SMOSocial\AI\Manager::getInstance();
             
             switch ($task['type']) {
                 case 'caption':
@@ -327,7 +327,7 @@ class AIoptimizations {
             }
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social AI cache warming failed: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social AI cache warming failed: ' . $e->getMessage());
             return false;
         }
     }
@@ -426,10 +426,10 @@ class AIoptimizations {
         );
         
         try {
-            $ai_manager = \SMO_Social\AI\Manager::getInstance();
+            $ai_manager = \SMOSocial\AI\Manager::getInstance();
             $stats = $ai_manager->get_processing_stats();
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social AI statistics error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social AI statistics error: ' . $e->getMessage());
         }
         
         return $stats;

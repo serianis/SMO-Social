@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -1536,8 +1536,8 @@ class MagicWizard
         );
 
         // Check if ProvidersConfig exists for dynamic providers
-        if (class_exists('\SMO_Social\AI\ProvidersConfig')) {
-            $dynamic_providers = \SMO_Social\AI\ProvidersConfig::get_all_providers();
+        if (class_exists('\SMOSocial\AI\ProvidersConfig')) {
+            $dynamic_providers = \SMOSocial\AI\ProvidersConfig::get_all_providers();
             foreach ($dynamic_providers as $id => $provider) {
                 $providers[$id] = $provider['name'];
             }
@@ -1565,8 +1565,8 @@ class MagicWizard
         );
         
         // Check if PlatformManager exists for dynamic platforms
-        if (class_exists('\SMO_Social\Platforms\Manager')) {
-            $platform_manager = new \SMO_Social\Platforms\Manager();
+        if (class_exists('\SMOSocial\Platforms\Manager')) {
+            $platform_manager = new \SMOSocial\Platforms\Manager();
             $available_platforms = $platform_manager->get_available_platforms();
             foreach ($available_platforms as $platform) {
                 $platforms[$platform->get_slug()] = $platform->get_name();

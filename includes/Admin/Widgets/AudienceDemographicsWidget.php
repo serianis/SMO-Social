@@ -5,7 +5,7 @@
  * Displays audience demographics summary
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class AudienceDemographicsWidget extends BaseWidget {
     /**

@@ -1,10 +1,10 @@
 <?php
-namespace SMO_Social\Admin\Ajax;
+namespace SMOSocial\Admin\Ajax;
 
-use SMO_Social\Core\AjaxSecurityHelper;
-use SMO_Social\Core\WordPressCompatibilityHelper;
-use SMO_Social\Core\JsonResponseHelper;
-use SMO_Social\Core\ErrorHandler;
+use SMOSocial\Core\AjaxSecurityHelper;
+use SMOSocial\Core\WordPressCompatibilityHelper;
+use SMOSocial\Core\JsonResponseHelper;
+use SMOSocial\Core\ErrorHandler;
 
 if (!defined('ABSPATH')) {
     exit;

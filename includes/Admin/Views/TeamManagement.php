@@ -11,15 +11,15 @@ if (!defined('ABSPATH')) {
 }
 
 // Get team data
-$team_members = $this->get_team_members();
-$user_assignments = $this->get_user_network_assignments();
-$team_permissions = $this->get_team_permissions();
-$team_calendar_data = $this->get_team_calendar_data();
+$smosocial_team_members = $this->get_team_members();
+$smosocial_user_assignments = $this->get_user_network_assignments();
+$smosocial_team_permissions = $this->get_team_permissions();
+$smosocial_team_calendar_data = $this->get_team_calendar_data();
 ?>
 
 <?php
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_start('team-management', __('Team Management', 'smo-social'));
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_start('team-management', __('Team Management', 'smo-social'));
 }
 ?>
 
@@ -49,7 +49,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             <span class="dashicons dashicons-admin-users"></span>
         </div>
         <div class="smo-stat-content">
-            <h3 class="smo-stat-number"><?php echo esc_html(count($team_members)); ?></h3>
+            <h3 class="smo-stat-number"><?php echo esc_html(count($smosocial_team_members)); ?></h3>
             <p class="smo-stat-label"><?php esc_html_e('Team Members', 'smo-social'); ?></p>
             <span class="smo-stat-trend">👥 Active</span>
         </div>
@@ -60,7 +60,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             <span class="dashicons dashicons-networking"></span>
         </div>
         <div class="smo-stat-content">
-            <h3 class="smo-stat-number"><?php echo esc_html(count($user_assignments)); ?></h3>
+            <h3 class="smo-stat-number"><?php echo esc_html(count($smosocial_user_assignments)); ?></h3>
             <p class="smo-stat-label"><?php esc_html_e('Active Assignments', 'smo-social'); ?></p>
             <span class="smo-stat-trend">🔗 Connected</span>
         </div>
@@ -71,7 +71,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             <span class="dashicons dashicons-calendar-alt"></span>
         </div>
         <div class="smo-stat-content">
-            <h3 class="smo-stat-number"><?php echo esc_html($team_calendar_data['total_scheduled']); ?></h3>
+            <h3 class="smo-stat-number"><?php echo esc_html($smosocial_team_calendar_data['total_scheduled']); ?></h3>
             <p class="smo-stat-label"><?php esc_html_e('Scheduled Posts', 'smo-social'); ?></p>
             <span class="smo-stat-trend">📅 Planned</span>
         </div>
@@ -82,7 +82,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             <span class="dashicons dashicons-yes"></span>
         </div>
         <div class="smo-stat-content">
-            <h3 class="smo-stat-number"><?php echo esc_html($team_calendar_data['published_today']); ?></h3>
+            <h3 class="smo-stat-number"><?php echo esc_html($smosocial_team_calendar_data['published_today']); ?></h3>
             <p class="smo-stat-label"><?php esc_html_e('Published Today', 'smo-social'); ?></p>
             <span class="smo-stat-trend">✅ Done</span>
         </div>
@@ -148,27 +148,27 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             </div>
 
             <div class="smo-team-members-grid">
-                <?php foreach ($team_members as $member): ?>
-                <div class="smo-team-member-card" data-member-id="<?php echo esc_attr($member['id']); ?>">
+                <?php foreach ($smosocial_team_members as $smosocial_member): ?>
+                <div class="smo-team-member-card" data-member-id="<?php echo esc_attr($smosocial_member['id']); ?>">
                     <div class="smo-member-header">
                         <div class="smo-member-avatar">
-                            <?php echo esc_html(strtoupper(substr($member['name'], 0, 1))); ?>
+                            <?php echo esc_html(strtoupper(substr($smosocial_member['name'], 0, 1))); ?>
                         </div>
                         <div class="smo-member-info">
-                            <h3><?php echo esc_html($member['name']); ?></h3>
-                            <p><?php echo esc_html($member['email']); ?></p>
-                            <span class="smo-member-role"><?php echo esc_html($member['role']); ?></span>
+                            <h3><?php echo esc_html($smosocial_member['name']); ?></h3>
+                            <p><?php echo esc_html($smosocial_member['email']); ?></p>
+                            <span class="smo-member-role"><?php echo esc_html($smosocial_member['role']); ?></span>
                         </div>
                     </div>
                     
                     <div class="smo-member-stats">
                         <div class="smo-member-stat">
                             <span class="smo-stat-label"><?php esc_html_e('Posts Scheduled', 'smo-social'); ?></span>
-                            <span class="smo-stat-value"><?php echo esc_html($member['scheduled_posts']); ?></span>
+                            <span class="smo-stat-value"><?php echo esc_html($smosocial_member['scheduled_posts']); ?></span>
                         </div>
                         <div class="smo-member-stat">
                             <span class="smo-stat-label"><?php esc_html_e('Published', 'smo-social'); ?></span>
-                            <span class="smo-stat-value"><?php echo esc_html($member['published_posts']); ?></span>
+                            <span class="smo-stat-value"><?php echo esc_html($smosocial_member['published_posts']); ?></span>
                         </div>
                     </div>
                     
@@ -198,31 +198,31 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             </div>
 
             <div class="smo-assignments-grid">
-                <?php foreach ($user_assignments as $assignment): ?>
+                <?php foreach ($smosocial_user_assignments as $smosocial_assignment): ?>
                 <div class="smo-assignment-card">
                     <div class="smo-assignment-header">
-                        <h3><?php echo esc_html($assignment['assignment_name']); ?></h3>
-                        <span class="smo-assignment-type"><?php echo esc_html($assignment['type']); ?></span>
+                        <h3><?php echo esc_html($smosocial_assignment['assignment_name']); ?></h3>
+                        <span class="smo-assignment-type"><?php echo esc_html($smosocial_assignment['type']); ?></span>
                     </div>
                     
                     <div class="smo-assignment-details">
                         <div class="smo-assignment-member">
                             <strong><?php esc_html_e('Member:', 'smo-social'); ?></strong>
-                            <?php echo esc_html($assignment['member_name']); ?>
+                            <?php echo esc_html($smosocial_assignment['member_name']); ?>
                         </div>
                         
                         <div class="smo-assignment-platforms">
                             <strong><?php esc_html_e('Platforms:', 'smo-social'); ?></strong>
                             <div class="smo-platform-list">
-                                <?php foreach ($assignment['platforms'] as $platform): ?>
-                                <span class="smo-platform-badge"><?php echo esc_html($platform); ?></span>
+                                <?php foreach ($smosocial_assignment['platforms'] as $smosocial_platform): ?>
+                                <span class="smo-platform-badge"><?php echo esc_html($smosocial_platform); ?></span>
                                 <?php endforeach; ?>
                             </div>
                         </div>
                         
                         <div class="smo-assignment-url-tracking">
                             <strong><?php esc_html_e('URL Tracking:', 'smo-social'); ?></strong>
-                            <?php echo $assignment['url_tracking'] ? esc_html__('Enabled', 'smo-social') : esc_html__('Disabled', 'smo-social'); ?>
+                            <?php echo $smosocial_assignment['url_tracking'] ? esc_html__('Enabled', 'smo-social') : esc_html__('Disabled', 'smo-social'); ?>
                         </div>
                     </div>
                     
@@ -265,19 +265,19 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     </thead>
                     <tbody>
                         <?php
-                    $checkbox_markup = ['input' => array_fill_keys(
+                    $smosocial_checkbox_markup = ['input' => array_fill_keys(
                         ['type', 'class', 'data-user-id', 'data-permission', 'checked'], true
                     )];
                     ?>
-                    <?php foreach ($team_members as $member): ?>
+                    <?php foreach ($smosocial_team_members as $smosocial_member): ?>
                         <tr>
-                            <td><?php echo esc_html($member['name']); ?></td>
-                            <td><?php echo wp_kses($this->get_permission_checkbox($member['id'], 'create_posts'), $checkbox_markup); ?></td>
-                            <td><?php echo wp_kses($this->get_permission_checkbox($member['id'], 'edit_posts'), $checkbox_markup); ?></td>
-                            <td><?php echo wp_kses($this->get_permission_checkbox($member['id'], 'delete_posts'), $checkbox_markup); ?></td>
-                            <td><?php echo wp_kses($this->get_permission_checkbox($member['id'], 'manage_networks'), $checkbox_markup); ?></td>
-                            <td><?php echo wp_kses($this->get_permission_checkbox($member['id'], 'view_analytics'), $checkbox_markup); ?></td>
-                            <td><?php echo wp_kses($this->get_permission_checkbox($member['id'], 'team_settings'), $checkbox_markup); ?></td>
+                            <td><?php echo esc_html($smosocial_member['name']); ?></td>
+                            <td><?php echo wp_kses($this->get_permission_checkbox($smosocial_member['id'], 'create_posts'), $smosocial_checkbox_markup); ?></td>
+                            <td><?php echo wp_kses($this->get_permission_checkbox($smosocial_member['id'], 'edit_posts'), $smosocial_checkbox_markup); ?></td>
+                            <td><?php echo wp_kses($this->get_permission_checkbox($smosocial_member['id'], 'delete_posts'), $smosocial_checkbox_markup); ?></td>
+                            <td><?php echo wp_kses($this->get_permission_checkbox($smosocial_member['id'], 'manage_networks'), $smosocial_checkbox_markup); ?></td>
+                            <td><?php echo wp_kses($this->get_permission_checkbox($smosocial_member['id'], 'view_analytics'), $smosocial_checkbox_markup); ?></td>
+                            <td><?php echo wp_kses($this->get_permission_checkbox($smosocial_member['id'], 'team_settings'), $smosocial_checkbox_markup); ?></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -296,8 +296,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <label for="smo-calendar-member-filter" style="display: none;">Filter by Member</label>
                     <select id="smo-calendar-member-filter" class="smo-form-control">
                         <option value="all"><?php esc_html_e('All Members', 'smo-social'); ?></option>
-                        <?php foreach ($team_members as $member): ?>
-                        <option value="<?php echo esc_attr($member['id']); ?>"><?php echo esc_html($member['name']); ?></option>
+                        <?php foreach ($smosocial_team_members as $smosocial_member): ?>
+                        <option value="<?php echo esc_attr($smosocial_member['id']); ?>"><?php echo esc_html($smosocial_member['name']); ?></option>
                         <?php endforeach; ?>
                     </select>
                     <button type="button" class="smo-btn smo-btn-secondary" id="smo-refresh-team-calendar">
@@ -308,7 +308,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             </div>
 
             <div class="smo-team-calendar-container">
-                <?php echo wp_kses_post($this->render_team_calendar($team_calendar_data)); ?>
+                <?php echo wp_kses_post($this->render_team_calendar($smosocial_team_calendar_data)); ?>
             </div>
         </div>
 
@@ -329,28 +329,28 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
             <div class="smo-network-groups-list">
                 <?php
-                $network_groups = $this->get_network_groups();
-                foreach ($network_groups as $group): ?>
-                <div class="smo-network-group-card" data-group-id="<?php echo esc_attr($group['id']); ?>">
+                $smosocial_network_groups = $this->get_network_groups();
+                foreach ($smosocial_network_groups as $smosocial_group): ?>
+                <div class="smo-network-group-card" data-group-id="<?php echo esc_attr($smosocial_group['id']); ?>">
                     <div class="smo-group-header">
-                        <h3><?php echo esc_html($group['name']); ?></h3>
+                        <h3><?php echo esc_html($smosocial_group['name']); ?></h3>
                         <div class="smo-group-stats">
                             <span class="smo-member-count"><?php printf(/* translators: %d: Member count. */
-                                esc_html__('%d members', 'smo-social'), count($group['members'])); ?></span>
+                                esc_html__('%d members', 'smo-social'), count($smosocial_group['members'])); ?></span>
                             <span class="smo-platform-count"><?php printf(/* translators: %d: Platform count. */
-                                esc_html__('%d platforms', 'smo-social'), count($group['platforms'])); ?></span>
+                                esc_html__('%d platforms', 'smo-social'), count($smosocial_group['platforms'])); ?></span>
                         </div>
                     </div>
                     
                     <div class="smo-group-platforms">
-                        <?php foreach ($group['platforms'] as $platform): ?>
-                        <span class="smo-platform-badge"><?php echo esc_html($platform); ?></span>
+                        <?php foreach ($smosocial_group['platforms'] as $smosocial_platform): ?>
+                        <span class="smo-platform-badge"><?php echo esc_html($smosocial_platform); ?></span>
                         <?php endforeach; ?>
                     </div>
                     
                     <div class="smo-group-members">
                         <strong><?php esc_html_e('Members:', 'smo-social'); ?></strong>
-                        <?php echo implode(', ', esc_html(array_column($group['members'], 'name'))); ?>
+                        <?php echo implode(', ', esc_html(array_column($smosocial_group['members'], 'name'))); ?>
                     </div>
                     
                     <div class="smo-group-actions">
@@ -423,8 +423,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 </div>
 
 <?php
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_end();
 }
 ?>
 

@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * User Behavior Analyzer
@@ -45,7 +45,7 @@ class UserBehaviorAnalyzer {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("UserBehaviorAnalyzer engagement prediction error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("UserBehaviorAnalyzer engagement prediction error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'probability' => 0, 'confidence' => 0];
         }
     }
@@ -77,7 +77,7 @@ class UserBehaviorAnalyzer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("UserBehaviorAnalyzer timing prediction error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("UserBehaviorAnalyzer timing prediction error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'optimal_times' => []];
         }
     }
@@ -109,7 +109,7 @@ class UserBehaviorAnalyzer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("UserBehaviorAnalyzer content preferences error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("UserBehaviorAnalyzer content preferences error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'preferences' => []];
         }
     }
@@ -141,7 +141,7 @@ class UserBehaviorAnalyzer {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("UserBehaviorAnalyzer churn risk error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("UserBehaviorAnalyzer churn risk error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'churn_risk' => 0];
         }
     }
@@ -173,7 +173,7 @@ class UserBehaviorAnalyzer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("UserBehaviorAnalyzer lifetime value error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("UserBehaviorAnalyzer lifetime value error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'lifetime_value' => 0];
         }
     }
@@ -205,7 +205,7 @@ class UserBehaviorAnalyzer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("UserBehaviorAnalyzer conversion path error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("UserBehaviorAnalyzer conversion path error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'conversion_path' => []];
         }
     }
@@ -237,7 +237,7 @@ class UserBehaviorAnalyzer {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("UserBehaviorAnalyzer audience match error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("UserBehaviorAnalyzer audience match error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'match_score' => 0];
         }
     }
@@ -270,7 +270,7 @@ class UserBehaviorAnalyzer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("UserBehaviorAnalyzer posting schedule error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("UserBehaviorAnalyzer posting schedule error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'schedule' => []];
         }
     }

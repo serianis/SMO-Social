@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
 if (!defined('ABSPATH')) {
     exit;

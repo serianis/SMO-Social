@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 class OAuthManager {
     private $client_id;
@@ -171,17 +171,17 @@ class OAuthManager {
         );
         
         // Check if record exists for this user and platform
-        $existing = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $existing = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT id FROM {{id}} WHERE platform_slug = %s AND user_id = %d", [$table_name],
             $platform,
             get_current_user_id()
         );
         
         if ($existing) {
-            $result = \SMO_Social\Core\QueryStore::on($wpdb)->update($table_name, $data, array('id' => $existing->id));
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->update($table_name, $data, array('id' => $existing->id));
         } else {
             $data['created_at'] = current_time('mysql');
-            $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, $data);
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, $data);
         }
         
         if ($result !== false) {
@@ -202,7 +202,7 @@ class OAuthManager {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_platform_tokens';
-        $token_record = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $token_record = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT * FROM {{id}} WHERE platform_slug = %s AND user_id = %d AND status = 'active'", [$table_name],
             $platform, get_current_user_id()
         );

@@ -8,11 +8,11 @@ use SMOSocial\Greenfield\Adapters\LegacyAnalyticsAdapter;
 use SMOSocial\Greenfield\Adapters\LegacyRoleCheckAdapter;
 use SMOSocial\Greenfield\Adapters\LegacyPlatformAdapter;
 use SMOSocial\Greenfield\Adapters\WPMediaHandlerAdapter;
-use SMO_Social\AI\CacheManager;
-use SMO_Social\AI\ContentGenerator;
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\Analytics\Collector;
-use SMO_Social\Team\RoleManager;
+use SMOSocial\AI\CacheManager;
+use SMOSocial\AI\ContentGenerator;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\Analytics\Collector;
+use SMOSocial\Team\RoleManager;
 
 /**
  * PipelineFactory
@@ -22,7 +22,7 @@ use SMO_Social\Team\RoleManager;
  */
 class PipelineFactory {
     /**
-     * @param array $legacyDrivers Array of SMO_Social\Platforms\Platform instances
+     * @param array $legacyDrivers Array of SMOSocial\Platforms\Platform instances
      */
     public static function createPipeline(array $legacyDrivers = []): Pipeline {
         // ContentGenerator requires a provider manager and a cache manager.
@@ -36,7 +36,7 @@ class PipelineFactory {
                 }
             }
             if (function_exists('apply_filters')) {
-                $filtered = apply_filters('smo_social_ai_provider', $providerId);
+                $filtered = apply_filters('smosocial_ai_provider', $providerId);
                 if (is_string($filtered) && $filtered !== '') {
                     $providerId = $filtered;
                 }

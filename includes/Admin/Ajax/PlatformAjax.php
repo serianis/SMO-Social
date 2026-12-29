@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\Admin\Ajax;
+namespace SMOSocial\Admin\Ajax;
 
-use SMO_Social\Platforms\Manager as PlatformManager;
+use SMOSocial\Platforms\Manager as PlatformManager;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -77,14 +77,14 @@ class PlatformAjax extends BaseAjaxHandler {
             global $wpdb;
             
             // Mark tokens inactive
-            \SMO_Social\Core\QueryStore::on($wpdb)->update(
+            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $wpdb->prefix . 'smo_platform_tokens',
                 ['status' => 'inactive', 'updated_at' => current_time('mysql')],
                 ['platform_slug' => $platform_slug]
             );
 
             // Clear settings
-            \SMO_Social\Core\QueryStore::on($wpdb)->delete(
+            \SMOSocial\Core\QueryStore::on($wpdb)->delete(
                 $wpdb->prefix . 'smo_platform_settings',
                 ['platform_slug' => $platform_slug]
             );
@@ -237,7 +237,7 @@ class PlatformAjax extends BaseAjaxHandler {
         global $wpdb;
         $health_table = $wpdb->prefix . 'smo_health_logs';
         
-        $health_logs = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        $health_logs = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT * FROM {{id}} WHERE platform_slug = %s ORDER BY check_timestamp DESC LIMIT 10", [$health_table],
             $platform_slug
         );
@@ -325,6 +325,6 @@ class PlatformAjax extends BaseAjaxHandler {
     }
 
     private function is_platform_connected($slug) {
-        return in_array($slug, \SMO_Social\Admin\AutoShare::platforms(), true);
+        return in_array($slug, \SMOSocial\Admin\AutoShare::platforms(), true);
     }
 }

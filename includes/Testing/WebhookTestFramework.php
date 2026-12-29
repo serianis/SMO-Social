@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 /**
  * Webhook Testing Framework
  */
-class SMOWebhookTester {
+class SMOSocialWebhookTester {
     
     /**
      * Test webhook endpoints
@@ -449,44 +449,44 @@ class SMOWebhookTester {
 }
 
 // AJAX handler for webhook tests
-add_action('wp_ajax_smo_test_webhooks', 'smo_handle_webhook_tests');
+add_action('wp_ajax_smo_test_webhooks', 'smosocial_handle_webhook_tests');
 
-function smo_handle_webhook_tests() {
+function smosocial_handle_webhook_tests() {
     check_ajax_referer('smo_webhook_tests', 'nonce');
     
     if (!current_user_can('manage_options')) {
         wp_send_json_error(['message' => 'Insufficient permissions']);
     }
 
-    $test_results = SMOWebhookTester::test_webhook_endpoints();
+    $test_results = SMOSocialWebhookTester::test_webhook_endpoints();
     wp_send_json_success($test_results);
 }
 
 /**
  * Add webhook testing admin page
  */
-function smo_add_webhook_test_admin_page() {
+function smosocial_add_webhook_test_admin_page() {
     add_submenu_page(
         'smo-social',
         'Webhook Testing',
         '⚡ Webhook Tests',
         'manage_options',
         'smo-webhook-tests',
-        'smo_render_webhook_test_page'
+        'smosocial_render_webhook_test_page'
     );
 }
-add_action('admin_menu', 'smo_add_webhook_test_admin_page');
+add_action('admin_menu', 'smosocial_add_webhook_test_admin_page');
 
 /**
  * Render webhook testing page
  */
-function smo_render_webhook_test_page() {
+function smosocial_render_webhook_test_page() {
     ?>
     <div class="wrap">
         <h1>⚡ SMO Social - Webhook Testing</h1>
         
         <div class="smo-webhook-instructions">
-            <?php echo esc_html(SMOWebhookTester::generate_setup_instructions()); ?>
+            <?php echo esc_html(SMOSocialWebhookTester::generate_setup_instructions()); ?>
         </div>
         
         <div class="smo-test-controls">

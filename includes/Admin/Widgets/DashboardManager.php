@@ -5,7 +5,7 @@
  * Handles dashboard layout, drag-and-drop functionality, and widget management interface
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class DashboardManager {
     /**
@@ -99,7 +99,7 @@ class DashboardManager {
 
             <!-- Dashboard Grid -->
             <div class="smo-dashboard-grid" id="smo-dashboard-grid">
-                <?php echo self::render_dashboard_rows($config); ?>
+                <?php self::render_dashboard_rows($config); ?>
             </div>
 
             <!-- Empty State -->
@@ -195,11 +195,10 @@ class DashboardManager {
      * @return string HTML output
      */
     private static function render_dashboard_rows($config) {
-        $html = '';
 
         if (!empty($config['layout'])) {
             foreach ($config['layout'] as $row_index => $row) {
-                $html .= '<div class="smo-dashboard-row" data-row="' . $row_index . '">';
+                echo '<div class="smo-dashboard-row" data-row="' . esc_attr($row_index) . '">';
 
                 foreach ($row as $widget_config) {
                     $widget_id = $widget_config['id'];
@@ -209,24 +208,24 @@ class DashboardManager {
                         $settings = isset($config['settings'][$widget_id]) ? $config['settings'][$widget_id] : array();
                         $settings['size'] = isset($widget_config['size']) ? $widget_config['size'] : $widget->get_default_size();
 
-                        $html .= '<div class="smo-dashboard-widget-wrapper" data-widget-id="' . esc_attr($widget_id) . '">';
-                        $html .= '<div class="smo-widget-controls">';
-                        $html .= '<button type="button" class="smo-widget-remove-btn" data-widget-id="' . esc_attr($widget_id) . '">';
-                        $html .= '<span class="dashicons dashicons-no"></span>';
-                        $html .= '</button>';
-                        $html .= '<span class="smo-widget-drag-handle dashicons dashicons-move"></span>';
-                        $html .= '</div>';
+                        echo '<div class="smo-dashboard-widget-wrapper" data-widget-id="' . esc_attr($widget_id) . '">';
+                        echo '<div class="smo-widget-controls">';
+                        echo '<button type="button" class="smo-widget-remove-btn" data-widget-id="' . esc_attr($widget_id) . '">';
+                        echo '<span class="dashicons dashicons-no"></span>';
+                        echo '</button>';
+                        echo '<span class="smo-widget-drag-handle dashicons dashicons-move"></span>';
+                        echo '</div>';
 
-                        $html .= $widget->render($settings);
-                        $html .= '</div>';
+                        echo wp_kses_post($widget->render($settings));
+                        echo '</div>';
                     }
                 }
 
-                $html .= '</div>';
+                echo '</div>';
             }
         }
 
-        return $html;
+
     }
 
     /**

@@ -5,7 +5,7 @@
  * Provides secure database operations with prepared statements and sanitization
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 class DatabaseSecurity
 {
@@ -30,7 +30,7 @@ class DatabaseSecurity
         $sanitized_where_format = self::validateFormat($where_format, $sanitized_where);
         
         try {
-            $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $wpdb->prefix . $table,
                 $sanitized_data,
                 $sanitized_where,
@@ -39,13 +39,13 @@ class DatabaseSecurity
             );
             
             if ($result === false) {
-                \SMO_Social\Core\Logger::error('SMO Social DB Update Error: ' . $wpdb->last_error);
+                \SMOSocial\Core\Logger::error('SMO Social DB Update Error: ' . $wpdb->last_error);
                 return false;
             }
             
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social DB Update Exception: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social DB Update Exception: ' . $e->getMessage());
             return false;
         }
     }
@@ -64,12 +64,12 @@ class DatabaseSecurity
         
         try {
             if (!empty($params)) {
-                return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound($query, [], $params);
+                return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound($query, [], $params);
             }
             
-            return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query);
+            return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query);
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social DB Query Error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social DB Query Error: ' . $e->getMessage());
             return false;
         }
     }
@@ -87,12 +87,12 @@ class DatabaseSecurity
         
         try {
             if (!empty($params)) {
-                return \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $params), $output);
+                return \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $params), $output);
             }
             
-            return \SMO_Social\Core\QueryStore::on($wpdb)->row($query, $output);
+            return \SMOSocial\Core\QueryStore::on($wpdb)->row($query, $output);
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social DB GetRow Error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social DB GetRow Error: ' . $e->getMessage());
             return false;
         }
     }
@@ -112,20 +112,20 @@ class DatabaseSecurity
         $sanitized_format = self::validateFormat($format, $sanitized_data);
         
         try {
-            $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $wpdb->prefix . $table,
                 $sanitized_data,
                 $sanitized_format ?: null
             );
             
             if ($result === false) {
-                \SMO_Social\Core\Logger::error('SMO Social DB Insert Error: ' . $wpdb->last_error);
+                \SMOSocial\Core\Logger::error('SMO Social DB Insert Error: ' . $wpdb->last_error);
                 return false;
             }
             
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social DB Insert Exception: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social DB Insert Exception: ' . $e->getMessage());
             return false;
         }
     }
@@ -204,10 +204,10 @@ class DatabaseSecurity
         $where_values[] = $offset;
         
         try {
-            $comments = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound($base_query, [], $where_values);
+            $comments = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound($base_query, [], $where_values);
             
             // Get total count
-            $total_count = (int) \SMO_Social\Core\QueryStore::on($wpdb)->scalar('SELECT FOUND_ROWS()');
+            $total_count = (int) \SMOSocial\Core\QueryStore::on($wpdb)->scalar('SELECT FOUND_ROWS()');
             
             return [
                 'comments' => $comments ?: [],
@@ -218,7 +218,7 @@ class DatabaseSecurity
                 ]
             ];
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Comments Query Error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Comments Query Error: ' . $e->getMessage());
             return [
                 'comments' => [],
                 'pagination' => [

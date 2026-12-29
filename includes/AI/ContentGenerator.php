@@ -1,9 +1,9 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
-use SMO_Social\AI\ErrorHandler;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
+use SMOSocial\AI\ErrorHandler;
 
 /**
  * Advanced Content Generator

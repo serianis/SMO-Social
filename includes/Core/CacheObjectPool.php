@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -142,7 +142,7 @@ class CacheObjectPool {
             return $object_id;
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social CacheObjectPool: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social CacheObjectPool: ' . $e->getMessage());
             $this->stats['object_errors']++;
             return null;
         }

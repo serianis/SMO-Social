@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -121,14 +121,14 @@ class DatabaseConnectionCleanup {
 
             if (!$result) {
                 $this->health_stats['validation_failures']++;
-                \SMO_Social\Core\Logger::error('SMO Social: Database connection validation failed - ' . $connection->error);
+                \SMOSocial\Core\Logger::error('SMO Social: Database connection validation failed - ' . $connection->error);
                 return false;
             }
 
             return true;
         } catch (\Exception $e) {
             $this->health_stats['validation_failures']++;
-            \SMO_Social\Core\Logger::error('SMO Social: Database connection validation error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Database connection validation error - ' . $e->getMessage());
             return false;
         }
     }
@@ -263,7 +263,7 @@ class DatabaseConnectionCleanup {
             $this->health_stats['last_cleanup_time'] = time();
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: Database connection cleanup error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Database connection cleanup error - ' . $e->getMessage());
         }
 
         return $cleanup_count;
@@ -288,7 +288,7 @@ class DatabaseConnectionCleanup {
             }
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: Automatic database cleanup error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Automatic database cleanup error - ' . $e->getMessage());
         }
 
         return $cleanup_count;
@@ -414,7 +414,7 @@ class DatabaseConnectionCleanup {
             }
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: Connection state monitoring error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Connection state monitoring error - ' . $e->getMessage());
             $monitoring_results['unhealthy_connections'] = $monitoring_results['monitored_connections'];
         }
 
@@ -460,7 +460,7 @@ class DatabaseConnectionCleanup {
             }
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: Connection health checking error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Connection health checking error - ' . $e->getMessage());
         }
 
         return $health_results;
@@ -491,7 +491,7 @@ class DatabaseConnectionCleanup {
             $this->health_stats['last_cleanup_time'] = time();
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: Cleanup all connections error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Cleanup all connections error - ' . $e->getMessage());
         }
 
         return $cleanup_count;
@@ -514,7 +514,7 @@ class DatabaseConnectionCleanup {
                 $stats['pool_stats'] = $this->connection_pool->get_stats();
             }
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: Get connection pool stats error - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Get connection pool stats error - ' . $e->getMessage());
         }
 
         return $stats;

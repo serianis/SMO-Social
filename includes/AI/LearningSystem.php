@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * Continuous Learning System

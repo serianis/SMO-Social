@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Integrations;
+namespace SMOSocial\Integrations;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -201,7 +201,7 @@ class IntegrationManager {
         if (!wp_verify_nonce($state, 'smo_' . $integration_id . '_oauth')) {
             // Some integrations might use different state format or not return state
             // For now, we'll log it but proceed if code is present
-            \SMO_Social\Core\Logger::error('SMO Social: OAuth state verification failed for ' . $integration_id);
+            \SMOSocial\Core\Logger::error('SMO Social: OAuth state verification failed for ' . $integration_id);
         }
         
         if (empty($code)) {
@@ -278,7 +278,7 @@ class IntegrationManager {
         }
         
         if (!isset($this->instances[$integration_id])) {
-            $class_name = '\\SMO_Social\\Integrations\\' . $this->integrations[$integration_id]['class'];
+            $class_name = '\\SMOSocial\\Integrations\\' . $this->integrations[$integration_id]['class'];
             
             if (class_exists($class_name)) {
                 $this->instances[$integration_id] = new $class_name();

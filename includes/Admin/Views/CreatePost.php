@@ -56,15 +56,15 @@ if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script'))
         ]);
 
         // Generate nonce for API authentication - prioritize wp_rest nonce
-        $rest_nonce = wp_create_nonce('wp_rest');
-        $chat_nonce = wp_create_nonce('smo_social_nonce');
+        $smosocial_rest_nonce = wp_create_nonce('wp_rest');
+        $smosocial_chat_nonce = wp_create_nonce('smo_social_nonce');
 
 
         // Localize script with API settings - prioritize wp_rest nonce
         wp_localize_script('smo-chat-interface', 'smoChatConfig', [
             'root' => esc_url_raw(rest_url('smo-social/v1/')),
-            'nonce' => $chat_nonce, // Keep for backward compatibility
-            'restNonce' => $rest_nonce, // Primary nonce for REST API
+            'nonce' => $smosocial_chat_nonce, // Keep for backward compatibility
+            'restNonce' => $smosocial_rest_nonce, // Primary nonce for REST API
             'ajaxurl' => admin_url('admin-ajax.php'),
             'userId' => get_current_user_id(),
             'theme' => 'light',
@@ -81,177 +81,177 @@ if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script'))
             'pollInterval' => 5000,
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'restUrl' => rest_url('smo-social/v1/realtime/'),
-            'restNonce' => $rest_nonce
+            'restNonce' => $smosocial_rest_nonce
         ]);
     }
 }
 
 // Load editing post or pre-filled WordPress post when post_id or wp_post_id is passed
-$editing_post = null;
-$editing_post_id = isset($_GET['post_id']) ? absint($_GET['post_id']) : 0;
-$prefill_wp_post_id = isset($_GET['wp_post_id']) ? absint($_GET['wp_post_id']) : 0;
-$posts_today_count = 0;
-$scheduled_today_count = 0;
+$smosocial_editing_post = null;
+$smosocial_editing_post_id = isset($_GET['post_id']) ? absint($_GET['post_id']) : 0;
+$smosocial_prefill_wp_post_id = isset($_GET['wp_post_id']) ? absint($_GET['wp_post_id']) : 0;
+$smosocial_posts_today_count = 0;
+$smosocial_scheduled_today_count = 0;
 
 if (isset($GLOBALS['wpdb'])) {
     global $wpdb;
-    $sched_table = $wpdb->prefix . 'smo_scheduled_posts';
-    if ($editing_post_id > 0) {
-        $editing_post = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE id = %d", [$sched_table], $editing_post_id), ARRAY_A);
+    $smosocial_sched_table = $wpdb->prefix . 'smo_scheduled_posts';
+    if ($smosocial_editing_post_id > 0) {
+        $smosocial_editing_post = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE id = %d", [$smosocial_sched_table], $smosocial_editing_post_id), ARRAY_A);
     }
-    $today_date = current_time('Y-m-d');
-    $counts = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
-        "SELECT SUM(DATE(created_at) = %s) AS created, SUM(status = 'scheduled' AND DATE(scheduled_time) = %s) AS scheduled FROM {{id}}", [$sched_table],
-        $today_date, $today_date
+    $smosocial_today_date = current_time('Y-m-d');
+    $smosocial_counts = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
+        "SELECT SUM(DATE(created_at) = %s) AS created, SUM(status = 'scheduled' AND DATE(scheduled_time) = %s) AS scheduled FROM {{id}}", [$smosocial_sched_table],
+        $smosocial_today_date, $smosocial_today_date
     );
-    $posts_today_count = (int) ($counts->created ?? 0);
-    $scheduled_today_count = (int) ($counts->scheduled ?? 0);
+    $smosocial_posts_today_count = (int) ($smosocial_counts->created ?? 0);
+    $smosocial_scheduled_today_count = (int) ($smosocial_counts->scheduled ?? 0);
 }
 
-$prefill_title = $editing_post['title'] ?? '';
-$prefill_content = $editing_post['content'] ?? '';
-$prefill_type = $editing_post['post_type'] ?? 'text';
-$prefill_priority = $editing_post['priority'] ?? 'normal';
-$prefill_platforms = !empty($editing_post['platforms'])
-    ? array_values(array_filter(array_map('trim', explode(',', (string) $editing_post['platforms']))))
+$smosocial_prefill_title = $smosocial_editing_post['title'] ?? '';
+$smosocial_prefill_content = $smosocial_editing_post['content'] ?? '';
+$smosocial_prefill_type = $smosocial_editing_post['post_type'] ?? 'text';
+$smosocial_prefill_priority = $smosocial_editing_post['priority'] ?? 'normal';
+$smosocial_prefill_platforms = !empty($smosocial_editing_post['platforms'])
+    ? array_values(array_filter(array_map('trim', explode(',', (string) $smosocial_editing_post['platforms']))))
     : [];
-$prefill_scheduled_time = '';
-if (!empty($editing_post['scheduled_time']) && $editing_post['scheduled_time'] !== '0000-00-00 00:00:00') {
-    $ts = strtotime($editing_post['scheduled_time']);
-    if ($ts) {
-        $prefill_scheduled_time = gmdate('Y-m-d\TH:i', $ts);
+$smosocial_prefill_scheduled_time = '';
+if (!empty($smosocial_editing_post['scheduled_time']) && $smosocial_editing_post['scheduled_time'] !== '0000-00-00 00:00:00') {
+    $smosocial_ts = strtotime($smosocial_editing_post['scheduled_time']);
+    if ($smosocial_ts) {
+        $smosocial_prefill_scheduled_time = gmdate('Y-m-d\TH:i', $smosocial_ts);
     }
 }
-$prefill_link_url = '';
-if (!$editing_post && $prefill_wp_post_id > 0 && function_exists('get_post')) {
-    $wp_post = get_post($prefill_wp_post_id);
-    if ($wp_post) {
-        $prefill_title = $wp_post->post_title;
-        $excerpt = $wp_post->post_excerpt ?: wp_trim_words(wp_strip_all_tags($wp_post->post_content), 35);
-        $permalink = get_permalink($wp_post->ID);
-        $prefill_content = trim($wp_post->post_title . "\n\n" . $excerpt . ($permalink ? "\n\n" . $permalink : ''));
-        $prefill_link_url = $permalink ?: '';
-        $prefill_type = $permalink ? 'link' : 'text';
+$smosocial_prefill_link_url = '';
+if (!$smosocial_editing_post && $smosocial_prefill_wp_post_id > 0 && function_exists('get_post')) {
+    $smosocial_wp_post = get_post($smosocial_prefill_wp_post_id);
+    if ($smosocial_wp_post) {
+        $smosocial_prefill_title = $smosocial_wp_post->post_title;
+        $smosocial_excerpt = $smosocial_wp_post->post_excerpt ?: wp_trim_words(wp_strip_all_tags($smosocial_wp_post->post_content), 35);
+        $smosocial_permalink = get_permalink($smosocial_wp_post->ID);
+        $smosocial_prefill_content = trim($smosocial_wp_post->post_title . "\n\n" . $smosocial_excerpt . ($smosocial_permalink ? "\n\n" . $smosocial_permalink : ''));
+        $smosocial_prefill_link_url = $smosocial_permalink ?: '';
+        $smosocial_prefill_type = $smosocial_permalink ? 'link' : 'text';
     }
 }
 
 // Get available templates, network groups, and settings with fallbacks
-$templates = [];
-$network_groups = [];
-$url_shorteners = [];
-$best_times = [];
+$smosocial_templates = [];
+$smosocial_network_groups = [];
+$smosocial_url_shorteners = [];
+$smosocial_best_times = [];
 
 // Safe method calls with error handling
 try {
 
     if (isset($this) && method_exists($this, 'get_available_templates')) {
-        $templates = $this->get_available_templates();
+        $smosocial_templates = $this->get_available_templates();
     } else {
         // Fallback - check if Admin class has this method
-        if (class_exists('\SMO_Social\Admin\Admin') && method_exists('\SMO_Social\Admin\Admin', 'get_available_templates')) {
-            $admin = new \SMO_Social\Admin\Admin();
-            $templates = $admin->get_available_templates();
+        if (class_exists('\SMOSocial\Admin\Admin') && method_exists('\SMOSocial\Admin\Admin', 'get_available_templates')) {
+            $smosocial_admin = new \SMOSocial\Admin\Admin();
+            $smosocial_templates = $smosocial_admin->get_available_templates();
         } else {
-            $templates = array();
+            $smosocial_templates = array();
         }
     }
 } catch (Exception $e) {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        \SMO_Social\Core\Logger::error('SMO Social: Error getting templates: ' . $e->getMessage());
+        \SMOSocial\Core\Logger::error('SMO Social: Error getting templates: ' . $e->getMessage());
     }
-    $templates = array();
+    $smosocial_templates = array();
 }
 
 // Get user network groups
 try {
 
     if (isset($this) && method_exists($this, 'get_user_network_groups')) {
-        $network_groups = $this->get_user_network_groups();
+        $smosocial_network_groups = $this->get_user_network_groups();
     } else {
         // Fallback - check if Admin class has this method
-        if (class_exists('\SMO_Social\Admin\Admin') && method_exists('\SMO_Social\Admin\Admin', 'get_user_network_groups')) {
-            $admin = new \SMO_Social\Admin\Admin();
-            $network_groups = $admin->get_user_network_groups();
+        if (class_exists('\SMOSocial\Admin\Admin') && method_exists('\SMOSocial\Admin\Admin', 'get_user_network_groups')) {
+            $smosocial_admin = new \SMOSocial\Admin\Admin();
+            $smosocial_network_groups = $smosocial_admin->get_user_network_groups();
         } else {
-            $network_groups = array();
+            $smosocial_network_groups = array();
         }
     }
 } catch (Exception $e) {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        \SMO_Social\Core\Logger::error('SMO Social: Error getting network groups: ' . $e->getMessage());
+        \SMOSocial\Core\Logger::error('SMO Social: Error getting network groups: ' . $e->getMessage());
     }
-    $network_groups = array();
+    $smosocial_network_groups = array();
 }
 
 // Get URL shortener settings
 try {
 
     if (isset($this) && method_exists($this, 'get_url_shortener_settings')) {
-        $url_shorteners = $this->get_url_shortener_settings();
+        $smosocial_url_shorteners = $this->get_url_shortener_settings();
     } else {
         // Fallback - check if Admin class has this method
-        if (class_exists('\SMO_Social\Admin\Admin') && method_exists('\SMO_Social\Admin\Admin', 'get_url_shortener_settings')) {
-            $admin = new \SMO_Social\Admin\Admin();
-            $url_shorteners = $admin->get_url_shortener_settings();
+        if (class_exists('\SMOSocial\Admin\Admin') && method_exists('\SMOSocial\Admin\Admin', 'get_url_shortener_settings')) {
+            $smosocial_admin = new \SMOSocial\Admin\Admin();
+            $smosocial_url_shorteners = $smosocial_admin->get_url_shortener_settings();
         } else {
-            $url_shorteners = array();
+            $smosocial_url_shorteners = array();
         }
     }
 } catch (Exception $e) {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        \SMO_Social\Core\Logger::error('SMO Social: Error getting URL shortener settings: ' . $e->getMessage());
+        \SMOSocial\Core\Logger::error('SMO Social: Error getting URL shortener settings: ' . $e->getMessage());
     }
-    $url_shorteners = array();
+    $smosocial_url_shorteners = array();
 }
 
 // Get best posting times
 try {
 
     if (isset($this) && method_exists($this, 'get_best_posting_times')) {
-        $best_times = $this->get_best_posting_times();
+        $smosocial_best_times = $this->get_best_posting_times();
     } else {
         // Fallback - check if Admin class has this method
-        if (class_exists('\SMO_Social\Admin\Admin') && method_exists('\SMO_Social\Admin\Admin', 'get_best_posting_times')) {
-            $admin = new \SMO_Social\Admin\Admin();
-            $best_times = $admin->get_best_posting_times();
+        if (class_exists('\SMOSocial\Admin\Admin') && method_exists('\SMOSocial\Admin\Admin', 'get_best_posting_times')) {
+            $smosocial_admin = new \SMOSocial\Admin\Admin();
+            $smosocial_best_times = $smosocial_admin->get_best_posting_times();
         } else {
-            $best_times = array();
+            $smosocial_best_times = array();
         }
     }
 } catch (Exception $e) {
     if (defined('WP_DEBUG') && WP_DEBUG) {
-        \SMO_Social\Core\Logger::error('SMO Social: Error getting best posting times: ' . $e->getMessage());
+        \SMOSocial\Core\Logger::error('SMO Social: Error getting best posting times: ' . $e->getMessage());
     }
-    $best_times = array();
+    $smosocial_best_times = array();
 }
 
 // Generate CSRF token safely
-$csrf_token = '';
+$smosocial_csrf_token = '';
 try {
 
-    if (class_exists('SMO_Social\Security\CSRFManager') && method_exists('SMO_Social\Security\CSRFManager', 'generateToken')) {
-        $csrf_token = SMO_Social\Security\CSRFManager::generateToken('create_post');
+    if (class_exists('SMOSocial\Security\CSRFManager') && method_exists('SMOSocial\Security\CSRFManager', 'generateToken')) {
+        $smosocial_csrf_token = SMOSocial\Security\CSRFManager::generateToken('create_post');
     } else {
         // Fallback to WordPress nonce
         if (function_exists('wp_create_nonce')) {
-            $csrf_token = wp_create_nonce('smo_create_post');
+            $smosocial_csrf_token = wp_create_nonce('smo_create_post');
         } else {
-            $csrf_token = '';
+            $smosocial_csrf_token = '';
         }
     }
 } catch (Exception $e) {
     if (function_exists('wp_create_nonce')) {
-        $csrf_token = wp_create_nonce('smo_create_post');
+        $smosocial_csrf_token = wp_create_nonce('smo_create_post');
     } else {
-        $csrf_token = '';
+        $smosocial_csrf_token = '';
     }
 }
 ?>
 
 <?php
 // Use Common Layout
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_start('create-post', __('Create Post', 'smo-social'));
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_start('create-post', __('Create Post', 'smo-social'));
 }
 ?>
 
@@ -277,7 +277,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         </button>
         <button type="button" class="smo-btn smo-btn-primary" id="smo-header-schedule-btn">
             <span class="dashicons dashicons-calendar-alt"></span>
-            <?php echo $editing_post ? esc_html__('Update Post', 'smo-social') : esc_html__('Schedule Post', 'smo-social'); ?>
+            <?php echo $smosocial_editing_post ? esc_html__('Update Post', 'smo-social') : esc_html__('Schedule Post', 'smo-social'); ?>
         </button>
     </div>
 </div>
@@ -290,7 +290,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <span class="dashicons dashicons-admin-page"></span>
             </div>
             <div class="smo-stat-content">
-                <h3 class="smo-stat-number"><?php echo esc_html(count($templates)); ?></h3>
+                <h3 class="smo-stat-number"><?php echo esc_html(count($smosocial_templates)); ?></h3>
                 <p class="smo-stat-label"><?php esc_html_e('Templates Available', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">📋 Ready</span>
             </div>
@@ -301,7 +301,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <span class="dashicons dashicons-calendar"></span>
             </div>
             <div class="smo-stat-content">
-                <h3 class="smo-stat-number"><?php echo esc_html(count($network_groups)); ?></h3>
+                <h3 class="smo-stat-number"><?php echo esc_html(count($smosocial_network_groups)); ?></h3>
                 <p class="smo-stat-label"><?php esc_html_e('Network Groups', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">👥 Connected</span>
             </div>
@@ -312,7 +312,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <span class="dashicons dashicons-admin-post"></span>
             </div>
             <div class="smo-stat-content">
-                <h3 class="smo-stat-number"><?php echo esc_html($posts_today_count); ?></h3>
+                <h3 class="smo-stat-number"><?php echo esc_html($smosocial_posts_today_count); ?></h3>
                 <p class="smo-stat-label"><?php esc_html_e('Posts Today', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">📈 Today</span>
             </div>
@@ -323,7 +323,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <span class="dashicons dashicons-clock"></span>
             </div>
             <div class="smo-stat-content">
-                <h3 class="smo-stat-number"><?php echo esc_html($scheduled_today_count); ?></h3>
+                <h3 class="smo-stat-number"><?php echo esc_html($smosocial_scheduled_today_count); ?></h3>
                 <p class="smo-stat-label"><?php esc_html_e('Scheduled Today', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">⏰ Upcoming</span>
             </div>
@@ -353,8 +353,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
 <form id="smo-enhanced-create-post-form" method="post">
         <?php
-        echo '<input type="hidden" name="csrf_token" value="' . esc_attr($csrf_token) . '">';
-        echo '<input type="hidden" name="post_id" id="smo_editing_post_id" value="' . esc_attr($editing_post_id) . '">';
+        echo '<input type="hidden" name="csrf_token" value="' . esc_attr($smosocial_csrf_token) . '">';
+        echo '<input type="hidden" name="post_id" id="smo_editing_post_id" value="' . esc_attr($smosocial_editing_post_id) . '">';
         ?>
 
         <div class="smo-content-body">
@@ -379,12 +379,12 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                                 <label class="smo-field-label"><?php esc_html_e('Post Type', 'smo-social'); ?></label>
                                 <div class="smo-post-types">
                         <label class="smo-post-type">
-                            <input type="radio" name="post_type" value="text" <?php checked($prefill_type, 'text'); ?>>
+                            <input type="radio" name="post_type" value="text" <?php checked($smosocial_prefill_type, 'text'); ?>>
                             <span class="smo-type-icon">📝</span>
                             <span class="smo-type-label"><?php esc_html_e('Text Post', 'smo-social'); ?></span>
                         </label>
                         <label class="smo-post-type">
-                            <input type="radio" name="post_type" value="link" <?php checked($prefill_type, 'link'); ?>>
+                            <input type="radio" name="post_type" value="link" <?php checked($smosocial_prefill_type, 'link'); ?>>
                             <span class="smo-type-icon">🔗</span>
                             <span class="smo-type-label"><?php esc_html_e('Link Post', 'smo-social'); ?></span>
                         </label>
@@ -416,9 +416,9 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <h3><?php esc_html_e('Post Template', 'smo-social'); ?></h3>
                     <select id="post_template" name="post_template">
                         <option value=""><?php esc_html_e('Select a template...', 'smo-social'); ?></option>
-                        <?php foreach ($templates as $template): ?>
-                            <option value="<?php echo esc_attr($template['id']); ?>">
-                                <?php echo esc_html($template['name']); ?>
+                        <?php foreach ($smosocial_templates as $smosocial_template): ?>
+                            <option value="<?php echo esc_attr($smosocial_template['id']); ?>">
+                                <?php echo esc_html($smosocial_template['name']); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -434,16 +434,16 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <div class="smo-form-group">
                         <label for="post_title"><?php esc_html_e('Title (Optional)', 'smo-social'); ?></label>
                         <input type="text" id="post_title" name="post_title" class="large-text"
-                            value="<?php echo esc_attr($prefill_title); ?>"
+                            value="<?php echo esc_attr($smosocial_prefill_title); ?>"
                             placeholder="<?php esc_attr_e('Internal title for your reference', 'smo-social'); ?>">
                     </div>
 
                     <!-- Main Content -->
                     <div class="smo-form-group">
-                        <?php \SMO_Social\Admin\AutoShare::builder(); ?>
+                        <?php \SMOSocial\Admin\AutoShare::builder(); ?>
                         <label for="post_content"><?php esc_html_e('Post Content', 'smo-social'); ?></label>
                         <textarea id="post_content" name="post_content" class="large-text" rows="8"
-                            placeholder="<?php esc_attr_e('Write your engaging post content here...', 'smo-social'); ?>"><?php echo esc_textarea(\SMO_Social\Admin\Workspace::prefill($prefill_content)); ?></textarea>
+                            placeholder="<?php esc_attr_e('Write your engaging post content here...', 'smo-social'); ?>"><?php echo esc_textarea(\SMOSocial\Admin\Workspace::prefill($smosocial_prefill_content)); ?></textarea>
                         <div class="smo-character-counter">
                             <span id="char-count">0 <?php esc_html_e('characters', 'smo-social'); ?></span>
                         </div>
@@ -467,7 +467,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                                 <div id="smo-links-list">
                                     <div class="smo-link-item">
                                         <input type="url" name="post_links[]" class="smo-link-input regular-text"
-                                            value="<?php echo esc_attr($prefill_link_url); ?>"
+                                            value="<?php echo esc_attr($smosocial_prefill_link_url); ?>"
                                             placeholder="<?php esc_attr_e('https://example.com', 'smo-social'); ?>">
                                         <button type="button" class="smo-btn smo-btn-secondary smo-remove-link"
                                             style="display: none;">&times;</button>
@@ -619,13 +619,13 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <div class="smo-card-body">
                         <div class="smo-network-groups">
                     <div class="smo-group-selector">
-                        <?php if (!empty($network_groups)): ?>
-                            <?php foreach ($network_groups as $group): ?>
+                        <?php if (!empty($smosocial_network_groups)): ?>
+                            <?php foreach ($smosocial_network_groups as $smosocial_group): ?>
                                 <label class="smo-network-group">
                                     <input type="checkbox" name="network_groups[]"
-                                        value="<?php echo esc_attr($group['id']); ?>">
-                                    <span class="smo-group-name"><?php echo esc_html($group['name']); ?></span>
-                                    <span class="smo-group-platforms"><?php echo esc_html($group['platforms']); ?></span>
+                                        value="<?php echo esc_attr($smosocial_group['id']); ?>">
+                                    <span class="smo-group-name"><?php echo esc_html($smosocial_group['name']); ?></span>
+                                    <span class="smo-group-platforms"><?php echo esc_html($smosocial_group['platforms']); ?></span>
                                 </label>
                             <?php endforeach; ?>
                         <?php else: ?>
@@ -652,7 +652,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         <div class="smo-platforms">
                     <fieldset>
                         <?php
-                        $platforms = array(
+                        $smosocial_platforms = array(
                             'twitter' => 'Twitter / X',
                             'facebook' => 'Facebook',
                             'linkedin' => 'LinkedIn',
@@ -667,16 +667,16 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                             'discord' => 'Discord'
                         );
 
-                        foreach ($platforms as $slug => $name) {
-                            $is_checked = in_array($slug, $prefill_platforms, true);
+                        foreach ($smosocial_platforms as $smosocial_slug => $smosocial_name) {
+                            $smosocial_is_checked = in_array($smosocial_slug, $smosocial_prefill_platforms, true);
                             ?>
                             <label class="smo-platform-option">
-                                <input type="checkbox" name="post_platforms[]" value="<?php echo esc_attr($slug); ?>" <?php checked($is_checked); ?>>
-                                <span class="smo-platform-name"><?php echo esc_html($name); ?></span>
-                                <?php if (isset($best_times[$slug])): ?>
+                                <input type="checkbox" name="post_platforms[]" value="<?php echo esc_attr($smosocial_slug); ?>" <?php checked($smosocial_is_checked); ?>>
+                                <span class="smo-platform-name"><?php echo esc_html($smosocial_name); ?></span>
+                                <?php if (isset($smosocial_best_times[$smosocial_slug])): ?>
                                     <span
                                         class="smo-best-time"><?php printf(/* translators: %s: Best posting time. */
-                                            esc_html__('Best: %s', 'smo-social'), esc_html($best_times[$slug])); ?></span>
+                                            esc_html__('Best: %s', 'smo-social'), esc_html($smosocial_best_times[$smosocial_slug])); ?></span>
                                 <?php endif; ?>
                             </label>
                             <?php
@@ -690,11 +690,11 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <h3><?php esc_html_e('Scheduling', 'smo-social'); ?></h3>
                     <div class="smo-schedule-options">
                         <label>
-                            <input type="radio" name="schedule_type" value="now" <?php checked(empty($prefill_scheduled_time)); ?>>
+                            <input type="radio" name="schedule_type" value="now" <?php checked(empty($smosocial_prefill_scheduled_time)); ?>>
                             <?php esc_html_e('Post Now', 'smo-social'); ?>
                         </label>
                         <label>
-                            <input type="radio" name="schedule_type" value="scheduled" <?php checked(!empty($prefill_scheduled_time)); ?>>
+                            <input type="radio" name="schedule_type" value="scheduled" <?php checked(!empty($smosocial_prefill_scheduled_time)); ?>>
                             <?php esc_html_e('Schedule for Later', 'smo-social'); ?>
                         </label>
                         <label>
@@ -703,10 +703,10 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         </label>
                     </div>
 
-                    <div class="smo-schedule-fields" style="<?php echo !empty($prefill_scheduled_time) ? '' : 'display: none;'; ?>">
+                    <div class="smo-schedule-fields" style="<?php echo !empty($smosocial_prefill_scheduled_time) ? '' : 'display: none;'; ?>">
                         <div class="smo-form-group">
                             <label for="scheduled_time"><?php esc_html_e('Schedule Time', 'smo-social'); ?></label>
-                            <input type="datetime-local" id="scheduled_time" name="scheduled_time" value="<?php echo esc_attr($prefill_scheduled_time); ?>">
+                            <input type="datetime-local" id="scheduled_time" name="scheduled_time" value="<?php echo esc_attr($smosocial_prefill_scheduled_time); ?>">
                         </div>
 
                         <div class="smo-best-time-suggestions">
@@ -720,10 +720,10 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <div class="smo-priority">
                     <h3><?php esc_html_e('Priority', 'smo-social'); ?></h3>
                     <select id="post_priority" name="post_priority">
-                        <option value="low" <?php selected($prefill_priority, 'low'); ?>><?php esc_html_e('Low', 'smo-social'); ?></option>
-                        <option value="normal" <?php selected($prefill_priority, 'normal'); ?>><?php esc_html_e('Normal', 'smo-social'); ?></option>
-                        <option value="high" <?php selected($prefill_priority, 'high'); ?>><?php esc_html_e('High', 'smo-social'); ?></option>
-                        <option value="urgent" <?php selected($prefill_priority, 'urgent'); ?>><?php esc_html_e('Urgent', 'smo-social'); ?></option>
+                        <option value="low" <?php selected($smosocial_prefill_priority, 'low'); ?>><?php esc_html_e('Low', 'smo-social'); ?></option>
+                        <option value="normal" <?php selected($smosocial_prefill_priority, 'normal'); ?>><?php esc_html_e('Normal', 'smo-social'); ?></option>
+                        <option value="high" <?php selected($smosocial_prefill_priority, 'high'); ?>><?php esc_html_e('High', 'smo-social'); ?></option>
+                        <option value="urgent" <?php selected($smosocial_prefill_priority, 'urgent'); ?>><?php esc_html_e('Urgent', 'smo-social'); ?></option>
                     </select>
                 </div>
 
@@ -757,7 +757,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         <!-- Action Buttons -->
         <div class="smo-form-actions">
             <button type="button" id="smo-submit-schedule-btn" class="smo-btn smo-btn-primary">
-                <?php echo $editing_post ? esc_html__('Update & Schedule Post', 'smo-social') : esc_html__('Schedule Post', 'smo-social'); ?>
+                <?php echo $smosocial_editing_post ? esc_html__('Update & Schedule Post', 'smo-social') : esc_html__('Schedule Post', 'smo-social'); ?>
             </button>
             <button type="button" name="save_draft" id="save_draft" class="smo-btn smo-btn-secondary">
                 <?php esc_html_e('Save as Draft', 'smo-social'); ?>
@@ -1543,7 +1543,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 </script>
 
 <?php
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_end();
 }
 

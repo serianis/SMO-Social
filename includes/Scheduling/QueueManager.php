@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Scheduling;
+namespace SMOSocial\Scheduling;
 
 class QueueManager {
     private $table_name;
@@ -15,7 +15,7 @@ class QueueManager {
     public function get_pending_items($limit = 10) {
         global $wpdb;
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT * FROM {{id}} 
              WHERE status IN ('pending','retry') 
              AND scheduled_for <= %s
@@ -36,7 +36,7 @@ class QueueManager {
             $scheduled_for = current_time('mysql');
         }
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_name,
             array(
                 'scheduled_post_id' => $scheduled_post_id,
@@ -59,7 +59,7 @@ class QueueManager {
         global $wpdb;
         
         if ($status === 'processing') {
-            return \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+            return \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
                 "UPDATE {{id}} SET status = 'processing' WHERE id = %d AND status IN ('pending','retry') AND scheduled_for <= %s", [$this->table_name],
                 $queue_id, current_time('mysql')
             );
@@ -80,7 +80,7 @@ class QueueManager {
         $data['updated_at'] = current_time('mysql');
         $format[] = '%s';
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->update(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_name,
             $data,
             array('id' => $queue_id),
@@ -95,7 +95,7 @@ class QueueManager {
     public function increment_attempts($queue_id) {
         global $wpdb;
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "UPDATE {{id}} 
              SET attempts = attempts + 1 
              WHERE id = %d", [$this->table_name],
@@ -109,8 +109,8 @@ class QueueManager {
     public function get_queue_stats() {
         global $wpdb;
         
-        $stats = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT status, COUNT(*) as count 
+        $stats = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT status, COUNT(*) as count 
              FROM {{id}} 
              GROUP BY status", [$this->table_name]),
             ARRAY_A
@@ -142,7 +142,7 @@ class QueueManager {
     public function get_items_by_status($status, $limit = 50, $offset = 0) {
         global $wpdb;
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT q.*, sp.title, sp.content, sp.scheduled_time as post_scheduled_time
              FROM {{id}} q
              LEFT JOIN {{id}} sp ON q.scheduled_post_id = sp.id
@@ -161,7 +161,7 @@ class QueueManager {
     public function get_failed_items_for_retry() {
         global $wpdb;
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound("SELECT q.*, sp.title, sp.content
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound("SELECT q.*, sp.title, sp.content
              FROM {{id}} q
              LEFT JOIN {{id}} sp ON q.scheduled_post_id = sp.id
              WHERE q.status = 'retry' 
@@ -175,7 +175,7 @@ class QueueManager {
     public function cleanup_completed_items($days = 7) {
         global $wpdb;
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "DELETE FROM {{id}} 
              WHERE status IN ('completed', 'failed') 
              AND processed_at < DATE_SUB(NOW(), INTERVAL %d DAY)", [$this->table_name],
@@ -189,7 +189,7 @@ class QueueManager {
     public function get_processing_stats($days = 30) {
         global $wpdb;
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT 
                 DATE(created_at) as date,
                 COUNT(*) as total_items,
@@ -209,7 +209,7 @@ class QueueManager {
     public function get_platform_stats($days = 30) {
         global $wpdb;
         
-        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        $results = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT 
                 platform_slug,
                 status,
@@ -230,7 +230,7 @@ class QueueManager {
     public function reschedule_failed_items($new_scheduled_for) {
         global $wpdb;
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "UPDATE {{id}} 
              SET status = 'pending', 
                  scheduled_for = %s,
@@ -247,7 +247,7 @@ class QueueManager {
     public function cancel_post_queue_items($scheduled_post_id) {
         global $wpdb;
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->update(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_name,
             array('status' => 'cancelled'),
             array('scheduled_post_id' => $scheduled_post_id),
@@ -262,7 +262,7 @@ class QueueManager {
     public function get_next_item() {
         global $wpdb;
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowBound("SELECT * FROM {{id}} 
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowBound("SELECT * FROM {{id}} 
              WHERE status = 'pending' 
              AND scheduled_for <= NOW()
              ORDER BY priority DESC, created_at ASC 
@@ -276,7 +276,7 @@ class QueueManager {
         global $wpdb;
         
         // Try to lock the item for processing
-        $updated = \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        $updated = \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "UPDATE {{id}} 
              SET status = 'processing',
                  processed_at = %s
@@ -300,18 +300,18 @@ class QueueManager {
         $metrics = array();
         
         // Total items in queue
-        $metrics['total_items'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status IN ('pending', 'processing')", [$this->table_name]);
+        $metrics['total_items'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status IN ('pending', 'processing')", [$this->table_name]);
         
         // Oldest pending item
-        $metrics['oldest_pending'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT MIN(TIMESTAMPDIFF(MINUTE, created_at, NOW())) 
+        $metrics['oldest_pending'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT MIN(TIMESTAMPDIFF(MINUTE, created_at, NOW())) 
              FROM {{id}} 
              WHERE status = 'pending'", [$this->table_name]);
         
         // Failed items count
-        $metrics['failed_items'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'failed'", [$this->table_name]);
+        $metrics['failed_items'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'failed'", [$this->table_name]);
         
         // Average processing time (last 24 hours)
-        $metrics['avg_processing_time'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT AVG(TIMESTAMPDIFF(SECOND, created_at, processed_at)) 
+        $metrics['avg_processing_time'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT AVG(TIMESTAMPDIFF(SECOND, created_at, processed_at)) 
              FROM {{id}} 
              WHERE status = 'completed' 
              AND created_at >= DATE_SUB(NOW(), INTERVAL 1 DAY)", [$this->table_name]);

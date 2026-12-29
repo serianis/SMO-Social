@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\WordPress;
+namespace SMOSocial\WordPress;
 
 /**
  * DocumentationManager - Manages coding standards and validation rules

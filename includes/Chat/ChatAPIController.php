@@ -1,10 +1,10 @@
 <?php
-namespace SMO_Social\Chat;
+namespace SMOSocial\Chat;
 
-use SMO_Social\Chat\ChatSession;
-use SMO_Social\Chat\ChatMessage;
-use SMO_Social\Chat\ChatAuditLogger;
-use SMO_Social\AI\ProvidersConfig;
+use SMOSocial\Chat\ChatSession;
+use SMOSocial\Chat\ChatMessage;
+use SMOSocial\Chat\ChatAuditLogger;
+use SMOSocial\AI\ProvidersConfig;
 
 /**
  * Chat REST API Controller
@@ -52,16 +52,16 @@ class ChatAPIController
 
         // Log to appropriate destination
         if ($level === 'error') {
-            \SMO_Social\Core\Logger::error($log_entry);
+            \SMOSocial\Core\Logger::error($log_entry);
         } else {
             // Use a more efficient logging mechanism in production
             if (defined('WP_DEBUG') && WP_DEBUG) {
-                \SMO_Social\Core\Logger::error($log_entry);
+                \SMOSocial\Core\Logger::error($log_entry);
             } else {
                 // In production, consider using a proper logging system
                 // For now, we'll use error_log but with reduced frequency
                 if (wp_rand(1, 100) <= 5) { // Only log 5% of debug messages in production
-                    \SMO_Social\Core\Logger::error($log_entry);
+                    \SMOSocial\Core\Logger::error($log_entry);
                 }
             }
         }
@@ -466,41 +466,41 @@ class ChatAPIController
         $nonce = $request->get_header('X-WP-Nonce');
         $user_id = get_current_user_id();
 
-        \SMO_Social\Core\Logger::error('SMO Debug: === PERMISSION CHECK START ===');
+        \SMOSocial\Core\Logger::error('SMO Debug: === PERMISSION CHECK START ===');
         
-        \SMO_Social\Core\Logger::error('SMO Debug: Current user ID: ' . $user_id);
-        \SMO_Social\Core\Logger::error('SMO Debug: User logged in: ' . (is_user_logged_in() ? 'YES' : 'NO'));
-        \SMO_Social\Core\Logger::error('SMO Debug: Current user: ' . (wp_get_current_user()->user_login ?? 'N/A'));
-        \SMO_Social\Core\Logger::error('SMO Debug: Request URL: ' . $request->get_route());
-        \SMO_Social\Core\Logger::error('SMO Debug: Request method: ' . $request->get_method());
+        \SMOSocial\Core\Logger::error('SMO Debug: Current user ID: ' . $user_id);
+        \SMOSocial\Core\Logger::error('SMO Debug: User logged in: ' . (is_user_logged_in() ? 'YES' : 'NO'));
+        \SMOSocial\Core\Logger::error('SMO Debug: Current user: ' . (wp_get_current_user()->user_login ?? 'N/A'));
+        \SMOSocial\Core\Logger::error('SMO Debug: Request URL: ' . $request->get_route());
+        \SMOSocial\Core\Logger::error('SMO Debug: Request method: ' . $request->get_method());
 
         // Primary: Validate wp_rest nonce (WordPress REST API standard)
         if ($nonce && wp_verify_nonce($nonce, 'wp_rest')) {
-            \SMO_Social\Core\Logger::error('SMO Debug: ✓ Nonce validation successful using wp_rest');
+            \SMOSocial\Core\Logger::error('SMO Debug: ✓ Nonce validation successful using wp_rest');
             // Check user capabilities
             if (!current_user_can('edit_posts')) {
-                \SMO_Social\Core\Logger::error('SMO Debug: User lacks edit_posts capability');
+                \SMOSocial\Core\Logger::error('SMO Debug: User lacks edit_posts capability');
                 return new \WP_Error('insufficient_permissions', 'Insufficient permissions', ['status' => 403]);
             }
-            \SMO_Social\Core\Logger::error('SMO Debug: === PERMISSION CHECK PASSED ===');
+            \SMOSocial\Core\Logger::error('SMO Debug: === PERMISSION CHECK PASSED ===');
             return true;
         }
 
         // Fallback: Try smo_social_nonce
         if ($nonce && wp_verify_nonce($nonce, 'smo_social_nonce')) {
-            \SMO_Social\Core\Logger::error('SMO Debug: ✓ Nonce validation successful using smo_social_nonce');
+            \SMOSocial\Core\Logger::error('SMO Debug: ✓ Nonce validation successful using smo_social_nonce');
             // Check user capabilities
             if (!current_user_can('edit_posts')) {
-                \SMO_Social\Core\Logger::error('SMO Debug: User lacks edit_posts capability');
+                \SMOSocial\Core\Logger::error('SMO Debug: User lacks edit_posts capability');
                 return new \WP_Error('insufficient_permissions', 'Insufficient permissions', ['status' => 403]);
             }
-            \SMO_Social\Core\Logger::error('SMO Debug: === PERMISSION CHECK PASSED ===');
+            \SMOSocial\Core\Logger::error('SMO Debug: === PERMISSION CHECK PASSED ===');
             return true;
         }
 
         // If no valid nonce, provide detailed debugging information
         if (!$nonce) {
-            \SMO_Social\Core\Logger::error('SMO Debug: ✗ No nonce provided');
+            \SMOSocial\Core\Logger::error('SMO Debug: ✗ No nonce provided');
         } else {
             // Generate fresh nonces for comparison
             $fresh_rest_nonce = wp_create_nonce('wp_rest');
@@ -509,23 +509,23 @@ class ChatAPIController
             
             
             
-            \SMO_Social\Core\Logger::error('SMO Debug: Nonce matches fresh wp_rest: ' . ($nonce === $fresh_rest_nonce ? 'YES' : 'NO'));
-            \SMO_Social\Core\Logger::error('SMO Debug: Nonce matches fresh smo_social: ' . ($nonce === $fresh_smo_nonce ? 'YES' : 'NO'));
-            \SMO_Social\Core\Logger::error('SMO Debug: Nonce length: ' . strlen($nonce));
+            \SMOSocial\Core\Logger::error('SMO Debug: Nonce matches fresh wp_rest: ' . ($nonce === $fresh_rest_nonce ? 'YES' : 'NO'));
+            \SMOSocial\Core\Logger::error('SMO Debug: Nonce matches fresh smo_social: ' . ($nonce === $fresh_smo_nonce ? 'YES' : 'NO'));
+            \SMOSocial\Core\Logger::error('SMO Debug: Nonce length: ' . strlen($nonce));
         }
 
         // Enhanced error handling for development
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            \SMO_Social\Core\Logger::error('SMO Debug: ✗ Nonce validation failed, but allowing for development');
+            \SMOSocial\Core\Logger::error('SMO Debug: ✗ Nonce validation failed, but allowing for development');
             // In development mode, allow authenticated users with proper permissions
             if (is_user_logged_in() && current_user_can('edit_posts')) {
-                \SMO_Social\Core\Logger::error('SMO Debug: Allowing request for authenticated user with edit_posts capability (development mode)');
-                \SMO_Social\Core\Logger::error('SMO Debug: === PERMISSION CHECK PASSED ===');
+                \SMOSocial\Core\Logger::error('SMO Debug: Allowing request for authenticated user with edit_posts capability (development mode)');
+                \SMOSocial\Core\Logger::error('SMO Debug: === PERMISSION CHECK PASSED ===');
                 return true;
             }
         }
 
-        \SMO_Social\Core\Logger::error('SMO Debug: ✗ Nonce validation failed and user lacks proper permissions');
+        \SMOSocial\Core\Logger::error('SMO Debug: ✗ Nonce validation failed and user lacks proper permissions');
         return new \WP_Error('invalid_nonce', 'Nonce validation failed', ['status' => 403]);
     }
 
@@ -544,7 +544,7 @@ class ChatAPIController
         // Debug logging for nonce issues
         $nonce = $request->get_header('X-WP-Nonce');
         
-        \SMO_Social\Core\Logger::error('SMO Debug: Session check - user ID: ' . $user_id . ', session ID: ' . $session_id);
+        \SMOSocial\Core\Logger::error('SMO Debug: Session check - user ID: ' . $user_id . ', session ID: ' . $session_id);
 
         // Verify nonce - try both 'wp_rest' and 'smo_social_nonce' for compatibility
         $nonce_valid = wp_verify_nonce($nonce, 'wp_rest') || wp_verify_nonce($nonce, 'smo_social_nonce');
@@ -567,30 +567,30 @@ class ChatAPIController
      */
     public function log_authentication_errors($errors)
     {
-        \SMO_Social\Core\Logger::error('SMO Debug: rest_authentication_errors filter called');
+        \SMOSocial\Core\Logger::error('SMO Debug: rest_authentication_errors filter called');
         
         
-        \SMO_Social\Core\Logger::error('SMO Debug: Current user ID: ' . get_current_user_id());
-        \SMO_Social\Core\Logger::error('SMO Debug: User logged in: ' . (is_user_logged_in() ? 'YES' : 'NO'));
+        \SMOSocial\Core\Logger::error('SMO Debug: Current user ID: ' . get_current_user_id());
+        \SMOSocial\Core\Logger::error('SMO Debug: User logged in: ' . (is_user_logged_in() ? 'YES' : 'NO'));
 
         if (!is_wp_error($errors)) {
-            \SMO_Social\Core\Logger::error('SMO Debug: No errors in rest_authentication_errors');
+            \SMOSocial\Core\Logger::error('SMO Debug: No errors in rest_authentication_errors');
             return $errors;
         }
 
         $error_codes = $errors->get_error_codes();
-        \SMO_Social\Core\Logger::error('SMO Debug: Error codes: ' . json_encode($error_codes));
+        \SMOSocial\Core\Logger::error('SMO Debug: Error codes: ' . json_encode($error_codes));
 
         if (in_array('rest_cookie_invalid_nonce', $error_codes)) {
-            \SMO_Social\Core\Logger::error('SMO Debug: REST API nonce validation failed');
-            \SMO_Social\Core\Logger::error('SMO Debug: Error details: ' . json_encode($errors->get_error_data('rest_cookie_invalid_nonce')));
+            \SMOSocial\Core\Logger::error('SMO Debug: REST API nonce validation failed');
+            \SMOSocial\Core\Logger::error('SMO Debug: Error details: ' . json_encode($errors->get_error_data('rest_cookie_invalid_nonce')));
 
             // Try to verify the nonce manually
             $nonce = sanitize_text_field(wp_unslash($_SERVER['HTTP_X_WP_NONCE'] ?? ''));
             if ($nonce) {
                 $verify_rest = wp_verify_nonce($nonce, 'wp_rest');
                 $verify_smo = wp_verify_nonce($nonce, 'smo_social_nonce');
-                \SMO_Social\Core\Logger::error('SMO Debug: Manual nonce verification - wp_rest: ' . ($verify_rest ? 'VALID' : 'INVALID'));
+                \SMOSocial\Core\Logger::error('SMO Debug: Manual nonce verification - wp_rest: ' . ($verify_rest ? 'VALID' : 'INVALID'));
                 
 
                 // Generate fresh nonces for comparison
@@ -599,13 +599,13 @@ class ChatAPIController
                 
                 
                 
-                \SMO_Social\Core\Logger::error('SMO Debug: Matches fresh wp_rest: ' . ($nonce === $fresh_rest ? 'YES' : 'NO'));
-                \SMO_Social\Core\Logger::error('SMO Debug: Matches fresh smo_social: ' . ($nonce === $fresh_smo ? 'YES' : 'NO'));
+                \SMOSocial\Core\Logger::error('SMO Debug: Matches fresh wp_rest: ' . ($nonce === $fresh_rest ? 'YES' : 'NO'));
+                \SMOSocial\Core\Logger::error('SMO Debug: Matches fresh smo_social: ' . ($nonce === $fresh_smo ? 'YES' : 'NO'));
             }
 
             // If user is logged in and has proper permissions, bypass nonce validation
             if (is_user_logged_in() && current_user_can('edit_posts')) {
-                \SMO_Social\Core\Logger::error('SMO Debug: Bypassing nonce validation for authenticated user with edit_posts capability');
+                \SMOSocial\Core\Logger::error('SMO Debug: Bypassing nonce validation for authenticated user with edit_posts capability');
                 $errors->remove('rest_cookie_invalid_nonce');
             }
         }
@@ -622,12 +622,12 @@ class ChatAPIController
         $nonce = $request->get_header('X-WP-Nonce');
         $user_id = get_current_user_id();
 
-        \SMO_Social\Core\Logger::error('SMO Debug: === TEST ENDPOINT PERMISSION CHECK START ===');
+        \SMOSocial\Core\Logger::error('SMO Debug: === TEST ENDPOINT PERMISSION CHECK START ===');
         
-        \SMO_Social\Core\Logger::error('SMO Debug: Test endpoint - current user ID: ' . $user_id);
-        \SMO_Social\Core\Logger::error('SMO Debug: Test endpoint - user logged in: ' . (is_user_logged_in() ? 'YES' : 'NO'));
-        \SMO_Social\Core\Logger::error('SMO Debug: Test endpoint - request URL: ' . $request->get_route());
-        \SMO_Social\Core\Logger::error('SMO Debug: Test endpoint - request method: ' . $request->get_method());
+        \SMOSocial\Core\Logger::error('SMO Debug: Test endpoint - current user ID: ' . $user_id);
+        \SMOSocial\Core\Logger::error('SMO Debug: Test endpoint - user logged in: ' . (is_user_logged_in() ? 'YES' : 'NO'));
+        \SMOSocial\Core\Logger::error('SMO Debug: Test endpoint - request URL: ' . $request->get_route());
+        \SMOSocial\Core\Logger::error('SMO Debug: Test endpoint - request method: ' . $request->get_method());
 
         // Try multiple nonce verification strategies
         $nonce_valid = false;
@@ -639,11 +639,11 @@ class ChatAPIController
 
         foreach ($verification_methods as $action => $description) {
             if (wp_verify_nonce($nonce, $action)) {
-                \SMO_Social\Core\Logger::error('SMO Debug: Test endpoint - ✓ Nonce verified using ' . $description . ' (' . $action . ')');
+                \SMOSocial\Core\Logger::error('SMO Debug: Test endpoint - ✓ Nonce verified using ' . $description . ' (' . $action . ')');
                 $nonce_valid = true;
                 break;
             } else {
-                \SMO_Social\Core\Logger::error('SMO Debug: Test endpoint - ✗ Nonce verification failed for ' . $description . ' (' . $action . ')');
+                \SMOSocial\Core\Logger::error('SMO Debug: Test endpoint - ✗ Nonce verification failed for ' . $description . ' (' . $action . ')');
             }
         }
 
@@ -652,16 +652,16 @@ class ChatAPIController
         $fresh_smo_nonce = wp_create_nonce('smo_social_nonce');
         
         
-        \SMO_Social\Core\Logger::error('SMO Debug: Test endpoint - Received nonce matches wp_rest: ' . ($nonce === $fresh_rest_nonce ? 'YES' : 'NO'));
-        \SMO_Social\Core\Logger::error('SMO Debug: Test endpoint - Received nonce matches smo_social: ' . ($nonce === $fresh_smo_nonce ? 'YES' : 'NO'));
+        \SMOSocial\Core\Logger::error('SMO Debug: Test endpoint - Received nonce matches wp_rest: ' . ($nonce === $fresh_rest_nonce ? 'YES' : 'NO'));
+        \SMOSocial\Core\Logger::error('SMO Debug: Test endpoint - Received nonce matches smo_social: ' . ($nonce === $fresh_smo_nonce ? 'YES' : 'NO'));
 
         if (!$nonce_valid) {
-            \SMO_Social\Core\Logger::error('SMO Debug: Test endpoint - All nonce verification methods failed');
+            \SMOSocial\Core\Logger::error('SMO Debug: Test endpoint - All nonce verification methods failed');
             // For test endpoint, allow even if nonce fails, but log it
-            \SMO_Social\Core\Logger::error('SMO Debug: Test endpoint - Allowing request despite nonce failure for debugging');
+            \SMOSocial\Core\Logger::error('SMO Debug: Test endpoint - Allowing request despite nonce failure for debugging');
         }
 
-        \SMO_Social\Core\Logger::error('SMO Debug: === TEST ENDPOINT PERMISSION CHECK PASSED ===');
+        \SMOSocial\Core\Logger::error('SMO Debug: === TEST ENDPOINT PERMISSION CHECK PASSED ===');
         return true;
     }
 
@@ -1004,7 +1004,7 @@ class ChatAPIController
      */
     public function test_endpoint($request)
     {
-        \SMO_Social\Core\Logger::error('SMO Debug: test_endpoint called');
+        \SMOSocial\Core\Logger::error('SMO Debug: test_endpoint called');
 
         $nonce = $request->get_header('X-WP-Nonce');
         $user_id = get_current_user_id();
@@ -1038,7 +1038,7 @@ class ChatAPIController
             ]
         ];
 
-        \SMO_Social\Core\Logger::error('SMO Debug: test_endpoint returning: ' . json_encode($response, JSON_PRETTY_PRINT));
+        \SMOSocial\Core\Logger::error('SMO Debug: test_endpoint returning: ' . json_encode($response, JSON_PRETTY_PRINT));
         return $response;
     }
 
@@ -1052,7 +1052,7 @@ class ChatAPIController
             $rest_nonce = wp_create_nonce('wp_rest');
             $smo_nonce = wp_create_nonce('smo_social_nonce');
             
-            \SMO_Social\Core\Logger::error('SMO Debug: Generated fresh nonces for refresh');
+            \SMOSocial\Core\Logger::error('SMO Debug: Generated fresh nonces for refresh');
             
             
 
@@ -1067,7 +1067,7 @@ class ChatAPIController
             ];
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Debug: Error generating fresh nonces: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Debug: Error generating fresh nonces: ' . $e->getMessage());
             return new \WP_Error('nonce_refresh_failed', $e->getMessage(), ['status' => 500]);
         }
     }

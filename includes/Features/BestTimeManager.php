@@ -7,7 +7,7 @@
  * @package SMO_Social
  */
 
-namespace SMO_Social\Features;
+namespace SMOSocial\Features;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -27,7 +27,7 @@ class BestTimeManager {
         
         $table_name = $wpdb->prefix . 'smo_best_time_predictions';
         
-        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $results = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT * FROM {{id}} WHERE user_id = %d ORDER BY confidence_score DESC", [$table_name],
             $user_id
         ), ARRAY_A);
@@ -51,7 +51,7 @@ class BestTimeManager {
         
         $table_name = $wpdb->prefix . 'smo_best_time_predictions';
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT * FROM {{id}} WHERE user_id = %d AND platform_slug = %s ORDER BY confidence_score DESC LIMIT 1", [$table_name],
             $user_id,
             $platform
@@ -77,7 +77,7 @@ class BestTimeManager {
         
         $table_name = $wpdb->prefix . 'smo_best_time_predictions';
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->replace(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->replace(
             $table_name,
             array(
                 'user_id' => $user_id,
@@ -160,7 +160,7 @@ class BestTimeManager {
         $analytics_table = $wpdb->prefix . 'smo_post_analytics';
         
         // Get engagement data grouped by platform and hour
-        $results = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $results = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT 
                 platform_slug,
                 HOUR(created_at) as hour,

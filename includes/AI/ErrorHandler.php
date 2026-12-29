@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
 class ErrorHandler {
     const ERROR_CODE_AI_PROVIDER_UNAVAILABLE = 1001;
@@ -78,7 +78,7 @@ class ErrorHandler {
             $log_message .= " | Context: " . json_encode($context);
         }
 
-        \SMO_Social\Core\Logger::error($log_message);
+        \SMOSocial\Core\Logger::error($log_message);
     }
 
     /**

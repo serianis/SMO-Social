@@ -11,7 +11,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Performance\Platforms;
+namespace SMOSocial\Performance\Platforms;
 
 // Ensure direct file access is blocked
 if (!defined('ABSPATH')) {
@@ -107,17 +107,17 @@ class PlatformOptimizations {
     private static function get_platform_class($slug) {
         // Map platform slugs to class names
         $class_map = array(
-            'twitter' => '\\SMO_Social\\Platforms\\TwitterPlatform',
-            'facebook' => '\\SMO_Social\\Platforms\\FacebookPlatform',
-            'instagram' => '\\SMO_Social\\Platforms\\InstagramPlatform',
-            'linkedin' => '\\SMO_Social\\Platforms\\LinkedInPlatform',
-            'mastodon' => '\\SMO_Social\\Platforms\\MastodonPlatform',
-            'youtube' => '\\SMO_Social\\Platforms\\YouTubePlatform',
-            'tiktok' => '\\SMO_Social\\Platforms\\TikTokPlatform',
+            'twitter' => '\\SMOSocial\\Platforms\\TwitterPlatform',
+            'facebook' => '\\SMOSocial\\Platforms\\FacebookPlatform',
+            'instagram' => '\\SMOSocial\\Platforms\\InstagramPlatform',
+            'linkedin' => '\\SMOSocial\\Platforms\\LinkedInPlatform',
+            'mastodon' => '\\SMOSocial\\Platforms\\MastodonPlatform',
+            'youtube' => '\\SMOSocial\\Platforms\\YouTubePlatform',
+            'tiktok' => '\\SMOSocial\\Platforms\\TikTokPlatform',
             // Add more mappings as needed
         );
         
-        return $class_map[$slug] ?? '\\SMO_Social\\Platforms\\GenericPlatform';
+        return $class_map[$slug] ?? '\\SMOSocial\\Platforms\\GenericPlatform';
     }
     
     /**
@@ -202,7 +202,7 @@ class PlatformOptimizations {
                 $pool[$slug] = self::create_persistent_connection($slug);
             } catch (\Exception $e) {
                 // Connection failed, will use regular connection
-                \SMO_Social\Core\Logger::error("SMO Social: Connection pool creation failed for {$slug}: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Connection pool creation failed for {$slug}: " . $e->getMessage());
             }
         }
         
@@ -278,7 +278,7 @@ class PlatformOptimizations {
     private static function close_connection($connection) {
         // Placeholder for actual connection closing logic
         // In a real implementation, this would properly close HTTP clients
-        \SMO_Social\Core\Logger::error("SMO Social: Closing connection for platform " . $connection['platform']);
+        \SMOSocial\Core\Logger::error("SMO Social: Closing connection for platform " . $connection['platform']);
     }
     
     /**
@@ -295,10 +295,10 @@ class PlatformOptimizations {
         global $wpdb;
         $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
         
-        $platforms_str = \SMO_Social\Core\QueryStore::on($wpdb)->strings($platforms);
+        $platforms_str = \SMOSocial\Core\QueryStore::on($wpdb)->strings($platforms);
         
         // Single query to get all token information
-        $token_data = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $token_data = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT 
                 platform_slug,
                 COUNT(*) as total_tokens,
@@ -591,7 +591,7 @@ class PlatformOptimizations {
             
             // In a real implementation, you would use WordPress transients API
             // or a custom cleanup mechanism to remove old performance data
-            \SMO_Social\Core\Logger::error('SMO Social: Platform performance data cleanup completed');
+            \SMOSocial\Core\Logger::error('SMO Social: Platform performance data cleanup completed');
         }
     }
 }

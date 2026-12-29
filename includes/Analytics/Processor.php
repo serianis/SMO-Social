@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Analytics;
+namespace SMOSocial\Analytics;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -91,7 +91,7 @@ class Processor {
             return $processed_data;
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Analytics: Streaming processing failed - ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Analytics: Streaming processing failed - ' . $e->getMessage());
             // Fallback to original method
             $raw_data = $this->collector->get_analytics_data($date_range, $platform);
             return $this->process_analytics_data($raw_data);

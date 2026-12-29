@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * SEO Optimization Manager
@@ -46,7 +46,7 @@ class SEOOptimizer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SEOOptimizer keyword density error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SEOOptimizer keyword density error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'optimization' => []];
         }
     }
@@ -79,7 +79,7 @@ class SEOOptimizer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SEOOptimizer meta data error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SEOOptimizer meta data error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'meta_data' => []];
         }
     }
@@ -111,7 +111,7 @@ class SEOOptimizer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SEOOptimizer content structure error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SEOOptimizer content structure error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'optimization' => []];
         }
     }
@@ -143,7 +143,7 @@ class SEOOptimizer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SEOOptimizer internal links error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SEOOptimizer internal links error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'links' => []];
         }
     }
@@ -175,7 +175,7 @@ class SEOOptimizer {
             $this->cache_manager->set($cache_key, $result, 1800);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SEOOptimizer readability analysis error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SEOOptimizer readability analysis error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'readability' => []];
         }
     }
@@ -208,7 +208,7 @@ class SEOOptimizer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SEOOptimizer semantic optimization error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SEOOptimizer semantic optimization error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'semantic_optimization' => []];
         }
     }
@@ -240,7 +240,7 @@ class SEOOptimizer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SEOOptimizer success metrics error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SEOOptimizer success metrics error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'metrics' => []];
         }
     }
@@ -273,7 +273,7 @@ class SEOOptimizer {
             $this->cache_manager->set($cache_key, $result, 3600);
             return $result;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SEOOptimizer optimization plan error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SEOOptimizer optimization plan error: " . $e->getMessage());
             return ['error' => $e->getMessage(), 'plan' => []];
         }
     }

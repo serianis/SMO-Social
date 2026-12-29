@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
 if (!defined('ABSPATH')) {
     exit; // Security check

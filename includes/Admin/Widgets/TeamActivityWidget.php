@@ -5,7 +5,7 @@
  * Displays team member activities and collaboration metrics
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class TeamActivityWidget extends BaseWidget {
     /**

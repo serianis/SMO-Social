@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit; // Exit if accessed directly
@@ -471,7 +471,9 @@ class WordPressCompatibilityHelper {
      */
     public static function doAction($hook, ...$args) {
         if (self::functionExists('do_action')) {
-            do_action($hook, ...$args);
+            if (str_starts_with($hook, 'smosocial_')) {
+                do_action('smosocial_' . substr($hook, 10), ...$args);
+            }
         } elseif (isset(self::$available_functions['hooks'][$hook])) {
             // Execute manually queued actions
             foreach (self::$available_functions['hooks'][$hook] as $action) {

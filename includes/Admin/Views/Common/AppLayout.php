@@ -14,7 +14,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Views\Common;
+namespace SMOSocial\Admin\Views\Common;
 
 class AppLayout
 {

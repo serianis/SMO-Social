@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 // Prevent direct access
 if (!defined('ABSPATH')) {
@@ -39,7 +39,7 @@ if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script'))
     }
     
     // Add timestamp for cache busting
-    $timestamp = time();
+    $smosocial_timestamp = time();
     
     // Enqueue media library specific scripts
     // CSS and JS enqueuing moved to AssetManager for centralized management
@@ -70,7 +70,7 @@ if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script'))
 }
 
 // Get available platforms for sharing
-$available_platforms = [
+$smosocial_available_platforms = [
     'twitter' => 'Twitter',
     'facebook' => 'Facebook', 
     'linkedin' => 'LinkedIn',
@@ -82,17 +82,17 @@ $available_platforms = [
 ];
 
 // Get user's saved templates
-$templates = [];
+$smosocial_templates = [];
 try {
-    if (class_exists('\SMO_Social\Admin\Admin')) {
-        $admin = new \SMO_Social\Admin\Admin();
-        if (method_exists($admin, 'get_available_templates')) {
-            $templates = $admin->get_available_templates();
+    if (class_exists('\SMOSocial\Admin\Admin')) {
+        $smosocial_admin = new \SMOSocial\Admin\Admin();
+        if (method_exists($smosocial_admin, 'get_available_templates')) {
+            $smosocial_templates = $smosocial_admin->get_available_templates();
         }
     }
 } catch (\Exception $e) {
-    \SMO_Social\Core\Logger::error('SMO Social: Error getting templates: ' . $e->getMessage());
-    $templates = [];
+    \SMOSocial\Core\Logger::error('SMO Social: Error getting templates: ' . $e->getMessage());
+    $smosocial_templates = [];
 }
 ?>
 
@@ -303,10 +303,10 @@ try {
                     <div class="smo-form-field">
                         <label for="smo-platforms"><?php esc_html_e('Target Platforms', 'smo-social'); ?></label>
                         <div class="smo-platform-selector">
-                            <?php foreach ($available_platforms as $slug => $name): ?>
+                            <?php foreach ($smosocial_available_platforms as $smosocial_slug => $smosocial_name): ?>
                                 <label class="smo-platform-option">
-                                    <input type="checkbox" name="platforms[]" value="<?php echo esc_attr($slug); ?>">
-                                    <span class="smo-platform-name"><?php echo esc_html($name); ?></span>
+                                    <input type="checkbox" name="platforms[]" value="<?php echo esc_attr($smosocial_slug); ?>">
+                                    <span class="smo-platform-name"><?php echo esc_html($smosocial_name); ?></span>
                                 </label>
                             <?php endforeach; ?>
                         </div>
@@ -334,14 +334,14 @@ try {
                         </div>
                     </div>
 
-                    <?php if (!empty($templates)): ?>
+                    <?php if (!empty($smosocial_templates)): ?>
                     <div class="smo-form-field">
                         <label><?php esc_html_e('Use Template', 'smo-social'); ?></label>
                         <select id="smo-post-template">
                             <option value=""><?php esc_html_e('No template', 'smo-social'); ?></option>
-                            <?php foreach ($templates as $template): ?>
-                                <option value="<?php echo esc_attr($template['id']); ?>">
-                                    <?php echo esc_html($template['name']); ?>
+                            <?php foreach ($smosocial_templates as $smosocial_template): ?>
+                                <option value="<?php echo esc_attr($smosocial_template['id']); ?>">
+                                    <?php echo esc_html($smosocial_template['name']); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>

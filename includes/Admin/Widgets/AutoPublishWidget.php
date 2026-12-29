@@ -9,9 +9,9 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
-use SMO_Social\Scheduling\AutoPublishManager;
+use SMOSocial\Scheduling\AutoPublishManager;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -66,8 +66,8 @@ class AutoPublishWidget extends BaseWidget {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_platform_tokens';
         
-        $platforms = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT DISTINCT platform_slug, platform_name 
+        $platforms = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT DISTINCT platform_slug, platform_name 
              FROM {{id}} 
              WHERE status = 'active'", [$table]),
             ARRAY_A

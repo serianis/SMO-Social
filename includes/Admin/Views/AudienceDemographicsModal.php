@@ -4,7 +4,7 @@
  * Interactive charts and demographic analysis
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -20,7 +20,7 @@ class AudienceDemographicsModal {
     private $demographics_tracker;
     
     public function __construct() {
-        $this->demographics_tracker = new \SMO_Social\Analytics\AudienceDemographicsTracker();
+        $this->demographics_tracker = new \SMOSocial\Analytics\AudienceDemographicsTracker();
         $this->init_hooks();
     }
     
@@ -1069,17 +1069,17 @@ class AudienceDemographicsModal {
             $platform = map_deep((array) wp_unslash($_POST['filters']['platform'] ?? ''), 'sanitize_text_field');
 
             if ($platform) {
-                \SMO_Social\Core\Logger::error("SMO Social Debug: Attempting to sync demographics for platform: {$platform}");
+                \SMOSocial\Core\Logger::error("SMO Social Debug: Attempting to sync demographics for platform: {$platform}");
                 $this->demographics_tracker->sync_platform_demographics($platform);
                 wp_send_json_success(array('message' => sprintf(/* translators: %s: Platform. */
                     __('Demographics synchronized for %s', 'smo-social'), $platform)));
             } else {
-                \SMO_Social\Core\Logger::error("SMO Social Debug: Attempting to sync all demographics");
+                \SMOSocial\Core\Logger::error("SMO Social Debug: Attempting to sync all demographics");
                 $this->demographics_tracker->sync_all_demographics();
                 wp_send_json_success(array('message' => __('All platform demographics synchronized', 'smo-social')));
             }
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SMO Social Debug: Demographics sync failed: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social Debug: Demographics sync failed: " . $e->getMessage());
             wp_send_json_error($e->getMessage());
         }
     }

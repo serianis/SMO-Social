@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\WhiteLabel;
+namespace SMOSocial\WhiteLabel;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -148,13 +148,13 @@ class BrandingManager {
         }
 
         // Insert or update
-        $existing = \SMO_Social\Core\QueryStore::on($this->wpdb)->scalarBound(
+        $existing = \SMOSocial\Core\QueryStore::on($this->wpdb)->scalarBound(
             "SELECT id FROM {{id}} WHERE setting_key = %s", [$this->settings_table],
             $key
         );
 
         if ($existing) {
-            $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->update(
+            $result = \SMOSocial\Core\QueryStore::on($this->wpdb)->update(
                 $this->settings_table,
                 array(
                     'setting_value' => $value,
@@ -165,7 +165,7 @@ class BrandingManager {
                 array('%s')
             );
         } else {
-            $result = \SMO_Social\Core\QueryStore::on($this->wpdb)->insert(
+            $result = \SMOSocial\Core\QueryStore::on($this->wpdb)->insert(
                 $this->settings_table,
                 array(
                     'setting_key' => $key,
@@ -181,7 +181,7 @@ class BrandingManager {
             \wp_cache_delete('branding_settings', 'smo_social');
             
             // Fire action for external integrations
-            \do_action('smo_branding_setting_updated', $key, $value);
+            \do_action('smosocial_branding_setting_updated', $key, $value);
         }
 
         return $result !== false;
@@ -200,7 +200,7 @@ class BrandingManager {
             return $cached;
         }
         $settings = array();
-        $results = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowsBound("SELECT setting_key, setting_value, setting_type FROM {{id}}", [$this->settings_table]);
+        $results = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound("SELECT setting_key, setting_value, setting_type FROM {{id}}", [$this->settings_table]);
 
         foreach ($results as $result) {
             $value = $result->setting_value;

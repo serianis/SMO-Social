@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 /**
  * Enhanced Data Sanitizer with improved security and type safety
@@ -264,14 +264,14 @@ class DataSanitizer
     {
         // Log deprecation warning
         if (defined('WP_DEBUG') && WP_DEBUG) {
-            \SMO_Social\Core\Logger::error('SMO Social: sanitize_sql is deprecated. Use prepared statements instead.');
+            \SMOSocial\Core\Logger::error('SMO Social: sanitize_sql is deprecated. Use prepared statements instead.');
         }
         
         // Escape SQL special characters
         global $wpdb;
         if ($wpdb && method_exists($wpdb, 'prepare')) {
             // This is still not ideal, but better than raw escaping
-            return \SMO_Social\Core\QueryStore::on($wpdb)->bind('%s', [], $data);
+            return \SMOSocial\Core\QueryStore::on($wpdb)->bind('%s', [], $data);
         }
         
         throw new \RuntimeException('WordPress database is unavailable.');
@@ -490,7 +490,7 @@ class DataSanitizer
         $is_valid = empty($errors);
         
         // Log validation attempt
-        if (class_exists('SMO_Social\\Security\\SecurityAuditLogger')) {
+        if (class_exists('SMOSocial\\Security\\SecurityAuditLogger')) {
             SecurityAuditLogger::logInputValidation($form_name, $is_valid, $errors, [
                 'fields_validated' => count($rules),
                 'errors_found' => count($errors)
@@ -519,7 +519,7 @@ class DataSanitizer
         $sanitized_data = $this->sanitize($data, $type, $options);
         
         // Log if data was modified during sanitization (potential security issue)
-        if ($original_data !== $sanitized_data && class_exists('SMO_Social\\Security\\SecurityAuditLogger')) {
+        if ($original_data !== $sanitized_data && class_exists('SMOSocial\\Security\\SecurityAuditLogger')) {
             SecurityAuditLogger::log(
                 SecurityAuditLogger::EVENT_INPUT_VALIDATION,
                 SecurityAuditLogger::LOG_LEVEL_WARNING,

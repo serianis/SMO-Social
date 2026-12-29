@@ -7,9 +7,9 @@ use PHPUnit\Framework\TestCase;
 use SMOSocial\Greenfield\Adapters\LegacyAIAdapter;
 use SMOSocial\Greenfield\Adapters\LegacyAnalyticsAdapter;
 use SMOSocial\Greenfield\Adapters\LegacyPlatformAdapter;
-use SMO_Social\AI\ContentGenerator;
-use SMO_Social\Analytics\Collector;
-use SMO_Social\Platforms\Platform;
+use SMOSocial\AI\ContentGenerator;
+use SMOSocial\Analytics\Collector;
+use SMOSocial\Platforms\Platform;
 use RuntimeException;
 
 class AdaptersTest extends TestCase

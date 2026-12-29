@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI\Content;
+namespace SMOSocial\AI\Content;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * AI-powered alt text generation for images
@@ -53,7 +53,7 @@ class AltTextGenerator {
             return $alt_text;
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SMO Social AltTextGenerator Error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social AltTextGenerator Error: " . $e->getMessage());
             return $this->generate_fallback_alt_text($image_url, $context);
         }
     }

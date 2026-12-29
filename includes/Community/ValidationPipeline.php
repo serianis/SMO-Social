@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Community;
+namespace SMOSocial\Community;
 
 /**
  * ValidationPipeline - Automated validation system for drivers and templates

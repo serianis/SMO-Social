@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Helpers;
+namespace SMOSocial\Admin\Helpers;
 
 if (!defined('ABSPATH')) {
     exit;

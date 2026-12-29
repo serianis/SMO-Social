@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -386,11 +386,11 @@ class UIBuilder {
      */
     public function process_form_submission($submitted_data) {
         // Enhanced CSRF validation using new security component
-        if (class_exists('\\SMO_Social\\Security\\CSRFManager')) {
+        if (class_exists('\\SMOSocial\\Security\\CSRFManager')) {
             $csrf_token = $submitted_data['csrf_token'] ?? '';
             $action = 'platform_settings_' . ($submitted_data['smo_current_platform'] ?? 'unknown');
             
-            if (!\SMO_Social\Security\CSRFManager::validateToken($csrf_token, $action)) {
+            if (!\SMOSocial\Security\CSRFManager::validateToken($csrf_token, $action)) {
                 return new \WP_Error('invalid_csrf', __('CSRF validation failed', 'smo-social'));
             }
         } else {
@@ -449,12 +449,12 @@ class UIBuilder {
      * @return array Validation result
      */
     private function validate_platform_data($data, $driver_config) {
-        if (!class_exists('\\SMO_Social\\Security\\InputValidator')) {
+        if (!class_exists('\\SMOSocial\\Security\\InputValidator')) {
             // Fallback validation
             return $this->basic_validation($data, $driver_config);
         }
         
-        $validator = new \SMO_Social\Security\InputValidator();
+        $validator = new \SMOSocial\Security\InputValidator();
         $validation_rules = array();
         
         // Build validation rules from driver config

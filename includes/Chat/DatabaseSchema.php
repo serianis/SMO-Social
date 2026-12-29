@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\Chat;
+namespace SMOSocial\Chat;
 
-use SMO_Social\Core\Activator;
+use SMOSocial\Core\Activator;
 
 /**
  * Database schema for chat functionality
@@ -236,13 +236,13 @@ class DatabaseSchema {
         $models_table = $wpdb->prefix . 'smo_ai_models';
         
         // Check if providers already exist
-        $existing = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$providers_table]);
+        $existing = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$providers_table]);
         if ($existing > 0) {
             return;
         }
         
         // HuggingFace provider
-        $hf_provider_id = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        $hf_provider_id = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $providers_table,
             [
                 'name' => 'huggingface',
@@ -294,7 +294,7 @@ class DatabaseSchema {
             ];
             
             foreach ($hf_models as $model) {
-                \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+                \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                     $models_table,
                     array_merge($model, ['provider_id' => $hf_provider_id]),
                     ['%d', '%s', '%s', '%s', '%d', '%s', '%s', '%d']
@@ -303,7 +303,7 @@ class DatabaseSchema {
         }
         
         // Localhost provider (for Ollama, etc.)
-        $localhost_provider_id = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        $localhost_provider_id = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $providers_table,
             [
                 'name' => 'localhost',
@@ -335,7 +335,7 @@ class DatabaseSchema {
         );
         
         // Custom API provider (for OpenAI, Anthropic, etc.)
-        $custom_provider_id = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        $custom_provider_id = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $providers_table,
             [
                 'name' => 'custom_api',
@@ -385,7 +385,7 @@ class DatabaseSchema {
         ];
         
         foreach ($tables as $table) {
-            \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DROP TABLE IF EXISTS {{id}}", [$table]);
+            \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("DROP TABLE IF EXISTS {{id}}", [$table]);
         }
     }
     

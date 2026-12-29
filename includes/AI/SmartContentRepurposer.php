@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\AI;
+namespace SMOSocial\AI;
 
 /**
  * Smart Content Repurposer - Advanced AI-powered content transformation
@@ -67,7 +67,7 @@ class SmartContentRepurposer {
             return $result;
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social SmartContentRepurposer: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social SmartContentRepurposer: ' . $e->getMessage());
             return $this->generate_fallback_repurposing($original_content, $target_platforms);
         }
     }
@@ -101,7 +101,7 @@ class SmartContentRepurposer {
             ];
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social SmartContentRepurposer series: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social SmartContentRepurposer series: ' . $e->getMessage());
             return $this->generate_fallback_series($original_content, $series_config);
         }
     }
@@ -134,7 +134,7 @@ class SmartContentRepurposer {
             ];
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social SmartContentRepurposer evergreen: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social SmartContentRepurposer evergreen: ' . $e->getMessage());
             return $this->generate_fallback_evergreen($content);
         }
     }
@@ -159,7 +159,7 @@ class SmartContentRepurposer {
             ];
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social SmartContentRepurposer trends: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social SmartContentRepurposer trends: ' . $e->getMessage());
             return $this->generate_fallback_trend_adaptation($content, $trend_data);
         }
     }

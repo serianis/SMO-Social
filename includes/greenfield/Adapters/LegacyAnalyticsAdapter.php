@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace SMOSocial\Greenfield\Adapters;
 
 use SMOSocial\Greenfield\AnalyticsHookInterface;
-use SMO_Social\Analytics\Collector;
+use SMOSocial\Analytics\Collector;
 use RuntimeException;
 use Throwable;
 

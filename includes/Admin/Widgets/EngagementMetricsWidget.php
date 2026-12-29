@@ -5,7 +5,7 @@
  * Displays engagement metrics and analytics
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class EngagementMetricsWidget extends BaseWidget {
     /**
@@ -103,7 +103,7 @@ class EngagementMetricsWidget extends BaseWidget {
         $timeframe = isset($settings['timeframe']) ? $settings['timeframe'] : '30d';
         $cache_key = 'smo_engagement_metrics_' . $timeframe . '_' . get_current_user_id();
 
-        $r = function ($min, $max) { return \SMO_Social\Core\DemoData::rand($min, $max); };
+        $r = function ($min, $max) { return \SMOSocial\Core\DemoData::rand($min, $max); };
         return $this->get_cached_data($cache_key, 600, function() use ($timeframe, $r) {
             global $wpdb;
 

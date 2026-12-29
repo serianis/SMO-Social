@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Scheduling;
+namespace SMOSocial\Scheduling;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -20,9 +20,9 @@ class ActionScheduler {
     private $retry_delays = array(300, 900, 1800); // 5min, 15min, 30min
 
     public function __construct() {
-        $this->platform_manager = new \SMO_Social\Platforms\Manager();
-        $this->driver_engine = new \SMO_Social\Core\DriverEngine(array(), array(), 0);
-        $this->queue_manager = new \SMO_Social\Scheduling\QueueManager();
+        $this->platform_manager = new \SMOSocial\Platforms\Manager();
+        $this->driver_engine = new \SMOSocial\Core\DriverEngine(array(), array(), 0);
+        $this->queue_manager = new \SMOSocial\Scheduling\QueueManager();
         
         $this->init_hooks();
     }
@@ -150,7 +150,7 @@ class ActionScheduler {
             }
 
             // Create driver engine instance
-            $driver_engine = new \SMO_Social\Core\DriverEngine($driver_config, $credentials, $post_id);
+            $driver_engine = new \SMOSocial\Core\DriverEngine($driver_config, $credentials, $post_id);
 
             // Execute the social share
             $result = $driver_engine->publish();
@@ -389,7 +389,7 @@ class ActionScheduler {
      * @return array|null Credentials array
      */
     private function get_platform_credentials($platform) {
-        $storage = new \SMO_Social\Security\TokenStorage($platform);
+        $storage = new \SMOSocial\Security\TokenStorage($platform);
         return $storage->get_tokens();
     }
 

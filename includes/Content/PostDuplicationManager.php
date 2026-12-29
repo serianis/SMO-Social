@@ -4,7 +4,7 @@
  * Handles cloning and reusing posts across platforms and campaigns
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -58,7 +58,7 @@ class PostDuplicationManager {
         global $wpdb;
         
         // Get original post
-        $original_post = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $original_post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
         );
@@ -138,7 +138,7 @@ class PostDuplicationManager {
         $media_urls = $original_post->media_urls;
         
         // Insert duplicated post
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['scheduled_posts'],
             array(
                 'title' => $new_title,
@@ -156,7 +156,7 @@ class PostDuplicationManager {
         );
         
         if ($result === false) {
-            \SMO_Social\Core\Logger::error("SMO Social: Failed to duplicate post: " . $wpdb->last_error);
+            \SMOSocial\Core\Logger::error("SMO Social: Failed to duplicate post: " . $wpdb->last_error);
             return false;
         }
         
@@ -164,7 +164,7 @@ class PostDuplicationManager {
         
         // Copy tags and categories if they exist
         if ($original_post->tags) {
-            \SMO_Social\Core\QueryStore::on($wpdb)->update(
+            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['scheduled_posts'],
                 array('tags' => $original_post->tags),
                 array('id' => $new_post_id),
@@ -297,7 +297,7 @@ class PostDuplicationManager {
     public function create_post_template($template_data) {
         global $wpdb;
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['post_templates'],
             array(
                 'name' => sanitize_text_field($template_data['name']),
@@ -348,7 +348,7 @@ class PostDuplicationManager {
     public function use_post_template($template_id, $variables = array()) {
         global $wpdb;
         
-        $template = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $template = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT * FROM {{id}} WHERE id = %d", [$this->table_names['post_templates']],
             $template_id
         );
@@ -387,7 +387,7 @@ class PostDuplicationManager {
                 $duplicates = $this->duplicate_post($post_id, $options);
                 $duplicated_posts = array_merge($duplicated_posts, $duplicates);
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error("SMO Social: Failed to duplicate post {$post_id}: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Failed to duplicate post {$post_id}: " . $e->getMessage());
             }
         }
         
@@ -400,7 +400,7 @@ class PostDuplicationManager {
     private function record_duplication_history($original_post_id, $duplicated_post_ids, $options) {
         global $wpdb;
         
-        \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['duplication_history'],
             array(
                 'original_post_id' => $original_post_id,
@@ -444,10 +444,10 @@ class PostDuplicationManager {
         $where_values[] = $filters['limit'] ?? 50;
         
         if (!empty($where_values)) {
-            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -478,10 +478,10 @@ class PostDuplicationManager {
                   ORDER BY pt.created_at DESC";
         
         if (!empty($where_values)) {
-            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        $templates = \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
+        $templates = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
         
         // Decode JSON variables for each template
         foreach ($templates as &$template) {

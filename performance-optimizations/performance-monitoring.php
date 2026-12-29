@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
  * 
  * Provides comprehensive performance monitoring and reporting
  */
-class PerformanceMonitoringDashboard {
+class SMOSocialPerformanceMonitoringDashboard {
     
     /**
      * Display the performance monitoring dashboard
@@ -266,11 +266,11 @@ class PerformanceMonitoringDashboard {
         try {
             // Test dashboard stats query performance
             $start_time = microtime(true);
-            \SMO_Social\Performance\Database\DatabaseOptimizations::get_dashboard_stats_optimized();
+            \SMOSocial\Performance\Database\DatabaseOptimizations::get_dashboard_stats_optimized();
             $query_time = (microtime(true) - $start_time) * 1000;
             
             // Get database metrics
-            $metrics = \SMO_Social\Performance\Database\DatabaseOptimizations::get_performance_metrics();
+            $metrics = \SMOSocial\Performance\Database\DatabaseOptimizations::get_performance_metrics();
             
             // Determine status based on query time
             $status = $query_time < 100 ? 'good' : (($query_time < 500 ? 'warning' : 'error'));
@@ -299,7 +299,7 @@ class PerformanceMonitoringDashboard {
             $content = 'Test content for performance monitoring';
             
             $start_time = microtime(true);
-            $results = \SMO_Social\Performance\AI\AIoptimizations::process_platforms_parallel(
+            $results = \SMOSocial\Performance\AI\AIoptimizations::process_platforms_parallel(
                 $platforms, 
                 $content, 
                 'caption'
@@ -307,7 +307,7 @@ class PerformanceMonitoringDashboard {
             $processing_time = (microtime(true) - $start_time) * 1000;
             
             // Get AI statistics
-            $ai_stats = \SMO_Social\Performance\AI\AIoptimizations::get_ai_statistics();
+            $ai_stats = \SMOSocial\Performance\AI\AIoptimizations::get_ai_statistics();
             
             // Determine status based on processing time and success rate
             $success_rate = $ai_stats['success_rate'] ?? 0;
@@ -341,7 +341,7 @@ class PerformanceMonitoringDashboard {
             
             // Test batch processing performance
             $start_time = microtime(true);
-            $batch_results = \SMO_Social\Performance\Platforms\PlatformOptimizations::batch_process_platforms(
+            $batch_results = \SMOSocial\Performance\Platforms\PlatformOptimizations::batch_process_platforms(
                 $platforms, 
                 'health_check'
             );
@@ -350,7 +350,7 @@ class PerformanceMonitoringDashboard {
             // Get performance statistics for each platform
             $platform_stats = array();
             foreach ($platforms as $platform) {
-                $stats = \SMO_Social\Performance\Platforms\PlatformOptimizations::get_platform_performance_stats($platform);
+                $stats = \SMOSocial\Performance\Platforms\PlatformOptimizations::get_platform_performance_stats($platform);
                 $platform_stats[$platform] = $stats;
             }
             
@@ -383,7 +383,7 @@ class PerformanceMonitoringDashboard {
         try {
             // Test cache optimization
             $start_time = microtime(true);
-            $cache_stats = \SMO_Social\Performance\AI\AIoptimizations::optimize_ai_cache();
+            $cache_stats = \SMOSocial\Performance\AI\AIoptimizations::optimize_ai_cache();
             $optimization_time = (microtime(true) - $start_time) * 1000;
             
             // Estimate cache hit rate (would need actual implementation in real scenario)
@@ -418,10 +418,10 @@ class PerformanceMonitoringDashboard {
             $start_time = microtime(true);
 
             // Test posts lazy loading
-            $posts_data = \SMO_Social\Performance\Database\DatabaseOptimizations::get_posts_lazy_loading(1, 20);
+            $posts_data = \SMOSocial\Performance\Database\DatabaseOptimizations::get_posts_lazy_loading(1, 20);
 
             // Test analytics lazy loading
-            $analytics_data = \SMO_Social\Performance\Database\DatabaseOptimizations::get_analytics_lazy_loading(1, 50);
+            $analytics_data = \SMOSocial\Performance\Database\DatabaseOptimizations::get_analytics_lazy_loading(1, 50);
 
             $end_time = microtime(true);
             $load_time = ($end_time - $start_time) * 1000;
@@ -462,7 +462,7 @@ class PerformanceMonitoringDashboard {
     private static function get_media_performance_data() {
         try {
             // Test media processing performance
-            $media_stats = \SMO_Social\Performance\Media\MediaOptimizations::get_media_optimized();
+            $media_stats = \SMOSocial\Performance\Media\MediaOptimizations::get_media_optimized();
 
             // Calculate compression metrics
             $compression_ratio = 0;
@@ -622,7 +622,7 @@ class PerformanceMonitoringDashboard {
         
         // This would store in a performance metrics table
         // For now, just log it
-        \SMO_Social\Core\Logger::error('SMO Social Performance Log: ' . json_encode($log_entry));
+        \SMOSocial\Core\Logger::error('SMO Social Performance Log: ' . json_encode($log_entry));
     }
 }
 
@@ -639,5 +639,5 @@ if (basename(__FILE__) == basename(sanitize_text_field(wp_unslash($_SERVER['PHP_
     }
     
     // Display the dashboard
-    PerformanceMonitoringDashboard::display_dashboard();
+    SMOSocialPerformanceMonitoringDashboard::display_dashboard();
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace SMOSocial\Greenfield\Adapters;
 
 use SMOSocial\Greenfield\AIGeneratorInterface;
-use SMO_Social\AI\ContentGenerator;
+use SMOSocial\AI\ContentGenerator;
 use RuntimeException;
 use Throwable;
 

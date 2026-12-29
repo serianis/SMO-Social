@@ -4,7 +4,7 @@
  * Handles user access control and platform permissions
  */
 
-namespace SMO_Social\Team;
+namespace SMOSocial\Team;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -134,7 +134,7 @@ class UserManagementSystem {
         }
         
         // Check if permission already exists
-        $existing = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $existing = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT id FROM {{id}} 
              WHERE user_id = %d AND platform = %s", [$this->table_names['user_platform_permissions']],
             $user_id, $platform
@@ -142,7 +142,7 @@ class UserManagementSystem {
         
         if ($existing) {
             // Update existing permission
-            $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $this->table_names['user_platform_permissions'],
                 array(
                     'permissions' => implode(',', $valid_permissions),
@@ -155,7 +155,7 @@ class UserManagementSystem {
             );
         } else {
             // Create new permission
-            $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+            $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $this->table_names['user_platform_permissions'],
                 array(
                     'user_id' => $user_id,
@@ -195,7 +195,7 @@ class UserManagementSystem {
         
         global $wpdb;
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['user_platform_permissions'],
             array(
                 'user_id' => $user_id,
@@ -257,10 +257,10 @@ class UserManagementSystem {
                   ORDER BY u.display_name";
         
         if (!empty($where_values)) {
-            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        $members = \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
+        $members = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
         
         // Enhance with additional data
         foreach ($members as &$member) {
@@ -281,7 +281,7 @@ class UserManagementSystem {
         
         $user_id = $user_id ?: get_current_user_id();
         
-        $permissions = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $permissions = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
             "SELECT upp.*, u.display_name as granted_by_name
              FROM {{id}} upp
              LEFT JOIN {{id}} u ON upp.granted_by = u.ID
@@ -331,7 +331,7 @@ class UserManagementSystem {
         $this->send_invitation_email($email, $token, $role, $message);
         
         // Log the invitation
-        \SMO_Social\Core\Logger::error("SMO Social: Team member invited - Email: {$email}, Role: {$role}");
+        \SMOSocial\Core\Logger::error("SMO Social: Team member invited - Email: {$email}, Role: {$role}");
         
         return true;
     }
@@ -398,7 +398,7 @@ class UserManagementSystem {
         
         // Remove user permissions
         global $wpdb;
-        \SMO_Social\Core\QueryStore::on($wpdb)->delete(
+        \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['user_platform_permissions'],
             array('user_id' => $user_id),
             array('%d')
@@ -430,7 +430,7 @@ class UserManagementSystem {
         }
 
         // Check specific permissions
-        $permissions = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $permissions = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT permissions FROM {{id}} 
              WHERE user_id = %d AND platform = %s", [$this->table_names['user_platform_permissions']],
             $user_id, $platform
@@ -466,7 +466,7 @@ class UserManagementSystem {
     private function get_user_total_permissions($user_id) {
         global $wpdb;
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT COUNT(*) FROM {{id}} 
              WHERE user_id = %d", [$this->table_names['user_platform_permissions']],
             $user_id
@@ -479,7 +479,7 @@ class UserManagementSystem {
     private function get_user_recent_activity($user_id) {
         global $wpdb;
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT COUNT(*) FROM {{id}} 
              WHERE created_by = %d AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)", [$this->table_names['scheduled_posts']],
             $user_id
@@ -507,7 +507,7 @@ class UserManagementSystem {
      */
     private function log_user_action($user_id, $action, $data = array()) {
         // This could be expanded to a proper logging system
-        \SMO_Social\Core\Logger::error("SMO Social User Action: User {$user_id} - {$action} - " . json_encode($data));
+        \SMOSocial\Core\Logger::error("SMO Social User Action: User {$user_id} - {$action} - " . json_encode($data));
     }
     
     /**
@@ -736,7 +736,7 @@ class UserManagementSystem {
                 }
                 $updated_count++;
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error("SMO Social: Failed to {$action} permission for user {$user_id}: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Failed to {$action} permission for user {$user_id}: " . $e->getMessage());
             }
         }
         

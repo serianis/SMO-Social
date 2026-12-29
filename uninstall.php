@@ -21,7 +21,7 @@ require_once __DIR__ . '/includes/Core/QueryStore.php';
 /**
  * Clean up SMO Social data for a single site context.
  */
-function smo_social_uninstall_single_site() {
+function smosocial_uninstall_single_site() {
     global $wpdb;
 
     // 1. Always clear scheduled cron hooks even if keep-data is enabled.
@@ -60,27 +60,27 @@ function smo_social_uninstall_single_site() {
     }
 
     // 2. Delete plugin options and transients (`smo_social_*` and `smo_*`).
-    \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}}
+    \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}}
          WHERE option_name LIKE 'smo\_social\_%'
             OR option_name LIKE 'smo\_%'
             OR option_name LIKE '\_transient\_smo\_%'
             OR option_name LIKE '\_transient\_timeout\_smo\_%'", [$wpdb->options]);
 
     // 3. Delete plugin post meta and user meta.
-    \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}}
+    \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}}
          WHERE meta_key LIKE '\_smo\_%'
             OR meta_key LIKE 'smo\_%'", [$wpdb->postmeta]);
-    \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}}
+    \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}}
          WHERE meta_key LIKE 'smo\_%'", [$wpdb->usermeta]);
 
     // 4. Drop custom plugin tables (`{$wpdb->prefix}smo_*`).
     $like_pattern = $wpdb->esc_like($wpdb->prefix . 'smo_') . '%';
-    $smo_tables = \SMO_Social\Core\QueryStore::on($wpdb)->columnBound('SHOW TABLES LIKE %s', [], $like_pattern);
+    $smo_tables = \SMOSocial\Core\QueryStore::on($wpdb)->columnBound('SHOW TABLES LIKE %s', [], $like_pattern);
     if (is_array($smo_tables)) {
         foreach ($smo_tables as $table) {
             // Double-check prefix before dropping.
             if (strpos($table, $wpdb->prefix . 'smo_') === 0 && preg_match('/^[A-Za-z0-9_]+$/', $table)) {
-                \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DROP TABLE IF EXISTS {{id}}", [$table]);
+                \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("DROP TABLE IF EXISTS {{id}}", [$table]);
             }
         }
     }
@@ -90,7 +90,7 @@ function smo_social_uninstall_single_site() {
     if (!empty($upload_dir['basedir'])) {
         $smo_dir = trailingslashit($upload_dir['basedir']) . 'smo-social';
         if (is_dir($smo_dir)) {
-            smo_social_remove_directory_recursive($smo_dir);
+            smosocial_remove_directory_recursive($smo_dir);
         }
     }
 
@@ -104,7 +104,7 @@ function smo_social_uninstall_single_site() {
  *
  * @param string $dir Absolute directory path.
  */
-function smo_social_remove_directory_recursive($dir) {
+function smosocial_remove_directory_recursive($dir) {
     if (!is_dir($dir) || is_link($dir)) {
         return;
     }
@@ -118,7 +118,7 @@ function smo_social_remove_directory_recursive($dir) {
         }
         $path = $dir . DIRECTORY_SEPARATOR . $item;
         if (is_dir($path) && !is_link($path)) {
-            smo_social_remove_directory_recursive($path);
+            smosocial_remove_directory_recursive($path);
         } elseif (is_file($path) || is_link($path)) {
             @wp_delete_file($path);
         }
@@ -131,22 +131,22 @@ function smo_social_remove_directory_recursive($dir) {
 }
 
 if (is_multisite()) {
-    $site_ids = get_sites(array('fields' => 'ids', 'number' => 0));
-    foreach ($site_ids as $site_id) {
-        switch_to_blog((int) $site_id);
-        smo_social_uninstall_single_site();
+    $smosocial_site_ids = get_sites(array('fields' => 'ids', 'number' => 0));
+    foreach ($smosocial_site_ids as $smosocial_site_id) {
+        switch_to_blog((int) $smosocial_site_id);
+        smosocial_uninstall_single_site();
         restore_current_blog();
     }
 
     // Clean network-wide site options/transients if data retention wasn't set at network level.
     if (!get_site_option('smo_social_keep_data_on_uninstall', false)) {
         global $wpdb;
-        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}}
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}}
              WHERE meta_key LIKE 'smo\_social\_%'
                 OR meta_key LIKE 'smo\_%'
                 OR meta_key LIKE '\_site\_transient\_smo\_%'
                 OR meta_key LIKE '\_site\_transient\_timeout\_smo\_%'", [$wpdb->sitemeta]);
     }
 } else {
-    smo_social_uninstall_single_site();
+    smosocial_uninstall_single_site();
 }

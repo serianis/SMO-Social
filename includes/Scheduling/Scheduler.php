@@ -1,12 +1,12 @@
 <?php
-namespace SMO_Social\Scheduling;
+namespace SMOSocial\Scheduling;
 
 class Scheduler {
     private $platform_manager;
     private $queue_manager;
 
     public function __construct() {
-        $this->platform_manager = new \SMO_Social\Platforms\Manager();
+        $this->platform_manager = new \SMOSocial\Platforms\Manager();
         $this->queue_manager = new QueueManager();
         
         // Check if WordPress functions are available before initializing hooks
@@ -20,7 +20,7 @@ class Scheduler {
             });
         } else {
             // Log warning for debugging
-            \SMO_Social\Core\Logger::error('SMO Social: WordPress functions not available - hooks not initialized');
+            \SMOSocial\Core\Logger::error('SMO Social: WordPress functions not available - hooks not initialized');
         }
     }
     
@@ -36,12 +36,12 @@ class Scheduler {
     public function init_hooks() {
         // Verify method is being called correctly
         if (!method_exists($this, 'init_hooks')) {
-            \SMO_Social\Core\Logger::error('SMO Social: init_hooks method does not exist');
+            \SMOSocial\Core\Logger::error('SMO Social: init_hooks method does not exist');
             return;
         }
         
         if (!is_callable(array($this, 'init_hooks'))) {
-            \SMO_Social\Core\Logger::error('SMO Social: init_hooks method is not callable');
+            \SMOSocial\Core\Logger::error('SMO Social: init_hooks method is not callable');
             return;
         }
         
@@ -65,7 +65,7 @@ class Scheduler {
             \add_action('wp_ajax_smo_bulk_action', array($this, 'ajax_bulk_action'));
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: Error initializing hooks: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Error initializing hooks: ' . $e->getMessage());
         }
     }
 
@@ -143,7 +143,7 @@ class Scheduler {
                 );
                 
                 global $wpdb;
-                \SMO_Social\Core\QueryStore::on($wpdb)->update($wpdb->prefix . 'smo_post_platforms', [
+                \SMOSocial\Core\QueryStore::on($wpdb)->update($wpdb->prefix . 'smo_post_platforms', [
                     'status' => 'published', 'platform_post_id' => $result['post_id'],
                     'published_at' => current_time('mysql'),
                 ], ['post_id' => $scheduled_post->id, 'platform_slug' => $queue_item->platform_slug]);
@@ -203,7 +203,7 @@ class Scheduler {
             $this->queue_manager->update_status($queue_item->id, 'failed', $error_message);
             $this->update_scheduled_post_status($queue_item->scheduled_post_id, 'failed');
             global $wpdb;
-            \SMO_Social\Core\QueryStore::on($wpdb)->update($wpdb->prefix . 'smo_post_platforms', [
+            \SMOSocial\Core\QueryStore::on($wpdb)->update($wpdb->prefix . 'smo_post_platforms', [
                 'status' => 'failed', 'error_message' => $error_message,
             ], ['post_id' => $queue_item->scheduled_post_id, 'platform_slug' => $queue_item->platform_slug]);
             
@@ -238,7 +238,7 @@ class Scheduler {
         
         // Get posts that are due for publishing
         $now = $this->is_wordpress_available() ? \current_time('mysql') : gmdate('Y-m-d H:i:s');
-        $scheduled_posts = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound(
+        $scheduled_posts = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound(
             "SELECT * FROM {{id}} 
              WHERE status = 'scheduled' 
              AND scheduled_time <= %s 
@@ -247,7 +247,7 @@ class Scheduler {
         );
         
         foreach ($scheduled_posts as $post) {
-            if (!\SMO_Social\Core\QueryStore::on($wpdb)->update(
+            if (!\SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $posts_table,
                 array('status' => 'publishing'),
                 array('id' => $post->id, 'status' => 'scheduled')
@@ -261,7 +261,7 @@ class Scheduler {
                 $platform_slug = trim($platform_slug);
                 
                 // Check if queue entry already exists
-                $existing = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+                $existing = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
                     "SELECT id FROM {{id}} 
                      WHERE scheduled_post_id = %d 
                      AND platform_slug = %s 
@@ -271,7 +271,7 @@ class Scheduler {
                 );
                 
                 if (!$existing) {
-                    \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+                    \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                         $queue_table,
                         array(
                             'scheduled_post_id' => $post->id,
@@ -326,7 +326,7 @@ class Scheduler {
         }
         
         // Insert scheduled post
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $posts_table,
             array(
                 'title' => $title,
@@ -375,7 +375,7 @@ class Scheduler {
         }
         
         // Insert draft
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $posts_table,
             array(
                 'title' => $title,
@@ -435,7 +435,7 @@ class Scheduler {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT * FROM {{id}} WHERE id = %d", [$table_name],
             $post_id
         );
@@ -445,7 +445,7 @@ class Scheduler {
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
-        \SMO_Social\Core\QueryStore::on($wpdb)->update(
+        \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             array('status' => $status),
             array('id' => $post_id),
@@ -481,7 +481,7 @@ class Scheduler {
         
         $new_status = $all_responded ? 'published' : 'publishing';
         
-        \SMO_Social\Core\QueryStore::on($wpdb)->update(
+        \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             array(
                 'platform_responses' => json_encode($responses),
@@ -512,7 +512,7 @@ class Scheduler {
         );
         
         foreach ($variant_types as $type => $description) {
-            \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+            \SMOSocial\Core\QueryStore::on($wpdb)->insert(
                 $variants_table,
                 array(
                     'scheduled_post_id' => $post_id,
@@ -559,7 +559,7 @@ class Scheduler {
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
         
         // Delete failed posts older than 30 days
-        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound(
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound(
             "DELETE FROM {{id}} 
              WHERE status = 'failed' 
              AND created_at < DATE_SUB(NOW(), INTERVAL 30 DAY)", [$table_name]
@@ -567,7 +567,7 @@ class Scheduler {
         
         // Clean up old queue entries
         $queue_table = $wpdb->prefix . 'smo_queue';
-        \SMO_Social\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}} 
+        \SMOSocial\Core\QueryStore::on($wpdb)->executeBound("DELETE FROM {{id}} 
              WHERE status IN ('completed', 'failed') 
              AND processed_at < DATE_SUB(NOW(), INTERVAL 7 DAY)", [$queue_table]);
     }
@@ -674,9 +674,9 @@ $limit = $this->is_wordpress_available() ? (int) \sanitize_text_field(filter_inp
             
             // Prepare and execute query
             if (!empty($args)) {
-                $posts = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound($query, [], $args);
+                $posts = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound($query, [], $args);
             } else {
-                $posts = \SMO_Social\Core\QueryStore::on($wpdb)->rowsBound($query, [], $limit);
+                $posts = \SMOSocial\Core\QueryStore::on($wpdb)->rowsBound($query, [], $limit);
             }
             
             // Format response
@@ -737,7 +737,7 @@ $limit = $this->is_wordpress_available() ? (int) \sanitize_text_field(filter_inp
             $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
             
             // Check if post exists and is scheduled
-            $post = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            $post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
                 "SELECT * FROM {{id}} WHERE id = %d", [$posts_table],
                 $post_id
             );
@@ -751,7 +751,7 @@ $limit = $this->is_wordpress_available() ? (int) \sanitize_text_field(filter_inp
             }
             
             // Update status to cancelled
-            \SMO_Social\Core\QueryStore::on($wpdb)->update(
+            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $posts_table,
                 array('status' => 'cancelled'),
                 array('id' => $post_id),
@@ -761,7 +761,7 @@ $limit = $this->is_wordpress_available() ? (int) \sanitize_text_field(filter_inp
             
             // Cancel any pending queue items
             $queue_table = $wpdb->prefix . 'smo_queue';
-            \SMO_Social\Core\QueryStore::on($wpdb)->update(
+            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $queue_table,
                 array('status' => 'cancelled'),
                 array(
@@ -808,7 +808,7 @@ $limit = $this->is_wordpress_available() ? (int) \sanitize_text_field(filter_inp
             $queue_table = $wpdb->prefix . 'smo_queue';
             
             // Check if post exists and is failed
-            $post = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+            $post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
                 "SELECT * FROM {{id}} WHERE id = %d AND status = 'failed'", [$posts_table],
                 $post_id
             );
@@ -818,7 +818,7 @@ $limit = $this->is_wordpress_available() ? (int) \sanitize_text_field(filter_inp
             }
             
             // Reset post status to scheduled
-            \SMO_Social\Core\QueryStore::on($wpdb)->update(
+            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $posts_table,
                 array('status' => 'scheduled'),
                 array('id' => $post_id),
@@ -827,7 +827,7 @@ $limit = $this->is_wordpress_available() ? (int) \sanitize_text_field(filter_inp
             );
             
             // Reset queue items to pending
-            \SMO_Social\Core\QueryStore::on($wpdb)->update(
+            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                 $queue_table,
                 array('status' => 'pending', 'attempts' => 0, 'error_message' => null),
                 array('scheduled_post_id' => $post_id),
@@ -884,14 +884,14 @@ $post_ids = $this->is_wordpress_available() ? \sanitize_text_field(filter_input(
                     switch ($action) {
                         case 'cancel':
                             // Cancel post logic
-                            \SMO_Social\Core\QueryStore::on($wpdb)->update(
+                            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                                 $posts_table,
                                 array('status' => 'cancelled'),
                                 array('id' => $post_id),
                                 array('%s'),
                                 array('%d')
                             );
-                            \SMO_Social\Core\QueryStore::on($wpdb)->update(
+                            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                                 $queue_table,
                                 array('status' => 'cancelled'),
                                 array(
@@ -905,14 +905,14 @@ $post_ids = $this->is_wordpress_available() ? \sanitize_text_field(filter_input(
                             
                         case 'retry':
                             // Retry logic
-                            \SMO_Social\Core\QueryStore::on($wpdb)->update(
+                            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                                 $posts_table,
                                 array('status' => 'scheduled'),
                                 array('id' => $post_id),
                                 array('%s'),
                                 array('%d')
                             );
-                            \SMO_Social\Core\QueryStore::on($wpdb)->update(
+                            \SMOSocial\Core\QueryStore::on($wpdb)->update(
                                 $queue_table,
                                 array('status' => 'pending', 'attempts' => 0, 'error_message' => null),
                                 array('scheduled_post_id' => $post_id),
@@ -923,8 +923,8 @@ $post_ids = $this->is_wordpress_available() ? \sanitize_text_field(filter_input(
                             
                         case 'delete':
                             // Delete post and related queue items
-                            \SMO_Social\Core\QueryStore::on($wpdb)->delete($posts_table, array('id' => $post_id), array('%d'));
-                            \SMO_Social\Core\QueryStore::on($wpdb)->delete($queue_table, array('scheduled_post_id' => $post_id), array('%d'));
+                            \SMOSocial\Core\QueryStore::on($wpdb)->delete($posts_table, array('id' => $post_id), array('%d'));
+                            \SMOSocial\Core\QueryStore::on($wpdb)->delete($queue_table, array('scheduled_post_id' => $post_id), array('%d'));
                             break;
                             
                         default:
@@ -966,7 +966,7 @@ $post_ids = $this->is_wordpress_available() ? \sanitize_text_field(filter_input(
         global $wpdb;
         
         $table_name = $wpdb->prefix . 'smo_activity_logs';
-        \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $table_name,
             array(
                 'user_id' => get_current_user_id(),

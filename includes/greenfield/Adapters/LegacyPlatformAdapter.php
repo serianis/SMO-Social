@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace SMOSocial\Greenfield\Adapters;
 
 use SMOSocial\Greenfield\PlatformAdapterInterface;
-use SMO_Social\Platforms\Platform;
+use SMOSocial\Platforms\Platform;
 use RuntimeException;
 
 class LegacyPlatformAdapter implements PlatformAdapterInterface {

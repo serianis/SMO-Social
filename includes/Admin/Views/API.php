@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-/** @var \SMO_Social\Admin\Admin $this */
+/** @var \SMOSocial\Admin\Admin $this */
 
 // Prevent direct access
 if (!defined('ABSPATH')) {
@@ -17,26 +17,26 @@ if (!defined('ABSPATH')) {
 }
 
 // Get API data
-$api_keys = $this->get_api_keys();
-$api_usage = $this->get_api_usage();
+$smosocial_api_keys = $this->get_api_keys();
+$smosocial_api_usage = $this->get_api_usage();
 
 // Use sanitizer helper
-$sanitizer = '\SMO_Social\Admin\Helpers\ViewDataSanitizer';
+$smosocial_sanitizer = '\SMOSocial\Admin\Helpers\ViewDataSanitizer';
 
 // Normalize API keys
-$api_keys = array_map(function($key) use ($sanitizer) {
-    return $sanitizer::normalize_api_key($key);
-}, $api_keys ?: array());
+$smosocial_api_keys = array_map(function($smosocial_key) use ($smosocial_sanitizer) {
+    return $smosocial_sanitizer::normalize_api_key($smosocial_key);
+}, $smosocial_api_keys ?: array());
 
 // Calculate stats
-$total_keys = count($api_keys);
-$active_keys = $sanitizer::safe_count($api_keys, 'status', 'active');
-$total_requests = $sanitizer::safe_sum($api_usage ?: array(), 'requests');
-$avg_response_time = $sanitizer::safe_average($api_usage ?: array(), 'avg_response_time');
+$smosocial_total_keys = count($smosocial_api_keys);
+$smosocial_active_keys = $smosocial_sanitizer::safe_count($smosocial_api_keys, 'status', 'active');
+$smosocial_total_requests = $smosocial_sanitizer::safe_sum($smosocial_api_usage ?: array(), 'requests');
+$smosocial_avg_response_time = $smosocial_sanitizer::safe_average($smosocial_api_usage ?: array(), 'avg_response_time');
 
 // Use Common Layout
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_start('api', __('API Management', 'smo-social'));
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_start('api', __('API Management', 'smo-social'));
 }
 ?>
 
@@ -71,7 +71,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <span class="dashicons dashicons-admin-network"></span>
             </div>
             <div class="smo-stat-content">
-                <h3 class="smo-stat-number"><?php echo esc_html($total_keys); ?></h3>
+                <h3 class="smo-stat-number"><?php echo esc_html($smosocial_total_keys); ?></h3>
                 <p class="smo-stat-label"><?php esc_html_e('Total API Keys', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">🔑 All Time</span>
             </div>
@@ -82,7 +82,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <span class="dashicons dashicons-yes-alt"></span>
             </div>
             <div class="smo-stat-content">
-                <h3 class="smo-stat-number"><?php echo esc_html($active_keys); ?></h3>
+                <h3 class="smo-stat-number"><?php echo esc_html($smosocial_active_keys); ?></h3>
                 <p class="smo-stat-label"><?php esc_html_e('Active Keys', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">✅ Current</span>
             </div>
@@ -93,7 +93,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <span class="dashicons dashicons-chart-bar"></span>
             </div>
             <div class="smo-stat-content">
-                <h3 class="smo-stat-number"><?php echo number_format($total_requests); ?></h3>
+                <h3 class="smo-stat-number"><?php echo number_format($smosocial_total_requests); ?></h3>
                 <p class="smo-stat-label"><?php esc_html_e('Total Requests', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">📊 All Time</span>
             </div>
@@ -104,7 +104,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <span class="dashicons dashicons-performance"></span>
             </div>
             <div class="smo-stat-content">
-                <h3 class="smo-stat-number"><?php echo number_format($avg_response_time, 0); ?>ms</h3>
+                <h3 class="smo-stat-number"><?php echo number_format($smosocial_avg_response_time, 0); ?>ms</h3>
                 <p class="smo-stat-label"><?php esc_html_e('Avg Response', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">⚡ Speed</span>
             </div>
@@ -153,25 +153,25 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 </tr>
             </thead>
             <tbody>
-                <?php if (!empty($api_keys)): ?>
-                    <?php foreach ($api_keys as $key): ?>
+                <?php if (!empty($smosocial_api_keys)): ?>
+                    <?php foreach ($smosocial_api_keys as $smosocial_key): ?>
                         <tr>
-                            <td><strong><?php echo esc_html($key['name']); ?></strong></td>
+                            <td><strong><?php echo esc_html($smosocial_key['name']); ?></strong></td>
                             <td>
                                 <code class="smo-code">
-                                    <?php echo esc_html(substr($key['key'], 0, 20) . '...'); ?>
+                                    <?php echo esc_html(substr($smosocial_key['key'], 0, 20) . '...'); ?>
                                 </code>
                             </td>
-                            <td><?php echo esc_html(implode(', ', $key['permissions'])); ?></td>
-                            <td><?php echo esc_html($key['created']); ?></td>
-                            <td><?php echo esc_html($key['last_used']); ?></td>
+                            <td><?php echo esc_html(implode(', ', $smosocial_key['permissions'])); ?></td>
+                            <td><?php echo esc_html($smosocial_key['created']); ?></td>
+                            <td><?php echo esc_html($smosocial_key['last_used']); ?></td>
                             <td>
                                 <button type="button" class="button button-small smo-copy-key"
-                                    data-key="<?php echo esc_attr($key['key']); ?>">
+                                    data-key="<?php echo esc_attr($smosocial_key['key']); ?>">
                                     <?php esc_html_e('Copy', 'smo-social'); ?>
                                 </button>
                                 <button type="button" class="button button-small button-link-delete smo-revoke-key"
-                                    data-key-id="<?php echo esc_attr($key['id']); ?>">
+                                    data-key-id="<?php echo esc_attr($smosocial_key['id']); ?>">
                                     <?php esc_html_e('Revoke', 'smo-social'); ?>
                                 </button>
                             </td>
@@ -212,22 +212,22 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 </tr>
             </thead>
             <tbody>
-                <?php if (!empty($api_usage)): ?>
-                    <?php foreach ($api_usage as $endpoint => $usage): ?>
+                <?php if (!empty($smosocial_api_usage)): ?>
+                    <?php foreach ($smosocial_api_usage as $smosocial_endpoint => $smosocial_usage): ?>
                         <?php
-                        $requests = $sanitizer::safe_get($usage, 'requests', 0);
-                        $success_rate = $sanitizer::safe_get($usage, 'success_rate', 0);
-                        $avg_response_time = $sanitizer::safe_get($usage, 'avg_response_time', 0);
+                        $smosocial_requests = $smosocial_sanitizer::safe_get($smosocial_usage, 'requests', 0);
+                        $smosocial_success_rate = $smosocial_sanitizer::safe_get($smosocial_usage, 'success_rate', 0);
+                        $smosocial_avg_response_time = $smosocial_sanitizer::safe_get($smosocial_usage, 'avg_response_time', 0);
                         ?>
                         <tr>
-                            <td><code><?php echo esc_html($endpoint); ?></code></td>
-                            <td><?php echo number_format($requests); ?></td>
+                            <td><code><?php echo esc_html($smosocial_endpoint); ?></code></td>
+                            <td><?php echo number_format($smosocial_requests); ?></td>
                             <td>
-                                <span class="smo-status-badge <?php echo $success_rate >= 95 ? 'smo-status-published' : 'smo-status-warning'; ?>">
-                                    <?php echo number_format($success_rate, 1); ?>%
+                                <span class="smo-status-badge <?php echo $smosocial_success_rate >= 95 ? 'smo-status-published' : 'smo-status-warning'; ?>">
+                                    <?php echo number_format($smosocial_success_rate, 1); ?>%
                                 </span>
                             </td>
-                            <td><?php echo number_format($avg_response_time, 2); ?>ms</td>
+                            <td><?php echo number_format($smosocial_avg_response_time, 2); ?>ms</td>
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
@@ -276,8 +276,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 </div>
 
 <?php
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_end();
 }
 ?>
 

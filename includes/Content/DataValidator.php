@@ -8,7 +8,7 @@
  * @subpackage Content
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit;

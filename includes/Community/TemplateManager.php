@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Community;
+namespace SMOSocial\Community;
 
 /**
  * TemplateManager - Manages community-contributed post templates
@@ -36,22 +36,22 @@ class TemplateManager {
      * @return array Installation result
      */
     public function install_template($template_path) {
-        \SMO_Social\Core\Logger::error("SMO Social: TemplateManager::install_template called with path: {$template_path}");
+        \SMOSocial\Core\Logger::error("SMO Social: TemplateManager::install_template called with path: {$template_path}");
 
         try {
             // Read and validate JSON
             $template_data = $this->load_template_file($template_path);
             if (!$template_data) {
-                \SMO_Social\Core\Logger::error("SMO Social: Failed to load template file: {$template_path}");
+                \SMOSocial\Core\Logger::error("SMO Social: Failed to load template file: {$template_path}");
                 return array('success' => false, 'error' => 'Failed to load template file');
             }
 
-            \SMO_Social\Core\Logger::error("SMO Social: Template data loaded: " . json_encode($template_data));
+            \SMOSocial\Core\Logger::error("SMO Social: Template data loaded: " . json_encode($template_data));
 
             // Validate template structure
             $validation_result = $this->validate_template($template_data);
             if (!$validation_result['valid']) {
-                \SMO_Social\Core\Logger::error("SMO Social: Template validation failed: " . implode(', ', $validation_result['errors']));
+                \SMOSocial\Core\Logger::error("SMO Social: Template validation failed: " . implode(', ', $validation_result['errors']));
                 return array('success' => false, 'error' => implode(', ', $validation_result['errors']));
             }
 
@@ -70,7 +70,7 @@ class TemplateManager {
             );
 
             update_option('smo_installed_templates', $this->installed_templates);
-            \SMO_Social\Core\Logger::error("SMO Social: Template {$template_id} installed successfully");
+            \SMOSocial\Core\Logger::error("SMO Social: Template {$template_id} installed successfully");
 
             // Increment install counter for reputation system
             $this->increment_install_count($template_id);
@@ -78,7 +78,7 @@ class TemplateManager {
             return array('success' => true, 'template_id' => $template_id);
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SMO Social: TemplateManager::install_template exception: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social: TemplateManager::install_template exception: " . $e->getMessage());
             return array('success' => false, 'error' => $e->getMessage());
         }
     }
@@ -323,7 +323,7 @@ class TemplateManager {
             }
             
             // Use existing DriverEngine
-            $driver_engine = new \SMO_Social\Core\DriverEngine($driver_data, $user_config, $context['post_id']);
+            $driver_engine = new \SMOSocial\Core\DriverEngine($driver_data, $user_config, $context['post_id']);
             
             // Modify post content temporarily
             $original_post = get_post($context['post_id']);
@@ -500,18 +500,18 @@ class TemplateManager {
     // AJAX handlers
 
     public function ajax_install_template() {
-        \SMO_Social\Core\Logger::error("SMO Social: ajax_install_template called");
+        \SMOSocial\Core\Logger::error("SMO Social: ajax_install_template called");
 
         check_ajax_referer('smo_community_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            \SMO_Social\Core\Logger::error("SMO Social: Insufficient permissions for ajax_install_template");
+            \SMOSocial\Core\Logger::error("SMO Social: Insufficient permissions for ajax_install_template");
             \wp_die('Insufficient permissions');
         }
 
         // Check if template_id is provided in POST data
         if (!isset($_POST['template_id'])) {
-            \SMO_Social\Core\Logger::error("SMO Social: Missing template_id in ajax_install_template");
+            \SMOSocial\Core\Logger::error("SMO Social: Missing template_id in ajax_install_template");
             \wp_send_json(array('success' => false, 'error' => 'Template ID is required'));
             exit;
         }
@@ -519,7 +519,7 @@ class TemplateManager {
         $template_id = sanitize_text_field(wp_unslash($_POST['template_id']));
         $template_path = $this->templates_dir . "{$template_id}.json";
 
-        \SMO_Social\Core\Logger::error("SMO Social: Installing template {$template_id} from path {$template_path}");
+        \SMOSocial\Core\Logger::error("SMO Social: Installing template {$template_id} from path {$template_path}");
 
         $result = $this->install_template($template_path);
         \wp_send_json($result);

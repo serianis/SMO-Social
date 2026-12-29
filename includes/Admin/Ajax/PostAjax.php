@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Admin\Ajax;
+namespace SMOSocial\Admin\Ajax;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -59,8 +59,8 @@ class PostAjax extends BaseAjaxHandler {
         global $wpdb;
 
         // Ensure schema is up-to-date (nullable scheduled_time & columns)
-        if (class_exists('\SMO_Social\Core\Activator')) {
-            \SMO_Social\Core\Activator::maybe_upgrade();
+        if (class_exists('\SMOSocial\Core\Activator')) {
+            \SMOSocial\Core\Activator::maybe_upgrade();
         }
 
         $post_id = isset($_POST['post_id']) ? absint($_POST['post_id']) : 0;
@@ -174,9 +174,9 @@ class PostAjax extends BaseAjaxHandler {
         ];
 
         if ($post_id > 0) {
-            $existing = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT id FROM {{id}} WHERE id = %d", [$table], $post_id);
+            $existing = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT id FROM {{id}} WHERE id = %d", [$table], $post_id);
             if ($existing) {
-                $updated = \SMO_Social\Core\QueryStore::on($wpdb)->update($table, $row_data, ['id' => $post_id]);
+                $updated = \SMOSocial\Core\QueryStore::on($wpdb)->update($table, $row_data, ['id' => $post_id]);
                 if ($updated === false) {
                     wp_send_json_error(['message' => __('Database error while updating post: ', 'smo-social') . $wpdb->last_error], 500);
                     return;
@@ -189,7 +189,7 @@ class PostAjax extends BaseAjaxHandler {
         if ($post_id === 0) {
             $row_data['created_by'] = $user_id;
             $row_data['created_at'] = $now;
-            $inserted = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table, $row_data);
+            $inserted = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table, $row_data);
             if ($inserted === false) {
                 wp_send_json_error(['message' => __('Database error while saving post: ', 'smo-social') . $wpdb->last_error], 500);
                 return;
@@ -199,10 +199,10 @@ class PostAjax extends BaseAjaxHandler {
 
         // Sync smo_post_platforms table if present
         $post_platforms_table = $wpdb->prefix . 'smo_post_platforms';
-        if (\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $post_platforms_table) === $post_platforms_table) {
-            \SMO_Social\Core\QueryStore::on($wpdb)->delete($post_platforms_table, ['post_id' => $post_id], ['%d']);
+        if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $post_platforms_table) === $post_platforms_table) {
+            \SMOSocial\Core\QueryStore::on($wpdb)->delete($post_platforms_table, ['post_id' => $post_id], ['%d']);
             foreach ($platforms as $slug) {
-                \SMO_Social\Core\QueryStore::on($wpdb)->insert($post_platforms_table, [
+                \SMOSocial\Core\QueryStore::on($wpdb)->insert($post_platforms_table, [
                     'post_id'       => $post_id,
                     'platform_slug' => $slug,
                     'status'        => 'pending',
@@ -217,8 +217,8 @@ class PostAjax extends BaseAjaxHandler {
 
         // Log activity
         $activity_table = $wpdb->prefix . 'smo_activity_logs';
-        if (\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $activity_table) === $activity_table) {
-            \SMO_Social\Core\QueryStore::on($wpdb)->insert($activity_table, [
+        if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $activity_table) === $activity_table) {
+            \SMOSocial\Core\QueryStore::on($wpdb)->insert($activity_table, [
                 'user_id'       => $user_id,
                 'action'        => $status === 'draft' ? 'DRAFT_SAVED' : 'POST_SCHEDULED',
                 'resource_type' => 'post',
@@ -265,8 +265,8 @@ class PostAjax extends BaseAjaxHandler {
         $deleted = false;
         foreach (['smo_scheduled_posts', 'smo_posts'] as $suffix) {
             $table = $wpdb->prefix . $suffix;
-            if (\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $table) === $table) {
-                $res = \SMO_Social\Core\QueryStore::on($wpdb)->delete($table, ['id' => $post_id], ['%d']);
+            if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $table) === $table) {
+                $res = \SMOSocial\Core\QueryStore::on($wpdb)->delete($table, ['id' => $post_id], ['%d']);
                 if ($res) {
                     $deleted = true;
                 }
@@ -274,8 +274,8 @@ class PostAjax extends BaseAjaxHandler {
         }
 
         $platforms_table = $wpdb->prefix . 'smo_post_platforms';
-        if (\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $platforms_table) === $platforms_table) {
-            \SMO_Social\Core\QueryStore::on($wpdb)->delete($platforms_table, ['post_id' => $post_id], ['%d']);
+        if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $platforms_table) === $platforms_table) {
+            \SMOSocial\Core\QueryStore::on($wpdb)->delete($platforms_table, ['post_id' => $post_id], ['%d']);
         }
 
         delete_transient('smo_dashboard_stats_' . get_current_user_id());
@@ -311,9 +311,9 @@ class PostAjax extends BaseAjaxHandler {
 
         foreach ($post_ids as $pid) {
             if ($bulk_action === 'delete') {
-                $affected += (int) \SMO_Social\Core\QueryStore::on($wpdb)->delete($table, ['id' => $pid], ['%d']);
+                $affected += (int) \SMOSocial\Core\QueryStore::on($wpdb)->delete($table, ['id' => $pid], ['%d']);
             } elseif ($bulk_action === 'draft') {
-                $affected += (int) \SMO_Social\Core\QueryStore::on($wpdb)->update($table, ['status' => 'draft', 'updated_at' => current_time('mysql')], ['id' => $pid]);
+                $affected += (int) \SMOSocial\Core\QueryStore::on($wpdb)->update($table, ['status' => 'draft', 'updated_at' => current_time('mysql')], ['id' => $pid]);
             }
         }
 
@@ -459,14 +459,14 @@ class PostAjax extends BaseAjaxHandler {
 
         $table = $wpdb->prefix . 'smo_post_templates';
         $row = null;
-        if (\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $table) === $table) {
-            $row = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE id = %d", [$table], $template_id), ARRAY_A);
+        if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $table) === $table) {
+            $row = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE id = %d", [$table], $template_id), ARRAY_A);
         }
 
         if (!$row) {
             $legacy_table = $wpdb->prefix . 'smo_content_templates';
-            if (\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $legacy_table) === $legacy_table) {
-                $row = \SMO_Social\Core\QueryStore::on($wpdb)->row(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE id = %d", [$legacy_table], $template_id), ARRAY_A);
+            if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $legacy_table) === $legacy_table) {
+                $row = \SMOSocial\Core\QueryStore::on($wpdb)->row(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} WHERE id = %d", [$legacy_table], $template_id), ARRAY_A);
             }
         }
 
@@ -503,7 +503,7 @@ class PostAjax extends BaseAjaxHandler {
         }
 
         $table = $wpdb->prefix . 'smo_post_templates';
-        $inserted = \SMO_Social\Core\QueryStore::on($wpdb)->insert($table, [
+        $inserted = \SMOSocial\Core\QueryStore::on($wpdb)->insert($table, [
             'name'       => $name,
             'content'    => $content,
             'platform'   => implode(',', $platforms),
@@ -669,7 +669,7 @@ class PostAjax extends BaseAjaxHandler {
     private function run_configured_ai_prompt($prompt) {
         try {
             $provider_id = get_option('smo_social_primary_provider', 'huggingface');
-            $manager = new \SMO_Social\AI\Models\UniversalManager($provider_id);
+            $manager = new \SMOSocial\AI\Models\UniversalManager($provider_id);
             if (!$manager->is_configured()) {
                 return null;
             }
@@ -682,7 +682,7 @@ class PostAjax extends BaseAjaxHandler {
             $text = trim((string) ($res['content'] ?? ''));
             return $text !== '' ? $text : null;
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social PostAjax AI call error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social PostAjax AI call error: ' . $e->getMessage());
             return null;
         }
     }

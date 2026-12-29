@@ -1,8 +1,8 @@
 <?php
-namespace SMO_Social\AI\Analysis;
+namespace SMOSocial\AI\Analysis;
 
-use SMO_Social\AI\Models\UniversalManager;
-use SMO_Social\AI\CacheManager;
+use SMOSocial\AI\Models\UniversalManager;
+use SMOSocial\AI\CacheManager;
 
 /**
  * AI-powered sentiment analysis for content and comments
@@ -48,7 +48,7 @@ class SentimentAnalyzer {
             return $sentiment;
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error("SMO Social SentimentAnalyzer Error: " . $e->getMessage());
+            \SMOSocial\Core\Logger::error("SMO Social SentimentAnalyzer Error: " . $e->getMessage());
             return $this->analyze_sentiment_basic($text);
         }
     }

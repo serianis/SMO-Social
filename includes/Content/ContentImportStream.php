@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -97,7 +97,7 @@ class ContentImportStream {
             $this->check_memory_usage();
 
             // Get content in batches
-            $results = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowsBound(
+            $results = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound(
                 "SELECT * FROM {{id}}
                  WHERE source_id = %d AND status = %s
                  ORDER BY imported_at DESC
@@ -441,7 +441,7 @@ class ContentImportStream {
 class ContentStreamLogger {
     public function log($message) {
         if (function_exists('error_log')) {
-            \SMO_Social\Core\Logger::error('SMO Content Stream: ' . $message);
+            \SMOSocial\Core\Logger::error('SMO Content Stream: ' . $message);
         }
     }
 }

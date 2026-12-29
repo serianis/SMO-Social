@@ -3,14 +3,14 @@
  * AI Provider Configuration Interface
  * Handles user-friendly configuration forms for all AI providers
  */
-class SMO_AI_Provider_Configurator {
+class SMOSOCIAL_AI_Provider_Configurator {
 
     private $marketplace;
     private $external_ai_configurator;
 
     public function __construct() {
-        $this->marketplace = new \SMO_Social\AI\ProviderMarketplace();
-        $this->external_ai_configurator = new \SMO_Social\AI\ExternalAIConfigurator();
+        $this->marketplace = new \SMOSocial\AI\ProviderMarketplace();
+        $this->external_ai_configurator = new \SMOSocial\AI\ExternalAIConfigurator();
     }
     
     public function render_configuration_interface($provider_key = '') {

@@ -4,7 +4,7 @@
  * Βοηθά στη μετάβαση από WebSocket σε REST API polling
  */
 
-namespace SMO_Social\RealTime;
+namespace SMOSocial\RealTime;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -46,13 +46,13 @@ class MigrationManager {
                     'success' => true,
                     'result' => $result
                 ];
-                \SMO_Social\Core\Logger::error("SMO Migration: {$step} completed successfully");
+                \SMOSocial\Core\Logger::error("SMO Migration: {$step} completed successfully");
             } catch (\Exception $e) {
                 $results[$step] = [
                     'success' => false,
                     'error' => $e->getMessage()
                 ];
-                \SMO_Social\Core\Logger::error("SMO Migration: {$step} failed: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Migration: {$step} failed: " . $e->getMessage());
                 break;
             }
         }
@@ -404,7 +404,7 @@ class MigrationManager {
             }
         }
 
-        \SMO_Social\Core\Logger::error('SMO Migration: Rollback completed');
+        \SMOSocial\Core\Logger::error('SMO Migration: Rollback completed');
         return true;
     }
 }

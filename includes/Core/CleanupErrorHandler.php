@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -121,7 +121,7 @@ class CleanupErrorHandler {
 
         // Log to WordPress error log if available
         if (function_exists('error_log')) {
-            \SMO_Social\Core\Logger::error('SMO Cleanup Error [' . $error_type . ']: ' . $errstr . ' in ' . $errfile . ' on line ' . $errline);
+            \SMOSocial\Core\Logger::error('SMO Cleanup Error [' . $error_type . ']: ' . $errstr . ' in ' . $errfile . ' on line ' . $errline);
         }
 
         // For critical errors, attempt recovery
@@ -155,8 +155,8 @@ class CleanupErrorHandler {
 
         // Log to WordPress error log if available
         if (function_exists('error_log')) {
-            \SMO_Social\Core\Logger::error('SMO Cleanup Exception: ' . $exception->getMessage() . ' in ' . $exception->getFile() . ' on line ' . $exception->getLine());
-            \SMO_Social\Core\Logger::error('Trace: ' . $exception->getTraceAsString());
+            \SMOSocial\Core\Logger::error('SMO Cleanup Exception: ' . $exception->getMessage() . ' in ' . $exception->getFile() . ' on line ' . $exception->getLine());
+            \SMOSocial\Core\Logger::error('Trace: ' . $exception->getTraceAsString());
         }
 
         // Attempt recovery for exceptions
@@ -185,7 +185,7 @@ class CleanupErrorHandler {
 
             // Log to WordPress error log if available
             if (function_exists('error_log')) {
-                \SMO_Social\Core\Logger::error('SMO Cleanup Fatal Error: ' . $error['message'] . ' in ' . $error['file'] . ' on line ' . $error['line']);
+                \SMOSocial\Core\Logger::error('SMO Cleanup Fatal Error: ' . $error['message'] . ' in ' . $error['file'] . ' on line ' . $error['line']);
             }
 
             // Attempt emergency cleanup on fatal errors
@@ -354,33 +354,33 @@ class CleanupErrorHandler {
      */
     private function emergency_cleanup() {
         // Clean up database connections
-        if (class_exists('\SMO_Social\Core\DatabaseManager')) {
+        if (class_exists('\SMOSocial\Core\DatabaseManager')) {
             try {
-                \SMO_Social\Core\DatabaseManager::cleanup_connection_pool();
+                \SMOSocial\Core\DatabaseManager::cleanup_connection_pool();
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error('SMO Cleanup: Emergency database cleanup failed - ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Cleanup: Emergency database cleanup failed - ' . $e->getMessage());
             }
         }
 
         // Clean up WebSocket connections
-        if (class_exists('\SMO_Social\WebSocket\WebSocketServerManager')) {
+        if (class_exists('\SMOSocial\WebSocket\WebSocketServerManager')) {
             try {
-                $websocket_manager = new \SMO_Social\WebSocket\WebSocketServerManager();
+                $websocket_manager = new \SMOSocial\WebSocket\WebSocketServerManager();
                 $websocket_manager->cleanup_connection_pool();
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error('SMO Cleanup: Emergency WebSocket cleanup failed - ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Cleanup: Emergency WebSocket cleanup failed - ' . $e->getMessage());
             }
         }
 
         // Clean up cache objects
-        if (class_exists('\SMO_Social\Core\CacheManager')) {
+        if (class_exists('\SMOSocial\Core\CacheManager')) {
             try {
-                $cache_manager = new \SMO_Social\Core\CacheManager();
+                $cache_manager = new \SMOSocial\Core\CacheManager();
                 if (method_exists($cache_manager, 'cleanup_cache_object_pool')) {
                     $cache_manager->cleanup_cache_object_pool();
                 }
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error('SMO Cleanup: Emergency cache cleanup failed - ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Cleanup: Emergency cache cleanup failed - ' . $e->getMessage());
             }
         }
     }
@@ -535,7 +535,7 @@ class CleanupErrorHandler {
         $this->update_error_statistics('database_error');
 
         // Log to WordPress error log
-        \SMO_Social\Core\Logger::error('SMO Database Error: ' . $message);
+        \SMOSocial\Core\Logger::error('SMO Database Error: ' . $message);
     }
 
     /**
@@ -558,7 +558,7 @@ class CleanupErrorHandler {
         $this->update_error_statistics('websocket_error');
 
         // Log to WordPress error log
-        \SMO_Social\Core\Logger::error('SMO WebSocket Error: ' . $message);
+        \SMOSocial\Core\Logger::error('SMO WebSocket Error: ' . $message);
     }
 
     /**
@@ -581,7 +581,7 @@ class CleanupErrorHandler {
         $this->update_error_statistics('cache_error');
 
         // Log to WordPress error log
-        \SMO_Social\Core\Logger::error('SMO Cache Error: ' . $message);
+        \SMOSocial\Core\Logger::error('SMO Cache Error: ' . $message);
     }
 
     /**
@@ -604,7 +604,7 @@ class CleanupErrorHandler {
         $this->update_error_statistics('validation_error');
 
         // Log to WordPress error log
-        \SMO_Social\Core\Logger::error('SMO Validation Error: ' . $message);
+        \SMOSocial\Core\Logger::error('SMO Validation Error: ' . $message);
     }
 
     /**
@@ -627,7 +627,7 @@ class CleanupErrorHandler {
         $this->update_error_statistics('cleanup_error');
 
         // Log to WordPress error log
-        \SMO_Social\Core\Logger::error('SMO Cleanup Error: ' . $message);
+        \SMOSocial\Core\Logger::error('SMO Cleanup Error: ' . $message);
     }
 
     /**

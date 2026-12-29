@@ -4,7 +4,7 @@
  * Provides OAuth2 authentication and file access capabilities
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -91,11 +91,11 @@ class GoogleDriveIntegration {
             update_option('smo_google_drive_token_expires', time() + $tokens['expires_in']);
             
             // Redirect back to settings
-            wp_redirect(admin_url('admin.php?page=smo-social&google_drive=connected'));
+            wp_safe_redirect(admin_url('admin.php?page=smo-social&google_drive=connected'));
             exit;
             
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Google Drive OAuth Error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Google Drive OAuth Error: ' . $e->getMessage());
             wp_die(esc_html__('Google Drive authentication failed', 'smo-social'));
         }
     }
@@ -245,7 +245,7 @@ class GoogleDriveIntegration {
         try {
             return $this->make_api_request($endpoint);
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Google Drive list files error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Google Drive list files error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -300,7 +300,7 @@ class GoogleDriveIntegration {
         try {
             return $this->make_api_request($endpoint);
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Google Drive search error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Google Drive search error: ' . $e->getMessage());
             throw $e;
         }
     }

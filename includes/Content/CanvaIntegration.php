@@ -4,9 +4,9 @@
  * Provides design content import capabilities
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
-use SMO_Social\Core\SafeArray;
+use SMOSocial\Core\SafeArray;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -74,7 +74,7 @@ class CanvaIntegration {
         if ($response_code >= 400) {
             $error_data = SafeArray::json_decode($response_body, true, array());
             $error_message = SafeArray::get($error_data, 'error.message', 'Unknown API error');
-            \SMO_Social\Core\Logger::error('SMO Canva: API error ' . $response_code . ': ' . $error_message);
+            \SMOSocial\Core\Logger::error('SMO Canva: API error ' . $response_code . ': ' . $error_message);
             throw new \Exception('Canva API error: ' . esc_html($error_message));
         }
         
@@ -99,7 +99,7 @@ class CanvaIntegration {
         try {
             return $this->make_api_request('/designs?' . $query_string);
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Canva list designs error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Canva list designs error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -111,7 +111,7 @@ class CanvaIntegration {
         try {
             return $this->make_api_request('/designs/' . $design_id);
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Canva get design error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Canva get design error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -128,7 +128,7 @@ class CanvaIntegration {
         try {
             return $this->make_api_request('/designs/' . $design_id . '/export', 'POST', $body);
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Canva export design error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Canva export design error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -140,7 +140,7 @@ class CanvaIntegration {
         try {
             return $this->make_api_request('/exports/' . $job_id);
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Canva export status error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Canva export status error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -191,7 +191,7 @@ class CanvaIntegration {
         try {
             return $this->make_api_request('/templates/search?' . $query_string);
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Canva search templates error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Canva search templates error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -211,7 +211,7 @@ class CanvaIntegration {
         try {
             return $this->make_api_request('/designs', 'POST', $body);
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social Canva create design error: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social Canva create design error: ' . $e->getMessage());
             throw $e;
         }
     }
@@ -315,7 +315,7 @@ class CanvaIntegration {
                     wp_send_json_success($imported_content);
                 } elseif ($job_status === 'error') {
                     $error_message = SafeArray::get($status, 'job.error.message', 'Unknown error');
-                    \SMO_Social\Core\Logger::error('SMO Canva: Export failed for job ' . $job_id . ': ' . $error_message);
+                    \SMOSocial\Core\Logger::error('SMO Canva: Export failed for job ' . $job_id . ': ' . $error_message);
                     throw new \Exception('Export failed: ' . $error_message);
                 }
                 

@@ -5,7 +5,7 @@
  * Defines the contract for all dashboard widgets
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 interface WidgetInterface {
     /**

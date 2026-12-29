@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Resilience;
+namespace SMOSocial\Resilience;
 
 /**
  * Platform Resilience Engine with Fallback Management
@@ -260,7 +260,7 @@ class FallbackManager {
      */
     public function handle_auth_failure($exception) {
         // Log the failure
-        \SMO_Social\Core\Logger::error("SMO Social - Auth failure for {$this->platform_slug}: " . $exception->getMessage());
+        \SMOSocial\Core\Logger::error("SMO Social - Auth failure for {$this->platform_slug}: " . $exception->getMessage());
         
         // Clear potentially corrupted tokens
         $this->clear_auth_tokens();

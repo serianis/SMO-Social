@@ -14,7 +14,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Content;
+namespace SMOSocial\Content;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -546,8 +546,8 @@ class MediaLibraryManager
     private function schedule_post_for_platform($platform, $content, $media_urls, $scheduled_time, $options)
     {
         // Use the existing scheduler
-        if (class_exists('\SMO_Social\Scheduling\Scheduler')) {
-            $scheduler = new \SMO_Social\Scheduling\Scheduler();
+        if (class_exists('\SMOSocial\Scheduling\Scheduler')) {
+            $scheduler = new \SMOSocial\Scheduling\Scheduler();
 
             $post_options = array(
                 'media' => $media_urls,
@@ -634,7 +634,7 @@ class MediaLibraryManager
         global $wpdb;
 
         $table_name = $wpdb->prefix . 'smo_enhanced_templates';
-        $template = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $template = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT * FROM {{id}} WHERE id = %d", [$table_name],
             $template_id
         );

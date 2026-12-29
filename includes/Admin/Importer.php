@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Admin;
+namespace SMOSocial\Admin;
 
 defined('ABSPATH') || exit;
 
@@ -18,10 +18,10 @@ final class Importer {
         $table = $wpdb->prefix . 'smo_scheduled_posts';
         foreach ($items as $link => $title) {
             $key = hash('sha256', $link);
-            if (\SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT id FROM {{id}} WHERE import_hash = %s LIMIT 1", [$table], $key)) {
+            if (\SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT id FROM {{id}} WHERE import_hash = %s LIMIT 1", [$table], $key)) {
                 continue;
             }
-            if (!\SMO_Social\Core\QueryStore::on($wpdb)->insert($table, [
+            if (!\SMOSocial\Core\QueryStore::on($wpdb)->insert($table, [
                 'import_hash' => $key, 'title' => $title, 'content' => $title . "\n" . $link, 'post_type' => 'link',
                 'status' => 'draft', 'platforms' => '', 'created_by' => get_current_user_id(), 'created_at' => current_time('mysql'),
             ])) {

@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\WebSocket;
+namespace SMOSocial\WebSocket;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -157,7 +157,7 @@ class WebSocketConnectionPool {
             return $connection_id;
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social WebSocketConnectionPool: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social WebSocketConnectionPool: ' . $e->getMessage());
             $this->stats['connection_errors']++;
             return null;
         }
@@ -577,9 +577,9 @@ class WebSocketConnectionPool {
      * Trigger alert for pool exhaustion
      */
     private function trigger_pool_exhaustion_alert() {
-        if (class_exists('\SMO_Social\Core\MemoryAlertSystem')) {
+        if (class_exists('\SMOSocial\Core\MemoryAlertSystem')) {
             try {
-                $alert_system = \SMO_Social\Core\MemoryAlertSystem::get_instance();
+                $alert_system = \SMOSocial\Core\MemoryAlertSystem::get_instance();
                 $alert_system->trigger_alert(
                     'websocket_pool_exhausted',
                     'WebSocket Connection Pool Exhausted',
@@ -601,7 +601,7 @@ class WebSocketConnectionPool {
                     ]
                 );
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error('SMO Social WebSocketConnectionPool: Failed to trigger exhaustion alert: ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social WebSocketConnectionPool: Failed to trigger exhaustion alert: ' . $e->getMessage());
             }
         }
     }

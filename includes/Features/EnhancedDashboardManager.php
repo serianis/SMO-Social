@@ -16,7 +16,7 @@
  * @since 2.0.0
  */
 
-namespace SMO_Social\Features;
+namespace SMOSocial\Features;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -39,8 +39,8 @@ class EnhancedDashboardManager {
      */
     private function init_managers() {
         // Initialize feature managers
-        if (class_exists('\SMO_Social\Content\PostDuplicationManager')) {
-            $this->post_duplication_manager = new \SMO_Social\Content\PostDuplicationManager();
+        if (class_exists('\SMOSocial\Content\PostDuplicationManager')) {
+            $this->post_duplication_manager = new \SMOSocial\Content\PostDuplicationManager();
         }
         // Additional managers can be initialized here
     }
@@ -71,12 +71,12 @@ class EnhancedDashboardManager {
         $overview = array();
         
         // Get basic metrics
-        $overview['total_posts'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$wpdb->prefix . 'smo_scheduled_posts']);
-        $overview['published_posts'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'published'", [$wpdb->prefix . 'smo_scheduled_posts']);
-        $overview['scheduled_posts'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'scheduled'", [$wpdb->prefix . 'smo_scheduled_posts']);
+        $overview['total_posts'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$wpdb->prefix . 'smo_scheduled_posts']);
+        $overview['published_posts'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'published'", [$wpdb->prefix . 'smo_scheduled_posts']);
+        $overview['scheduled_posts'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'scheduled'", [$wpdb->prefix . 'smo_scheduled_posts']);
         
         // Get engagement data
-        $engagement_data = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $engagement_data = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT SUM(CASE WHEN metric_name = 'engagements' THEN metric_value ELSE 0 END) as total_engagements,
                    SUM(CASE WHEN metric_name = 'impressions' THEN metric_value ELSE 0 END) as total_impressions,
                    AVG(CASE WHEN metric_name = 'engagement_rate' THEN metric_value ELSE 0 END) as avg_engagement_rate
@@ -88,7 +88,7 @@ class EnhancedDashboardManager {
         }
         
         // Get platform breakdown
-        $platform_data = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $platform_data = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT platform, COUNT(*) as post_count,
                    SUM(CASE WHEN a.metric_name = 'engagements' THEN a.metric_value ELSE 0 END) as platform_engagements
             FROM {{id}} p
@@ -135,7 +135,7 @@ class EnhancedDashboardManager {
         global $wpdb;
         $table_name = $wpdb->prefix . 'smo_analytics';
         
-        $analytics = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $analytics = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT metric_name, metric_value, platform, created_at
             FROM {{id}}
             WHERE post_id = %d
@@ -161,7 +161,7 @@ class EnhancedDashboardManager {
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
         $analytics_table = $wpdb->prefix . 'smo_analytics';
         
-        $tagged_posts = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("
+        $tagged_posts = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("
             SELECT p.id, p.title, p.content, p.platform, p.created_at,
                    SUM(CASE WHEN a.metric_name = 'engagements' THEN a.metric_value ELSE 0 END) as engagements,
                    SUM(CASE WHEN a.metric_name = 'impressions' THEN a.metric_value ELSE 0 END) as impressions
@@ -195,7 +195,7 @@ class EnhancedDashboardManager {
         global $wpdb;
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $table_name,
             array('tags' => $tags),
             array('id' => $post_id),
@@ -224,7 +224,7 @@ class EnhancedDashboardManager {
         $posts_table = $wpdb->prefix . 'smo_scheduled_posts';
         
         // Get all unique tags
-        $all_tags = \SMO_Social\Core\QueryStore::on($wpdb)->columnBound("
+        $all_tags = \SMOSocial\Core\QueryStore::on($wpdb)->columnBound("
             SELECT DISTINCT tags
             FROM {{id}}
             WHERE tags IS NOT NULL AND tags != ''

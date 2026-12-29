@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Security;
+namespace SMOSocial\Security;
 
 class CSRFProtection {
     private $token_lifetime;
@@ -162,7 +162,7 @@ class CSRFProtection {
             global $wpdb;
             if ($wpdb) {
                 $table_name = $wpdb->prefix . 'smo_security_logs';
-                \SMO_Social\Core\QueryStore::on($wpdb)->insert($table_name, $log_data);
+                \SMOSocial\Core\QueryStore::on($wpdb)->insert($table_name, $log_data);
             }
         }
         

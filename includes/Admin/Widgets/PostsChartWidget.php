@@ -5,7 +5,7 @@
  * Advanced analytics widget with drill-down capabilities for post performance
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class PostsChartWidget extends BaseWidget {
     /**
@@ -173,7 +173,7 @@ class PostsChartWidget extends BaseWidget {
             $end_date = gmdate('Y-m-d');
 
             // Get posts data grouped by date
-            $posts_data = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind(
+            $posts_data = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind(
                 "SELECT
                     DATE(created_at) as date,
                     COUNT(*) as posts_count,

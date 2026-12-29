@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -35,7 +35,7 @@ class Logger {
     /** Dispatch to the site's logger once per message per request. Never dump credentials. */
     private static function emit($level, $message, $context) {
         static $seen = [];
-        if (!function_exists('has_action') || !has_action('smo_social_log')) {
+        if (!function_exists('has_action') || !has_action('smosocial_log')) {
             return;
         }
         if (in_array($level, ['debug', 'info'], true) &&
@@ -52,6 +52,6 @@ class Logger {
         }
         $seen[$key] = true;
         $safe = array_intersect_key((array) $context, array_flip(['platform','post_id','status','code','count']));
-        do_action('smo_social_log', $level, $message, array_filter($safe, 'is_scalar'));
+        do_action('smosocial_log', $level, $message, array_filter($safe, 'is_scalar'));
     }
 }

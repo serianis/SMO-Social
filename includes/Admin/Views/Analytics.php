@@ -9,10 +9,10 @@ if (!defined('ABSPATH')) {
 }
 
 // Initialize analytics dashboard
-$analytics_dashboard = new \SMO_Social\Analytics\Dashboard();
+$smosocial_analytics_dashboard = new \SMOSocial\Analytics\Dashboard();
 
 // Check if analytics tables exist, create if not
-$analytics_dashboard->ensure_analytics_tables();
+$smosocial_analytics_dashboard->ensure_analytics_tables();
 
 // Enqueue Chart.js
 wp_enqueue_script('chart-js', SMO_SOCIAL_PLUGIN_URL . 'assets/vendor/chartjs/chart.umd.js', array(), '4.4.1', true);
@@ -31,15 +31,15 @@ wp_localize_script('smo-social-admin', 'smoAnalytics', array(
     'nonce' => wp_create_nonce('smo_analytics_nonce'),
     'exportNonce' => wp_create_nonce('smo_export_nonce'),
     'realTimeNonce' => wp_create_nonce('smo_realtime_nonce'),
-    'platforms' => $analytics_dashboard->get_active_platforms()
+    'platforms' => $smosocial_analytics_dashboard->get_active_platforms()
 ));
 
 // Use Common Layout with AppLayout helpers
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_start('analytics', __('Analytics Dashboard', 'smo-social'));
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_start('analytics', __('Analytics Dashboard', 'smo-social'));
     
     // Render standardized gradient header using AppLayout
-    \SMO_Social\Admin\Views\Common\AppLayout::render_header([
+    \SMOSocial\Admin\Views\Common\AppLayout::render_header([
         'icon' => '📈',
         'title' => __('Analytics Dashboard', 'smo-social'),
         'subtitle' => __('Performance insights and metrics', 'smo-social'),
@@ -60,7 +60,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     ]);
     
     // Render standardized stats dashboard using AppLayout
-    \SMO_Social\Admin\Views\Common\AppLayout::render_stats_dashboard([
+    \SMOSocial\Admin\Views\Common\AppLayout::render_stats_dashboard([
         [
             'icon' => 'admin-post',
             'value' => '-',
@@ -109,9 +109,9 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
         <label for="platform-filter"><?php esc_html_e('Platform:', 'smo-social'); ?></label>
         <select id="platform-filter">
             <option value="all" selected><?php esc_html_e('All Platforms', 'smo-social'); ?></option>
-            <?php foreach ($analytics_dashboard->get_active_platforms() as $platform): ?>
-                <option value="<?php echo esc_attr($platform['slug']); ?>">
-                    <?php echo esc_html($platform['name']); ?>
+            <?php foreach ($smosocial_analytics_dashboard->get_active_platforms() as $smosocial_platform): ?>
+                <option value="<?php echo esc_attr($smosocial_platform['slug']); ?>">
+                    <?php echo esc_html($smosocial_platform['name']); ?>
                 </option>
             <?php endforeach; ?>
         </select>
@@ -173,8 +173,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 </div>
 
 <?php
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_end();
 }
 ?>
 

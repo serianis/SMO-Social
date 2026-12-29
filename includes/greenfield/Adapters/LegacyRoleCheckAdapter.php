@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace SMOSocial\Greenfield\Adapters;
 
 use SMOSocial\Greenfield\TeamRoleCheckInterface;
-use SMO_Social\Team\RoleManager;
+use SMOSocial\Team\RoleManager;
 
 class LegacyRoleCheckAdapter implements TeamRoleCheckInterface {
     private RoleManager $roleManager;

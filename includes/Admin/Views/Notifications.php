@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 // Prevent direct access
 if (!defined('ABSPATH')) {
@@ -38,8 +38,8 @@ class Notifications
         }));
 
         // Use Common Layout
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_start('notifications', __('Notifications', 'smo-social'));
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_start('notifications', __('Notifications', 'smo-social'));
         }
         ?>
 
@@ -195,8 +195,8 @@ class Notifications
         </div>
 
         <?php
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_end();
         }
         ?>
 
@@ -351,12 +351,12 @@ class Notifications
         
         // Try to get real notifications from database first
         $activity_table = $wpdb->prefix . 'smo_activity_logs';
-        $table_exists = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($activity_table));
+        $table_exists = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound('SHOW TABLES LIKE %s', [], $wpdb->esc_like($activity_table));
         
         if (!empty($table_exists)) {
             // Get recent activities as notifications
-            $activities = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-                \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT action, details, created_at FROM {{id}} ORDER BY created_at DESC LIMIT 20", [$activity_table]),
+            $activities = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+                \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT action, details, created_at FROM {{id}} ORDER BY created_at DESC LIMIT 20", [$activity_table]),
                 ARRAY_A
             );
             

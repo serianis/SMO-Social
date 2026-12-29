@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 use Exception;
 
@@ -76,9 +76,9 @@ class EnhancedCacheManager
             $this->redis->ping();
             $this->redis_enabled = true;
             
-            \SMO_Social\Core\Logger::error('SMO Social: Redis cache initialized successfully');
+            \SMOSocial\Core\Logger::error('SMO Social: Redis cache initialized successfully');
         } catch (Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social: Redis connection failed: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social: Redis connection failed: ' . $e->getMessage());
             $this->redis_enabled = false;
         }
     }
@@ -98,7 +98,7 @@ class EnhancedCacheManager
         
         if (!file_exists($this->cache_dir)) {
             if (!wp_mkdir_p($this->cache_dir)) {
-                \SMO_Social\Core\Logger::error('SMO Social: Failed to create cache directory: ' . $this->cache_dir);
+                \SMOSocial\Core\Logger::error('SMO Social: Failed to create cache directory: ' . $this->cache_dir);
                 return;
             }
         }
@@ -123,7 +123,7 @@ class EnhancedCacheManager
                     return $this->unserializeData($value);
                 }
             } catch (Exception $e) {
-                \SMO_Social\Core\Logger::error('SMO Social Redis get error: ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social Redis get error: ' . $e->getMessage());
                 $this->redis_enabled = false;
             }
         }
@@ -156,7 +156,7 @@ class EnhancedCacheManager
                 $serialized_value = $this->serializeData($value);
                 $this->redis->setex($cache_key, $ttl, $serialized_value);
             } catch (Exception $e) {
-                \SMO_Social\Core\Logger::error('SMO Social Redis set error: ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social Redis set error: ' . $e->getMessage());
                 $success = false;
             }
         }
@@ -194,7 +194,7 @@ class EnhancedCacheManager
             try {
                 $this->redis->del($cache_key);
             } catch (Exception $e) {
-                \SMO_Social\Core\Logger::error('SMO Social Redis delete error: ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social Redis delete error: ' . $e->getMessage());
                 $success = false;
             }
         }
@@ -275,7 +275,7 @@ class EnhancedCacheManager
                     $this->redis->del($keys);
                 }
             } catch (Exception $e) {
-                \SMO_Social\Core\Logger::error('SMO Social Redis clear error: ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social Redis clear error: ' . $e->getMessage());
                 $success = false;
             }
         }
@@ -472,13 +472,13 @@ class EnhancedCacheManager
      */
     private function register_with_memory_monitor(): void
     {
-        if (class_exists('\SMO_Social\Core\MemoryMonitor')) {
+        if (class_exists('\SMOSocial\Core\MemoryMonitor')) {
             try {
                 // The MemoryMonitor will collect stats from EnhancedCacheManager when available
                 // This ensures the EnhancedCacheManager is recognized as an integrated system
-                \SMO_Social\Core\Logger::error('SMO Social: EnhancedCacheManager registered for memory monitoring integration');
+                \SMOSocial\Core\Logger::error('SMO Social: EnhancedCacheManager registered for memory monitoring integration');
             } catch (Exception $e) {
-                \SMO_Social\Core\Logger::error('SMO Social: Failed to register EnhancedCacheManager with MemoryMonitor: ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social: Failed to register EnhancedCacheManager with MemoryMonitor: ' . $e->getMessage());
             }
         }
     }

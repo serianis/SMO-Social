@@ -5,7 +5,7 @@
  * Displays content ideas and suggestions
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class ContentIdeasWidget extends BaseWidget {
     /**

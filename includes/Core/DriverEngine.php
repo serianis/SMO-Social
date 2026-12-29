@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -550,7 +550,7 @@ class DriverEngine {
         update_post_meta($this->post_id, '_smo_activity_logs', $logs);
         
         // Also log to error log for debugging
-        \SMO_Social\Core\Logger::error("SMO Social [{$type}]: " . $message);
+        \SMOSocial\Core\Logger::error("SMO Social [{$type}]: " . $message);
     }
 
     /**

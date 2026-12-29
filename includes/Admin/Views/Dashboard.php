@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -21,7 +21,7 @@ class Dashboard {
     
     public function __construct($plugin = null) {
         $this->plugin = $plugin;
-        $this->database = new \SMO_Social\Core\DatabaseManager();
+        $this->database = new \SMOSocial\Core\DatabaseManager();
     }
     
     public function render() {
@@ -29,11 +29,11 @@ class Dashboard {
         ob_start();
         
         // Use Common Layout
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_start('dashboard', __('Dashboard', 'smo-social'));
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_start('dashboard', __('Dashboard', 'smo-social'));
             
             // Render standardized gradient header using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_header([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_header([
                 'icon' => '🎯',
                 'title' => __('Dashboard Overview', 'smo-social'),
                 'subtitle' => __('Monitor your social media performance and activity', 'smo-social'),
@@ -54,7 +54,7 @@ class Dashboard {
             ]);
             
             // Render standardized stats dashboard using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_stats_dashboard([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_stats_dashboard([
                 [
                     'icon' => 'calendar-alt',
                     'value' => $data['total_posts_scheduled'] ?? 0,
@@ -82,7 +82,7 @@ class Dashboard {
             ]);
             
             // Render standardized quick actions using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_quick_actions([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_quick_actions([
                 [
                     'icon' => 'edit',
                     'label' => __('Create Post', 'smo-social'),
@@ -168,8 +168,8 @@ class Dashboard {
 
 
         <?php
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_end();
         }
         
         return ob_get_clean();
@@ -188,20 +188,20 @@ class Dashboard {
         
         // Get total scheduled posts
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
-        $data['total_posts_scheduled'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'scheduled'", [$table_name]);
+        $data['total_posts_scheduled'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'scheduled'", [$table_name]);
         
         // Get connected platforms
         $platforms_table = $wpdb->prefix . 'smo_platform_tokens';
-        $data['total_platforms_connected'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(DISTINCT platform_slug) FROM {{id}}", [$platforms_table]);
+        $data['total_platforms_connected'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(DISTINCT platform_slug) FROM {{id}}", [$platforms_table]);
         
         // Get pending approvals
         $approvals_table = $wpdb->prefix . 'smo_approval_queue';
-        $data['pending_approvals'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'pending'", [$approvals_table]);
+        $data['pending_approvals'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} WHERE status = 'pending'", [$approvals_table]);
         
         // Get recent activity
         $activity_table = $wpdb->prefix . 'smo_activity_logs';
-        $recent_activity = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC LIMIT 10", [$activity_table]),
+        $recent_activity = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT * FROM {{id}} ORDER BY created_at DESC LIMIT 10", [$activity_table]),
             ARRAY_A
         );
         $data['recent_activity'] = $recent_activity ?: array();
@@ -224,15 +224,15 @@ class Dashboard {
         
         // Calculate total posts published
         $analytics_table = $wpdb->prefix . 'smo_post_analytics';
-        $metrics['total_posts_published'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$analytics_table]);
+        $metrics['total_posts_published'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$analytics_table]);
         
         // Calculate average engagement rate
-        $avg_engagement = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT AVG(engagement_rate) FROM {{id}}", [$analytics_table]);
+        $avg_engagement = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT AVG(engagement_rate) FROM {{id}}", [$analytics_table]);
         $metrics['average_engagement_rate'] = $avg_engagement ?: 0;
         
         // Find best performing platform
-        $best_platform = \SMO_Social\Core\QueryStore::on($wpdb)->row(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT platform_slug, SUM(reach) as total_reach FROM {{id}} GROUP BY platform_slug ORDER BY total_reach DESC LIMIT 1", [$analytics_table]),
+        $best_platform = \SMOSocial\Core\QueryStore::on($wpdb)->row(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT platform_slug, SUM(reach) as total_reach FROM {{id}} GROUP BY platform_slug ORDER BY total_reach DESC LIMIT 1", [$analytics_table]),
             ARRAY_A
         );
         $metrics['best_performing_platform'] = $best_platform ? $best_platform['platform_slug'] : '';
@@ -253,8 +253,8 @@ class Dashboard {
         $analytics_table = $wpdb->prefix . 'smo_post_analytics';
         $thirty_days_ago = gmdate('Y-m-d H:i:s', strtotime('-30 days'));
         
-        $daily_stats = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind(
+        $daily_stats = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind(
                 "SELECT DATE(created_at) as date, 
                         COUNT(*) as posts_count,
                         AVG(engagement_rate) as avg_engagement,

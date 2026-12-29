@@ -8,7 +8,7 @@
  * @subpackage Admin
  */
 
-namespace SMO_Social\Admin\Helpers;
+namespace SMOSocial\Admin\Helpers;
 
 if (!defined('ABSPATH')) {
     exit;

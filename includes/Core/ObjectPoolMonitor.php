@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -93,7 +93,7 @@ class ObjectPoolMonitor {
                 'port' => 8080,
                 'timeout' => $websocket_config['connection_timeout']
             ];
-            $this->pools['websocket'] = new \SMO_Social\WebSocket\WebSocketConnectionPool($ws_config, $websocket_config['max_pool_size']);
+            $this->pools['websocket'] = new \SMOSocial\WebSocket\WebSocketConnectionPool($ws_config, $websocket_config['max_pool_size']);
         }
     }
 
@@ -143,10 +143,10 @@ class ObjectPoolMonitor {
                     }
 
                     if ($this->config['stats_logging'] ?? true) {
-                        \SMO_Social\Core\Logger::error("SMO Social: Cleanup performed for $pool_name pool");
+                        \SMOSocial\Core\Logger::error("SMO Social: Cleanup performed for $pool_name pool");
                     }
                 } catch (\Exception $e) {
-                    \SMO_Social\Core\Logger::error("SMO Social: Error cleaning up $pool_name pool: " . $e->getMessage());
+                    \SMOSocial\Core\Logger::error("SMO Social: Error cleaning up $pool_name pool: " . $e->getMessage());
                 }
             }
 
@@ -176,7 +176,7 @@ class ObjectPoolMonitor {
                     $stats['pools'][$pool_name]['memory_usage'] = $pool->get_memory_usage();
                 }
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error("SMO Social: Error collecting stats for $pool_name pool: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Error collecting stats for $pool_name pool: " . $e->getMessage());
             }
         }
 
@@ -208,7 +208,7 @@ class ObjectPoolMonitor {
             $log_message .= "$pool_name(HR:{$hit_rate}%, Size:$current_size/$max_size) ";
         }
 
-        \SMO_Social\Core\Logger::error(rtrim($log_message));
+        \SMOSocial\Core\Logger::error(rtrim($log_message));
     }
 
     /**
@@ -227,11 +227,11 @@ class ObjectPoolMonitor {
                     $memory_details[] = "$pool_name:{$current_usage}bytes";
                 }
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error("SMO Social: Error getting memory usage for $pool_name pool: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Error getting memory usage for $pool_name pool: " . $e->getMessage());
             }
         }
 
-        \SMO_Social\Core\Logger::error("SMO Social Memory Usage: Total:" . $total_memory . "bytes (" . implode(', ', $memory_details) . ")");
+        \SMOSocial\Core\Logger::error("SMO Social Memory Usage: Total:" . $total_memory . "bytes (" . implode(', ', $memory_details) . ")");
     }
 
     /**
@@ -307,7 +307,7 @@ class ObjectPoolMonitor {
                     $pool->clear_pool();
                 }
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error("SMO Social: Error clearing $pool_name pool on deactivation: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Error clearing $pool_name pool on deactivation: " . $e->getMessage());
             }
         }
 
@@ -421,7 +421,7 @@ class ObjectPoolMonitor {
                     $total_memory += ($memory_usage['current_usage'] ?? 0);
                 }
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error("SMO Social: Error getting metrics for $pool_name pool: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Error getting metrics for $pool_name pool: " . $e->getMessage());
             }
         }
 
@@ -490,16 +490,16 @@ class ObjectPoolMonitor {
      * Register with MemoryMonitor for integrated monitoring
      */
     private function register_with_memory_monitor() {
-        if (class_exists('\SMO_Social\Core\MemoryMonitor')) {
+        if (class_exists('\SMOSocial\Core\MemoryMonitor')) {
             try {
-                $memory_monitor = \SMO_Social\Core\MemoryMonitor::get_instance();
+                $memory_monitor = \SMOSocial\Core\MemoryMonitor::get_instance();
                 // The MemoryMonitor already integrates with ObjectPoolMonitor
                 // This method ensures the connection is established
                 if ($this->config['stats_logging'] ?? true) {
-                    \SMO_Social\Core\Logger::error("SMO Social: ObjectPoolMonitor registered with MemoryMonitor");
+                    \SMOSocial\Core\Logger::error("SMO Social: ObjectPoolMonitor registered with MemoryMonitor");
                 }
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error("SMO Social: Failed to register ObjectPoolMonitor with MemoryMonitor: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Failed to register ObjectPoolMonitor with MemoryMonitor: " . $e->getMessage());
             }
         }
     }
@@ -544,7 +544,7 @@ class ObjectPoolMonitor {
 
                 $report['pools'][$pool_name] = $pool_report;
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error("SMO Social: Error generating report for $pool_name pool: " . $e->getMessage());
+                \SMOSocial\Core\Logger::error("SMO Social: Error generating report for $pool_name pool: " . $e->getMessage());
             }
         }
 

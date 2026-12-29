@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Get current scheduling settings
-$settings = get_option('smo_advanced_scheduling', array(
+$smosocial_settings = get_option('smo_advanced_scheduling', array(
     'auto_publish_enabled' => false,
     'default_slots' => array(),
     'platform_settings' => array(),
@@ -25,8 +25,8 @@ $settings = get_option('smo_advanced_scheduling', array(
 ));
 
 // Get available time slots
-$time_slots = isset($settings['default_slots']) ? $settings['default_slots'] : array();
-$platforms = array(
+$smosocial_time_slots = isset($smosocial_settings['default_slots']) ? $smosocial_settings['default_slots'] : array();
+$smosocial_platforms = array(
     'twitter' => array('name' => 'Twitter', 'max_posts' => 50, 'interval' => 15),
     'facebook' => array('name' => 'Facebook', 'max_posts' => 10, 'interval' => 60),
     'linkedin' => array('name' => 'LinkedIn', 'max_posts' => 10, 'interval' => 60),
@@ -34,8 +34,8 @@ $platforms = array(
 );
 
 // Use Common Layout
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_start('advanced-scheduling', __('Advanced Scheduling', 'smo-social'));
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_start('advanced-scheduling', __('Advanced Scheduling', 'smo-social'));
 }
 ?>
 
@@ -52,7 +52,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
     </div>
     <div class="smo-header-actions">
         <button type="button" class="smo-btn smo-btn-secondary" id="smo-toggle-auto-publish">
-            <?php echo $settings['auto_publish_enabled'] ? esc_html__('Disable Auto-Publish', 'smo-social') : esc_html__('Enable Auto-Publish', 'smo-social'); ?>
+            <?php echo $smosocial_settings['auto_publish_enabled'] ? esc_html__('Disable Auto-Publish', 'smo-social') : esc_html__('Enable Auto-Publish', 'smo-social'); ?>
         </button>
         <button type="button" class="smo-btn smo-btn-primary" id="smo-process-queue-now">
             <span class="dashicons dashicons-update"></span>
@@ -69,7 +69,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <span class="dashicons dashicons-calendar-alt"></span>
             </div>
             <div class="smo-stat-content">
-                <h3 class="smo-stat-number"><?php echo esc_html(count($time_slots)); ?></h3>
+                <h3 class="smo-stat-number"><?php echo esc_html(count($smosocial_time_slots)); ?></h3>
                 <p class="smo-stat-label"><?php esc_html_e('Time Slots Configured', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">⏰ Active</span>
             </div>
@@ -102,7 +102,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <span class="dashicons dashicons-admin-network"></span>
             </div>
             <div class="smo-stat-content">
-                <h3 class="smo-stat-number"><?php echo esc_html(count($platforms)); ?></h3>
+                <h3 class="smo-stat-number"><?php echo esc_html(count($smosocial_platforms)); ?></h3>
                 <p class="smo-stat-label"><?php esc_html_e('Platforms Supported', 'smo-social'); ?></p>
                 <span class="smo-stat-trend">🌐 Connected</span>
             </div>
@@ -137,7 +137,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <h2><?php esc_html_e('Scheduling Status', 'smo-social'); ?></h2>
                 <div class="smo-scheduling-controls" style="display: flex; gap: 10px;">
                     <button type="button" class="button button-primary" id="smo-toggle-auto-publish">
-                        <?php echo $settings['auto_publish_enabled'] ? esc_html__('Disable Auto-Publish', 'smo-social') : esc_html__('Enable Auto-Publish', 'smo-social'); ?>
+                        <?php echo $smosocial_settings['auto_publish_enabled'] ? esc_html__('Disable Auto-Publish', 'smo-social') : esc_html__('Enable Auto-Publish', 'smo-social'); ?>
                     </button>
                     <button type="button" class="button" id="smo-process-queue-now"><?php esc_html_e('Process Queue Now', 'smo-social'); ?></button>
                 </div>
@@ -146,13 +146,13 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <div class="smo-status-indicators" style="display: flex; gap: 30px;">
                     <div class="smo-status-item">
                         <span class="smo-status-label" style="display: block; margin-bottom: 5px; color: #646970; font-size: 12px;"><?php esc_html_e('Auto-Publish', 'smo-social'); ?></span>
-                        <span class="smo-status-badge <?php echo $settings['auto_publish_enabled'] ? 'active' : 'inactive'; ?>" style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; background: <?php echo $settings['auto_publish_enabled'] ? '#d1e7dd' : '#f8d7da'; ?>; color: <?php echo $settings['auto_publish_enabled'] ? '#0f5132' : '#721c24'; ?>;">
-                            <?php echo $settings['auto_publish_enabled'] ? esc_html__('Enabled', 'smo-social') : esc_html__('Disabled', 'smo-social'); ?>
+                        <span class="smo-status-badge <?php echo $smosocial_settings['auto_publish_enabled'] ? 'active' : 'inactive'; ?>" style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; background: <?php echo $smosocial_settings['auto_publish_enabled'] ? '#d1e7dd' : '#f8d7da'; ?>; color: <?php echo $smosocial_settings['auto_publish_enabled'] ? '#0f5132' : '#721c24'; ?>;">
+                            <?php echo $smosocial_settings['auto_publish_enabled'] ? esc_html__('Enabled', 'smo-social') : esc_html__('Disabled', 'smo-social'); ?>
                         </span>
                     </div>
                     <div class="smo-status-item">
                         <span class="smo-status-label" style="display: block; margin-bottom: 5px; color: #646970; font-size: 12px;"><?php esc_html_e('Time Slots', 'smo-social'); ?></span>
-                        <span class="smo-status-badge" style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; background: #e2e3e5; color: #383d41;"><?php echo count($time_slots); ?> <?php esc_html_e('configured', 'smo-social'); ?></span>
+                        <span class="smo-status-badge" style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; background: #e2e3e5; color: #383d41;"><?php echo count($smosocial_time_slots); ?> <?php esc_html_e('configured', 'smo-social'); ?></span>
                     </div>
                     <div class="smo-status-item">
                         <span class="smo-status-label" style="display: block; margin-bottom: 5px; color: #646970; font-size: 12px;"><?php esc_html_e('Queue Processing', 'smo-social'); ?></span>
@@ -171,34 +171,34 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 <p class="description" style="margin-bottom: 20px;"><?php esc_html_e('Configure optimal time slots for automated publishing across different platforms.', 'smo-social'); ?></p>
                 
                 <div class="smo-time-slots-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
-                    <?php foreach ($platforms as $platform_key => $platform_info): ?>
-                        <div class="smo-platform-slot-card" data-platform="<?php echo esc_attr($platform_key); ?>" style="border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+                    <?php foreach ($smosocial_platforms as $smosocial_platform_key => $smosocial_platform_info): ?>
+                        <div class="smo-platform-slot-card" data-platform="<?php echo esc_attr($smosocial_platform_key); ?>" style="border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
                             <div class="smo-platform-header" style="background: #f9fafb; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb;">
-                                <h3 style="margin: 0; font-size: 14px; font-weight: 600;"><?php echo esc_html($platform_info['name']); ?></h3>
+                                <h3 style="margin: 0; font-size: 14px; font-weight: 600;"><?php echo esc_html($smosocial_platform_info['name']); ?></h3>
                                 <span class="smo-platform-limit" style="font-size: 11px; color: #6b7280;"><?php printf(/* translators: %d: Maximum daily posts. */
-                                    esc_html__('Max %d posts/day', 'smo-social'), esc_html($platform_info['max_posts'])); ?></span>
+                                    esc_html__('Max %d posts/day', 'smo-social'), esc_html($smosocial_platform_info['max_posts'])); ?></span>
                             </div>
                         
                             <div class="smo-platform-slots" style="padding: 15px; min-height: 100px;">
                                 <?php
-                                $platform_slots_data = isset($time_slots[$platform_key]) ? $time_slots[$platform_key] : array();
-                                $platform_slots = is_array($platform_slots_data) ? $platform_slots_data : array();
-                                if (empty($platform_slots)):
+                                $smosocial_platform_slots_data = isset($smosocial_time_slots[$smosocial_platform_key]) ? $smosocial_time_slots[$smosocial_platform_key] : array();
+                                $smosocial_platform_slots = is_array($smosocial_platform_slots_data) ? $smosocial_platform_slots_data : array();
+                                if (empty($smosocial_platform_slots)):
                                     ?>
                                         <div class="smo-no-slots" style="text-align: center; color: #9ca3af; font-style: italic; padding: 20px;"><?php esc_html_e('No time slots configured', 'smo-social'); ?></div>
                                 <?php else: ?>
-                                        <?php foreach ($platform_slots as $slot): ?>
-                                            <div class="smo-time-slot" data-slot-id="<?php echo esc_attr($slot['id']); ?>" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #f3f4f6; border-radius: 4px; margin-bottom: 8px;">
-                                                <span class="smo-slot-time" style="font-weight: 500; color: #2563eb;"><?php echo esc_html($slot['time']); ?></span>
-                                                <span class="smo-slot-days" style="font-size: 11px; color: #6b7280;"><?php echo esc_html(implode(', ', $slot['days'])); ?></span>
-                                                <button type="button" class="smo-remove-slot" data-slot-id="<?php echo esc_attr($slot['id']); ?>" style="background: none; border: none; color: #ef4444; cursor: pointer;">&times;</button>
+                                        <?php foreach ($smosocial_platform_slots as $smosocial_slot): ?>
+                                            <div class="smo-time-slot" data-slot-id="<?php echo esc_attr($smosocial_slot['id']); ?>" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #f3f4f6; border-radius: 4px; margin-bottom: 8px;">
+                                                <span class="smo-slot-time" style="font-weight: 500; color: #2563eb;"><?php echo esc_html($smosocial_slot['time']); ?></span>
+                                                <span class="smo-slot-days" style="font-size: 11px; color: #6b7280;"><?php echo esc_html(implode(', ', $smosocial_slot['days'])); ?></span>
+                                                <button type="button" class="smo-remove-slot" data-slot-id="<?php echo esc_attr($smosocial_slot['id']); ?>" style="background: none; border: none; color: #ef4444; cursor: pointer;">&times;</button>
                                             </div>
                                         <?php endforeach; ?>
                                 <?php endif; ?>
                             </div>
                         
                             <div class="smo-platform-actions" style="padding: 10px 15px; border-top: 1px solid #e5e7eb; text-align: center; background: #f9fafb;">
-                                <button type="button" class="button button-small smo-add-slot" data-platform="<?php echo esc_attr($platform_key); ?>">
+                                <button type="button" class="button button-small smo-add-slot" data-platform="<?php echo esc_attr($smosocial_platform_key); ?>">
                                     <?php esc_html_e('Add Time Slot', 'smo-social'); ?>
                                 </button>
                             </div>
@@ -221,7 +221,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         <h3 style="font-size: 14px; margin-bottom: 10px;"><?php esc_html_e('Auto-Categorization', 'smo-social'); ?></h3>
                         <div class="smo-form-group">
                             <label style="display: flex; align-items: center; gap: 8px;">
-                                <input type="checkbox" name="auto_categorize" value="1" <?php checked(isset($settings['content_rules']['auto_categorize']) ? $settings['content_rules']['auto_categorize'] : false); ?>>
+                                <input type="checkbox" name="auto_categorize" value="1" <?php checked(isset($smosocial_settings['content_rules']['auto_categorize']) ? $smosocial_settings['content_rules']['auto_categorize'] : false); ?>>
                                 <?php esc_html_e('Automatically categorize new posts', 'smo-social'); ?>
                             </label>
                             <select name="default_category">
@@ -237,13 +237,13 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         <h3 style="font-size: 14px; margin-bottom: 10px;"><?php esc_html_e('Platform Optimization', 'smo-social'); ?></h3>
                         <div class="smo-form-group">
                             <label style="display: flex; align-items: center; gap: 8px;">
-                                <input type="checkbox" name="auto_optimize" value="1" <?php checked(isset($settings['content_rules']['auto_optimize']) ? $settings['content_rules']['auto_optimize'] : true); ?>>
+                                <input type="checkbox" name="auto_optimize" value="1" <?php checked(isset($smosocial_settings['content_rules']['auto_optimize']) ? $smosocial_settings['content_rules']['auto_optimize'] : true); ?>>
                                 <?php esc_html_e('Auto-optimize content for each platform', 'smo-social'); ?>
                             </label>
                         </div>
                         <div class="smo-form-group">
                             <label style="display: flex; align-items: center; gap: 8px;">
-                                <input type="checkbox" name="auto_hashtags" value="1" <?php checked(isset($settings['content_rules']['auto_hashtags']) ? $settings['content_rules']['auto_hashtags'] : true); ?>>
+                                <input type="checkbox" name="auto_hashtags" value="1" <?php checked(isset($smosocial_settings['content_rules']['auto_hashtags']) ? $smosocial_settings['content_rules']['auto_hashtags'] : true); ?>>
                                 <?php esc_html_e('Auto-add relevant hashtags', 'smo-social'); ?>
                             </label>
                         </div>
@@ -253,15 +253,15 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                         <h3 style="font-size: 14px; margin-bottom: 10px;"><?php esc_html_e('Queue Management', 'smo-social'); ?></h3>
                         <div class="smo-form-group">
                             <label><?php esc_html_e('Max queue size:', 'smo-social'); ?></label>
-                            <input type="number" name="max_queue_size" value="<?php echo isset($settings['content_rules']['max_queue_size']) ? esc_attr($settings['content_rules']['max_queue_size']) : '100'; ?>" min="10" max="1000">
+                            <input type="number" name="max_queue_size" value="<?php echo isset($smosocial_settings['content_rules']['max_queue_size']) ? esc_attr($smosocial_settings['content_rules']['max_queue_size']) : '100'; ?>" min="10" max="1000">
                         </div>
                         <div class="smo-form-group">
                             <label><?php esc_html_e('Processing interval (minutes):', 'smo-social'); ?></label>
                             <select name="processing_interval">
-                                <option value="1" <?php selected(isset($settings['content_rules']['processing_interval']) ? $settings['content_rules']['processing_interval'] : 5, 1); ?>><?php esc_html_e('Every minute', 'smo-social'); ?></option>
-                                <option value="5" <?php selected(isset($settings['content_rules']['processing_interval']) ? $settings['content_rules']['processing_interval'] : 5, 5); ?>><?php esc_html_e('Every 5 minutes', 'smo-social'); ?></option>
-                                <option value="10" <?php selected(isset($settings['content_rules']['processing_interval']) ? $settings['content_rules']['processing_interval'] : 5, 10); ?>><?php esc_html_e('Every 10 minutes', 'smo-social'); ?></option>
-                                <option value="15" <?php selected(isset($settings['content_rules']['processing_interval']) ? $settings['content_rules']['processing_interval'] : 5, 15); ?>><?php esc_html_e('Every 15 minutes', 'smo-social'); ?></option>
+                                <option value="1" <?php selected(isset($smosocial_settings['content_rules']['processing_interval']) ? $smosocial_settings['content_rules']['processing_interval'] : 5, 1); ?>><?php esc_html_e('Every minute', 'smo-social'); ?></option>
+                                <option value="5" <?php selected(isset($smosocial_settings['content_rules']['processing_interval']) ? $smosocial_settings['content_rules']['processing_interval'] : 5, 5); ?>><?php esc_html_e('Every 5 minutes', 'smo-social'); ?></option>
+                                <option value="10" <?php selected(isset($smosocial_settings['content_rules']['processing_interval']) ? $smosocial_settings['content_rules']['processing_interval'] : 5, 10); ?>><?php esc_html_e('Every 10 minutes', 'smo-social'); ?></option>
+                                <option value="15" <?php selected(isset($smosocial_settings['content_rules']['processing_interval']) ? $smosocial_settings['content_rules']['processing_interval'] : 5, 15); ?>><?php esc_html_e('Every 15 minutes', 'smo-social'); ?></option>
                             </select>
                         </div>
                     </div>
@@ -327,7 +327,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <label><?php esc_html_e('Days of Week', 'smo-social'); ?></label>
                     <div>
                         <?php
-                        $days = array(
+                        $smosocial_days = array(
                             'mon' => __('Monday', 'smo-social'),
                             'tue' => __('Tuesday', 'smo-social'),
                             'wed' => __('Wednesday', 'smo-social'),
@@ -336,10 +336,10 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                             'sat' => __('Saturday', 'smo-social'),
                             'sun' => __('Sunday', 'smo-social')
                         );
-                        foreach ($days as $day_key => $day_name): ?>
+                        foreach ($smosocial_days as $smosocial_day_key => $smosocial_day_name): ?>
                             <label style="display: inline-block; margin-right: 10px;">
-                                <input type="checkbox" name="days[]" value="<?php echo esc_attr($day_key); ?>" checked>
-                                <?php echo esc_html($day_name); ?>
+                                <input type="checkbox" name="days[]" value="<?php echo esc_attr($smosocial_day_key); ?>" checked>
+                                <?php echo esc_html($smosocial_day_name); ?>
                             </label>
                         <?php endforeach; ?>
                     </div>
@@ -354,8 +354,8 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 </div>
 
 <?php
-if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-    \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+    \SMOSocial\Admin\Views\Common\AppLayout::render_end();
 }
 ?>
 

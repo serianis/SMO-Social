@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Analytics;
+namespace SMOSocial\Analytics;
 
 if (!defined('ABSPATH')) {
     exit; // Security check
@@ -82,7 +82,7 @@ class AnalyticsDataStream {
 
             array_push($query_params, $this->batch_size, $offset);
 
-            $results = \SMO_Social\Core\QueryStore::on($this->wpdb)->rowsBound($query, [], $query_params);
+            $results = \SMOSocial\Core\QueryStore::on($this->wpdb)->rowsBound($query, [], $query_params);
 
             if (empty($results)) {
                 $has_more_data = false;
@@ -241,7 +241,7 @@ class AnalyticsDataStream {
 class AnalyticsStreamLogger {
     public function log($message) {
         if (function_exists('error_log')) {
-            \SMO_Social\Core\Logger::error('SMO Analytics Stream: ' . $message);
+            \SMOSocial\Core\Logger::error('SMO Analytics Stream: ' . $message);
         }
     }
 }

@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -29,9 +29,9 @@ class ContentOrganizer {
     private $import_manager;
     
     public function __construct() {
-        $this->categories_manager = new \SMO_Social\Content\ContentCategoriesManager();
-        $this->ideas_manager = new \SMO_Social\Content\ContentIdeasManager();
-        $this->import_manager = new \SMO_Social\Content\ContentImportManager();
+        $this->categories_manager = new \SMOSocial\Content\ContentCategoriesManager();
+        $this->ideas_manager = new \SMOSocial\Content\ContentIdeasManager();
+        $this->import_manager = new \SMOSocial\Content\ContentImportManager();
         
         $this->init_hooks();
     }
@@ -88,11 +88,11 @@ class ContentOrganizer {
      */
     public function render() {
         // Use Common Layout with AppLayout helpers
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_start('content-organizer', __('Content Organizer', 'smo-social'));
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_start('content-organizer', __('Content Organizer', 'smo-social'));
             
             // Render standardized gradient header using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_header([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_header([
                 'icon' => '📚',
                 'title' => __('Content Organizer', 'smo-social'),
                 'subtitle' => __('Your central hub for organizing, categorizing, and managing all your content', 'smo-social'),
@@ -113,7 +113,7 @@ class ContentOrganizer {
             ]);
             
             // Render standardized stats dashboard using AppLayout
-            \SMO_Social\Admin\Views\Common\AppLayout::render_stats_dashboard([
+            \SMOSocial\Admin\Views\Common\AppLayout::render_stats_dashboard([
                 [
                     'icon' => 'category',
                     'value' => '-',
@@ -215,8 +215,8 @@ class ContentOrganizer {
         
         <?php
         $this->render_modals();
-        if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+        if (class_exists('\SMOSocial\Admin\Views\Common\AppLayout')) {
+            \SMOSocial\Admin\Views\Common\AppLayout::render_end();
         }
     }
     

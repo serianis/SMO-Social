@@ -5,7 +5,7 @@
  * Displays recent user activities and system events
  */
 
-namespace SMO_Social\Admin\Widgets;
+namespace SMOSocial\Admin\Widgets;
 
 class RecentActivityWidget extends BaseWidget {
     /**

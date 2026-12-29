@@ -9,7 +9,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Integrations;
+namespace SMOSocial\Integrations;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -349,7 +349,7 @@ class WebhooksHandler {
         global $wpdb;
         
         $table = $wpdb->prefix . 'smo_integrations';
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT id FROM {{id}} WHERE integration_id = %s AND status = 'connected'", [$table],
             $integration_id
         );
@@ -364,7 +364,7 @@ class WebhooksHandler {
         global $wpdb;
         
         $table = $wpdb->prefix . 'smo_integrations';
-        $credentials = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        $credentials = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT credentials FROM {{id}} WHERE integration_id = %s", [$table],
             $integration_id
         );
@@ -384,7 +384,7 @@ class WebhooksHandler {
         global $wpdb;
         
         $table = $wpdb->prefix . 'smo_integration_logs';
-        \SMO_Social\Core\QueryStore::on($wpdb)->insert($table, [
+        \SMOSocial\Core\QueryStore::on($wpdb)->insert($table, [
             'integration_id' => $integration_id,
             'user_id' => get_current_user_id(),
             'action' => $action,

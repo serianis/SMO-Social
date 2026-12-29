@@ -1,7 +1,7 @@
 <?php
-namespace SMO_Social\Admin\Ajax;
+namespace SMOSocial\Admin\Ajax;
 
-use SMO_Social\Admin\Views\EnhancedDashboard;
+use SMOSocial\Admin\Views\EnhancedDashboard;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -33,7 +33,7 @@ class DashboardAjax extends BaseAjaxHandler {
         }
 
         // Gather statistics from various sources
-        $demo = \SMO_Social\Core\DemoData::enabled();
+        $demo = \SMOSocial\Core\DemoData::enabled();
         $stats = [
             'total_reach' => $demo ? '12.5K' : '0',
             'engagement' => $demo ? '5.2%' : '0%',
@@ -42,12 +42,12 @@ class DashboardAjax extends BaseAjaxHandler {
         ];
         
         // Get real scheduled count if possible
-        if (class_exists('SMO_Social\Admin\Views\EnhancedDashboard')) {
+        if (class_exists('SMOSocial\Admin\Views\EnhancedDashboard')) {
             $stats['scheduled'] = EnhancedDashboard::get_video_posts_count(); // We fixed this method earlier
         } else {
             // Fallback query
             global $wpdb;
-            $stats['scheduled'] = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+            $stats['scheduled'] = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
                 "SELECT COUNT(*) FROM {{id}} WHERE post_type = %s AND post_status = %s", [$wpdb->prefix . 'posts'],
                 'smo_post', 'future'
             ) ?: 0;
@@ -65,7 +65,7 @@ class DashboardAjax extends BaseAjaxHandler {
         }
 
         // Real per-day series is not wired yet: zeros unless demo mode is explicitly enabled.
-        $demo = \SMO_Social\Core\DemoData::enabled();
+        $demo = \SMOSocial\Core\DemoData::enabled();
         $data = [
             'labels' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
             'datasets' => [

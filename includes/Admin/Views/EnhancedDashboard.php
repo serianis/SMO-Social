@@ -1,5 +1,5 @@
 <?php
-namespace SMO_Social\Admin\Views;
+namespace SMOSocial\Admin\Views;
 
 class EnhancedDashboard
 {
@@ -21,7 +21,7 @@ class EnhancedDashboard
         $table_name = $wpdb->prefix . 'smo_scheduled_posts';
         
         // Use prepared statement for security
-        $count = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        $count = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT COUNT(*) FROM {{id}} WHERE post_type = %s AND status IN (%s, %s)", [$wpdb->prefix . 'smo_scheduled_posts'],
             'video',
             'published',
@@ -43,7 +43,7 @@ class EnhancedDashboard
     {
         global $wpdb;
         $table = $wpdb->prefix . 'smo_analytics';
-        $views = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound(
+        $views = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound(
             "SELECT COALESCE(SUM(metric_value), 0) FROM {{id}} WHERE metric_type IN (%s, %s)", [$table],
             'views',
             'video_views'
@@ -75,7 +75,7 @@ class EnhancedDashboard
         global $wpdb;
         $table = $wpdb->prefix . 'smo_post_templates';
 
-        $rows = \SMO_Social\Core\QueryStore::on($wpdb)->rows(\SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT id, name, content, category FROM {{id}} ORDER BY usage_count DESC, id DESC LIMIT 3", [$table]), ARRAY_A);
+        $rows = \SMOSocial\Core\QueryStore::on($wpdb)->rows(\SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT id, name, content, category FROM {{id}} ORDER BY usage_count DESC, id DESC LIMIT 3", [$table]), ARRAY_A);
         if (empty($rows)) {
             return array();
         }
@@ -100,7 +100,7 @@ class EnhancedDashboard
         global $wpdb;
         $table = $wpdb->prefix . 'smo_post_templates';
 
-        return (int) \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$table]);
+        return (int) \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}}", [$table]);
     }
 
     /**
@@ -159,9 +159,9 @@ class EnhancedDashboard
 
         // Use Common Layout
         // Use Common Layout with fallback
-        $layout_available = class_exists('\SMO_Social\Admin\Views\Common\AppLayout');
+        $layout_available = class_exists('\SMOSocial\Admin\Views\Common\AppLayout');
         if ($layout_available) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_start('dashboard', __('Dashboard', 'smo-social'));
+            \SMOSocial\Admin\Views\Common\AppLayout::render_start('dashboard', __('Dashboard', 'smo-social'));
         } else {
             echo '<div class="wrap smo-dashboard">';
         }
@@ -376,8 +376,8 @@ class EnhancedDashboard
                 
                 <div class="smo-best-time-list">
                     <?php
-                    if (class_exists('\SMO_Social\Features\BestTimeManager')) {
-                        $best_times = \SMO_Social\Features\BestTimeManager::get_best_times();
+                    if (class_exists('\SMOSocial\Features\BestTimeManager')) {
+                        $best_times = \SMOSocial\Features\BestTimeManager::get_best_times();
                         $count = 0;
                         foreach ($best_times as $platform => $time_data) {
                             if ($count >= 4) break; // Show top 4
@@ -416,8 +416,8 @@ class EnhancedDashboard
                 
                 <div class="smo-feature-stats">
                     <?php
-                    if (class_exists('\SMO_Social\Features\PostTemplatesManager')) {
-                        $templates = \SMO_Social\Features\PostTemplatesManager::get_user_templates();
+                    if (class_exists('\SMOSocial\Features\PostTemplatesManager')) {
+                        $templates = \SMOSocial\Features\PostTemplatesManager::get_user_templates();
                         $template_count = count($templates);
                     } else {
                         $template_count = 15;
@@ -435,8 +435,8 @@ class EnhancedDashboard
                 
                 <div class="smo-template-scroll">
                     <?php
-                    if (class_exists('\SMO_Social\Features\PostTemplatesManager')) {
-                        $templates = \SMO_Social\Features\PostTemplatesManager::get_user_templates();
+                    if (class_exists('\SMOSocial\Features\PostTemplatesManager')) {
+                        $templates = \SMOSocial\Features\PostTemplatesManager::get_user_templates();
                         $shown = 0;
                         foreach ($templates as $template) {
                             if ($shown >= 3) break;
@@ -465,8 +465,8 @@ class EnhancedDashboard
                 
                 <div class="smo-url-stats-grid">
                     <?php
-                    if (class_exists('\SMO_Social\Features\URLShortener')) {
-                        $url_stats = \SMO_Social\Features\URLShortener::get_click_stats();
+                    if (class_exists('\SMOSocial\Features\URLShortener')) {
+                        $url_stats = \SMOSocial\Features\URLShortener::get_click_stats();
                         $total_urls = is_array($url_stats) ? count($url_stats) : 0;
                         $total_clicks = 0;
                         if (is_array($url_stats)) {
@@ -518,8 +518,8 @@ class EnhancedDashboard
                 
                 <div class="smo-feature-stats">
                     <?php
-                    if (class_exists('\SMO_Social\Features\NetworkGroupingsManager')) {
-                        $groups = \SMO_Social\Features\NetworkGroupingsManager::get_user_groups();
+                    if (class_exists('\SMOSocial\Features\NetworkGroupingsManager')) {
+                        $groups = \SMOSocial\Features\NetworkGroupingsManager::get_user_groups();
                         $group_count = count($groups);
                         $total_platforms = 0;
                         foreach ($groups as $group) {
@@ -542,8 +542,8 @@ class EnhancedDashboard
                 
                 <div class="smo-groups-scroll">
                     <?php
-                    if (class_exists('\SMO_Social\Features\NetworkGroupingsManager')) {
-                        $groups = \SMO_Social\Features\NetworkGroupingsManager::get_user_groups();
+                    if (class_exists('\SMOSocial\Features\NetworkGroupingsManager')) {
+                        $groups = \SMOSocial\Features\NetworkGroupingsManager::get_user_groups();
                         if (!empty($groups)) {
                             foreach (array_slice($groups, 0, 3) as $group) {
                                 ?>
@@ -577,8 +577,8 @@ class EnhancedDashboard
                 <?php
                 $logo_url = '';
                 $primary_color = '#667eea';
-                if (class_exists('\SMO_Social\WhiteLabel\BrandingManager')) {
-                    $branding_manager = new \SMO_Social\WhiteLabel\BrandingManager();
+                if (class_exists('\SMOSocial\WhiteLabel\BrandingManager')) {
+                    $branding_manager = new \SMOSocial\WhiteLabel\BrandingManager();
                     $logo_url = $branding_manager->get_setting('logo_url');
                     $primary_color = $branding_manager->get_setting('primary_color', '#667eea');
                 }
@@ -612,8 +612,8 @@ class EnhancedDashboard
                     $active_users = 0;
                     $team_members = array();
                     
-                    if (class_exists('\SMO_Social\Collaboration\UserManager')) {
-                        $user_manager = new \SMO_Social\Collaboration\UserManager();
+                    if (class_exists('\SMOSocial\Collaboration\UserManager')) {
+                        $user_manager = new \SMOSocial\Collaboration\UserManager();
                         $team_members = $user_manager->get_team_members();
                         $total_users = count($team_members);
                         $active_users = count(array_filter($team_members, function($m) { return $m->status === 'active'; }));
@@ -664,8 +664,8 @@ class EnhancedDashboard
                 
                 <div class="smo-notes-list">
                     <?php
-                    if (class_exists('\SMO_Social\Collaboration\InternalNotesManager')) {
-                        $notes_manager = new \SMO_Social\Collaboration\InternalNotesManager();
+                    if (class_exists('\SMOSocial\Collaboration\InternalNotesManager')) {
+                        $notes_manager = new \SMOSocial\Collaboration\InternalNotesManager();
                         $recent_notes = $notes_manager->get_note_history(null, null, 3);
                         
                         if (!empty($recent_notes)) {
@@ -735,8 +735,8 @@ class EnhancedDashboard
                 <?php
                 $activity_rows = array();
                 $activity_table = $wpdb->prefix . 'smo_activity_logs';
-                $activity_rows = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-                    \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT action, resource_type, details, created_at FROM {{id}} ORDER BY created_at DESC LIMIT 6", [$activity_table]),
+                $activity_rows = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+                    \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT action, resource_type, details, created_at FROM {{id}} ORDER BY created_at DESC LIMIT 6", [$activity_table]),
                     ARRAY_A
                 ) ?: array();
                 ?>
@@ -785,9 +785,9 @@ class EnhancedDashboard
 
         <?php
         // Check if layout was available at start to close it properly
-        $layout_available = class_exists('\SMO_Social\Admin\Views\Common\AppLayout');
+        $layout_available = class_exists('\SMOSocial\Admin\Views\Common\AppLayout');
         if ($layout_available) {
-            \SMO_Social\Admin\Views\Common\AppLayout::render_end();
+            \SMOSocial\Admin\Views\Common\AppLayout::render_end();
         } else {
             echo '</div>';
         }

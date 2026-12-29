@@ -10,7 +10,7 @@
  * @since 1.0.0
  */
 
-namespace SMO_Social\Core;
+namespace SMOSocial\Core;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -179,7 +179,7 @@ class DatabaseConnectionPool {
             return $connection;
 
         } catch (\Exception $e) {
-            \SMO_Social\Core\Logger::error('SMO Social DatabaseConnectionPool: ' . $e->getMessage());
+            \SMOSocial\Core\Logger::error('SMO Social DatabaseConnectionPool: ' . $e->getMessage());
             $this->stats['connection_errors']++;
             return null;
         }
@@ -467,9 +467,9 @@ class DatabaseConnectionPool {
      * Trigger alert for pool exhaustion
      */
     private function trigger_pool_exhaustion_alert() {
-        if (class_exists('\SMO_Social\Core\MemoryAlertSystem')) {
+        if (class_exists('\SMOSocial\Core\MemoryAlertSystem')) {
             try {
-                $alert_system = \SMO_Social\Core\MemoryAlertSystem::get_instance();
+                $alert_system = \SMOSocial\Core\MemoryAlertSystem::get_instance();
                 $alert_system->trigger_alert(
                     'database_pool_exhausted',
                     'Database Connection Pool Exhausted',
@@ -491,7 +491,7 @@ class DatabaseConnectionPool {
                     ]
                 );
             } catch (\Exception $e) {
-                \SMO_Social\Core\Logger::error('SMO Social DatabaseConnectionPool: Failed to trigger exhaustion alert: ' . $e->getMessage());
+                \SMOSocial\Core\Logger::error('SMO Social DatabaseConnectionPool: Failed to trigger exhaustion alert: ' . $e->getMessage());
             }
         }
     }

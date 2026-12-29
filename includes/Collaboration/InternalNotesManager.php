@@ -4,7 +4,7 @@
  * Handles internal comments and collaboration on posts
  */
 
-namespace SMO_Social\Collaboration;
+namespace SMOSocial\Collaboration;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -65,7 +65,7 @@ class InternalNotesManager {
             throw new \Exception('Insufficient permissions to add note to this post');
         }
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->insert(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->insert(
             $this->table_names['internal_notes'],
             array(
                 'post_id' => $post_id,
@@ -113,10 +113,10 @@ class InternalNotesManager {
                   ORDER BY n.created_at DESC";
         
         if (!empty($where_values)) {
-            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        $notes = \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
+        $notes = \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
         
         // Enhance notes with additional data
         foreach ($notes as &$note) {
@@ -138,7 +138,7 @@ class InternalNotesManager {
             throw new \Exception('Insufficient permissions to edit this note');
         }
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->update(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->update(
             $this->table_names['internal_notes'],
             array(
                 'content' => wp_kses_post($content),
@@ -170,7 +170,7 @@ class InternalNotesManager {
             throw new \Exception('Insufficient permissions to delete this note');
         }
         
-        $result = \SMO_Social\Core\QueryStore::on($wpdb)->delete(
+        $result = \SMOSocial\Core\QueryStore::on($wpdb)->delete(
             $this->table_names['internal_notes'],
             array('id' => $note_id),
             array('%d')
@@ -225,7 +225,7 @@ class InternalNotesManager {
     private function record_mention($user_id, $note_id, $post_id) {
         // This could be expanded to a separate mentions table
         // For now, just log it
-        \SMO_Social\Core\Logger::error("SMO Social: User {$user_id} mentioned in note {$note_id} for post {$post_id}");
+        \SMOSocial\Core\Logger::error("SMO Social: User {$user_id} mentioned in note {$note_id} for post {$post_id}");
     }
     
     /**
@@ -248,7 +248,7 @@ class InternalNotesManager {
     private function send_mention_notification($user_id, $post_id, $mentioner_username) {
         // Get post title for context
         global $wpdb;
-        $post = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT title FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
         );
@@ -279,7 +279,7 @@ class InternalNotesManager {
         
         // Check if user is the post creator
         global $wpdb;
-        $post = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $post = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT created_by FROM {{id}} WHERE id = %d", [$this->table_names['scheduled_posts']],
             $post_id
         );
@@ -298,7 +298,7 @@ class InternalNotesManager {
     private function user_can_edit_note($note_id) {
         global $wpdb;
         
-        $note = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $note = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT user_id FROM {{id}} WHERE id = %d", [$this->table_names['internal_notes']],
             $note_id
         );
@@ -313,7 +313,7 @@ class InternalNotesManager {
     private function user_can_delete_note($note_id) {
         global $wpdb;
         
-        $note = \SMO_Social\Core\QueryStore::on($wpdb)->rowBound(
+        $note = \SMOSocial\Core\QueryStore::on($wpdb)->rowBound(
             "SELECT user_id FROM {{id}} WHERE id = %d", [$this->table_names['internal_notes']],
             $note_id
         );
@@ -354,10 +354,10 @@ class InternalNotesManager {
         $where_values[] = $limit;
         
         if (!empty($where_values)) {
-            $query = \SMO_Social\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
+            $query = \SMOSocial\Core\QueryStore::on($wpdb)->bind($query, [], $where_values);
         }
         
-        return \SMO_Social\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
+        return \SMOSocial\Core\QueryStore::on($wpdb)->rows($query, ARRAY_A);
     }
     
     /**
@@ -372,15 +372,15 @@ class InternalNotesManager {
         $where_values = $user_id ? array($user_id) : array();
         
         // Total notes
-        $total_notes = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} $where_clause", [$this->table_names['internal_notes']], $where_values);
+        $total_notes = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} $where_clause", [$this->table_names['internal_notes']], $where_values);
         
         // Notes by type
-        $notes_by_type = \SMO_Social\Core\QueryStore::on($wpdb)->rows(
-            \SMO_Social\Core\QueryStore::on($wpdb)->bind("SELECT note_type, COUNT(*) as count FROM {{id}} $where_clause GROUP BY note_type", [$this->table_names['internal_notes']], $where_values), ARRAY_A
+        $notes_by_type = \SMOSocial\Core\QueryStore::on($wpdb)->rows(
+            \SMOSocial\Core\QueryStore::on($wpdb)->bind("SELECT note_type, COUNT(*) as count FROM {{id}} $where_clause GROUP BY note_type", [$this->table_names['internal_notes']], $where_values), ARRAY_A
         );
         
         // Recent notes (last 7 days)
-        $recent_notes = \SMO_Social\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} $where_clause AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)", [$this->table_names['internal_notes']], $where_values);
+        $recent_notes = \SMOSocial\Core\QueryStore::on($wpdb)->scalarBound("SELECT COUNT(*) FROM {{id}} $where_clause AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)", [$this->table_names['internal_notes']], $where_values);
         
         return array(
             'total_notes' => intval($total_notes),

@@ -6,7 +6,7 @@
  * with comprehensive error handling and fallback mechanisms.
  */
 
-namespace SMO_Social\Utilities;
+namespace SMOSocial\Utilities;
 
 
 if (!defined('ABSPATH')) {
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 if (!defined('SMO_SOCIAL_VERSION') && defined('ABSPATH')) {
     // If we're in WordPress but the constant isn't defined, we're being loaded incorrectly
     // Only exit if we're definitely in WordPress environment and the plugin is already loaded
-    if (!function_exists('smo_social_is_wordpress') && file_exists(ABSPATH . 'wp-config.php') && defined('SMO_SOCIAL_PLUGIN_DIR')) {
+    if (!function_exists('smosocial_is_wordpress') && file_exists(ABSPATH . 'wp-config.php') && defined('SMO_SOCIAL_PLUGIN_DIR')) {
         // exit;
     }
 }
@@ -331,10 +331,10 @@ class EnvironmentDetector {
         
         if (self::isWordPress()) {
             if (function_exists('error_log')) {
-                \SMO_Social\Core\Logger::error($log_entry);
+                \SMOSocial\Core\Logger::error($log_entry);
             }
         } else {
-            \SMO_Social\Core\Logger::error($log_entry);
+            \SMOSocial\Core\Logger::error($log_entry);
         }
         
         // Output to stdout only in standalone CLI mode, never in WordPress HTTP/AJAX/activation requests
