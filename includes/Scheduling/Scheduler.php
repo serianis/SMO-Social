@@ -34,26 +34,18 @@ class Scheduler {
     }
 
     public function init_hooks() {
-        // Verify method is being called correctly
-        if (!method_exists($this, 'init_hooks')) {
-            error_log('SMO Social: init_hooks method does not exist');
-            return;
-        }
-        
-        if (!is_callable(array($this, 'init_hooks'))) {
-            error_log('SMO Social: init_hooks method is not callable');
-            return;
-        }
-        
-        error_log('SMO Social: init_hooks called successfully');
-        
         try {
+            if (class_exists(__NAMESPACE__ . '\\ActionSchedulerBridge')) {
+                ActionSchedulerBridge::init();
+            }
+
             // WordPress cron hooks
             \add_action('smo_process_queue', array($this, 'process_queue'));
             \add_action('smo_cleanup_failed_posts', array($this, 'cleanup_failed_posts'));
             \add_action('smo_check_post_schedules', array($this, 'check_post_schedules'));
             
-            // Schedule cron events
+            // Schedule cron events on admin_init / wp (since frontend skips eager init)
+            \add_action('admin_init', array($this, 'schedule_cron_events'));
             \add_action('wp', array($this, 'schedule_cron_events'));
             
             // AJAX handlers
@@ -66,8 +58,6 @@ class Scheduler {
             
             // WordPress hooks
             \add_action('save_post', array($this, 'auto_schedule_from_post'), 10, 2);
-            
-            error_log('SMO Social: All hooks registered successfully');
             
         } catch (\Exception $e) {
             error_log('SMO Social: Error initializing hooks: ' . $e->getMessage());

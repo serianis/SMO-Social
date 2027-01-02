@@ -46,10 +46,16 @@ function smo_social_uninstall_single_site() {
         'smo_websocket_process_connections',
         'smo_websocket_cleanup_connections',
         'wp_cleanup_csrf_tokens',
+        'smo_as_publish_post',
+        'smo_as_flush_queue',
     );
 
     foreach ($cron_hooks as $hook) {
         wp_clear_scheduled_hook($hook);
+    }
+
+    if (function_exists('as_unschedule_all_actions')) {
+        as_unschedule_all_actions('', array(), 'smo-social');
     }
 
     // Honor optional user preference to retain data on uninstall.

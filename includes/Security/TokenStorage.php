@@ -20,29 +20,50 @@ class TokenStorage {
      * Generate or retrieve encryption key from WordPress auth keys
      */
     private function get_encryption_key() {
-        $auth_keys = [
-            AUTH_KEY,
-            SECURE_AUTH_KEY,
-            LOGGED_IN_KEY,
-            NONCE_KEY
+        $auth_key_names = [
+            'AUTH_KEY',
+            'SECURE_AUTH_KEY',
+            'LOGGED_IN_KEY',
+            'NONCE_KEY'
         ];
 
-        // Use first non-empty key, or generate from multiple keys
-        foreach ($auth_keys as $key) {
-            if (!empty($key) && defined($key)) {
-                return \hash('sha256', $key . $this->platform_slug);
+        // Check constant names properly (fixes bug where defined() received value instead of constant name)
+        foreach ($auth_key_names as $const_name) {
+            if (defined($const_name)) {
+                $val = (string) constant($const_name);
+                if ($val !== '' && $val !== 'put your unique phrase here') {
+                    return \hash_hmac('sha256', $this->platform_slug, $val);
+                }
             }
         }
 
-        // Fallback: derive from site keys
-        return \hash('sha256', get_site_option('siteurl') . $this->platform_slug);
+        if (function_exists('wp_salt')) {
+            $salt = (string) \wp_salt('auth');
+            if ($salt !== '') {
+                return \hash_hmac('sha256', $this->platform_slug, $salt);
+            }
+        }
+
+        // Legacy fallback only when no WP keys exist
+        return \hash('sha256', (function_exists('get_site_option') ? get_site_option('siteurl') : __FILE__) . $this->platform_slug);
+    }
+
+    /**
+     * Legacy siteurl-derived key used only to migrate/decrypt pre-2.0 tokens seamlessly.
+     */
+    private function get_legacy_encryption_key() {
+        $site_url = function_exists('get_site_option') ? get_site_option('siteurl') : '';
+        return \hash('sha256', $site_url . $this->platform_slug);
     }
 
     /**
      * Store encrypted tokens securely
      */
     public function store_tokens($tokens) {
-        $encrypted_tokens = $this->encrypt_data(json_encode($tokens));
+        if (is_array($tokens) && empty($tokens['stored_at'])) {
+            $tokens['stored_at'] = time();
+        }
+        $encrypted_tokens = $this->encrypt_data(wp_json_encode($tokens));
         
         update_option($this->option_prefix . 'tokens', $encrypted_tokens, false);
         
@@ -65,13 +86,16 @@ class TokenStorage {
 
         $decrypted_data = $this->decrypt_data($encrypted_tokens);
         
-        if ($decrypted_data === false) {
+        if ($decrypted_data === false || $decrypted_data === '') {
             // Decryption failed - possibly corrupted or tampered data
             $this->clear_tokens();
             return null;
         }
 
         $tokens = json_decode($decrypted_data, true);
+        if (!is_array($tokens)) {
+            return null;
+        }
         
         // Check if token is expired
         if ($this->is_token_expired($tokens)) {
@@ -124,52 +148,74 @@ class TokenStorage {
     }
 
     /**
-     * Encrypt sensitive data using AES-256
+     * Encrypt sensitive data locally using authenticated LocalCrypto (AES-256-GCM / CBC+HMAC)
      */
     private function encrypt_data($data) {
-        $iv = \random_bytes(16); // AES block size
-        $key = substr(\hash('sha256', $this->encryption_key), 0, 32); // 256-bit key
+        if (class_exists(__NAMESPACE__ . '\\LocalCrypto')) {
+            return LocalCrypto::encrypt((string) $data, 'token_storage:' . $this->platform_slug);
+        }
 
+        $iv = \random_bytes(16);
+        $key = substr(\hash('sha256', $this->encryption_key), 0, 32);
         $encrypted = \openssl_encrypt($data, 'AES-256-CBC', $key, 0, $iv);
-        
-        // Combine IV and encrypted data
         return base64_encode($iv . $encrypted);
     }
 
     /**
-     * Decrypt data using AES-256
+     * Decrypt data with LocalCrypto v2 and backwards-compatible legacy CBC fallback
      */
     private function decrypt_data($encrypted_data) {
-        $data = base64_decode($encrypted_data);
+        if (!is_string($encrypted_data) || $encrypted_data === '') {
+            return false;
+        }
+
+        if (class_exists(__NAMESPACE__ . '\\LocalCrypto') && LocalCrypto::is_encrypted($encrypted_data)) {
+            return LocalCrypto::decrypt($encrypted_data, 'token_storage:' . $this->platform_slug);
+        }
+
+        $data = base64_decode($encrypted_data, true);
+        if ($data === false || strlen($data) <= 16) {
+            return false;
+        }
         $iv = substr($data, 0, 16);
         $encrypted = substr($data, 16);
 
-        $key = substr(\hash('sha256', $this->encryption_key), 0, 32);
+        // Try current WP-salt-derived CBC key first, then legacy siteurl-derived CBC key
+        foreach ([$this->encryption_key, $this->get_legacy_encryption_key()] as $candidate_material) {
+            $key = substr(\hash('sha256', $candidate_material), 0, 32);
+            $plain = \openssl_decrypt($encrypted, 'AES-256-CBC', $key, 0, $iv);
+            if ($plain !== false && json_decode($plain, true) !== null) {
+                return $plain;
+            }
+        }
 
-        return \openssl_decrypt($encrypted, 'AES-256-CBC', $key, 0, $iv);
+        return false;
     }
 
     /**
-     * Log token activities for security auditing
+     * Log token activities for security auditing (GDPR-safe anonymized IP)
      */
     private function log_token_activity($action, $metadata = []) {
+        $raw_ip = $this->get_client_ip();
+        $anon_ip = class_exists(__NAMESPACE__ . '\\PrivacyManager')
+            ? PrivacyManager::anonymize_ip($raw_ip)
+            : (function_exists('wp_privacy_anonymize_ip') ? wp_privacy_anonymize_ip($raw_ip) : 'anonymized');
+
         $log_entry = [
             'timestamp' => current_time('mysql'),
             'action' => $action,
             'platform' => $this->platform_slug,
             'user_id' => get_current_user_id(),
-            'ip_address' => $this->get_client_ip(),
+            'ip_address' => $anon_ip,
             'metadata' => $metadata
         ];
 
-        // Store in WordPress options (could be moved to dedicated logging table)
         $logs = get_option('smo_social_security_logs', []);
         if (!is_array($logs)) {
             $logs = [];
         }
         $logs[] = $log_entry;
 
-        // Keep only last 100 entries to prevent bloat
         if (count($logs) > 100) {
             $logs = array_slice($logs, -100);
         }
@@ -178,24 +224,13 @@ class TokenStorage {
     }
 
     /**
-     * Get client IP address for logging
+     * Get client IP address for logging (uses REMOTE_ADDR only to prevent header spoofing)
      */
     private function get_client_ip() {
-        $ip_keys = ['HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CLIENT_IP', 'REMOTE_ADDR'];
-        
-        foreach ($ip_keys as $key) {
-            if (!empty($_SERVER[$key])) {
-                $ip = $_SERVER[$key];
-                // Handle comma-separated IPs
-                if (strpos($ip, ',') !== false) {
-                    $ip = trim(explode(',', $ip)[0]);
-                }
-                if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                    return $ip;
-                }
-            }
+        $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+        if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP)) {
+            return $ip;
         }
-        
         return 'unknown';
     }
 

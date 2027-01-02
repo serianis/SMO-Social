@@ -4,7 +4,7 @@
     "name": "Bluesky",
     "type": "microblogging",
     "icon": "assets/icons/bluesky.svg",
-    "api_docs": "https://docs.bsky.app/docs/get-started/game-of-生活中",
+    "api_docs": "https://docs.bsky.app/docs/get-started",
 
     "capabilities": {
         "text": true,

@@ -39,13 +39,23 @@ class YouTube extends Platform {
         return $this->get_not_implemented_response('Video upload');
     }
 
-    public function get_channel_analytics($data) {
-        // For testing purposes, return mock data
+    public function get_channel_analytics($data = array()) {
+        if (class_exists('\SMO_Social\Core\DemoData') && \SMO_Social\Core\DemoData::is_enabled()) {
+            return array(
+                'views' => 1000,
+                'likes' => 50,
+                'comments' => 10,
+                'subscribersGained' => 5,
+                'is_demo' => true
+            );
+        }
+
         return array(
-            'views' => 1000,
-            'likes' => 50,
-            'comments' => 10,
-            'subscribersGained' => 5
+            'views' => 0,
+            'likes' => 0,
+            'comments' => 0,
+            'subscribersGained' => 0,
+            'is_demo' => false
         );
     }
 

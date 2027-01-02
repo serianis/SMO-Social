@@ -102,8 +102,8 @@ class ActionScheduler {
             // Calculate optimal posting time
             $delay = $this->calculate_posting_delay($platform);
             
-            // Schedule the action
-            as_schedule_single_action(
+            // Schedule the action via ActionSchedulerBridge (Action Scheduler + WP-Cron fallback)
+            ActionSchedulerBridge::schedule_single(
                 time() + $delay,
                 'smo_execute_social_share',
                 array(
@@ -219,7 +219,7 @@ class ActionScheduler {
         if ($attempt < $this->retry_attempts) {
             $retry_delay = $this->retry_delays[$attempt - 1] ?? 1800;
             
-            as_schedule_single_action(
+            ActionSchedulerBridge::schedule_single(
                 time() + $retry_delay,
                 'smo_retry_social_share',
                 array(
@@ -299,7 +299,7 @@ class ActionScheduler {
         
         // Memory optimization: Get platform index without loading platform objects
         $enabled_platforms = $this->platform_manager->get_enabled_platform_slugs();
-        $platform_index = array_search($platform, $enabled_platforms);
+        $platform_index = (int) array_search($platform, $enabled_platforms, true);
         
         return $base_delay + ($platform_index * 60); // Add 1 minute per platform
     }
@@ -312,7 +312,7 @@ class ActionScheduler {
      */
     private function is_time_in_future($time) {
         list($hours, $minutes) = explode(':', $time);
-        $target_time = mktime($hours, $minutes, 0, date('n'), date('j'), date('Y'));
+        $target_time = mktime((int) $hours, (int) $minutes, 0, (int) gmdate('n'), (int) gmdate('j'), (int) gmdate('Y'));
         return $target_time > current_time('timestamp');
     }
 
@@ -325,14 +325,13 @@ class ActionScheduler {
      * @return int Difference in seconds
      */
     private function calculate_time_difference($current_time, $target_time, $next_day = false) {
-        list($current_hour, $current_min) = explode(':', $current_time);
         list($target_hour, $target_min) = explode(':', $target_time);
         
         $current_timestamp = current_time('timestamp');
-        $target_timestamp = mktime($target_hour, $target_min, 0, 
-                                 date('n'), 
-                                 $next_day ? date('j') + 1 : date('j'), 
-                                 date('Y'));
+        $target_timestamp = mktime((int) $target_hour, (int) $target_min, 0, 
+                                 (int) gmdate('n'), 
+                                 $next_day ? (int) gmdate('j') + 1 : (int) gmdate('j'), 
+                                 (int) gmdate('Y'));
         
         return $target_timestamp - $current_timestamp;
     }
@@ -345,13 +344,11 @@ class ActionScheduler {
      * @return bool
      */
     private function action_exists($platform, $post_id) {
-        $scheduled_actions = as_get_scheduled_actions(array(
-            'hook' => 'smo_execute_social_share',
-            'args' => array('platform' => $platform, 'post_id' => $post_id),
-            'status' => 'pending'
-        ));
-        
-        return !empty($scheduled_actions);
+        return ActionSchedulerBridge::has_scheduled(
+            'smo_execute_social_share',
+            array('post_id' => $post_id, 'platform' => $platform, 'attempt' => 1),
+            'smo_social_group'
+        );
     }
 
     /**
@@ -532,18 +529,23 @@ class ActionScheduler {
      * Cleanup old scheduled actions
      */
     public function cleanup_old_actions() {
-        // Get all completed actions older than 7 days
-        $old_actions = as_get_scheduled_actions(array(
-            'status' => 'completed',
-            'date_query' => array(
-                array(
-                    'before' => current_time('mysql', '-7 days')
+        if (function_exists('as_get_scheduled_actions') && function_exists('as_delete_action')) {
+            $old_actions = as_get_scheduled_actions(array(
+                'status' => 'completed',
+                'date_query' => array(
+                    array(
+                        'before' => gmdate('Y-m-d H:i:s', strtotime('-7 days'))
+                    )
                 )
-            )
-        ));
-        
-        foreach ($old_actions as $action) {
-            as_delete_action($action->ID);
+            ));
+            
+            if (is_array($old_actions)) {
+                foreach ($old_actions as $action) {
+                    if (isset($action->ID)) {
+                        as_delete_action($action->ID);
+                    }
+                }
+            }
         }
         
         // Cleanup old logs
@@ -554,10 +556,10 @@ class ActionScheduler {
      * Cleanup old log entries
      */
     private function cleanup_old_logs() {
-        $cutoff_date = current_time('mysql', '-30 days');
+        $cutoff_ts = strtotime('-30 days');
         $posts = get_posts(array(
             'post_type' => array('post', 'page'),
-            'posts_per_page' => -1,
+            'posts_per_page' => 100,
             'meta_query' => array(
                 array(
                     'key' => '_smo_scheduler_logs',
@@ -569,8 +571,8 @@ class ActionScheduler {
         foreach ($posts as $post) {
             $logs = get_post_meta($post->ID, '_smo_scheduler_logs', true);
             if (is_array($logs)) {
-                $recent_logs = array_filter($logs, function($log) use ($cutoff_date) {
-                    return strtotime($log['timestamp']) > strtotime($cutoff_date);
+                $recent_logs = array_filter($logs, function($log) use ($cutoff_ts) {
+                    return isset($log['timestamp']) && strtotime($log['timestamp']) > $cutoff_ts;
                 });
                 
                 if (count($recent_logs) !== count($logs)) {
@@ -586,22 +588,45 @@ class ActionScheduler {
      * @return array Array of scheduled actions
      */
     public function get_scheduled_actions() {
-        $actions = as_get_scheduled_actions(array(
-            'status' => 'pending'
-        ));
-        
         $scheduled_list = array();
-        
-        foreach ($actions as $action) {
-            if ($action->hook === 'smo_execute_social_share') {
-                $args = $action->args;
-                $scheduled_list[] = array(
-                    'id' => $action->ID,
-                    'post_id' => $args['post_id'] ?? 0,
-                    'platform' => $args['platform'] ?? 'unknown',
-                    'scheduled_date' => $action->date,
-                    'status' => $action->status
-                );
+
+        if (function_exists('as_get_scheduled_actions')) {
+            $actions = as_get_scheduled_actions(array(
+                'status' => 'pending'
+            ));
+            
+            if (is_array($actions)) {
+                foreach ($actions as $action) {
+                    if (($action->hook ?? '') === 'smo_execute_social_share') {
+                        $args = $action->args ?? array();
+                        $scheduled_list[] = array(
+                            'id' => $action->ID ?? 0,
+                            'post_id' => $args['post_id'] ?? 0,
+                            'platform' => $args['platform'] ?? 'unknown',
+                            'scheduled_date' => $action->date ?? '',
+                            'status' => $action->status ?? 'pending'
+                        );
+                    }
+                }
+            }
+            return $scheduled_list;
+        }
+
+        // Fallback: query smo_queue when running on SMO Queue + WP-Cron
+        global $wpdb;
+        if (isset($wpdb)) {
+            $queue_table = $wpdb->prefix . 'smo_queue';
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $queue_table)) === $queue_table) {
+                $rows = $wpdb->get_results("SELECT id, scheduled_post_id, platform_slug, scheduled_for, status FROM `{$queue_table}` WHERE status IN ('pending', 'retry') ORDER BY scheduled_for ASC LIMIT 50", ARRAY_A);
+                foreach ((array) $rows as $row) {
+                    $scheduled_list[] = array(
+                        'id' => (int) $row['id'],
+                        'post_id' => (int) $row['scheduled_post_id'],
+                        'platform' => (string) $row['platform_slug'],
+                        'scheduled_date' => (string) $row['scheduled_for'],
+                        'status' => (string) $row['status'],
+                    );
+                }
             }
         }
         

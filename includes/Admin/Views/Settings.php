@@ -206,6 +206,10 @@ class Settings
                         <span class="dashicons dashicons-admin-tools"></span>
                         <?php esc_html_e('Advanced Settings', 'smo-social'); ?>
                     </a>
+                    <a href="#privacy-seo" class="smo-tab-link" data-tab="privacy-seo">
+                        <span class="dashicons dashicons-shield"></span>
+                        <?php esc_html_e('Privacy, Metadata & SEO', 'smo-social'); ?>
+                    </a>
                 </nav>
 
                 <div class="smo-tabs-content">
@@ -232,6 +236,11 @@ class Settings
                     <!-- Advanced Settings Tab -->
                     <div class="smo-tab-panel" id="advanced-settings-panel">
                         <?php $this->render_advanced_settings_panel(); ?>
+                    </div>
+
+                    <!-- Privacy, Metadata & SEO Conflicts Tab -->
+                    <div class="smo-tab-panel" id="privacy-seo-panel">
+                        <?php $this->render_privacy_and_seo_panel(); ?>
                     </div>
                 </div>
             </div>
@@ -367,23 +376,27 @@ class Settings
 
                         <div class="smo-form-grid">
                             <?php if (!empty($provider['requires_key']) && isset($provider['key_option'])):
-                                $current_key = get_option($provider['key_option'], '');
+                                $current_key = trim((string) get_option($provider['key_option'], ''));
+                                $has_saved_key = ($current_key !== '');
                             ?>
                                 <div class="smo-form-field required">
                                     <label class="smo-form-label" for="<?php echo esc_attr($provider['key_option']); ?>">
                                         <?php esc_html_e('API Key', 'smo-social'); ?>
+                                        <?php if ($has_saved_key): ?>
+                                            <span style="font-size:11px;padding:2px 6px;border-radius:4px;background:#dcfce7;color:#166534;margin-left:6px;"><?php esc_html_e('Encrypted Locally', 'smo-social'); ?></span>
+                                        <?php endif; ?>
                                     </label>
                                     <input type="password"
                                            id="<?php echo esc_attr($provider['key_option']); ?>"
                                            name="<?php echo esc_attr($provider['key_option']); ?>"
-                                           value="<?php echo esc_attr($current_key); ?>"
+                                           value=""
                                            class="smo-input smo-provider-key-input"
-                                           placeholder="<?php echo esc_attr('Enter your ' . $provider['name'] . ' API key'); ?>"
-                                           autocomplete="off"
+                                           placeholder="<?php echo esc_attr($has_saved_key ? __('•••••••• (Saved & encrypted locally — leave blank to keep)', 'smo-social') : ('Enter your ' . $provider['name'] . ' API key')); ?>"
+                                           autocomplete="new-password"
                                            aria-describedby="<?php echo esc_attr($provider['key_option']); ?>-help">
                                     <p id="<?php echo esc_attr($provider['key_option']); ?>-help" class="smo-form-help">
-                                        <span class="icon">🔑</span>
-                                        <?php printf(__('Your %s API key is stored securely in WordPress options', 'smo-social'), esc_html($provider['name'])); ?>
+                                        <span class="icon">🔒</span>
+                                        <?php printf(__('Your %s API key is encrypted locally with AES-256 and never sent to third parties', 'smo-social'), esc_html($provider['name'])); ?>
                                     </p>
                                 </div>
                             <?php endif; ?>
@@ -561,7 +574,132 @@ class Settings
             <div class="smo-form-field">
                 <label class="smo-form-label" for="smo_social_cache_ttl"><?php esc_html_e('Cache Duration (seconds)', 'smo-social'); ?></label>
                 <input type="number" id="smo_social_cache_ttl" name="smo_social_cache_ttl" value="<?php echo esc_attr($cache_ttl); ?>" class="smo-form-input" min="60" max="86400">
-                <p class="smo-form-help"><?php esc_html_e('How long to cache API responses (default: 3600 seconds)', 'smo-social'); ?></p>
+                <p class="smo-form-help"><?php esc_html_e('How long to cache previews, OpenGraph metadata & API responses (default: 3600 seconds)', 'smo-social'); ?></p>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * Render Privacy-First (GDPR), Social Metadata Engine & SEO Conflict Checker Panel
+     */
+    private function render_privacy_and_seo_panel() {
+        $inventory = class_exists('\SMO_Social\Security\PrivacyManager')
+            ? \SMO_Social\Security\PrivacyManager::get_privacy_inventory()
+            : array(
+                'encryption_cipher' => 'AES-256-GCM',
+                'tokens' => array('total' => 0),
+                'logs'   => array('total' => 0),
+            );
+        $seo_report = class_exists('\SMO_Social\SEO\ConflictChecker')
+            ? \SMO_Social\SEO\ConflictChecker::scan()
+            : array('detected_plugins' => array(), 'status_summary' => '');
+        $queue_status = class_exists('\SMO_Social\Scheduling\ActionSchedulerBridge')
+            ? \SMO_Social\Scheduling\ActionSchedulerBridge::get_engine_status()
+            : array('label' => 'WP-Cron Async Queue');
+
+        $anonymize_ips   = (int) get_option('smo_social_gdpr_anonymize_ips', 1);
+        $meta_engine_on  = (int) get_option('smo_social_enable_meta_engine', 0);
+        $twitter_handle  = (string) get_option('smo_social_twitter_handle', '');
+        $fediverse_actor = (string) get_option('smo_social_fediverse_creator', '');
+        $keep_on_uninst  = (int) get_option('smo_social_keep_data_on_uninstall', 0);
+        ?>
+        <div class="smo-panel-header">
+            <div class="smo-panel-title">
+                <h2><?php esc_html_e('Privacy-First (GDPR), Social Metadata & SEO Conflict Checker', 'smo-social'); ?></h2>
+                <p><?php esc_html_e('Zero third-party telemetry, local AES-256 token encryption, transparent token/log deletion, and automatic Yoast / RankMath / SEOPress compatibility.', 'smo-social'); ?></p>
+            </div>
+        </div>
+
+        <div class="smo-settings-panel-stack" style="display:grid;gap:20px;">
+            <!-- 1. GDPR & Privacy-First Card -->
+            <div class="smo-form-section" style="border:1px solid #e2e8f0;border-radius:12px;padding:20px;background:#fff;">
+                <h3 style="margin-top:0;display:flex;align-items:center;gap:8px;">
+                    <span>🛡️</span> <?php esc_html_e('Privacy-First & GDPR Controls', 'smo-social'); ?>
+                    <span style="font-size:12px;padding:3px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-weight:600;">
+                        <?php echo esc_html($inventory['encryption_cipher'] ?? 'AES-256'); ?> · <?php esc_html_e('Zero Telemetry', 'smo-social'); ?>
+                    </span>
+                </h3>
+                <p class="description" style="margin-bottom:16px;">
+                    <?php esc_html_e('SMO Social sends zero data to external tracking or plugin servers. All OAuth tokens and AI API keys are encrypted locally using your WordPress cryptographic salts.', 'smo-social'); ?>
+                </p>
+
+                <div class="smo-form-grid two-columns" style="margin-bottom:16px;">
+                    <div class="smo-form-field">
+                        <label class="smo-toggle" for="smo_social_gdpr_anonymize_ips">
+                            <input type="checkbox" name="smo_social_gdpr_anonymize_ips" id="smo_social_gdpr_anonymize_ips" value="1" <?php checked($anonymize_ips, 1); ?> class="smo-toggle-input">
+                            <span class="smo-toggle-switch"></span>
+                            <span class="smo-form-label"><?php esc_html_e('Anonymize IP Addresses in Logs (GDPR)', 'smo-social'); ?></span>
+                        </label>
+                        <p class="smo-form-help"><?php esc_html_e('Masks IP addresses via wp_privacy_anonymize_ip() before writing security/audit logs.', 'smo-social'); ?></p>
+                    </div>
+
+                    <div class="smo-form-field">
+                        <label class="smo-toggle" for="smo_social_keep_data_on_uninstall">
+                            <input type="checkbox" name="smo_social_keep_data_on_uninstall" id="smo_social_keep_data_on_uninstall" value="1" <?php checked($keep_on_uninst, 1); ?> class="smo-toggle-input">
+                            <span class="smo-toggle-switch"></span>
+                            <span class="smo-form-label"><?php esc_html_e('Retain Data on Plugin Uninstall', 'smo-social'); ?></span>
+                        </label>
+                        <p class="smo-form-help"><?php esc_html_e('When off (default), uninstalling SMO Social permanently deletes all smo_* tables, tokens, and options.', 'smo-social'); ?></p>
+                    </div>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
+                    <div style="flex:1;min-width:220px;">
+                        <strong id="smo-privacy-token-count"><?php echo (int) ($inventory['tokens']['total'] ?? 0); ?></strong>
+                        <?php esc_html_e('stored encrypted tokens & API secrets', 'smo-social'); ?> ·
+                        <strong id="smo-privacy-log-count"><?php echo (int) ($inventory['logs']['total'] ?? 0); ?></strong>
+                        <?php esc_html_e('activity & security log entries', 'smo-social'); ?>
+                        <div style="font-size:12px;color:#64748b;margin-top:2px;">
+                            <?php esc_html_e('Queue Engine:', 'smo-social'); ?> <strong><?php echo esc_html($queue_status['label']); ?></strong>
+                        </div>
+                    </div>
+                    <button type="button" class="smo-btn smo-btn-secondary" id="smo-purge-all-logs">
+                        🗑️ <?php esc_html_e('Delete All Logs', 'smo-social'); ?>
+                    </button>
+                    <button type="button" class="smo-btn smo-btn-secondary" id="smo-purge-all-tokens" style="border-color:#fca5a5;color:#b91c1c;">
+                        🔑 <?php esc_html_e('Delete All Stored Tokens & Keys', 'smo-social'); ?>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Social-Focused Metadata Engine & SEO Conflict Checker -->
+            <div class="smo-form-section" style="border:1px solid #e2e8f0;border-radius:12px;padding:20px;background:#fff;">
+                <h3 style="margin-top:0;display:flex;align-items:center;gap:8px;">
+                    <span>🏷️</span> <?php esc_html_e('Social Metadata Engine & SEO Plugin Conflict Checker', 'smo-social'); ?>
+                </h3>
+                <div id="smo-seo-conflict-banner" style="padding:12px 14px;border-radius:8px;background:<?php echo !empty($seo_report['multiple_seo_conflict']) ? '#fef2f2' : '#f0fdf4'; ?>;border:1px solid <?php echo !empty($seo_report['multiple_seo_conflict']) ? '#fecaca' : '#bbf7d0'; ?>;color:<?php echo !empty($seo_report['multiple_seo_conflict']) ? '#991b1b' : '#166534'; ?>;margin-bottom:16px;font-size:13px;">
+                    <strong><?php esc_html_e('Yoast / RankMath / SEOPress Check:', 'smo-social'); ?></strong>
+                    <span id="smo-seo-conflict-summary"><?php echo esc_html($seo_report['status_summary'] ?? ''); ?></span>
+                </div>
+
+                <div class="smo-form-grid two-columns">
+                    <div class="smo-form-field">
+                        <label class="smo-toggle" for="smo_social_enable_meta_engine">
+                            <input type="checkbox" name="smo_social_enable_meta_engine" id="smo_social_enable_meta_engine" value="1" <?php checked($meta_engine_on, 1); ?> class="smo-toggle-input">
+                            <span class="smo-toggle-switch"></span>
+                            <span class="smo-form-label"><?php esc_html_e('Enable Social Metadata Engine (OpenGraph, Twitter Cards & Niche Tags)', 'smo-social'); ?></span>
+                        </label>
+                        <p class="smo-form-help"><?php esc_html_e('Outputs og:*, twitter:*, and extended niche tags on singular posts, automatically yielding when Yoast, Rank Math, or SEOPress is active.', 'smo-social'); ?></p>
+                    </div>
+
+                    <div class="smo-form-field">
+                        <label class="smo-form-label" for="smo_social_twitter_handle"><?php esc_html_e('X / Twitter @site Handle', 'smo-social'); ?></label>
+                        <input type="text" id="smo_social_twitter_handle" name="smo_social_twitter_handle" value="<?php echo esc_attr($twitter_handle); ?>" class="smo-form-input" placeholder="@yourbrand">
+                    </div>
+
+                    <div class="smo-form-field">
+                        <label class="smo-form-label" for="smo_social_fediverse_creator"><?php esc_html_e('Mastodon / Fediverse Creator Tag', 'smo-social'); ?></label>
+                        <input type="text" id="smo_social_fediverse_creator" name="smo_social_fediverse_creator" value="<?php echo esc_attr($fediverse_actor); ?>" class="smo-form-input" placeholder="@you@mastodon.social">
+                        <p class="smo-form-help"><?php esc_html_e('Extended niche metadata (fediverse:creator) for Mastodon author attribution.', 'smo-social'); ?></p>
+                    </div>
+
+                    <div class="smo-form-field" style="display:flex;align-items:flex-end;">
+                        <button type="button" class="smo-btn smo-btn-secondary" id="smo-rescan-seo-conflicts">
+                            🔍 <?php esc_html_e('Re-scan Yoast / RankMath / SEOPress Conflicts', 'smo-social'); ?>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
         <?php
@@ -649,6 +787,55 @@ class Settings
                 $.post(ajaxurl, { action: 'smo_clear_transients', nonce: nonce }, function() {
                     if (window.smoShowNotification) {
                         window.smoShowNotification('<?php echo esc_js(__('Plugin cache cleared.', 'smo-social')); ?>', 'success');
+                    }
+                });
+            });
+
+            // Transparent GDPR Purge All Logs
+            $('#smo-purge-all-logs').on('click', function() {
+                if (!confirm('<?php echo esc_js(__('Permanently delete all SMO Social activity, health, and security logs?', 'smo-social')); ?>')) {
+                    return;
+                }
+                const nonce = (window.smoContentImportEnhanced && window.smoContentImportEnhanced.nonce)
+                    || (window.smo_social_ajax && window.smo_social_ajax.nonce) || '';
+                $.post(ajaxurl, { action: 'smo_privacy_purge_logs', nonce: nonce }, function(res) {
+                    if (res && res.success) {
+                        $('#smo-privacy-log-count').text(res.data.inventory.logs.total);
+                        if (window.smoShowNotification) {
+                            window.smoShowNotification(res.data.message, 'success');
+                        }
+                    }
+                });
+            });
+
+            // Transparent GDPR Purge All Tokens & Secrets
+            $('#smo-purge-all-tokens').on('click', function() {
+                if (!confirm('<?php echo esc_js(__('Permanently delete ALL stored OAuth platform tokens and encrypted AI API keys?', 'smo-social')); ?>')) {
+                    return;
+                }
+                const nonce = (window.smoContentImportEnhanced && window.smoContentImportEnhanced.nonce)
+                    || (window.smo_social_ajax && window.smo_social_ajax.nonce) || '';
+                $.post(ajaxurl, { action: 'smo_privacy_purge_tokens', nonce: nonce, include_ai: '1' }, function(res) {
+                    if (res && res.success) {
+                        $('#smo-privacy-token-count').text(res.data.inventory.tokens.total);
+                        $('#active-providers .smo-stat-value, #connected-platforms .smo-stat-value').text('0');
+                        if (window.smoShowNotification) {
+                            window.smoShowNotification(res.data.message, 'success');
+                        }
+                    }
+                });
+            });
+
+            // Re-scan Yoast / RankMath / SEOPress Conflicts
+            $('#smo-rescan-seo-conflicts').on('click', function() {
+                const nonce = (window.smoContentImportEnhanced && window.smoContentImportEnhanced.nonce)
+                    || (window.smo_social_ajax && window.smo_social_ajax.nonce) || '';
+                $.post(ajaxurl, { action: 'smo_check_seo_conflicts', nonce: nonce }, function(res) {
+                    if (res && res.success && res.data) {
+                        $('#smo-seo-conflict-summary').text(res.data.status_summary || '');
+                        if (window.smoShowNotification) {
+                            window.smoShowNotification(res.data.status_summary, 'info');
+                        }
                     }
                 });
             });

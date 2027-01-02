@@ -29,7 +29,7 @@ if (!defined('SMO_SOCIAL_PLUGIN_DIR')) {
     define('SMO_SOCIAL_PLUGIN_DIR', __DIR__ . '/');
 }
 if (!defined('SMO_SOCIAL_PLUGIN_BASENAME')) {
-    define('SMO_SOCIAL_PLUGIN_BASENAME', 'smo-social/smo-social.php');
+    define('SMO_SOCIAL_PLUGIN_BASENAME', function_exists('plugin_basename') ? plugin_basename(__FILE__) : 'smo-social/smo-social.php');
 }
 if (!defined('SMO_SOCIAL_PLUGIN_FILE')) {
     define('SMO_SOCIAL_PLUGIN_FILE', __FILE__);
@@ -166,7 +166,14 @@ function smo_social_init() {
         || (defined('WP_CLI') && WP_CLI)
         || (isset($GLOBALS['pagenow']) && $GLOBALS['pagenow'] === 'wp-login.php');
 
+    if (class_exists('SMO_Social\\Scheduling\\ActionSchedulerBridge')) {
+        \SMO_Social\Scheduling\ActionSchedulerBridge::init();
+    }
+
     if (!$is_wp_backend) {
+        if (class_exists('SMO_Social\\SEO\\SocialMetadataEngine')) {
+            \SMO_Social\SEO\SocialMetadataEngine::init();
+        }
         // Register REST endpoints lazily only if a REST API request actually executes
         add_action('rest_api_init', function () {
             if (file_exists(SMO_SOCIAL_PLUGIN_DIR . 'includes/Integrations/IntegrationActivator.php')) {
@@ -289,8 +296,6 @@ function smo_social_init() {
                     
                     // Store instance globally for access
                     $GLOBALS['smo_real_time_manager'] = $real_time_manager;
-                    
-                    error_log("SMO Social: Real-Time system initialized successfully");
                 }
             } catch (Exception $e) {
                 error_log("SMO Social: Error initializing Real-Time system: " . $e->getMessage());

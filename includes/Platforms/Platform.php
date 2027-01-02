@@ -326,8 +326,11 @@ class Platform {
         return array('success' => false, 'error' => 'Facebook refresh not yet implemented');
     }
 
-    // Token encryption/decryption
+    // Token encryption/decryption (unified with LocalCrypto + legacy wp_salt fallback)
     private function encrypt_token($token) {
+        if (class_exists('\SMO_Social\Security\LocalCrypto')) {
+            return \SMO_Social\Security\LocalCrypto::encrypt((string) $token, 'platform_token:' . $this->get_slug());
+        }
         $key = $this->get_encryption_key();
         $iv = random_bytes(16);
         $encrypted = openssl_encrypt($token, 'AES-256-CBC', $key, 0, $iv);
@@ -335,15 +338,26 @@ class Platform {
     }
 
     private function decrypt_token($encrypted_token) {
+        if (!is_string($encrypted_token) || $encrypted_token === '') {
+            return '';
+        }
+        if (class_exists('\SMO_Social\Security\LocalCrypto') && \SMO_Social\Security\LocalCrypto::is_encrypted($encrypted_token)) {
+            $dec = \SMO_Social\Security\LocalCrypto::decrypt($encrypted_token, 'platform_token:' . $this->get_slug());
+            return $dec !== false ? $dec : '';
+        }
         $key = $this->get_encryption_key();
-        $data = base64_decode($encrypted_token);
+        $data = base64_decode($encrypted_token, true);
+        if ($data === false || strlen($data) <= 16) {
+            return '';
+        }
         $iv = substr($data, 0, 16);
         $encrypted = substr($data, 16);
-        return openssl_decrypt($encrypted, 'AES-256-CBC', $key, 0, $iv);
+        $plain = openssl_decrypt($encrypted, 'AES-256-CBC', $key, 0, $iv);
+        return $plain !== false ? $plain : '';
     }
 
     private function get_encryption_key() {
-        // Use WordPress auth key for encryption
+        // Use WordPress auth key for legacy decryption fallback
         return \wp_salt('auth');
     }
 
