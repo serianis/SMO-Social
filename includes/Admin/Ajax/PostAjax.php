@@ -217,6 +217,16 @@ class PostAjax extends BaseAjaxHandler {
             }
         }
 
+        // Enqueue non-draft posts into asynchronous Action Scheduler / SMO Queue bridge
+        if ($status !== 'draft' && !empty($platforms) && class_exists('\SMO_Social\Scheduling\ActionSchedulerBridge')) {
+            \SMO_Social\Scheduling\ActionSchedulerBridge::enqueue_post_platforms(
+                $post_id,
+                $platforms,
+                (string) ($row_data['scheduled_time'] ?? ''),
+                (string) ($row_data['priority'] ?? 'normal')
+            );
+        }
+
         // Clear cached dashboard stats
         delete_transient('smo_dashboard_stats_' . $user_id);
         delete_transient('smo_video_posts_count');
@@ -332,7 +342,7 @@ class PostAjax extends BaseAjaxHandler {
     }
 
     /**
-     * Render clean HTML preview for Create Post modal.
+     * Render Universal Social Preview Simulator cards + warnings for Create Post modal.
      */
     public function preview_post() {
         if (!$this->check_post_permissions()) {
@@ -341,38 +351,75 @@ class PostAjax extends BaseAjaxHandler {
 
         $data = isset($_POST['data']) && is_array($_POST['data']) ? wp_unslash($_POST['data']) : [];
         $title = sanitize_text_field($data['title'] ?? '');
-        $content = sanitize_textarea_field($data['content'] ?? '');
+        $content = wp_kses_post($data['content'] ?? '');
         $hashtags = sanitize_text_field($data['hashtags'] ?? '');
+        $links = isset($data['links']) && is_array($data['links']) ? array_map('esc_url_raw', $data['links']) : [];
         $platforms = isset($data['platforms']) && is_array($data['platforms'])
-            ? array_map('sanitize_text_field', $data['platforms'])
+            ? array_values(array_filter(array_map('sanitize_key', $data['platforms'])))
             : [];
 
-        if (empty($platforms)) {
-            $platforms = ['general'];
+        $media = [];
+        if (!empty($data['media_ids']) && is_array($data['media_ids']) && function_exists('wp_get_attachment_image_src')) {
+            foreach ($data['media_ids'] as $mid) {
+                $mid = absint($mid);
+                if ($mid > 0) {
+                    $mime = (string) get_post_mime_type($mid);
+                    if (strpos($mime, 'video/') === 0) {
+                        $media[] = ['url' => (string) wp_get_attachment_url($mid), 'type' => 'video', 'width' => 0, 'height' => 0];
+                    } else {
+                        $src = wp_get_attachment_image_src($mid, 'full');
+                        if (is_array($src)) {
+                            $media[] = ['url' => (string) $src[0], 'type' => 'image', 'width' => (int) $src[1], 'height' => (int) $src[2]];
+                        }
+                    }
+                }
+            }
         }
+
+        $sim = \SMO_Social\Content\UniversalPreviewSimulator::simulate([
+            'title'     => $title,
+            'content'   => $content,
+            'hashtags'  => $hashtags,
+            'links'     => $links,
+            'media'     => $media,
+            'platforms' => $platforms,
+            'post_type' => sanitize_key($data['post_type'] ?? 'text'),
+        ]);
 
         ob_start();
         echo '<div class="smo-preview-cards" style="display:grid;gap:16px;">';
-        foreach ($platforms as $platform) {
+        foreach ($sim['global_warnings'] as $gw) {
+            echo '<div style="padding:10px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px;">⛔ ' . esc_html($gw['message']) . '</div>';
+        }
+        foreach ($sim['platforms'] as $card) {
             echo '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:16px;background:#f8fafc;">';
-            echo '<div style="font-weight:700;color:#1e293b;margin-bottom:8px;text-transform:capitalize;">' . esc_html($platform) . '</div>';
-            if ($title !== '') {
-                echo '<div style="font-weight:600;margin-bottom:6px;">' . esc_html($title) . '</div>';
+            echo '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">';
+            echo '<strong style="color:#0f172a;font-size:14px;">' . esc_html($card['name']) . '</strong>';
+            echo '<span style="font-size:12px;color:#475569;">' . (int) $card['char_count'] . ' / ' . (int) $card['max_chars'] . ' · OG ' . esc_html($card['best_image_ratio']) . '</span>';
+            echo '</div>';
+            if ($card['title'] !== '') {
+                echo '<div style="font-weight:600;margin-bottom:6px;color:#0f172a;">' . esc_html($card['title']) . '</div>';
             }
-            echo '<div style="white-space:pre-wrap;color:#334155;line-height:1.5;">' . esc_html($content ?: __('(Empty content)', 'smo-social')) . '</div>';
-            if ($hashtags !== '') {
-                echo '<div style="margin-top:8px;color:#4f46e5;font-size:13px;">' . esc_html($hashtags) . '</div>';
+            echo '<div style="white-space:pre-wrap;color:#334155;line-height:1.5;">' . esc_html($card['display_text'] ?: __('(Empty content)', 'smo-social')) . '</div>';
+            if (!empty($card['warnings'])) {
+                echo '<div style="margin-top:10px;display:grid;gap:6px;">';
+                foreach ($card['warnings'] as $w) {
+                    $bg = $w['severity'] === 'error' ? '#fef2f2' : ($w['severity'] === 'warning' ? '#fffbeb' : '#eff6ff');
+                    $fg = $w['severity'] === 'error' ? '#991b1b' : ($w['severity'] === 'warning' ? '#92400e' : '#1e40af');
+                    echo '<div style="padding:7px 10px;border-radius:6px;background:' . $bg . ';color:' . $fg . ';font-size:12px;">⚠️ ' . esc_html($w['message']) . '</div>';
+                }
+                echo '</div>';
             }
             echo '</div>';
         }
         echo '</div>';
         $html = ob_get_clean();
 
-        wp_send_json_success(['html' => $html]);
+        wp_send_json_success(['html' => $html, 'simulation' => $sim]);
     }
 
     /**
-     * Fetch OpenGraph / title metadata for a link in Create Post.
+     * Fetch cached OpenGraph / Twitter Card metadata for a link in Create Post.
      */
     public function get_link_preview() {
         if (!$this->check_post_permissions()) {
@@ -385,28 +432,13 @@ class PostAjax extends BaseAjaxHandler {
             return;
         }
 
-        $host = wp_parse_url($url, PHP_URL_HOST) ?: '';
-        $title = $host;
-        $description = '';
-
-        $response = wp_safe_remote_get($url, ['timeout' => 8]);
-        if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
-            $body = substr((string) wp_remote_retrieve_body($response), 0, 65536);
-            if (preg_match('/<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']/i', $body, $m)
-                || preg_match('/<title[^>]*>([^<]+)<\/title>/i', $body, $m)) {
-                $title = html_entity_decode(trim($m[1]), ENT_QUOTES, 'UTF-8');
-            }
-            if (preg_match('/<meta[^>]+(?:property=["\']og:description["\']|name=["\']description["\'])[^>]+content=["\']([^"\']+)["\']/i', $body, $m)) {
-                $description = html_entity_decode(trim($m[1]), ENT_QUOTES, 'UTF-8');
-            }
+        $meta = \SMO_Social\Core\PreviewMetadataCache::fetch_url_metadata($url);
+        if (is_wp_error($meta)) {
+            wp_send_json_error(['message' => $meta->get_error_message()], 400);
+            return;
         }
 
-        wp_send_json_success([
-            'title'       => sanitize_text_field($title),
-            'description' => sanitize_text_field($description),
-            'domain'      => sanitize_text_field($host),
-            'url'         => $url,
-        ]);
+        wp_send_json_success($meta);
     }
 
     /**
@@ -577,7 +609,7 @@ class PostAjax extends BaseAjaxHandler {
     }
 
     /**
-     * Generate relevant hashtags from post content.
+     * Generate relevant hashtags with Confidence Scores (0-100%) and strict max 8-10 anti-stuffing cap.
      */
     public function ai_generate_hashtags() {
         if (!$this->check_post_permissions()) {
@@ -585,39 +617,33 @@ class PostAjax extends BaseAjaxHandler {
         }
 
         $content = isset($_POST['content']) ? sanitize_textarea_field(wp_unslash($_POST['content'])) : '';
+        $platforms = isset($_POST['platforms']) && is_array($_POST['platforms'])
+            ? array_map('sanitize_key', wp_unslash($_POST['platforms']))
+            : [];
+
         if (trim($content) === '') {
             wp_send_json_error(['message' => __('Please enter content first.', 'smo-social')], 400);
             return;
         }
 
-        $prompt = "Generate 6 relevant, high-engagement hashtags for the following social media post. Return ONLY space-separated hashtags starting with # (no numbering or extra text):\n\n{$content}";
+        $prompt = "Generate up to 8 relevant, high-confidence hashtags for the following social media post (strictly avoid hashtag stuffing; max 8 hashtags). Return ONLY space-separated hashtags starting with #:\n\n{$content}";
         $ai_reply = $this->run_configured_ai_prompt($prompt);
+        $candidates = [];
+        $source = 'keyword_extractor';
+
         if ($ai_reply !== null && preg_match_all('/#[\p{L}\p{N}_]+/u', $ai_reply, $matches) && !empty($matches[0])) {
-            wp_send_json_success([
-                'hashtags' => array_slice(array_values(array_unique($matches[0])), 0, 10),
-                'source'   => 'ai_provider',
-            ]);
-            return;
+            $candidates = array_slice(array_values(array_unique($matches[0])), 0, 8);
+            $source = 'ai_provider';
         }
 
-        // Deterministic keyword-extraction fallback
-        $words = preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($content), -1, PREG_SPLIT_NO_EMPTY);
-        $stop = ['the', 'and', 'for', 'with', 'this', 'that', 'from', 'your', 'have', 'will', 'are', 'our', 'about', 'into', 'more', 'https', 'http', 'www', 'com'];
-        $freq = [];
-        foreach ($words as $w) {
-            if (mb_strlen($w) >= 4 && !in_array($w, $stop, true) && !is_numeric($w)) {
-                $freq[$w] = ($freq[$w] ?? 0) + 1;
-            }
-        }
-        arsort($freq);
-        $top = array_slice(array_keys($freq), 0, 6);
-        $hashtags = array_map(function ($w) {
-            return '#' . $w;
-        }, $top);
+        $scored = \SMO_Social\Content\UniversalPreviewSimulator::score_and_cap_hashtags($content, $candidates, $platforms, 8);
+        $hashtags = array_column($scored, 'tag');
 
         wp_send_json_success([
-            'hashtags' => $hashtags,
-            'source'   => 'keyword_extractor',
+            'hashtags'        => $hashtags,
+            'scored_hashtags' => $scored,
+            'max_cap'         => 10,
+            'source'          => $source,
         ]);
     }
 

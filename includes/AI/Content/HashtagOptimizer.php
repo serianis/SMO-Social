@@ -62,8 +62,8 @@ class HashtagOptimizer {
     private function extract_hashtags_from_result($result) {
         if (isset($result['content'])) {
             $text = $result['content'];
-            preg_match_all('/#\w+/', $text, $matches);
-            return array_unique($matches[0]);
+            preg_match_all('/#[\p{L}\p{N}_]+/u', $text, $matches);
+            return array_slice(array_values(array_unique($matches[0])), 0, 10);
         }
         
         if (isset($result['error'])) {
@@ -73,29 +73,56 @@ class HashtagOptimizer {
         return [];
     }
 
+    /**
+     * Anti-stuffing platform hashtag caps (never exceed 8-10 hashtags).
+     */
     private function get_platform_limit($platform) {
         $limits = [
             'twitter' => 2,
-            'instagram' => 30,
+            'instagram' => 8,
             'facebook' => 3,
             'linkedin' => 5,
-            'tiktok' => 10
+            'tiktok' => 8,
+            'pinterest' => 5,
+            'youtube' => 5,
+            'youtube_communities' => 5,
+            'threads' => 3,
+            'bluesky' => 4,
+            'mastodon' => 5,
+            'reddit' => 0
         ];
         
-        return $limits[$platform] ?? 5;
+        return min(10, $limits[$platform] ?? 5);
+    }
+
+    /**
+     * Generate hashtags with deterministic confidence scores (0-100%), capped at max 8-10.
+     */
+    public function optimize_with_confidence(string $content, string $platform = 'general', int $limit = 8): array {
+        $cap = max(1, min(10, $limit));
+        $candidates = $this->optimize($content, $platform, ['max_hashtags' => $cap]);
+        if (class_exists('\SMO_Social\Content\UniversalPreviewSimulator')) {
+            return \SMO_Social\Content\UniversalPreviewSimulator::score_and_cap_hashtags($content, (array) $candidates, [$platform], $cap);
+        }
+        return array_map(function ($tag) {
+            return ['tag' => $tag, 'confidence' => 80, 'reason' => 'Keyword match'];
+        }, array_slice((array) $candidates, 0, $cap));
     }
 
     private function generate_fallback_hashtags($content) {
-        // Extract words and create simple hashtags
+        if (class_exists('\SMO_Social\Content\UniversalPreviewSimulator')) {
+            $scored = \SMO_Social\Content\UniversalPreviewSimulator::score_and_cap_hashtags((string) $content, [], [], 8);
+            return array_column($scored, 'tag');
+        }
         $words = explode(' ', strtolower(preg_replace('/[^a-zA-Z0-9\s]/', '', $content)));
         $hashtags = [];
         
         foreach ($words as $word) {
-            if (strlen($word) > 3 && !in_array($word, ['this', 'that', 'with', 'from', 'have', 'been'])) {
+            if (strlen($word) > 3 && !in_array($word, ['this', 'that', 'with', 'from', 'have', 'been'], true)) {
                 $hashtags[] = '#' . ucfirst($word);
             }
         }
         
-        return array_slice(array_unique($hashtags), 0, 10);
+        return array_slice(array_values(array_unique($hashtags)), 0, 8);
     }
 }

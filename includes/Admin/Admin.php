@@ -5577,7 +5577,20 @@ class Admin
                 }
 
                 $value = wp_unslash($raw_value);
+                $is_secret_option = (strpos($key, '_api_key') !== false || strpos($key, '_secret') !== false);
+                if ($is_secret_option && is_string($value) && trim($value) === '') {
+                    // Masked password field left blank on Settings form: keep existing encrypted secret
+                    continue;
+                }
+
                 $sanitized_value = $this->sanitize_setting_value($key, $value);
+
+                if ($is_secret_option && is_string($sanitized_value) && $sanitized_value !== '') {
+                    if (update_option($key, $sanitized_value, false)) {
+                        $saved_options[] = $key;
+                    }
+                    continue;
+                }
 
                 if (update_option($key, $sanitized_value)) {
                     $saved_options[] = $key;
@@ -5628,8 +5641,16 @@ class Admin
 
         $value = (string) $value;
 
-        // Handle API keys (password fields)
-        if (strpos($key, '_api_key') !== false || strpos($key, '_key') !== false || strpos($key, '_secret') !== false) {
+        // Handle API keys and secrets (encrypt locally at rest via LocalCrypto)
+        if (strpos($key, '_api_key') !== false || strpos($key, '_secret') !== false) {
+            $clean_secret = trim(sanitize_text_field($value));
+            if ($clean_secret !== '' && class_exists('\SMO_Social\Security\LocalCrypto')) {
+                $ctx = (strpos($key, '_api_key') !== false) ? 'ai_key' : 'platform_secret';
+                return \SMO_Social\Security\LocalCrypto::encrypt($clean_secret, $ctx);
+            }
+            return $clean_secret;
+        }
+        if (strpos($key, '_key') !== false) {
             return trim(sanitize_text_field($value));
         }
 

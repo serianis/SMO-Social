@@ -57,6 +57,25 @@ class Plugin {
         // Initialize lightweight real-time AJAX compatibility hooks
         $this->init_realtime_features();
 
+        // Initialize Privacy-First (GDPR), SEO Conflict Checker, Universal Preview Simulator & Engagement Metrics Ingestion
+        if (class_exists('\SMO_Social\Security\PrivacyManager')) {
+            \SMO_Social\Security\PrivacyManager::init();
+        }
+        if (class_exists('\SMO_Social\SEO\ConflictChecker')) {
+            \SMO_Social\SEO\ConflictChecker::init();
+        }
+        if (class_exists('\SMO_Social\SEO\SocialMetadataEngine')) {
+            \SMO_Social\SEO\SocialMetadataEngine::init();
+        }
+        if ($is_admin_or_ajax) {
+            if (class_exists('\SMO_Social\Content\UniversalPreviewSimulator')) {
+                \SMO_Social\Content\UniversalPreviewSimulator::init();
+            }
+            if (class_exists('\SMO_Social\Analytics\EngagementMetricsManager')) {
+                \SMO_Social\Analytics\EngagementMetricsManager::init();
+            }
+        }
+
         // Add hooks
         add_action('admin_enqueue_scripts', array($this, 'enqueue_scripts'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_frontend_scripts'));
@@ -76,18 +95,24 @@ class Plugin {
             return;
         }
 
-        wp_enqueue_script('smo-social-admin', SMO_SOCIAL_PLUGIN_URL . 'assets/js/admin.js', array('wp-element'), SMO_SOCIAL_VERSION, true);
-        wp_enqueue_style('smo-social-admin', SMO_SOCIAL_PLUGIN_URL . 'assets/css/admin.css', array(), SMO_SOCIAL_VERSION);
+        // Ultra-light asset loading: avoid loading 150KB+ wp-element (React) when unused; AssetManager registers core jquery/wp-util scripts
+        if (!wp_script_is('smo-social-admin', 'enqueued')) {
+            wp_enqueue_script('smo-social-admin', SMO_SOCIAL_PLUGIN_URL . 'assets/js/admin.js', array('jquery', 'wp-util'), SMO_SOCIAL_VERSION, true);
+        }
+        if (!wp_style_is('smo-social-admin', 'enqueued')) {
+            wp_enqueue_style('smo-social-admin', SMO_SOCIAL_PLUGIN_URL . 'assets/css/admin.css', array(), SMO_SOCIAL_VERSION);
+        }
 
-        // Enqueue real-time features
-        wp_enqueue_script('smo-realtime', SMO_SOCIAL_PLUGIN_URL . 'assets/js/smo-realtime.js', array('jquery'), SMO_SOCIAL_VERSION, true);
-
-        // Localize script with AJAX data and WebSocket token
-        wp_localize_script('smo-realtime', 'smo_ajax_object', array(
-            'ajax_url' => admin_url('admin-ajax.php'),
-            'nonce' => wp_create_nonce('smo_social_nonce'),
-            'websocket_token' => $this->get_websocket_token_for_current_user()
-        ));
+        // Only enqueue legacy WebSocket script if a WebSocket server is explicitly configured (zero unsolicited background connections)
+        $ws_configured = !empty(get_option('smo_websocket_config')) || !empty(get_option('smo_custom_websocket_config'));
+        if ($ws_configured) {
+            wp_enqueue_script('smo-realtime', SMO_SOCIAL_PLUGIN_URL . 'assets/js/smo-realtime.js', array('jquery'), SMO_SOCIAL_VERSION, true);
+            wp_localize_script('smo-realtime', 'smo_ajax_object', array(
+                'ajax_url' => admin_url('admin-ajax.php'),
+                'nonce' => wp_create_nonce('smo_social_nonce'),
+                'websocket_token' => $this->get_websocket_token_for_current_user()
+            ));
+        }
     }
 
     public function enqueue_frontend_scripts() {

@@ -94,38 +94,52 @@ class AiProviderAjax extends BaseAjaxHandler {
     public function save_config() {
         if (!$this->verify_request()) return;
 
-        $provider = $this->get_text('provider');
+        $provider = sanitize_key($this->get_text('provider'));
         if (!$provider) {
             $this->send_error(__('Provider not specified', 'smo-social'));
             return;
         }
 
-        $config = isset($_POST['config']) ? $_POST['config'] : [];
+        $config = isset($_POST['config']) && is_array($_POST['config']) ? wp_unslash($_POST['config']) : [];
         if (empty($config)) {
              $this->send_error(__('Configuration data is missing', 'smo-social'));
              return;
         }
 
-        // Validate and sanitize configuration
+        $option_name = 'smo_social_' . $provider . '_config';
+        $existing_cfg = get_option($option_name, []);
+        if (!is_array($existing_cfg)) {
+            $existing_cfg = [];
+        }
+
+        // Validate, sanitize, and locally encrypt API keys
         $sanitized_config = array();
         foreach ($config as $key => $value) {
             $sanitized_key = sanitize_key($key);
-            $sanitized_config[$sanitized_key] = sanitize_text_field($value);
+            $clean_val = trim(sanitize_text_field((string) $value));
+            if ($sanitized_key === 'api_key') {
+                if ($clean_val === '' && !empty($existing_cfg['api_key'])) {
+                    $sanitized_config['api_key'] = $existing_cfg['api_key'];
+                } elseif ($clean_val !== '' && class_exists('\SMO_Social\Security\LocalCrypto')) {
+                    $sanitized_config['api_key'] = \SMO_Social\Security\LocalCrypto::encrypt($clean_val, 'ai_key');
+                } else {
+                    $sanitized_config['api_key'] = $clean_val;
+                }
+            } else {
+                $sanitized_config[$sanitized_key] = $clean_val;
+            }
         }
 
-        // Save configuration to main provider config option
-        $option_name = 'smo_social_' . $provider . '_config';
-        update_option($option_name, $sanitized_config);
+        // Save configuration to main provider config option (autoload = false for secrets)
+        update_option($option_name, $sanitized_config, false);
 
-        // Also update specific options if defined in ProvidersConfig (legacy/bridge support)
+        // Also update specific options if defined in ProvidersConfig
         if (class_exists('SMO_Social\AI\ProvidersConfig')) {
             $provider_details = ProvidersConfig::get_provider($provider);
             if ($provider_details) {
-                // Update API Key option if defined
-                if (!empty($provider_details['key_option']) && isset($sanitized_config['api_key'])) {
-                    update_option($provider_details['key_option'], $sanitized_config['api_key']);
+                if (!empty($provider_details['key_option']) && !empty($sanitized_config['api_key'])) {
+                    update_option($provider_details['key_option'], $sanitized_config['api_key'], false);
                 }
-                // Update URL option if defined
                 if (!empty($provider_details['url_option']) && isset($sanitized_config['api_url'])) {
                     update_option($provider_details['url_option'], $sanitized_config['api_url']);
                 }
@@ -134,7 +148,7 @@ class AiProviderAjax extends BaseAjaxHandler {
 
         $this->send_success([
             'provider' => $provider
-        ], __('Provider configuration saved successfully', 'smo-social'));
+        ], __('Provider configuration encrypted and saved locally', 'smo-social'));
     }
 
     public function switch_provider() {

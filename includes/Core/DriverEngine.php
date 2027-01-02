@@ -29,15 +29,40 @@ class DriverEngine {
      * @param int   $post_id       WordPress post ID to publish
      */
     public function __construct($driver_json, $user_config, $post_id) {
-        $this->driver_schema = $driver_json;
-        $this->user_config = $user_config;
-        $this->post_id = $post_id;
+        $this->driver_schema = is_array($driver_json) ? $driver_json : array();
+        if (empty($this->driver_schema['slug'])) {
+            $driver_id = (string) ($this->driver_schema['driver_id'] ?? 'unknown');
+            $this->driver_schema['slug'] = preg_replace('/^smo_(.+)_driver$/', '$1', $driver_id);
+        }
+        $this->user_config = $this->decrypt_user_config(is_array($user_config) ? $user_config : array());
+        $this->post_id = (int) $post_id;
+    }
+
+    /**
+     * Decrypt any LocalCrypto-encrypted user_config secrets before hydrating headers/payloads.
+     */
+    private function decrypt_user_config(array $config): array {
+        if (!class_exists('\SMO_Social\Security\LocalCrypto')) {
+            return $config;
+        }
+        foreach ($config as $k => $v) {
+            if (is_string($v) && \SMO_Social\Security\LocalCrypto::is_encrypted($v)) {
+                $dec = \SMO_Social\Security\LocalCrypto::decrypt($v, 'platform_secret');
+                if ($dec === false) {
+                    $dec = \SMO_Social\Security\LocalCrypto::decrypt($v, 'platform_token:' . ($this->driver_schema['slug'] ?? ''));
+                }
+                if ($dec !== false) {
+                    $config[$k] = $dec;
+                }
+            }
+        }
+        return $config;
     }
 
     /**
      * Main publishing function
      * 
-     * @return array|WP_Error Results with success/error information
+     * @return array|\WP_Error Results with success/error information
      */
     public function publish() {
         try {
@@ -60,7 +85,7 @@ class DriverEngine {
             // Step 4: Process response
             return $this->process_response($result);
 
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             return new \WP_Error('execution_error', $e->getMessage());
         }
     }
@@ -85,7 +110,12 @@ class DriverEngine {
             foreach ($this->driver_schema['config_ui'] as $field) {
                 if (isset($field['required']) && $field['required']) {
                     $config_key = $field['key'];
-                    if (!isset($this->user_config[$config_key]) || empty($this->user_config[$config_key])) {
+                    if (empty($this->user_config[$config_key])) {
+                        // Also allow generic access_token fallback for OAuth drivers
+                        if (strpos($config_key, 'access_token') !== false && !empty($this->user_config['access_token'])) {
+                            $this->user_config[$config_key] = $this->user_config['access_token'];
+                            continue;
+                        }
                         $errors[] = "Required configuration missing: {$config_key}";
                         $valid = false;
                     }
@@ -93,11 +123,13 @@ class DriverEngine {
             }
         }
 
-        // Check post exists
-        $post = get_post($this->post_id);
-        if (!$post || $post->post_status !== 'publish') {
-            $errors[] = 'Post does not exist or is not published';
-            $valid = false;
+        // Check post exists (supports both WP post IDs and SMO scheduled posts)
+        if ($this->post_id > 0 && function_exists('get_post')) {
+            $post = get_post($this->post_id);
+            if (!$post) {
+                $errors[] = 'Post does not exist';
+                $valid = false;
+            }
         }
 
         return array('valid' => $valid, 'errors' => $errors);
@@ -106,7 +138,7 @@ class DriverEngine {
     /**
      * Handle authentication based on driver configuration
      * 
-     * @return string|WP_Error Session token or error
+     * @return string|\WP_Error Session token or error
      */
     private function handle_authentication() {
         $auth_config = $this->driver_schema['api_interaction'];
@@ -117,36 +149,55 @@ class DriverEngine {
                 return $this->handle_api_key_auth();
 
             case 'bearer_token':
-                if (isset($auth_config['auth_endpoint'])) {
+            case 'basic_auth':
+                if (isset($auth_config['auth_endpoint']) && ($auth_config['auth_endpoint']['method'] ?? 'POST') === 'POST') {
                     return $this->handle_bearer_token_auth($auth_config['auth_endpoint']);
                 }
-                // Fall through to none if no endpoint specified
+                return $this->resolve_saved_oauth_token();
 
             case 'oauth':
-                return $this->handle_oauth_auth();
+            case 'oauth_2.0':
+            case 'oauth2':
+                return $this->resolve_saved_oauth_token();
 
             case 'none':
             default:
-                return ''; // No authentication needed
+                return '';
         }
+    }
+
+    /**
+     * Resolve saved OAuth access token from user_config.
+     *
+     * @return string|\WP_Error
+     */
+    private function resolve_saved_oauth_token() {
+        if (!empty($this->user_config['access_token'])) {
+            return (string) $this->user_config['access_token'];
+        }
+        foreach ($this->user_config as $k => $v) {
+            if (strpos((string) $k, 'access_token') !== false && !empty($v)) {
+                return (string) $v;
+            }
+        }
+        return new \WP_Error('oauth_token_missing', 'OAuth access token is not configured for this platform.');
     }
 
     /**
      * Handle simple API key authentication
      * 
-     * @return string API key
+     * @return string|\WP_Error API key
      */
     private function handle_api_key_auth() {
-        // API key should be in user config
         $api_key_field = null;
-        foreach ($this->driver_schema['config_ui'] as $field) {
-            if ($field['type'] === 'password' || strpos($field['key'], 'api_key') !== false) {
+        foreach (($this->driver_schema['config_ui'] ?? array()) as $field) {
+            if (($field['type'] ?? '') === 'password' || strpos($field['key'], 'api_key') !== false || strpos($field['key'], 'token') !== false) {
                 $api_key_field = $field['key'];
                 break;
             }
         }
 
-        if ($api_key_field && isset($this->user_config[$api_key_field])) {
+        if ($api_key_field && !empty($this->user_config[$api_key_field])) {
             return $this->user_config[$api_key_field];
         }
 
@@ -154,23 +205,26 @@ class DriverEngine {
     }
 
     /**
-     * Handle bearer token authentication with session creation
+     * Handle bearer token authentication with session creation (e.g. Bluesky XRPC createSession)
      * 
      * @param array $auth_endpoint Auth configuration
-     * @return string|WP_Error Session token
+     * @return string|\WP_Error Session token
      */
     private function handle_bearer_token_auth($auth_endpoint) {
-        // Check for cached token first
-        $cached_token = get_transient('smo_token_' . $this->driver_schema['slug']);
+        $slug = $this->driver_schema['slug'] ?? 'driver';
+        $cached_token = get_transient('smo_token_' . $slug);
         if ($cached_token) {
             return $cached_token;
         }
 
-        // Prepare auth payload
-        $payload = $this->hydrate_payload($auth_endpoint['payload']);
+        $hydrated_url = $this->replace_variables($auth_endpoint['url'] ?? '');
+        if ($hydrated_url === '' || strpos($hydrated_url, 'http') !== 0) {
+            return new \WP_Error('invalid_auth_url', 'Invalid authentication endpoint URL');
+        }
 
-        // Make auth request
-        $response = wp_remote_request($auth_endpoint['url'], array(
+        $payload = $this->hydrate_payload($auth_endpoint['payload'] ?? array());
+
+        $response = wp_safe_remote_request($hydrated_url, array(
             'method' => $auth_endpoint['method'] ?? 'POST',
             'headers' => array('Content-Type' => 'application/json'),
             'body' => wp_json_encode($payload),
@@ -183,88 +237,81 @@ class DriverEngine {
 
         $body = json_decode(wp_remote_retrieve_body($response), true);
         $token_path = $auth_endpoint['token_path'] ?? 'access_token';
-
-        // Extract token from response using dot notation
         $token = $this->get_nested_value($body, $token_path);
+        if (!$token && isset($body['accessJwt'])) {
+            $token = $body['accessJwt'];
+        }
         
         if (!$token) {
             return new \WP_Error('auth_failed', 'Failed to obtain session token');
         }
 
-        // Cache token for 1 hour
-        set_transient('smo_token_' . $this->driver_schema['slug'], $token, HOUR_IN_SECONDS);
+        $ttl = defined('HOUR_IN_SECONDS') ? HOUR_IN_SECONDS : 3600;
+        set_transient('smo_token_' . $slug, $token, $ttl);
 
         return $token;
     }
 
     /**
-     * Handle OAuth authentication (placeholder for future implementation)
+     * Execute the main API call using hydrated payload_map / payload and hydrated endpoint URL
      * 
-     * @return string|WP_Error OAuth token
-     */
-    private function handle_oauth_auth() {
-        // OAuth implementation would go here
-        // For now, return error to indicate not implemented
-        return new \WP_Error('oauth_not_implemented', 'OAuth authentication not yet implemented');
-    }
-
-    /**
-     * Execute the main API call using hydrated payload
-     * 
-     * @return array|WP_Error API response
+     * @return array|\WP_Error API response
      */
     private function execute_api_call() {
-        $api_config = $this->driver_schema['api_interaction']['post_endpoint'];
+        $api_interaction = $this->driver_schema['api_interaction'];
+        $api_config = $api_interaction['post_endpoint'] ?? array();
         
+        // Hydrate URL variables (e.g. {{config.mastodon_instance_url}}, {{config.fb_page_id}})
+        $target_url = $this->replace_variables((string) ($api_config['url'] ?? ''), (string) $this->session_token);
+        if ($target_url === '' || strpos($target_url, 'http') !== 0) {
+            return new \WP_Error('invalid_endpoint_url', 'Platform driver endpoint URL is invalid or requires an external HTTP gateway.');
+        }
+
         // Handle media upload if needed
         if ($this->needs_media_upload()) {
             $media_result = $this->handle_media_upload();
             if (is_wp_error($media_result)) {
                 return $media_result;
             }
-            
-            // Inject media data into payload
             $this->inject_media_data($media_result);
         }
 
-        // Prepare final payload
-        $final_payload = $this->hydrate_payload($api_config['payload'] ?? array());
+        // Support both api_interaction.payload_map (used across all 34 drivers/*.json) and post_endpoint.payload
+        $raw_payload_schema = $api_config['payload'] ?? ($api_interaction['payload_map'] ?? array());
+        $final_payload = $this->hydrate_payload($raw_payload_schema, (string) $this->session_token);
 
         // Prepare headers
         $headers = array();
         if (isset($api_config['headers'])) {
-            $headers = $this->hydrate_payload($api_config['headers']);
+            $headers = $this->hydrate_payload($api_config['headers'], (string) $this->session_token);
         }
 
-        // Set authorization header if we have a session token
+        // Set authorization header if we have a session token and placeholder wasn't already resolved
         if ($this->session_token) {
-            $auth_header = $this->driver_schema['api_interaction']['auth_header'] ?? 'Authorization';
-            $headers[$auth_header] = str_replace('{{session_token}}', $this->session_token, $headers[$auth_header] ?? 'Bearer {{session_token}}');
+            $auth_header = $api_interaction['auth_header'] ?? 'Authorization';
+            if (empty($headers[$auth_header]) || strpos($headers[$auth_header], '{{') !== false) {
+                $headers[$auth_header] = 'Bearer ' . $this->session_token;
+            }
         }
 
-        // Execute API call
-        $response = wp_remote_request($api_config['url'], array(
+        return wp_safe_remote_request($target_url, array(
             'method' => $api_config['method'] ?? 'POST',
             'headers' => $headers,
             'body' => wp_json_encode($final_payload),
             'timeout' => 45,
             'blocking' => true
         ));
-
-        return $response;
     }
 
     /**
-     * Process API response and handle success/failure
+     * Process API response and handle success/failure (including YouTube /v3/posts partner pilot 404/403 detection)
      * 
-     * @param array|WP_Error $response API response
+     * @param array|\WP_Error $response API response
      * @return array Results array
      */
     private function process_response($response) {
         if (is_wp_error($response)) {
-            // Log the error
             $this->log_activity('error', $response->get_error_message());
-            
             return array(
                 'success' => false,
                 'error' => $response->get_error_message(),
@@ -277,11 +324,8 @@ class DriverEngine {
         $response_data = json_decode($body, true);
 
         if ($status_code >= 200 && $status_code < 300) {
-            // Success
             $this->log_activity('success', 'Post published successfully');
-            
-            // Extract post ID from response if available
-            $post_id = $this->extract_post_id($response_data);
+            $post_id = $this->extract_post_id(is_array($response_data) ? $response_data : array());
             
             return array(
                 'success' => true,
@@ -289,18 +333,35 @@ class DriverEngine {
                 'response' => $response_data,
                 'status_code' => $status_code
             );
-        } else {
-            // Error response
-            $error_message = $this->extract_error_message($response_data) ?: "HTTP {$status_code}";
-            $this->log_activity('error', $error_message);
-            
+        }
+
+        $slug = $this->driver_schema['slug'] ?? '';
+        $is_partner_restricted = !empty($this->driver_schema['partner_restricted'])
+            || !empty($this->driver_schema['capabilities']['partner_restricted']);
+
+        // Clear diagnostic for YouTube Data API v3 /posts partner pilot restriction (returns HTTP 404 notFound or 403 for unapproved GCP projects)
+        if (($slug === 'youtube_communities' || $is_partner_restricted) && in_array((int) $status_code, array(403, 404), true)) {
+            $partner_msg = __('YouTube Data API v3 /posts returned HTTP ', 'smo-social') . $status_code
+                . ': ' . __('This endpoint is currently restricted by Google to approved partner Google Cloud projects (pilot phase). Verify partner approval at developers.google.com/youtube/data/reference/rest/v3/posts.', 'smo-social');
+            $this->log_activity('error', $partner_msg);
             return array(
                 'success' => false,
-                'error' => $error_message,
-                'code' => $status_code,
+                'error' => $partner_msg,
+                'code' => 'PARTNER_ACCESS_REQUIRED',
+                'status_code' => $status_code,
                 'response' => $response_data
             );
         }
+
+        $error_message = $this->extract_error_message(is_array($response_data) ? $response_data : array()) ?: "HTTP {$status_code}";
+        $this->log_activity('error', $error_message);
+        
+        return array(
+            'success' => false,
+            'error' => $error_message,
+            'code' => $status_code,
+            'response' => $response_data
+        );
     }
 
     /**
@@ -312,24 +373,26 @@ class DriverEngine {
      */
     private function hydrate_payload($data, $token = '') {
         if (is_string($data)) {
-            return $this->replace_variables($data, $token);
+            return trim($this->replace_variables($data, $token));
         }
 
         if (is_array($data)) {
+            if (isset($data['if'])) {
+                $condition = $this->replace_variables((string) $data['if'], $token);
+                if (empty($condition) || $condition === 'false' || $condition === '0' || strpos($condition, '{{') !== false) {
+                    return null;
+                }
+                if (array_key_exists('structure', $data)) {
+                    return $this->hydrate_payload($data['structure'], $token);
+                }
+            }
+
             $new_data = array();
             foreach ($data as $key => $value) {
-                // Handle conditional logic
                 if ($key === 'if') {
-                    $condition = $this->replace_variables($value, $token);
-                    if (empty($condition) || $condition === 'false' || $condition === '0') {
-                        return null; // Skip this entire branch
-                    }
-                    continue; // Don't include the 'if' key itself
+                    continue;
                 }
-
                 $processed_value = $this->hydrate_payload($value, $token);
-                
-                // Skip null values from failed conditions
                 if ($processed_value !== null) {
                     $new_data[$key] = $processed_value;
                 }
@@ -348,60 +411,61 @@ class DriverEngine {
      * @return string String with variables replaced
      */
     private function replace_variables($string, $token = '') {
-        $post = get_post($this->post_id);
+        $post = ($this->post_id > 0 && function_exists('get_post')) ? get_post($this->post_id) : null;
         
-        // Basic WordPress post variables
         $replacements = array(
-            '{{post_title}}' => $post->post_title,
-            '{{post_content}}' => $this->get_clean_content($post),
-            '{{post_excerpt}}' => $post->post_excerpt,
-            '{{post_url}}' => get_permalink($this->post_id),
-            '{{post_date}}' => get_the_date('c', $post),
-            '{{post_modified}}' => get_the_modified_date('c', $post),
-            '{{site_name}}' => get_bloginfo('name'),
-            '{{site_url}}' => home_url(),
-            '{{current_timestamp}}' => time(),
-            '{{current_timestamp_iso}}' => date('c'),
-            '{{session_token}}' => $token
+            '{{post_title}}' => $post ? $post->post_title : '',
+            '{{post_content}}' => $post ? $this->get_clean_content($post) : '',
+            '{{post_excerpt}}' => $post ? $post->post_excerpt : '',
+            '{{post_url}}' => ($post && function_exists('get_permalink')) ? (string) get_permalink($this->post_id) : '',
+            '{{post_date}}' => ($post && function_exists('get_the_date')) ? (string) get_the_date('c', $post) : gmdate('c'),
+            '{{post_modified}}' => ($post && function_exists('get_the_modified_date')) ? (string) get_the_modified_date('c', $post) : gmdate('c'),
+            '{{site_name}}' => function_exists('get_bloginfo') ? (string) get_bloginfo('name') : '',
+            '{{site_url}}' => function_exists('home_url') ? (string) home_url() : '',
+            '{{current_timestamp}}' => (string) time(),
+            '{{current_timestamp_iso}}' => gmdate('c'),
+            '{{session_token}}' => (string) $token,
+            '{{post_hashtags}}' => ''
         );
 
-        // Add user config variables
         foreach ($this->user_config as $key => $value) {
-            $replacements['{{config.' . $key . '}}'] = $value;
+            if (is_scalar($value)) {
+                $replacements['{{config.' . $key . '}}'] = (string) $value;
+            }
         }
 
-        // Add computed variables
-        $replacements['{{has_images}}'] = has_post_thumbnail($this->post_id) ? 'true' : 'false';
-        $replacements['{{has_excerpt}}'] = !empty($post->post_excerpt) ? 'true' : 'false';
-        $replacements['{{content_length}}'] = strlen(strip_tags($post->post_content));
+        $replacements['{{has_images}}'] = ($post && function_exists('has_post_thumbnail') && has_post_thumbnail($this->post_id)) ? 'true' : 'false';
+        $replacements['{{has_excerpt}}'] = ($post && !empty($post->post_excerpt)) ? 'true' : 'false';
+        $replacements['{{content_length}}'] = $post ? (string) strlen(wp_strip_all_tags($post->post_content)) : '0';
 
-        // Get hashtags from post tags
-        $tags = get_the_tags($this->post_id);
-        if ($tags) {
-            $hashtags = array_map(function($tag) {
-                return '#' . $tag->name;
-            }, $tags);
-            $replacements['{{post_hashtags}}'] = implode(' ', $hashtags);
+        // Get hashtags from post tags (capped at max 8 hashtags to prevent auto-hashtag stuffing!)
+        if ($post && function_exists('get_the_tags')) {
+            $tags = get_the_tags($this->post_id);
+            if (is_array($tags) && !empty($tags)) {
+                $tags = array_slice($tags, 0, 8);
+                $hashtags = array_map(function($tag) {
+                    return '#' . preg_replace('/\s+/', '', $tag->name);
+                }, $tags);
+                $replacements['{{post_hashtags}}'] = implode(' ', $hashtags);
+            }
         }
 
-        // Replace all variables
         return str_replace(array_keys($replacements), array_values($replacements), $string);
     }
 
     /**
      * Get clean content suitable for social media
      * 
-     * @param WP_Post $post WordPress post object
+     * @param \WP_Post $post WordPress post object
      * @return string Cleaned content
      */
     private function get_clean_content($post) {
         $content = strip_shortcodes($post->post_content);
         $content = wp_strip_all_tags($content);
-        $content = preg_replace('/\s+/', ' ', $content); // Normalize whitespace
+        $content = preg_replace('/\s+/', ' ', $content);
         
-        // Truncate to platform limit if specified
-        $max_chars = $this->driver_schema['capabilities']['max_chars'] ?? 280;
-        if (strlen($content) > $max_chars) {
+        $max_chars = (int) ($this->driver_schema['capabilities']['max_chars'] ?? 280);
+        if ($max_chars > 3 && mb_strlen($content) > $max_chars) {
             $content = mb_substr($content, 0, $max_chars - 3) . '...';
         }
 

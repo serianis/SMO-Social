@@ -14,8 +14,8 @@ $admin_instance = new \SMO_Social\Admin\Admin();
 $all_platform_slugs = array(
     'facebook', 'instagram', 'twitter', 'linkedin',
     'youtube', 'tiktok', 'snapchat',
-    'telegram', 'discord', 'whatsapp', 'signal', 'viber', 'line', 'wechat',
-    'threads', 'bluesky', 'mastodon', 'bereal', 'lemon8', 'nostr', 'lemmy', 'flipboard',
+    'discord', 'telegram', 'whatsapp_business', 'viber', 'line', 'signal',
+    'threads', 'bluesky', 'mastodon', 'gab', 'parler', 'bereal', 'clubhouse', 'flipboard', 'spotify',
     'reddit', 'pinterest', 'quora', 'tumblr', 'medium',
     'discord_communities', 'facebook_groups', 'linkedin_groups', 'youtube_communities',
     'vkontakte', 'weibo', 'kakaotalk',
@@ -177,7 +177,7 @@ $initial_need_setup = max(0, $initial_total_platforms - $initial_connected_total
                             'discord_communities' => array('name' => 'Discord Communities', 'description' => 'Manage servers.', 'icon' => 'discord', 'type' => 'community', 'features' => array('roles', 'channels'), 'category' => 'community'),
                             'facebook_groups' => array('name' => 'Facebook Groups', 'description' => 'Community groups.', 'icon' => 'facebook', 'type' => 'community', 'features' => array('posts', 'events'), 'category' => 'community'),
                             'linkedin_groups' => array('name' => 'LinkedIn Groups', 'description' => 'Professional groups.', 'icon' => 'linkedin', 'type' => 'community', 'features' => array('discussions'), 'category' => 'community'),
-                            'youtube_communities' => array('name' => 'YouTube Comm.', 'description' => 'Channel community.', 'icon' => 'youtube', 'type' => 'community', 'features' => array('posts'), 'category' => 'community'),
+                            'youtube_communities' => array('name' => 'YouTube Posts (Comm.)', 'description' => 'Official YouTube Data API v3 /posts (approved Google Cloud partner projects only).', 'icon' => 'youtube', 'type' => 'community', 'features' => array('posts API', 'images (1-10)', 'partner pilot'), 'category' => 'community'),
                             
                             // Regional
                             'vkontakte' => array('name' => 'VK', 'description' => 'Russian social network.', 'icon' => 'vk', 'type' => 'social_network', 'features' => array('text', 'images', 'videos'), 'category' => 'regional'),

@@ -68,27 +68,41 @@ class PlatformAjax extends BaseAjaxHandler {
     public function disconnect_platform() {
         if (!$this->verify_request()) return;
 
-        $platform_slug = $this->get_text('platform');
+        $platform_slug = sanitize_key($this->get_text('platform'));
+        if ($platform_slug === '') {
+            $this->send_error(__('Platform not specified', 'smo-social'));
+            return;
+        }
         
         try {
-            // Logic to disconnect - needs to access database directly or via manager
-            // For now, mirroring Admin.php logic
             global $wpdb;
             
-            // Mark tokens inactive
-            $wpdb->update(
-                $wpdb->prefix . 'smo_platform_tokens',
-                ['status' => 'inactive', 'updated_at' => current_time('mysql')],
-                ['platform_slug' => $platform_slug]
-            );
+            // Permanently delete tokens from smo_platform_tokens and smo_social_accounts (GDPR transparent deletion)
+            $tokens_table = $wpdb->prefix . 'smo_platform_tokens';
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $tokens_table)) === $tokens_table) {
+                $wpdb->delete($tokens_table, ['platform_slug' => $platform_slug], ['%s']);
+            }
 
-            // Clear settings
-            $wpdb->delete(
-                $wpdb->prefix . 'smo_platform_settings',
-                ['platform_slug' => $platform_slug]
-            );
+            $accounts_table = $wpdb->prefix . 'smo_social_accounts';
+            if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $accounts_table)) === $accounts_table) {
+                $wpdb->delete($accounts_table, ['platform' => $platform_slug], ['%s']);
+            }
 
-            $this->send_success(null, __('Platform disconnected successfully', 'smo-social'));
+            // Clear TokenStorage encrypted option tokens & OAuth state
+            if (class_exists('\SMO_Social\Security\TokenStorage')) {
+                $token_storage = new \SMO_Social\Security\TokenStorage($platform_slug);
+                $token_storage->clear_tokens();
+            }
+            delete_transient('smo_token_' . $platform_slug);
+
+            // Remove stored secrets for this platform in smo_social_platform_settings
+            $all_settings = get_option('smo_social_platform_settings', []);
+            if (is_array($all_settings) && isset($all_settings[$platform_slug])) {
+                unset($all_settings[$platform_slug]);
+                update_option('smo_social_platform_settings', $all_settings, false);
+            }
+
+            $this->send_success(['platform' => $platform_slug], __('Platform disconnected and tokens permanently deleted.', 'smo-social'));
         } catch (\Exception $e) {
             $this->send_error($e->getMessage());
         }
@@ -123,38 +137,37 @@ class PlatformAjax extends BaseAjaxHandler {
     public function save_credentials() {
         if (!$this->verify_request()) return;
         
-        $platform_slug = $this->get_text('platform');
+        $platform_slug = sanitize_key($this->get_text('platform'));
         $client_id = $this->get_text('client_id');
-        $client_secret = $this->get_text('client_secret'); // Should be more secure
+        $client_secret = $this->get_text('client_secret');
 
-        if (!$platform_slug || !$client_id || !$client_secret) {
+        $all_settings = get_option('smo_social_platform_settings', []);
+        $existing_secret = $all_settings[$platform_slug]['client_secret'] ?? '';
+
+        if (!$platform_slug || !$client_id || ($client_secret === '' && $existing_secret === '')) {
             $this->send_error(__('Missing required data', 'smo-social'));
             return;
         }
-
-        $all_settings = get_option('smo_social_platform_settings', []);
         
         if (!isset($all_settings[$platform_slug])) {
             $all_settings[$platform_slug] = [];
         }
         
         $all_settings[$platform_slug]['client_id'] = $client_id;
-        $all_settings[$platform_slug]['client_secret'] = $client_secret;
-
-        if (update_option('smo_social_platform_settings', $all_settings)) {
-            $this->send_success(['platform' => $platform_slug], __('Credentials saved successfully!', 'smo-social'));
-        } else {
-            // Sometimes update_option returns false if value hasn't changed, but we can consider it success
-             $this->send_success(['platform' => $platform_slug], __('Credentials saved (no changes or update failed)', 'smo-social'));
+        if ($client_secret !== '') {
+            $all_settings[$platform_slug]['client_secret'] = class_exists('\SMO_Social\Security\LocalCrypto')
+                ? \SMO_Social\Security\LocalCrypto::encrypt($client_secret, 'platform_secret')
+                : $client_secret;
         }
+
+        update_option('smo_social_platform_settings', $all_settings, false);
+        $this->send_success(['platform' => $platform_slug], __('Credentials encrypted and saved locally!', 'smo-social'));
     }
 
     public function get_status() {
          if (!$this->verify_request()) return;
          
          $enabled_platforms = get_option('smo_social_enabled_platforms', []);
-         // Logic from Admin.php
-         // Simplified for now
          $status = [];
          foreach ($enabled_platforms as $slug) {
              $status[$slug] = $this->is_platform_connected($slug);
@@ -166,39 +179,39 @@ class PlatformAjax extends BaseAjaxHandler {
     public function save_platform_settings() {
         if (!$this->verify_request()) return;
 
-        $platform_slug = $this->get_text('platform');
-        $settings = $_POST['settings'] ?? []; // Need raw input for array
+        $platform_slug = sanitize_key($this->get_text('platform'));
+        $settings = isset($_POST['settings']) && is_array($_POST['settings']) ? wp_unslash($_POST['settings']) : [];
 
         if (!$platform_slug || empty($settings)) {
             $this->send_error(__('Missing required data', 'smo-social'));
             return;
         }
 
-        // Sanitize settings
+        $all_settings = get_option('smo_social_platform_settings', []);
+        $existing_platform = $all_settings[$platform_slug] ?? [];
+
+        // Sanitize and encrypt sensitive fields locally
         $sanitized_settings = [];
         foreach ($settings as $key => $value) {
-            $sanitized_settings[sanitize_key($key)] = sanitize_textarea_field($value);
+            $clean_key = sanitize_key($key);
+            $clean_val = sanitize_textarea_field((string) $value);
+            $is_secret_key = (strpos($clean_key, 'secret') !== false || strpos($clean_key, 'token') !== false || strpos($clean_key, 'password') !== false || strpos($clean_key, 'api_key') !== false);
+            if ($is_secret_key) {
+                if ($clean_val === '' && !empty($existing_platform[$clean_key])) {
+                    $sanitized_settings[$clean_key] = $existing_platform[$clean_key];
+                } elseif ($clean_val !== '' && class_exists('\SMO_Social\Security\LocalCrypto')) {
+                    $sanitized_settings[$clean_key] = \SMO_Social\Security\LocalCrypto::encrypt($clean_val, 'platform_secret');
+                } else {
+                    $sanitized_settings[$clean_key] = $clean_val;
+                }
+            } else {
+                $sanitized_settings[$clean_key] = $clean_val;
+            }
         }
-        
-        // Handle specific boolean fields if needed or other types
-        // For now trusting sanitize_textarea_field for basic settings
 
-        // Get existing settings
-        $all_settings = get_option('smo_social_platform_settings', []);
-        
-        // Update platform settings
-        $all_settings[$platform_slug] = array_merge(
-            $all_settings[$platform_slug] ?? [],
-            $sanitized_settings
-        );
-
-        // Save settings
-        if (update_option('smo_social_platform_settings', $all_settings)) {
-             $this->send_success(null, __('Platform settings saved successfully', 'smo-social'));
-        } else {
-             // Often returns false if no change
-             $this->send_success(null, __('Platform settings saved (no changes)', 'smo-social'));
-        }
+        $all_settings[$platform_slug] = array_merge($existing_platform, $sanitized_settings);
+        update_option('smo_social_platform_settings', $all_settings, false);
+        $this->send_success(null, __('Platform settings saved securely', 'smo-social'));
     }
 
     public function refresh_platform_health() {

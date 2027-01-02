@@ -93,18 +93,30 @@ class Manager {
      * Normalize platform configuration with defaults
      */
     private function normalize_platform_config($config, $slug) {
+        $config['slug'] = $slug;
+
         // Ensure we have required fields
         if (!isset($config['name'])) {
             $config['name'] = ucfirst(str_replace('_', ' ', $slug));
         }
         
         // Set default values for API configuration
-        if (!isset($config['api_base'])) {
-            $config['api_base'] = '';
+        if (empty($config['api_base'])) {
+            $post_url = $config['api_interaction']['post_endpoint']['url'] ?? '';
+            if ($post_url !== '' && strpos($post_url, 'http') === 0) {
+                $parsed = wp_parse_url($post_url);
+                if (!empty($parsed['scheme']) && !empty($parsed['host'])) {
+                    $config['api_base'] = $parsed['scheme'] . '://' . $parsed['host'];
+                } else {
+                    $config['api_base'] = '';
+                }
+            } else {
+                $config['api_base'] = '';
+            }
         }
         
         if (!isset($config['auth_type'])) {
-            $config['auth_type'] = 'oauth';
+            $config['auth_type'] = $config['api_interaction']['auth_method'] ?? 'oauth';
         }
         
         if (!isset($config['max_chars'])) {

@@ -110,6 +110,12 @@ if (function_exists('wp_enqueue_media') && function_exists('wp_enqueue_script'))
             'restUrl' => rest_url('smo-social/v1/realtime/'),
             'restNonce' => $rest_nonce
         ]);
+
+        // Ultra-light Universal Social Preview Simulator & Real-Time OG Ratio Linter
+        wp_enqueue_script('smo-universal-preview', SMO_SOCIAL_PLUGIN_URL . 'assets/js/smo-universal-preview.js', [], SMO_SOCIAL_VERSION, true);
+        if (class_exists('\SMO_Social\Content\UniversalPreviewSimulator')) {
+            wp_localize_script('smo-universal-preview', 'smoUniversalPreviewConfig', \SMO_Social\Content\UniversalPreviewSimulator::get_client_config());
+        }
     }
 }
 
@@ -664,11 +670,12 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                     <!-- Hashtags and Mentions -->
                     <div class="smo-social-elements">
                         <div class="smo-form-group">
-                            <label for="post_hashtags"><?php _e('Hashtags', 'smo-social'); ?></label>
+                            <label for="post_hashtags"><?php _e('Hashtags (Max 8–10 recommended)', 'smo-social'); ?></label>
                             <input type="text" id="post_hashtags" name="post_hashtags" class="regular-text"
                                 placeholder="<?php _e('#hashtag1 #hashtag2', 'smo-social'); ?>">
                             <button type="button" class="smo-btn smo-btn-secondary"
                                 id="smo-generate-hashtags"><?php _e('Generate Hashtags', 'smo-social'); ?></button>
+                            <div id="smo-hashtag-confidence-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
                         </div>
 
                         <div class="smo-form-group">
@@ -726,6 +733,19 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
             <!-- Sidebar -->
             <div class="smo-post-sidebar">
+                <!-- Universal Social Preview Simulator Card -->
+                <div class="smo-card" style="margin-bottom:16px;">
+                    <div class="smo-card-header">
+                        <h3 class="smo-card-title">
+                            <span class="smo-icon">👁️</span>
+                            <?php _e('Universal Social Preview Simulator', 'smo-social'); ?>
+                        </h3>
+                    </div>
+                    <div class="smo-card-body">
+                        <div id="smo-universal-preview-panel"></div>
+                    </div>
+                </div>
+
                 <!-- Network Groups Card -->
                 <div class="smo-card">
                     <div class="smo-card-header">
@@ -776,7 +796,9 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                             'linkedin' => 'LinkedIn',
                             'instagram' => 'Instagram',
                             'youtube' => 'YouTube',
+                            'youtube_communities' => 'YouTube Posts (/posts · Partner)',
                             'tiktok' => 'TikTok',
+                            'reddit' => 'Reddit',
                             'threads' => 'Threads',
                             'bluesky' => 'Bluesky',
                             'mastodon' => 'Mastodon',
@@ -1196,11 +1218,15 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             }, function (response) {
                 if (response.success) {
                     const preview = response.data;
+                    if (window.SMOUniversalPreview && typeof window.SMOUniversalPreview.setCachedLinkMeta === 'function') {
+                        window.SMOUniversalPreview.setCachedLinkMeta(url, preview);
+                    }
                     let html = `
                     <div class="smo-link-preview">
+                        ${preview.image ? `<img src="${preview.image}" alt="" style="max-width:100%;max-height:180px;border-radius:8px;margin-bottom:8px;">` : ''}
                         <h4>${preview.title || 'No title'}</h4>
                         <p>${preview.description || 'No description'}</p>
-                        <small>${preview.domain || ''}</small>
+                        <small>${preview.domain || ''}${preview.cached ? ' · Cached' : ''}</small>
                     </div>
                 `;
                     jQuery('#smo-link-preview-content').html(html);
@@ -1223,15 +1249,20 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 attachments.forEach(function (attachment) {
                     SMOEnhancedCreatePost.addMediaItem(attachment);
                 });
+                document.dispatchEvent(new CustomEvent('smo:composer-updated'));
             });
 
             mediaUploader.open();
         },
 
         addMediaItem: function (attachment) {
+            const mediaType = attachment.type === 'video' ? 'video' : 'image';
+            const width = attachment.width || 0;
+            const height = attachment.height || 0;
+            const thumbUrl = (attachment.sizes && attachment.sizes.medium && attachment.sizes.medium.url) || attachment.icon || attachment.url;
             const html = `
-            <div class="smo-media-item" data-media-id="${attachment.id}">
-                <img src="${attachment.url}" alt="${attachment.alt || ''}">
+            <div class="smo-media-item" data-media-id="${attachment.id}" data-media-type="${mediaType}" data-width="${width}" data-height="${height}" data-url="${attachment.url}">
+                <img src="${thumbUrl}" alt="${attachment.alt || ''}">
                 <div class="smo-media-actions">
                     <button type="button" class="smo-btn smo-btn-sm smo-btn-secondary smo-edit-media">Edit</button>
                     <button type="button" class="smo-btn smo-btn-sm smo-btn-secondary smo-remove-media">Remove</button>
@@ -1244,6 +1275,7 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
 
         removeMedia: function () {
             jQuery(this).closest('.smo-media-item').remove();
+            document.dispatchEvent(new CustomEvent('smo:composer-updated'));
         },
 
         editMedia: function () {
@@ -1266,14 +1298,17 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 attachments.forEach(function (attachment, index) {
                     SMOEnhancedCreatePost.addGalleryItem(attachment, index);
                 });
+                document.dispatchEvent(new CustomEvent('smo:composer-updated'));
             });
 
             mediaUploader.open();
         },
 
         addGalleryItem: function (attachment, index) {
+            const width = attachment.width || 0;
+            const height = attachment.height || 0;
             const html = `
-            <div class="smo-media-item" data-media-id="${attachment.id}" data-gallery-index="${index}">
+            <div class="smo-media-item" data-media-id="${attachment.id}" data-gallery-index="${index}" data-media-type="image" data-width="${width}" data-height="${height}" data-url="${attachment.url}">
                 <img src="${attachment.url}" alt="${attachment.alt || ''}">
                 <div class="smo-gallery-controls">
                     <input type="number" name="gallery_order[]" value="${index + 1}" min="1" max="10" style="width: 40px;">
@@ -1305,12 +1340,16 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
                 if (response.success) {
                     jQuery('#post_content').val(response.data.optimized_content);
                     SMOEnhancedCreatePost.updateCharacterCount();
+                    document.dispatchEvent(new CustomEvent('smo:composer-updated'));
                 }
             });
         },
 
         generateHashtags: function () {
             const content = jQuery('#post_content').val();
+            const platforms = jQuery('input[name="post_platforms[]"]:checked').map(function () {
+                return this.value;
+            }).get();
 
             if (!content) {
                 alert('Please enter some content first.');
@@ -1320,10 +1359,24 @@ if (class_exists('\SMO_Social\Admin\Views\Common\AppLayout')) {
             jQuery.post(ajaxurl, {
                 action: 'smo_ai_generate_hashtags',
                 nonce: smoChatConfig.nonce,
-                content: content
+                content: content,
+                platforms: platforms
             }, function (response) {
                 if (response.success) {
-                    jQuery('#post_hashtags').val(response.data.hashtags.join(' '));
+                    jQuery('#post_hashtags').val((response.data.hashtags || []).join(' '));
+                    const scored = response.data.scored_hashtags || [];
+                    const $list = jQuery('#smo-hashtag-confidence-list');
+                    $list.empty();
+                    scored.forEach(function (item) {
+                        const badgeColor = item.confidence >= 80 ? '#166534' : '#1e40af';
+                        const badgeBg = item.confidence >= 80 ? '#dcfce7' : '#dbeafe';
+                        jQuery('<span>')
+                            .css({ padding: '3px 8px', borderRadius: '999px', background: badgeBg, color: badgeColor, fontSize: '12px', fontWeight: '600' })
+                            .attr('title', item.reason || '')
+                            .text(item.tag + ' · ' + item.confidence + '%')
+                            .appendTo($list);
+                    });
+                    document.dispatchEvent(new CustomEvent('smo:composer-updated'));
                 }
             });
         },

@@ -2,6 +2,16 @@ parameters:
     level: 5
     paths:
         - includes/greenfield
+        - includes/Security/LocalCrypto.php
+        - includes/Security/PrivacyManager.php
+        - includes/Scheduling/ActionSchedulerBridge.php
+        - includes/Core/PreviewMetadataCache.php
+        - includes/SEO/ConflictChecker.php
+        - includes/SEO/SocialMetadataEngine.php
+        - includes/Content/UniversalPreviewSimulator.php
+        - includes/Analytics/EngagementMetricsManager.php
     scanFiles:
         - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
+        - includes/Analytics/Dashboard.php
+        - includes/AI/ProvidersConfig.php
     phpVersion: 80200

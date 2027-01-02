@@ -7,6 +7,8 @@ if (!defined('ABSPATH')) {
 
 class Activator {
     public static function activate() {
+        global $wpdb;
+
         // Include required schema classes
         require_once dirname(__FILE__) . '/../Database/DatabaseSchema.php';
         require_once dirname(__FILE__) . '/../Database/IntegrationSchema.php';
@@ -14,24 +16,9 @@ class Activator {
         // Create database tables
         self::create_tables();
         
-        // Set default options
+        // Create missing tables & run idempotent schema migrations (including nullable scheduled_time)
         self::create_missing_tables();
         self::set_default_options();
-        // Ensure scheduled_time is nullable on smo_scheduled_posts and smo_posts for drafts under strict MySQL 8
-        foreach (array('smo_scheduled_posts', 'smo_posts') as $nullable_table_suffix) {
-            $nullable_table = $wpdb->prefix . $nullable_table_suffix;
-            if (!self::table_exists($nullable_table)) {
-                continue;
-            }
-            $is_nullable = $wpdb->get_var($wpdb->prepare(
-                'SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND COLUMN_NAME = %s',
-                $nullable_table,
-                'scheduled_time'
-            ));
-            if ($is_nullable === 'NO') {
-                $wpdb->query("ALTER TABLE `{$nullable_table}` MODIFY COLUMN `scheduled_time` datetime DEFAULT NULL");
-            }
-        }
 
         update_option('smo_social_db_version', self::DB_VERSION);
         
@@ -72,22 +59,15 @@ class Activator {
             KEY created_by (created_by)
         ) $charset_collate;";
 
-        // Load dbDelta function - with fallback for standalone mode
+        // Load dbDelta function
         if (file_exists(ABSPATH . 'wp-admin/includes/upgrade.php')) {
             require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-        } else {
-            // Fallback dbDelta function for standalone mode
-            if (!function_exists('dbDelta')) {
-                function dbDelta($sql) {
-                    // Simple implementation for testing
-                    return ['created' => true];
-                }
-            }
         }
-        $result = \dbDelta($sql);
-        error_log('SMO Social: dbDelta result for posts table: ' . print_r($result, true));
+        if (function_exists('dbDelta')) {
+            \dbDelta($sql);
+        }
 
-        // Platform tokens table (encrypted)
+        // Platform tokens table (encrypted locally)
         $table_name = $wpdb->prefix . 'smo_platform_tokens';
         $sql = "CREATE TABLE $table_name (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -97,13 +77,16 @@ class Activator {
             refresh_token longtext DEFAULT NULL,
             token_expires datetime DEFAULT NULL,
             extra_data longtext,
+            status varchar(50) DEFAULT 'active',
             created_at datetime DEFAULT CURRENT_TIMESTAMP,
             updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
             UNIQUE KEY platform_user (platform_slug, user_id),
             KEY platform_slug (platform_slug)
         ) $charset_collate;";
-        \dbDelta($sql);
+        if (function_exists('dbDelta')) {
+            \dbDelta($sql);
+        }
 
         // Analytics table
         $table_name = $wpdb->prefix . 'smo_analytics';
@@ -239,7 +222,7 @@ class Activator {
     /**
      * Schema version written after a successful create/migrate run.
      */
-    const DB_VERSION = '1.3.0';
+    const DB_VERSION = '1.4.0';
 
     /**
      * Tables created only when absent. Definitions are compact; they are split
@@ -292,6 +275,9 @@ class Activator {
                 'user_id' => 'bigint(20) unsigned DEFAULT NULL',
             ),
             'smo_collaboration_users' => array(
+                'status' => "varchar(50) DEFAULT 'active'",
+            ),
+            'smo_platform_tokens' => array(
                 'status' => "varchar(50) DEFAULT 'active'",
             ),
         );

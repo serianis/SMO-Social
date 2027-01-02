@@ -132,8 +132,34 @@ class Dashboard {
                 
                 <div class="smo-control-group">
                     <button id="refresh-analytics" class="button"><?php _e('Refresh Data', 'smo-social'); ?></button>
+                    <button id="open-ingest-metrics" class="button"><?php _e('Import CSV / JSON Metrics', 'smo-social'); ?></button>
                     <button id="export-analytics" class="button button-primary"><?php _e('Export Data', 'smo-social'); ?></button>
                 </div>
+            </div>
+
+            <?php
+            $freshness_report = class_exists('\SMO_Social\Analytics\EngagementMetricsManager')
+                ? \SMO_Social\Analytics\EngagementMetricsManager::get_freshness_and_confidence_report()
+                : array('global_freshness' => array('label' => __('No data yet', 'smo-social'), 'color' => '#64748b'), 'platforms' => array());
+            $gf = $freshness_report['global_freshness'];
+            ?>
+            <!-- Honest Data Freshness Indicator Banner (Zero Fake Real-Time Claims) -->
+            <div id="smo-freshness-banner" style="margin:14px 0 18px;padding:12px 16px;border-radius:10px;background:#ffffff;border:1px solid #e2e8f0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span id="smo-freshness-dot" style="width:10px;height:10px;border-radius:50%;background:<?php echo esc_attr($gf['color'] ?? '#64748b'); ?>;display:inline-block;"></span>
+                    <div>
+                        <strong><?php esc_html_e('Data Freshness:', 'smo-social'); ?></strong>
+                        <span id="smo-freshness-label" style="font-weight:600;color:<?php echo esc_attr($gf['color'] ?? '#334155'); ?>;">
+                            <?php echo esc_html($gf['label'] ?? ''); ?>
+                        </span>
+                        <div style="font-size:12px;color:#64748b;">
+                            <?php esc_html_e('Metrics reflect actual synced API responses and imported CSV/JSON exports — never synthetic or fake real-time counters.', 'smo-social'); ?>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="button" id="smo-open-ingest-banner-btn">
+                    📥 <?php esc_html_e('Ingest CSV / JSON Export', 'smo-social'); ?>
+                </button>
             </div>
 
             <!-- Key Metrics Row -->
@@ -212,9 +238,49 @@ class Dashboard {
                 </table>
             </div>
 
-            <!-- Real-time Updates -->
-            <div class="smo-realtime-section">
-                <h3><?php _e('Real-time Activity', 'smo-social'); ?></h3>
+            <!-- Platform Confidence Scoring & Freshness Breakdown -->
+            <div class="smo-performance-table" style="margin-top:24px;">
+                <h3><?php esc_html_e('Platform API Confidence Scoring & Metrics Freshness', 'smo-social'); ?></h3>
+                <table class="wp-list-table widefat fixed striped">
+                    <thead>
+                        <tr>
+                            <th><?php esc_html_e('Platform', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('API Capability & Provenance', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Freshness', 'smo-social'); ?></th>
+                            <th><?php esc_html_e('Confidence Score', 'smo-social'); ?></th>
+                        </tr>
+                    </thead>
+                    <tbody id="smo-confidence-table-body">
+                        <?php foreach (($freshness_report['platforms'] ?? array()) as $p_item):
+                            $c_score = (int) $p_item['confidence_score'];
+                            $c_bg = $c_score >= 85 ? '#dcfce7' : ($c_score >= 65 ? '#dbeafe' : '#fef3c7');
+                            $c_fg = $c_score >= 85 ? '#166534' : ($c_score >= 65 ? '#1e40af' : '#92400e');
+                        ?>
+                            <tr>
+                                <td><strong><?php echo esc_html($p_item['name']); ?></strong></td>
+                                <td>
+                                    <?php echo esc_html($p_item['api_label']); ?>
+                                    <div style="font-size:11px;color:#64748b;"><?php echo esc_html($p_item['source_badge']); ?> (<?php echo (int) $p_item['metric_rows']; ?> rows)</div>
+                                </td>
+                                <td>
+                                    <span style="color:<?php echo esc_attr($p_item['freshness']['color'] ?? '#64748b'); ?>;font-weight:600;">
+                                        <?php echo esc_html($p_item['freshness']['label'] ?? ''); ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <span style="padding:3px 10px;border-radius:999px;background:<?php echo esc_attr($c_bg); ?>;color:<?php echo esc_attr($c_fg); ?>;font-weight:700;font-size:12px;">
+                                        <?php echo $c_score; ?>%
+                                    </span>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Connection Status & Latest Synced Activity -->
+            <div class="smo-realtime-section" style="margin-top:24px;">
+                <h3><?php _e('Connected Accounts & Synced Activity', 'smo-social'); ?></h3>
                 <div id="realtime-activity" class="smo-realtime-activity">
                     <?php
                     global $wpdb;
@@ -234,12 +300,84 @@ class Dashboard {
                             ?>
                         </span>
                     </div>
-                    <div id="realtime-logs" class="smo-realtime-logs">
-                        <!-- Real-time logs will appear here -->
-                    </div>
+                    <div id="realtime-logs" class="smo-realtime-logs"></div>
                 </div>
             </div>
         </div>
+
+        <!-- CSV / JSON Metrics Ingestion Modal -->
+        <div id="smo-ingest-modal" class="smo-modal" style="display: none;">
+            <div class="smo-modal-content" style="max-width:620px;">
+                <span class="smo-modal-close" id="smo-close-ingest">&times;</span>
+                <h3><?php esc_html_e('Import Engagement Metrics (CSV / JSON)', 'smo-social'); ?></h3>
+                <p style="font-size:13px;color:#475569;">
+                    <?php esc_html_e('Import analytics exported from YouTube Studio, X, LinkedIn, TikTok, Reddit, or Meta. Supported CSV columns: platform,post_id,date,reach,impressions,likes,comments,shares,clicks,engagement.', 'smo-social'); ?>
+                </p>
+                <div style="margin-bottom:12px;">
+                    <label for="smo-ingest-format"><strong><?php esc_html_e('Format:', 'smo-social'); ?></strong></label>
+                    <select id="smo-ingest-format">
+                        <option value="csv">CSV</option>
+                        <option value="json">JSON</option>
+                    </select>
+                    <input type="file" id="smo-ingest-file" accept=".csv,.json" style="margin-left:12px;">
+                </div>
+                <textarea id="smo-ingest-payload" rows="7" style="width:100%;font-family:monospace;font-size:12px;" placeholder="platform,post_id,date,reach,likes,comments,shares&#10;linkedin,101,2027-01-01,1450,64,12,9&#10;tiktok,102,2027-01-01,3200,210,18,25"></textarea>
+                <div id="smo-ingest-feedback" style="margin-top:8px;font-size:13px;font-weight:600;"></div>
+                <div style="margin-top:14px;display:flex;gap:10px;">
+                    <button type="button" id="smo-submit-ingest" class="button button-primary"><?php esc_html_e('Ingest Metrics', 'smo-social'); ?></button>
+                    <button type="button" id="smo-cancel-ingest" class="button"><?php esc_html_e('Close', 'smo-social'); ?></button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+        jQuery(function($) {
+            $('#open-ingest-metrics, #smo-open-ingest-banner-btn').on('click', function() {
+                $('#smo-ingest-feedback').text('');
+                $('#smo-ingest-modal').show();
+            });
+            $('#smo-close-ingest, #smo-cancel-ingest').on('click', function() {
+                $('#smo-ingest-modal').hide();
+            });
+            $('#smo-ingest-file').on('change', function(e) {
+                var file = e.target.files && e.target.files[0];
+                if (!file) return;
+                if (file.name.toLowerCase().endsWith('.json')) {
+                    $('#smo-ingest-format').val('json');
+                } else if (file.name.toLowerCase().endsWith('.csv')) {
+                    $('#smo-ingest-format').val('csv');
+                }
+                var reader = new FileReader();
+                reader.onload = function(evt) {
+                    $('#smo-ingest-payload').val(evt.target.result || '');
+                };
+                reader.readAsText(file);
+            });
+            $('#smo-submit-ingest').on('click', function() {
+                var $btn = $(this).prop('disabled', true);
+                $.post(smoAnalytics.ajaxurl, {
+                    action: 'smo_ingest_metrics',
+                    nonce: smoAnalytics.nonce,
+                    format: $('#smo-ingest-format').val(),
+                    payload: $('#smo-ingest-payload').val()
+                }, function(res) {
+                    if (res && res.success) {
+                        $('#smo-ingest-feedback').css('color', '#166534').text('✓ ' + res.data.message);
+                        if (res.data.report && res.data.report.global_freshness) {
+                            $('#smo-freshness-label').text(res.data.report.global_freshness.label).css('color', res.data.report.global_freshness.color);
+                            $('#smo-freshness-dot').css('background', res.data.report.global_freshness.color);
+                        }
+                        $('#refresh-analytics').trigger('click');
+                    } else {
+                        var err = (res && res.data && res.data.message) || 'Import failed';
+                        $('#smo-ingest-feedback').css('color', '#dc2626').text('✗ ' + err);
+                    }
+                }).always(function() {
+                    $btn.prop('disabled', false);
+                });
+            });
+        });
+        </script>
 
         <!-- Export Modal -->
         <div id="export-modal" class="smo-modal" style="display: none;">
@@ -315,9 +453,7 @@ class Dashboard {
 
         // Check if table exists and get current columns
         $existing_columns = $wpdb->get_results("SHOW COLUMNS FROM {$table_name}", ARRAY_A);
-        $current_columns = array_column($existing_columns, 'Field');
-
-        error_log("SMO Social: Current analytics table columns: " . json_encode($current_columns));
+        $current_columns = is_array($existing_columns) ? array_column($existing_columns, 'Field') : array();
 
         // Define required columns and their definitions
         $required_columns = array(
@@ -335,13 +471,10 @@ class Dashboard {
 
         // Add missing columns
         foreach ($required_columns as $column => $alter_sql) {
-            if (!in_array($column, $current_columns)) {
-                error_log("SMO Social: Adding missing column {$column} with SQL: {$alter_sql}");
+            if (!in_array($column, $current_columns, true)) {
                 $result = $wpdb->query($alter_sql);
                 if ($result === false) {
                     error_log("SMO Social: Failed to add column {$column}: " . $wpdb->last_error);
-                } else {
-                    error_log("SMO Social: Successfully added column {$column}");
                 }
             }
         }
@@ -372,12 +505,10 @@ class Dashboard {
                 error_log("SMO Social: Failed to create index {$index_name}: " . $wpdb->last_error);
             }
         }
-
-        error_log("SMO Social: Analytics table setup completed");
     }
 
     /**
-     * Get active platforms
+     * Get active platforms from drivers/*.json (deriving slug from filename when absent in JSON)
      */
     public function get_active_platforms() {
         $platforms = array();
@@ -385,13 +516,17 @@ class Dashboard {
         
         if (is_dir($driver_dir)) {
             $files = glob($driver_dir . '*.json');
-            foreach ($files as $file) {
-                $data = json_decode(file_get_contents($file), true);
-                if ($data && isset($data['slug']) && isset($data['name'])) {
-                    $platforms[] = array(
-                        'slug' => $data['slug'],
-                        'name' => $data['name']
-                    );
+            if (is_array($files)) {
+                foreach ($files as $file) {
+                    $data = json_decode((string) file_get_contents($file), true);
+                    if (is_array($data)) {
+                        $slug = !empty($data['slug']) ? sanitize_key($data['slug']) : basename($file, '.json');
+                        $name = !empty($data['name']) ? (string) $data['name'] : ucfirst(str_replace('_', ' ', $slug));
+                        $platforms[] = array(
+                            'slug' => $slug,
+                            'name' => $name
+                        );
+                    }
                 }
             }
         }

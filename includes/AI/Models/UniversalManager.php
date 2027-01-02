@@ -27,22 +27,14 @@ class UniversalManager {
         // Try database first, then fall back to static config
         $this->provider_config = DatabaseProviderLoader::get_provider_from_database($provider_id);
 
-        // Debug logging to understand configuration flow
-        error_log("UniversalManager: Attempting to load provider: {$provider_id}");
-        error_log("UniversalManager: Database config found: " . ($this->provider_config ? 'YES' : 'NO'));
-
         // If not found in database, try static config
         if (!$this->provider_config) {
             $this->provider_config = ProvidersConfig::get_provider($provider_id);
-            error_log("UniversalManager: Static config found: " . ($this->provider_config ? 'YES' : 'NO'));
 
             if (!$this->provider_config) {
                 throw new \Exception("Unknown provider: {$provider_id}");
             }
         }
-
-        // Log the configuration being used
-        error_log("UniversalManager: Using config: " . print_r($this->provider_config, true));
 
         // Initialize cache manager
         $this->cache_manager = new \SMO_Social\AI\CacheManager();
@@ -52,32 +44,38 @@ class UniversalManager {
     }
     
     /**
-     * Load provider credentials from WordPress options
+     * Load provider credentials from WordPress options (decrypting LocalCrypto envelopes transparently)
      */
     private function load_credentials() {
-        // Debug logging for credentials loading
-        error_log("UniversalManager: Loading credentials for provider: {$this->provider_id}");
-        error_log("UniversalManager: Provider config requires_key: " . ($this->provider_config['requires_key'] ?? 'not set'));
-        error_log("UniversalManager: Provider config key_option: " . ($this->provider_config['key_option'] ?? 'not set'));
-
         // Load API key if required
-        if ($this->provider_config['requires_key'] && isset($this->provider_config['key_option'])) {
-            $this->api_key = get_option($this->provider_config['key_option']);
-            error_log("UniversalManager: Loaded API key from option: " . $this->provider_config['key_option']);
-            error_log("UniversalManager: API key present: " . (!empty($this->api_key) ? 'YES' : 'NO'));
+        if (!empty($this->provider_config['requires_key']) && isset($this->provider_config['key_option'])) {
+            $stored_key = (string) get_option($this->provider_config['key_option'], '');
+            if ($stored_key !== '' && class_exists('\SMO_Social\Security\LocalCrypto') && \SMO_Social\Security\LocalCrypto::is_encrypted($stored_key)) {
+                $decrypted = \SMO_Social\Security\LocalCrypto::decrypt($stored_key, 'ai_key');
+                $this->api_key = ($decrypted !== false) ? $decrypted : '';
+            } else {
+                $this->api_key = $stored_key;
+            }
+        }
+
+        // Also support database-loaded encrypted api_key if present
+        if (empty($this->api_key) && !empty($this->provider_config['api_key'])) {
+            $db_key = (string) $this->provider_config['api_key'];
+            if (class_exists('\SMO_Social\Security\LocalCrypto') && \SMO_Social\Security\LocalCrypto::is_encrypted($db_key)) {
+                $decrypted = \SMO_Social\Security\LocalCrypto::decrypt($db_key, 'ai_key');
+                $this->api_key = ($decrypted !== false) ? $decrypted : '';
+            } else {
+                $this->api_key = $db_key;
+            }
         }
 
         // Load base URL (use custom URL if available, otherwise use default)
         if (isset($this->provider_config['url_option'])) {
             $custom_url = get_option($this->provider_config['url_option']);
-            $this->base_url = !empty($custom_url) ? $custom_url : $this->provider_config['base_url'];
-            error_log("UniversalManager: Using custom URL option: " . $this->provider_config['url_option']);
+            $this->base_url = !empty($custom_url) ? $custom_url : ($this->provider_config['base_url'] ?? '');
         } else {
-            $this->base_url = $this->provider_config['base_url'];
-            error_log("UniversalManager: Using default base URL: " . $this->base_url);
+            $this->base_url = $this->provider_config['base_url'] ?? '';
         }
-
-        error_log("UniversalManager: Final base URL: " . $this->base_url);
     }
     
     /**
