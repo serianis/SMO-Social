@@ -88,7 +88,7 @@ class EngagementMetricsManager {
 
         $headers = array_map(function ($h) {
             return strtolower(trim((string) $h));
-        }, str_getcsv((string) array_shift($lines)));
+        }, str_getcsv((string) array_shift($lines), ',', '"', ''));
 
         if (!in_array('platform', $headers, true)) {
             return new \WP_Error('missing_platform_col', __('CSV header must include a "platform" column.', 'smo-social'));
@@ -99,7 +99,7 @@ class EngagementMetricsManager {
             if (trim($line) === '') {
                 continue;
             }
-            $cols = str_getcsv($line);
+            $cols = str_getcsv($line, ',', '"', '');
             $row = array();
             foreach ($headers as $idx => $h_name) {
                 if ($h_name !== '') {
